@@ -75,4 +75,9 @@ Chromium 159.0.8154.58 headless, `file://`, `--virtual-time-budget=6000`:
 - Interaction run in Chrome: tab links switch `tab-active`; selecting a track sets the title, play icon and state; next/prev changes track; mini player opens/closes the sheet; search “glass” → 1 result, unknown query → empty state; Airplane mode → Wi‑Fi shows “已关闭”, hotspot disabled, summary updated; scroll past 18px adds `is-scrolled` and shows the 44px translucent nav bar (opacity 1).
 - Framework7 runtime confirmed: `<html class="ios ios-translucent-bars ios-translucent-modals …">`; enabled toggle computed background is `rgb(52, 199, 89)`.
 
+- Trailing-element inset fix (2026-12-25): Framework7 expects `.item-after` inside `.item-inner`, but this
+  page places it as a sibling of `.item-inner`, so the trailing chevron / toggle / value sat flush with
+  the card edge. `.phone-list .item-after{padding-right:16px}` restores the 16px inset; all four preview
+  screenshots were regenerated and the 1440→390 widths re-checked for overflow.
+
 Remaining notes: SF Pro itself is not redistributable, so Linux screenshots fall back to Inter; the exact glyph shapes of SF Symbols are therefore replaced by Framework7 Icons, which is the expected trade-off of this stack. The real iPhone frames are CSS chrome (not device screenshots).
