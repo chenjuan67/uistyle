@@ -26,6 +26,8 @@ a{color:inherit}
 .mark svg{width:30px;height:30px;display:block}
 .top-main{flex:1;min-width:0}
 .eyebrow{margin:2px 0 6px;font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.repo-link{display:inline-flex;align-items:center;gap:4px;margin-left:6px;color:#2E2B26;text-decoration:none;border-bottom:1px solid #CFC9BC;padding-bottom:1px;letter-spacing:.08em;transition:color .15s,border-color .15s}
+.repo-link:hover{color:var(--accent);border-color:var(--accent)}
 h1{margin:0;font:700 clamp(32px,4.2vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
 .lede{margin:12px 0 0;max-width:720px;font-size:15px;color:#4B4740}
 .lede b{color:var(--ink);font-weight:600}
@@ -128,7 +130,7 @@ h1{margin:0;font:700 clamp(32px,4.2vw,48px)/1.05 var(--serif);letter-spacing:-.0
       <svg viewBox="0 0 30 30" fill="none"><rect x="3" y="3" width="10.5" height="10.5" rx="3" fill="#F5F3ED"/><rect x="16.5" y="3" width="10.5" height="16.5" rx="3" fill="#C94F2B"/><rect x="3" y="16.5" width="10.5" height="10.5" rx="3" fill="#D8D2C4"/><rect x="16.5" y="22.5" width="10.5" height="4.5" rx="2.25" fill="#F5F3ED"/></svg>
     </div>
     <div class="top-main">
-      <p class="eyebrow">UI Style Atlas · For Agents</p>
+      <p class="eyebrow">UI Style Atlas · For Agents · <a class="repo-link" href="https://git.nite07.com/nite/ui-style-atlas" target="_blank" rel="noopener">Repository ↗</a></p>
       <h1>UI 风格图鉴</h1>
       <p class="lede"><b>28 个可交互案例站点</b>，每个风格都对应一个按真实参考站实现的完整页面。缩略图是案例首屏截图，<b>点击卡片直接打开案例</b>；卡片右下「Prompt」可查看 Token 与可直接交给编码 Agent 的提示词。</p>
     </div>
