@@ -59,3 +59,7 @@ compact density, mono technical values, restrained status color) was reused.
 
 Single-polarity by design: a dark developer tool has no light variant, so the page ships dark only
 and offers no theme toggle. Screenshots: `preview.png` and `preview-390.png` (dark).
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：侧边栏宽度（`--sidebar-w`，180px–35%，主区保留 ≥520px）；<1024px 移动抽屉导航时分隔条隐藏。持久化键 `atlas-split:dark-dev`。

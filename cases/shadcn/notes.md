@@ -47,3 +47,7 @@
 - Interaction audit at 1440 (DOM-injected script): tabs, theme toggle, range switch (label → "Last 24 hours", KPI 18,240, chart title "Requests per hour", bar height 32%), workspace switch, search ("alba" → 2 rows), empty state, clear filters (8 rows), status filter (1 row), row select / select-all (8 selected) / clear, key dialog create (`sk_live_…`, 32 chars) + Esc close, palette filter + Enter action, dialog fits (left 495 → right 945 of 1440) — all passed; no page console errors.
 - Resource check: Chromium log free of `ERR_FILE_NOT_FOUND` / 404; no external runtime URLs in `index.html`; all assets exist under `vendor/`.
 - Issues fixed during QA: `[data-label]` selector collision (chart labels wiped command-palette buttons) → palette uses `data-keywords`; Geist relative font URLs pointed to `fonts/fonts/…` → fixed; input double focus ring removed; mobile dialog button order (Cancel above primary).
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：侧边栏宽度（`--sidebar-w`，180px–35%），主列左内边距随变量同步；<1024px 移动抽屉导航时分隔条隐藏。持久化键 `atlas-split:shadcn`。

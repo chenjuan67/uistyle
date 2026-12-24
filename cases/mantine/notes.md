@@ -108,3 +108,7 @@ npx esbuild src/main.jsx --bundle --minify --format=iife --target=es2020 \
 - 文档站暗色截图未取得：在 CDP 中把 `prefers-color-scheme` 设为 dark 后重载 https://mantine.dev/core/app-shell/ ，站点仍输出 `data-mantine-color-scheme="light"`（自身持久化）。暗色依据改为包内 `styles.css` 的暗色块与该案页面实测计算值。
 - 参考站截图未覆盖 Mantine 文档站的全部组件示例，只实拍了首页、AppShell、Table 示例与 Modal 打开态。
 - 应用源码未放入仓库（仅构建产物进入 `vendor/`）：`main.jsx` / `app.css` 在 `/tmp/mantine-build/src/`，如需复现按本文构建命令与精确版本重装依赖；仓库保持“无构建步骤”。
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：AppShell navbar 宽度（页面级 `--atlas-navbar-w`，180px–35%），在 ≥768px 时映射到 AppShell 的 `--app-shell-navbar-width` / `--app-shell-navbar-offset`，不改 vendor 包；≤767px 导航变收起式时分隔条隐藏。持久化键 `atlas-split:mantine`。

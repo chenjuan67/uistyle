@@ -108,3 +108,7 @@ Shoelace 品牌名/logo、参考站文案或图形；产品名、数据、文案
 - 未按 AGENTS.md 的 “Validating a prompt” 用隔离空目录的独立子代理从 prompt 复建对比（当前为受限子代理会话，无法再派生代理）；prompt 只做了长度（1594 字符）、结构（三段：机制 / `Reference stack:` / `Suggested palette:`）与链接 HTTP 200 校验（`https://github.com/shoelace-style/shoelace`、`https://esbuild.github.io/`）。
 - 未在真实手机上验证；390/768 为 CDP 设备模拟（`mobile:true`）。剪贴板写入只在 Chromium headless 下走 `execCommand` 降级路径并验证 toast，未验证系统剪贴板实际内容。
 - 根 `index.html`、`README.md`、`AGENTS.md` 及其它 `cases/` 未改动（按任务要求）；图鉴入口 JSON 只写入 `/tmp/atlas-entry-shoelace.json`。
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：列表与检查器之间的分隔条（`--list-w`，300px–58%，检查器保留 ≥420px）；检查器收起或 ≤900px 移动布局时隐藏。与图鉴统一规范对齐：方向键 16px（Shift 64px）、双击复位、持久化键 `atlas-split:shoelace`。

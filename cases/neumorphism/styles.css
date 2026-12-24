@@ -78,7 +78,8 @@ body {
 
 .app {
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-columns: var(--side-w, 232px) minmax(0, 1fr);
+  position: relative;
   gap: 22px;
   align-items: start;
   max-width: 1480px;
@@ -705,3 +706,22 @@ body {
   }
   .cover, .wave span { animation: none !important; }
 }
+
+/* Resizable sidebar ------------------------------------------------- */
+.atlas-splitter {
+  position: absolute; top: 22px; bottom: 22px;
+  left: calc(24px + var(--side-w, 232px) + 11px - 4.5px);
+  width: 9px; z-index: 30;
+  display: flex; justify-content: center;
+  cursor: col-resize; touch-action: none; background: transparent;
+}
+.atlas-splitter::after {
+  content: ""; width: 3px; align-self: stretch; border-radius: 999px;
+  background: transparent; opacity: 0;
+  transition: background .12s ease, opacity .12s ease, width .12s ease;
+}
+.atlas-splitter:hover::after, .atlas-splitter:focus-visible::after, .atlas-splitter.dragging::after {
+  background: var(--sui-primary); opacity: 1; width: 4px;
+}
+.atlas-splitter:focus-visible { outline: none; }
+@media (max-width: 1100px) { .atlas-splitter { display: none; } }

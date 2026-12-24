@@ -181,3 +181,7 @@ Electron 笔记应用 Obsidian 的桌面界面风格：最左 ribbon 图标栏�
 - 宽度 1200px 以下右栏、900px 以下左侧栏是抽屉式覆盖层（不是浮窗）；抽屉打开时背景内容被遮罩禁用点击。
 - 参考截图中帮助文档内嵌的应用截图来自 `publish-01.obsidian.md` 的公开 Publish 缓存（`Backlinks.png`、
   `internal-links-header.png`），已在 refs 表注明来源与 URL。
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：左栏（`--sidebar-w`，180px–40%）、编辑/预览分隔（`--editor-w`，280px–75%）、右栏（`--right-w`，200px–40%）；收起对应栏时分隔条隐藏，≤1200px 右栏变抽屉、≤900px 左栏变抽屉时也隐藏。持久化键 `atlas-split:obsidian`。

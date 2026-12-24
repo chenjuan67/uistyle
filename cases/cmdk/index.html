@@ -342,13 +342,15 @@
 
   .palette-body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-columns: minmax(0, 1fr) var(--detail-w, 300px);
+    position: relative;
     flex: 1 1 auto;
     min-height: 0;
     height: min(430px, 48vh);
   }
   .palette.no-detail .palette-body { grid-template-columns: minmax(0, 1fr); }
   .palette.no-detail .detail { display: none; }
+  .palette.no-detail .atlas-splitter { display: none; }
 
   /* ---------------------------------------------------------------- results */
   .result-list {
@@ -564,6 +566,24 @@
   .detail-empty { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
   .detail-empty .detail-icon { background: var(--tile); color: var(--muted); }
 
+  /* resizable detail pane */
+  .atlas-splitter {
+    position: absolute; top: 0; bottom: 0;
+    right: calc(var(--detail-w, 300px) - 4.5px);
+    width: 9px; z-index: 3;
+    display: flex; justify-content: center;
+    cursor: col-resize; touch-action: none; background: transparent;
+  }
+  .atlas-splitter::after {
+    content: ""; width: 1px; align-self: stretch;
+    background: transparent;
+    transition: background .12s ease, width .12s ease;
+  }
+  .atlas-splitter:hover::after, .atlas-splitter:focus-visible::after, .atlas-splitter.dragging::after {
+    background: var(--accent); width: 2px;
+  }
+  .atlas-splitter:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
+
   /* ---------------------------------------------------------------- footer */
   .palette-foot {
     flex: none;
@@ -633,6 +653,7 @@
   @media (max-width: 1024px) {
     .palette-body { grid-template-columns: minmax(0, 1fr); height: min(420px, 52vh); }
     .detail { display: none; }
+    .atlas-splitter { display: none; }
   }
 
   /* ---------------------------------------------------------------- mobile sheet */
@@ -1256,6 +1277,23 @@
               );
             })
           ),
+          h('div', {
+            className: 'atlas-splitter',
+            'data-split': 'detail',
+            'data-axis': 'x',
+            'data-side': 'right',
+            'data-var': '--detail-w',
+            'data-pane': '.detail',
+            'data-box': '.palette-body',
+            'data-min': '220',
+            'data-max': '60%',
+            'data-reserve': '260',
+            'data-mq': '(min-width: 1025px)',
+            role: 'separator',
+            'aria-orientation': 'vertical',
+            'aria-label': '调整详情栏宽度',
+            tabIndex: 0
+          }),
           h(DetailPane, {
             candidates: candidates,
             onRun: execute,
@@ -1314,6 +1352,114 @@
   }
 
   UI.createRoot(document.getElementById('app')).render(h(App));
+})();
+</script>
+<script>
+/* ------------------------- resizable panes ----------------------- */
+(function () {
+  var KEY = 'atlas-split:cmdk', stored = {};
+  try { stored = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(stored)); } catch (e) {} }
+  function target(h) { return h.dataset.target ? document.querySelector(h.dataset.target) : document.documentElement; }
+  function sizeTo(h) {
+    var raw = target(h).style.getPropertyValue(h.dataset.var);
+    if (raw) return parseFloat(raw);
+    var p = document.querySelector(h.dataset.pane);
+    return p ? p.getBoundingClientRect()[h.dataset.axis === 'y' ? 'height' : 'width'] : 0;
+  }
+  function clamp(h, size) {
+    var box = (h.dataset.box ? document.querySelector(h.dataset.box) : h.parentElement).getBoundingClientRect();
+    var total = h.dataset.axis === 'y' ? box.height : box.width;
+    var min = parseFloat(h.dataset.min || 120);
+    var reserve = parseFloat(h.dataset.reserve || 0);
+    var m = h.dataset.max || '50%';
+    var max = /%$/.test(m) ? total * parseFloat(m) / 100 : parseFloat(m);
+    max = Math.max(min, Math.min(max, total - reserve));
+    return Math.max(min, Math.min(size, max));
+  }
+  function apply(h, size) {
+    size = Math.round(clamp(h, size));
+    target(h).style.setProperty(h.dataset.var, size + 'px');
+    h.setAttribute('aria-valuenow', String(size));
+    h.setAttribute('aria-valuemax', String(Math.round(clamp(h, 1e6))));
+    return size;
+  }
+  function read(h) {
+    var v = parseFloat(stored[h.dataset.split]);
+    return isFinite(v) ? v : sizeTo(h);
+  }
+  function init(h) {
+    h.setAttribute('aria-valuemin', h.dataset.min || '120');
+    h.setAttribute('aria-valuenow', String(Math.round(sizeTo(h))));
+    var mq = h.dataset.mq ? window.matchMedia(h.dataset.mq) : null;
+    function sync() {
+      if (!mq || mq.matches) {
+        var v = parseFloat(stored[h.dataset.split]);
+        if (isFinite(v)) apply(h, v);
+      } else {
+        target(h).style.removeProperty(h.dataset.var);
+      }
+    }
+    sync();
+    if (mq) mq.addEventListener('change', sync);
+    window.addEventListener('resize', sync);
+    function axisData() {
+      return { y: h.dataset.axis === 'y', sign: (h.dataset.side === 'right' || h.dataset.side === 'bottom') ? -1 : 1 };
+    }
+    function commit(size) {
+      var v = apply(h, size);
+      stored[h.dataset.split] = v; persist();
+      return v;
+    }
+    h.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0 || !h.getClientRects().length) return;
+      var a = axisData(), start = a.y ? ev.clientY : ev.clientX, base = sizeTo(h);
+      h.setPointerCapture(ev.pointerId);
+      h.classList.add('dragging');
+      document.documentElement.style.userSelect = 'none';
+      var move = function (e) { apply(h, base + a.sign * ((a.y ? e.clientY : e.clientX) - start)); };
+      var up = function () {
+        h.classList.remove('dragging');
+        document.documentElement.style.userSelect = '';
+        h.removeEventListener('pointermove', move);
+        h.removeEventListener('pointerup', up);
+        h.removeEventListener('pointercancel', up);
+        stored[h.dataset.split] = Math.round(sizeTo(h)); persist();
+      };
+      h.addEventListener('pointermove', move);
+      h.addEventListener('pointerup', up);
+      h.addEventListener('pointercancel', up);
+    });
+    h.addEventListener('focus', function () {
+      h.setAttribute('aria-valuenow', String(Math.round(sizeTo(h))));
+    });
+    h.addEventListener('keydown', function (ev) {
+      var a = axisData(), step = ev.shiftKey ? 64 : 16, d = 0, k = ev.key;
+      if (!a.y && k === 'ArrowLeft') d = -step;
+      if (!a.y && k === 'ArrowRight') d = step;
+      if (a.y && k === 'ArrowUp') d = -step;
+      if (a.y && k === 'ArrowDown') d = step;
+      if (!d) return;
+      ev.preventDefault();
+      commit(read(h) + a.sign * d);
+    });
+    h.addEventListener('dblclick', function () {
+      delete stored[h.dataset.split]; persist();
+      target(h).style.removeProperty(h.dataset.var);
+      h.setAttribute('aria-valuenow', String(Math.round(sizeTo(h))));
+    });
+  }
+  var scheduled = false;
+  function boot() {
+    var pending = Array.prototype.slice.call(document.querySelectorAll('.atlas-splitter[data-split]:not([data-split-ready])'));
+    pending.forEach(function (h) { h.setAttribute('data-split-ready', ''); init(h); });
+  }
+  boot();
+  new MutationObserver(function () {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () { scheduled = false; boot(); });
+  }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 </body>

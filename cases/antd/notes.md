@@ -61,3 +61,7 @@ No logo or copy from Ant Design is reused; the product is a fictional "云枢工
 ## Verification (shared tools, 2026-12-24)
 
 `node /tmp/atlas-tools/verify.mjs antd` → `ok` : no horizontal overflow at 1440/1280/1024/768/390/360, zero console errors at every width, `prefers-color-scheme` light/dark selects the matching `data-theme`, the toggle flips it and the choice survives a reload, all four screenshots present.
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：Sider 宽度由页面 React 状态驱动（初始 208px，160px–360px 且保留主区 480px，按视口 35% 夹紧）；折叠时隐藏分隔条，展开沿用上次宽度，双击复位 208px；<768px 单列移动布局不渲染分隔条。持久化键 `atlas-split:antd`。

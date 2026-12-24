@@ -60,3 +60,7 @@ toggle (accent → magenta, warning banner, jitter on readout, glitch flash, rev
 
 Single-polarity by design: neon HUD on a near-black canvas has no light variant, so the page ships
 dark only and offers no light/dark toggle. Screenshots: `preview.png` and `preview-390.png` (dark).
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：左侧模块栏（`--rail-w`，200px–32%）与右侧通信栏（`--side-w`，240px–38%）；≤1280px 右栏移到主区下方时隐藏其分隔条，≤860px 单列布局隐藏全部分隔条。持久化键 `atlas-split:cyberpunk`。

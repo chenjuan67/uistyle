@@ -118,8 +118,9 @@ a{color:var(--cyan)}
 .shell{
   position:relative; z-index:1;
   width:100%; max-width:1640px; margin:0 auto;
-  display:grid; grid-template-columns:252px minmax(0,1fr) 330px;
-  gap:16px; padding:16px 24px; align-items:start;
+  display:grid; grid-template-columns:var(--rail-w) minmax(0,1fr) var(--side-w);
+  --rail-w:252px; --side-w:330px; --shell-pad:24px; --shell-gap:16px;
+  gap:var(--shell-gap); padding:16px var(--shell-pad); align-items:start;
 }
 .panel{
   position:relative; min-width:0; padding:16px;
@@ -353,7 +354,7 @@ body.fault .btn.danger{background:var(--magenta);color:#1A0212;box-shadow:0 0 20
 
 /* ---------- responsive ---------- */
 @media (max-width:1280px){
-  .shell{grid-template-columns:236px minmax(0,1fr)}
+  .shell{--rail-w:236px; grid-template-columns:var(--rail-w) minmax(0,1fr)}
   .side{grid-column:1/-1;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
   .log-list{height:230px}
 }
@@ -361,7 +362,7 @@ body.fault .btn.danger{background:var(--magenta);color:#1A0212;box-shadow:0 0 20
   .topbar{padding:10px 16px}
   .nav{order:3;flex:1 1 100%;margin:0;overflow-x:auto;justify-content:flex-start}
   .top-status{margin-left:auto}
-  .shell{padding:14px 16px;gap:14px}
+  .shell{--shell-pad:16px; --shell-gap:14px; padding:14px var(--shell-pad)}
   .hero-actions{margin-left:0}
 }
 @media (max-width:860px){
@@ -420,6 +421,19 @@ body.fault .btn.danger{background:var(--magenta);color:#1A0212;box-shadow:0 0 20
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
   .ticker-track{animation:none}
 }
+/* resizable panes */
+.atlas-splitter{
+  position:absolute; top:16px; bottom:16px; width:9px; z-index:6;
+  display:flex; align-items:center; justify-content:center;
+  cursor:col-resize; touch-action:none; background:transparent;
+}
+.atlas-splitter[data-split="rail"]{left:calc(var(--shell-pad) + var(--rail-w) + var(--shell-gap) / 2 - 4.5px)}
+.atlas-splitter[data-split="side"]{right:calc(var(--shell-pad) + var(--side-w) + var(--shell-gap) / 2 - 4.5px)}
+.atlas-splitter::after{content:""; width:1px; align-self:stretch; background:transparent; transition:background .12s ease, box-shadow .12s ease, width .12s ease}
+.atlas-splitter:hover::after,.atlas-splitter:focus-visible::after,.atlas-splitter.dragging::after{background:var(--cyan); width:2px; box-shadow:0 0 8px rgba(0,229,255,.55)}
+.atlas-splitter:focus-visible{outline:1px solid var(--cyan); outline-offset:-2px}
+@media (max-width:1280px){.atlas-splitter[data-split="side"]{display:none}}
+@media (max-width:860px){.atlas-splitter{display:none}}
 </style>
 </head>
 <body>
@@ -451,6 +465,8 @@ body.fault .btn.danger{background:var(--magenta);color:#1A0212;box-shadow:0 0 20
 </header>
 
 <main class="shell">
+  <div class="atlas-splitter" data-split="rail" data-axis="x" data-side="left" data-var="--rail-w" data-target=".shell" data-pane=".rail" data-box=".shell" data-min="200" data-max="32%" data-reserve="520" data-mq="(min-width: 861px)" role="separator" aria-orientation="vertical" aria-label="调整左侧模块栏宽度" tabindex="0"></div>
+  <div class="atlas-splitter" data-split="side" data-axis="x" data-side="right" data-var="--side-w" data-target=".shell" data-pane=".side" data-box=".shell" data-min="240" data-max="38%" data-reserve="560" data-mq="(min-width: 1281px)" role="separator" aria-orientation="vertical" aria-label="调整右侧通信栏宽度" tabindex="0"></div>
   <!-- left rail -->
   <aside class="panel rail" data-augmented-ui="tl-clip br-clip border" aria-label="系统模块列表">
     <h2 class="sect-head" style="margin:0 0 12px"><span>// SYSTEM_MODULES</span><i class="ph ph-cpu" aria-hidden="true"></i></h2>
@@ -1256,6 +1272,114 @@ body.fault .btn.danger{background:var(--magenta);color:#1A0212;box-shadow:0 0 20
   drawRadar();
   drawWave(0);
   requestAnimationFrame(frame);
+})();
+</script>
+<script>
+/* ------------------------- resizable panes ----------------------- */
+(function () {
+  var KEY = 'atlas-split:cyberpunk', stored = {};
+  try { stored = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(stored)); } catch (e) {} }
+  function target(h) { return h.dataset.target ? document.querySelector(h.dataset.target) : document.documentElement; }
+  function sizeTo(h) {
+    var raw = target(h).style.getPropertyValue(h.dataset.var);
+    if (raw) return parseFloat(raw);
+    var p = document.querySelector(h.dataset.pane);
+    return p ? p.getBoundingClientRect()[h.dataset.axis === 'y' ? 'height' : 'width'] : 0;
+  }
+  function clamp(h, size) {
+    var box = (h.dataset.box ? document.querySelector(h.dataset.box) : h.parentElement).getBoundingClientRect();
+    var total = h.dataset.axis === 'y' ? box.height : box.width;
+    var min = parseFloat(h.dataset.min || 120);
+    var reserve = parseFloat(h.dataset.reserve || 0);
+    var m = h.dataset.max || '50%';
+    var max = /%$/.test(m) ? total * parseFloat(m) / 100 : parseFloat(m);
+    max = Math.max(min, Math.min(max, total - reserve));
+    return Math.max(min, Math.min(size, max));
+  }
+  function apply(h, size) {
+    size = Math.round(clamp(h, size));
+    target(h).style.setProperty(h.dataset.var, size + 'px');
+    h.setAttribute('aria-valuenow', String(size));
+    h.setAttribute('aria-valuemax', String(Math.round(clamp(h, 1e6))));
+    return size;
+  }
+  function read(h) {
+    var v = parseFloat(stored[h.dataset.split]);
+    return isFinite(v) ? v : sizeTo(h);
+  }
+  function init(h) {
+    h.setAttribute('aria-valuemin', h.dataset.min || '120');
+    h.setAttribute('aria-valuenow', String(Math.round(sizeTo(h))));
+    var mq = h.dataset.mq ? window.matchMedia(h.dataset.mq) : null;
+    function sync() {
+      if (!mq || mq.matches) {
+        var v = parseFloat(stored[h.dataset.split]);
+        if (isFinite(v)) apply(h, v);
+      } else {
+        target(h).style.removeProperty(h.dataset.var);
+      }
+    }
+    sync();
+    if (mq) mq.addEventListener('change', sync);
+    window.addEventListener('resize', sync);
+    function axisData() {
+      return { y: h.dataset.axis === 'y', sign: (h.dataset.side === 'right' || h.dataset.side === 'bottom') ? -1 : 1 };
+    }
+    function commit(size) {
+      var v = apply(h, size);
+      stored[h.dataset.split] = v; persist();
+      return v;
+    }
+    h.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0 || !h.getClientRects().length) return;
+      var a = axisData(), start = a.y ? ev.clientY : ev.clientX, base = sizeTo(h);
+      h.setPointerCapture(ev.pointerId);
+      h.classList.add('dragging');
+      document.documentElement.style.userSelect = 'none';
+      var move = function (e) { apply(h, base + a.sign * ((a.y ? e.clientY : e.clientX) - start)); };
+      var up = function () {
+        h.classList.remove('dragging');
+        document.documentElement.style.userSelect = '';
+        h.removeEventListener('pointermove', move);
+        h.removeEventListener('pointerup', up);
+        h.removeEventListener('pointercancel', up);
+        stored[h.dataset.split] = Math.round(sizeTo(h)); persist();
+      };
+      h.addEventListener('pointermove', move);
+      h.addEventListener('pointerup', up);
+      h.addEventListener('pointercancel', up);
+    });
+    h.addEventListener('focus', function () {
+      h.setAttribute('aria-valuenow', String(Math.round(sizeTo(h))));
+    });
+    h.addEventListener('keydown', function (ev) {
+      var a = axisData(), step = ev.shiftKey ? 64 : 16, d = 0, k = ev.key;
+      if (!a.y && k === 'ArrowLeft') d = -step;
+      if (!a.y && k === 'ArrowRight') d = step;
+      if (a.y && k === 'ArrowUp') d = -step;
+      if (a.y && k === 'ArrowDown') d = step;
+      if (!d) return;
+      ev.preventDefault();
+      commit(read(h) + a.sign * d);
+    });
+    h.addEventListener('dblclick', function () {
+      delete stored[h.dataset.split]; persist();
+      target(h).style.removeProperty(h.dataset.var);
+      h.setAttribute('aria-valuenow', String(Math.round(sizeTo(h))));
+    });
+  }
+  var scheduled = false;
+  function boot() {
+    var pending = Array.prototype.slice.call(document.querySelectorAll('.atlas-splitter[data-split]:not([data-split-ready])'));
+    pending.forEach(function (h) { h.setAttribute('data-split-ready', ''); init(h); });
+  }
+  boot();
+  new MutationObserver(function () {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () { scheduled = false; boot(); });
+  }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 </body>

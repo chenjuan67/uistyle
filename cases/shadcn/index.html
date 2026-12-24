@@ -178,11 +178,36 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
+
+    /* Resizable sidebar */
+    @media (min-width: 1024px) {
+      #sidebar { width: var(--sidebar-w, 16rem); }
+      #main-column { padding-left: var(--sidebar-w, 16rem); }
+    }
+    .atlas-splitter {
+      position: fixed; top: 0; bottom: 0;
+      left: calc(var(--sidebar-w, 16rem) - 4.5px);
+      width: 9px; z-index: 55;
+      display: none; justify-content: center;
+      cursor: col-resize; touch-action: none; background: transparent;
+    }
+    @media (min-width: 1024px) { .atlas-splitter { display: flex; } }
+    .atlas-splitter::after {
+      content: ""; width: 1px; align-self: stretch;
+      background: transparent;
+      transition: background .12s ease, width .12s ease;
+    }
+    .atlas-splitter:hover::after, .atlas-splitter:focus-visible::after, .atlas-splitter.dragging::after {
+      background: hsl(var(--primary)); width: 2px;
+    }
+    .atlas-splitter:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -2px; border-radius: 4px; }
   </style>
 </head>
 <body class="min-h-screen bg-background font-sans text-sm text-foreground antialiased">
   <!-- runtime safelist for tone-switching classes -->
   <div class="hidden bg-emerald-50 bg-red-50 bg-muted text-emerald-700 text-red-700 text-muted-foreground dark:bg-emerald-500/10 dark:bg-red-500/10 dark:text-emerald-400 dark:text-red-400" aria-hidden="true"></div>
+
+  <div class="atlas-splitter" data-split="sidebar" data-axis="x" data-side="left" data-var="--sidebar-w" data-pane="#sidebar" data-box="body" data-min="180" data-max="35%" data-reserve="520" data-mq="(min-width: 1024px)" role="separator" aria-orientation="vertical" aria-label="调整侧边栏宽度" tabindex="0"></div>
 
   <div class="flex min-h-screen">
     <!-- ============ Sidebar ============ -->
@@ -288,7 +313,7 @@
     <div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-[2px] lg:hidden"></div>
 
     <!-- ============ Main column ============ -->
-    <div class="flex min-h-screen w-full min-w-0 flex-col lg:pl-64">
+    <div id="main-column" class="app-main flex min-h-screen w-full min-w-0 flex-col lg:pl-64">
       <header class="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-background/80 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:px-6">
         <button type="button" id="sidebar-open" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false" class="btn btn-icon -ml-1 lg:hidden">
           <i data-lucide="menu" class="h-4 w-4"></i>
@@ -1519,5 +1544,113 @@
       });
     })();
   </script>
+<script>
+/* ------------------------- resizable panes ----------------------- */
+(function () {
+  var KEY = 'atlas-split:shadcn', stored = {};
+  try { stored = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(stored)); } catch (e) {} }
+  function target(h) { return h.dataset.target ? document.querySelector(h.dataset.target) : document.documentElement; }
+  function sizeTo(h) {
+    var raw = target(h).style.getPropertyValue(h.dataset.var);
+    if (raw) return parseFloat(raw);
+    var p = document.querySelector(h.dataset.pane);
+    return p ? p.getBoundingClientRect()[h.dataset.axis === 'y' ? 'height' : 'width'] : 0;
+  }
+  function clamp(h, size) {
+    var box = (h.dataset.box ? document.querySelector(h.dataset.box) : h.parentElement).getBoundingClientRect();
+    var total = h.dataset.axis === 'y' ? box.height : box.width;
+    var min = parseFloat(h.dataset.min || 120);
+    var reserve = parseFloat(h.dataset.reserve || 0);
+    var m = h.dataset.max || '50%';
+    var max = /%$/.test(m) ? total * parseFloat(m) / 100 : parseFloat(m);
+    max = Math.max(min, Math.min(max, total - reserve));
+    return Math.max(min, Math.min(size, max));
+  }
+  function apply(h, size) {
+    size = Math.round(clamp(h, size));
+    target(h).style.setProperty(h.dataset.var, size + 'px');
+    h.setAttribute('aria-valuenow', String(size));
+    h.setAttribute('aria-valuemax', String(Math.round(clamp(h, 1e6))));
+    return size;
+  }
+  function read(h) {
+    var v = parseFloat(stored[h.dataset.split]);
+    return isFinite(v) ? v : sizeTo(h);
+  }
+  function init(h) {
+    h.setAttribute('aria-valuemin', h.dataset.min || '120');
+    h.setAttribute('aria-valuenow', String(Math.round(sizeTo(h))));
+    var mq = h.dataset.mq ? window.matchMedia(h.dataset.mq) : null;
+    function sync() {
+      if (!mq || mq.matches) {
+        var v = parseFloat(stored[h.dataset.split]);
+        if (isFinite(v)) apply(h, v);
+      } else {
+        target(h).style.removeProperty(h.dataset.var);
+      }
+    }
+    sync();
+    if (mq) mq.addEventListener('change', sync);
+    window.addEventListener('resize', sync);
+    function axisData() {
+      return { y: h.dataset.axis === 'y', sign: (h.dataset.side === 'right' || h.dataset.side === 'bottom') ? -1 : 1 };
+    }
+    function commit(size) {
+      var v = apply(h, size);
+      stored[h.dataset.split] = v; persist();
+      return v;
+    }
+    h.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0 || !h.getClientRects().length) return;
+      var a = axisData(), start = a.y ? ev.clientY : ev.clientX, base = sizeTo(h);
+      h.setPointerCapture(ev.pointerId);
+      h.classList.add('dragging');
+      document.documentElement.style.userSelect = 'none';
+      var move = function (e) { apply(h, base + a.sign * ((a.y ? e.clientY : e.clientX) - start)); };
+      var up = function () {
+        h.classList.remove('dragging');
+        document.documentElement.style.userSelect = '';
+        h.removeEventListener('pointermove', move);
+        h.removeEventListener('pointerup', up);
+        h.removeEventListener('pointercancel', up);
+        stored[h.dataset.split] = Math.round(sizeTo(h)); persist();
+      };
+      h.addEventListener('pointermove', move);
+      h.addEventListener('pointerup', up);
+      h.addEventListener('pointercancel', up);
+    });
+    h.addEventListener('focus', function () {
+      h.setAttribute('aria-valuenow', String(Math.round(sizeTo(h))));
+    });
+    h.addEventListener('keydown', function (ev) {
+      var a = axisData(), step = ev.shiftKey ? 64 : 16, d = 0, k = ev.key;
+      if (!a.y && k === 'ArrowLeft') d = -step;
+      if (!a.y && k === 'ArrowRight') d = step;
+      if (a.y && k === 'ArrowUp') d = -step;
+      if (a.y && k === 'ArrowDown') d = step;
+      if (!d) return;
+      ev.preventDefault();
+      commit(read(h) + a.sign * d);
+    });
+    h.addEventListener('dblclick', function () {
+      delete stored[h.dataset.split]; persist();
+      target(h).style.removeProperty(h.dataset.var);
+      h.setAttribute('aria-valuenow', String(Math.round(sizeTo(h))));
+    });
+  }
+  var scheduled = false;
+  function boot() {
+    var pending = Array.prototype.slice.call(document.querySelectorAll('.atlas-splitter[data-split]:not([data-split-ready])'));
+    pending.forEach(function (h) { h.setAttribute('data-split-ready', ''); init(h); });
+  }
+  boot();
+  new MutationObserver(function () {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () { scheduled = false; boot(); });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>

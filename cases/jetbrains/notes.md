@@ -133,3 +133,7 @@
 - 只在 Chromium 159 验证；Firefox / Safari 未测。
 - 截图使用 `file://` 直接打开（与仓库要求一致），没有启动任何服务。
 - README、根 `index.html`、`AGENTS.md` 与其他 `cases/` 目录未修改；根页面集成与 README 表格由主 agent 完成。
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：Project 工具窗宽度（`--project-w`，170px–45%）、Run 面板高度（`--run-h`，110px–60%）；折叠项目窗、≤767px 移动单窗布局时分隔条隐藏。持久化键 `atlas-split:jetbrains`。

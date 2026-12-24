@@ -170,3 +170,7 @@ New note（行插入 + 计数）· Import（插入 inspiration.md）· Back up n
   套 token（见上文「补充与改写」）；库自带的 `.light-theme` / `.dark-theme` 类没有使用，理由见上。
 - Adwaita 的 `Adwaita Sans` / `Adwaita Mono` 没有独立的 Web 字体分发，改用 Inter 作替身；symbolic 图标
   是 Adwaita 图标主题的真实 SVG，但通过内联雪碧图而不是图标字体渲染。
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：侧边栏（`--sidebar-w`，160px–40%，右侧保留 ≥420px）；≤860px 抽屉式导航时分隔条隐藏。持久化键 `atlas-split:adwaita`。

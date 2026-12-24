@@ -45,6 +45,26 @@ this repo it wins on conflict.
 - Check maintenance activity, release recency, license and dependency weight before adopting. The
   order remains: standard library or platform built-in, then a maintained package, then own code.
 
+## Resizable split panes
+
+- Every desktop app-shell split (sidebar, detail pane, bottom panel) has a draggable separator:
+  `role="separator"` with `aria-orientation`, `aria-label`, `aria-valuenow/min/max` and `tabindex="0"`
+  on an `.atlas-splitter[data-split]` element. Panes are sized through a CSS custom property named in
+  `data-var`; the separator sets that property, never a hard-coded pixel layout.
+- Interaction is identical in every case: pointer drag moves the boundary, Arrow keys move it 16px
+  (Shift 64px), double-click resets to the CSS default, and each boundary clamps between its minimum
+  and a fraction of the container while reserving space for the other side. The separator is hidden at
+  the case's narrow layout breakpoint, where panes become drawers or stack vertically; collapse toggles
+  hide their separator and keep the last width when the pane reopens.
+- Sizes persist in `localStorage` under `atlas-split:<case-id>` as a JSON object keyed by
+  `data-split` (mirrors `atlas-theme:<case-id>`). The shared inline helper (inlined in each page, no
+  external request) restores stored sizes only while the case's desktop media query matches and clears
+  the inline size below it so the mobile layout keeps its own widths.
+- Frameworks rendered from a bundle (Mantine AppShell, antd Sider, the Radix Themes window, the Chakra
+  app) keep the vendor bundle untouched: the separator either lives in the page's own React template or
+  overrides the component's CSS variable from page-level CSS. Add the separator to the notes.md page
+  structure when a case gains one.
+
 ## References and evidence
 
 - Every case is grounded in real, reachable sources: sites that genuinely use the style, plus the

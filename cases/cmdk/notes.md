@@ -217,3 +217,7 @@ profile `/tmp/cdp-cmdk`，精确视口 `Emulation.setDeviceMetricsOverride`，�
 - **分享/打开文件**：Pages / Settings / 文件条目的「打开」只更新状态行与 toast（模拟打开），不是真实
   路由跳转——这是启动器案例的演示内容。
 - **性能**：未在低端移动设备或慢网络下测帧率；IIFE 232 KB（min）与 4 个 woff2 均为本地文件。
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：命令面板的详情栏宽度（`--detail-w`，220px–60%，结果列表保留 ≥260px）；结果列表与详情栏的分隔条在 `no-detail` 与 ≤1024px 时隐藏。持久化键 `atlas-split:cmdk`。

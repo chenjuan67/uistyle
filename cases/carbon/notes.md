@@ -141,3 +141,7 @@ the dark palette was taken from the official **Gray 100 token table** above and 
   language and Carbon components/icons.
 - The Carbon docs site has no whole-site dark mode to screenshot; the dark palette was taken from
   the official Gray 100 token table (`ref-carbon-g100.png`) and the vendored `.cds--g100` token block.
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：左侧导航宽度（`--nav-w`，180px–40%，主区保留 ≥480px）；≤1055px 导航变抽屉时分隔条隐藏。持久化键 `atlas-split:carbon`。

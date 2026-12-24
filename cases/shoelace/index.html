@@ -669,7 +669,7 @@ sl-dialog::part(close-button) { color: var(--muted); }
       <div class="rows" id="rows" data-view="comfortable"></div>
     </section>
 
-    <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="调整列表与检查器的宽度" tabindex="0"></div>
+    <div class="splitter atlas-splitter" id="splitter" data-split="list" data-axis="x" data-side="left" data-var="--list-w" data-target="#workspace" data-pane="#listPane" data-box="#workspace" data-min="300" data-max="58%" data-reserve="420" data-mq="(min-width: 901px)" role="separator" aria-orientation="vertical" aria-label="调整列表与检查器的宽度" tabindex="0"></div>
 
     <div class="detail-host" id="detailHost"></div>
 
@@ -1301,44 +1301,7 @@ sl-dialog::part(close-button) { color: var(--muted); }
     renderList();
   });
 
-  /* ---------------------------- splitter ---------------------------- */
-  (function initSplitter() {
-    var workspace = $('#workspace');
-    var splitter = $('#splitter');
-    var MIN = 300, DETAIL_MIN = 420;
-    function setWidth(w) {
-      var max = Math.max(MIN, Math.min(workspace.clientWidth * 0.58, workspace.clientWidth - DETAIL_MIN));
-      w = Math.max(MIN, Math.min(max, w));
-      workspace.style.setProperty('--list-w', Math.round(w) + 'px');
-    }
-    function startFromEvent(ev) {
-      var rect = workspace.getBoundingClientRect();
-      return (ev && ev.clientX ? ev.clientX : rect.left) - rect.left;
-    }
-    splitter.addEventListener('pointerdown', function (ev) {
-      if (mq.matches) return;
-      ev.preventDefault();
-      splitter.setPointerCapture(ev.pointerId);
-      splitter.classList.add('dragging');
-      setWidth(startFromEvent(ev));
-      var move = function (e) { setWidth(startFromEvent(e)); };
-      var up = function () {
-        splitter.classList.remove('dragging');
-        splitter.removeEventListener('pointermove', move);
-        splitter.removeEventListener('pointerup', up);
-        splitter.removeEventListener('pointercancel', up);
-      };
-      splitter.addEventListener('pointermove', move);
-      splitter.addEventListener('pointerup', up);
-      splitter.addEventListener('pointercancel', up);
-    });
-    splitter.addEventListener('keydown', function (ev) {
-      var listPane = $('#listPane');
-      var current = listPane.getBoundingClientRect().width;
-      if (ev.key === 'ArrowLeft') { setWidth(current - 24); ev.preventDefault(); }
-      if (ev.key === 'ArrowRight') { setWidth(current + 24); ev.preventDefault(); }
-    });
-  })();
+  /* splitter behaviour comes from the shared resizable-panes script below */
 
   /* ---------------------------- init ---------------------------- */
   if (mq.matches) setPane('list');
@@ -1348,6 +1311,114 @@ sl-dialog::part(close-button) { color: var(--muted); }
     }
   });
   render();
+})();
+</script>
+<script>
+/* ------------------------- resizable panes ----------------------- */
+(function () {
+  var KEY = 'atlas-split:shoelace', stored = {};
+  try { stored = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(stored)); } catch (e) {} }
+  function target(h) { return h.dataset.target ? document.querySelector(h.dataset.target) : document.documentElement; }
+  function sizeTo(h) {
+    var raw = target(h).style.getPropertyValue(h.dataset.var);
+    if (raw) return parseFloat(raw);
+    var p = document.querySelector(h.dataset.pane);
+    return p ? p.getBoundingClientRect()[h.dataset.axis === 'y' ? 'height' : 'width'] : 0;
+  }
+  function clamp(h, size) {
+    var box = (h.dataset.box ? document.querySelector(h.dataset.box) : h.parentElement).getBoundingClientRect();
+    var total = h.dataset.axis === 'y' ? box.height : box.width;
+    var min = parseFloat(h.dataset.min || 120);
+    var reserve = parseFloat(h.dataset.reserve || 0);
+    var m = h.dataset.max || '50%';
+    var max = /%$/.test(m) ? total * parseFloat(m) / 100 : parseFloat(m);
+    max = Math.max(min, Math.min(max, total - reserve));
+    return Math.max(min, Math.min(size, max));
+  }
+  function apply(h, size) {
+    size = Math.round(clamp(h, size));
+    target(h).style.setProperty(h.dataset.var, size + 'px');
+    h.setAttribute('aria-valuenow', String(size));
+    h.setAttribute('aria-valuemax', String(Math.round(clamp(h, 1e6))));
+    return size;
+  }
+  function read(h) {
+    var v = parseFloat(stored[h.dataset.split]);
+    return isFinite(v) ? v : sizeTo(h);
+  }
+  function init(h) {
+    h.setAttribute('aria-valuemin', h.dataset.min || '120');
+    h.setAttribute('aria-valuenow', String(Math.round(sizeTo(h))));
+    var mq = h.dataset.mq ? window.matchMedia(h.dataset.mq) : null;
+    function sync() {
+      if (!mq || mq.matches) {
+        var v = parseFloat(stored[h.dataset.split]);
+        if (isFinite(v)) apply(h, v);
+      } else {
+        target(h).style.removeProperty(h.dataset.var);
+      }
+    }
+    sync();
+    if (mq) mq.addEventListener('change', sync);
+    window.addEventListener('resize', sync);
+    function axisData() {
+      return { y: h.dataset.axis === 'y', sign: (h.dataset.side === 'right' || h.dataset.side === 'bottom') ? -1 : 1 };
+    }
+    function commit(size) {
+      var v = apply(h, size);
+      stored[h.dataset.split] = v; persist();
+      return v;
+    }
+    h.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0 || !h.getClientRects().length) return;
+      var a = axisData(), start = a.y ? ev.clientY : ev.clientX, base = sizeTo(h);
+      h.setPointerCapture(ev.pointerId);
+      h.classList.add('dragging');
+      document.documentElement.style.userSelect = 'none';
+      var move = function (e) { apply(h, base + a.sign * ((a.y ? e.clientY : e.clientX) - start)); };
+      var up = function () {
+        h.classList.remove('dragging');
+        document.documentElement.style.userSelect = '';
+        h.removeEventListener('pointermove', move);
+        h.removeEventListener('pointerup', up);
+        h.removeEventListener('pointercancel', up);
+        stored[h.dataset.split] = Math.round(sizeTo(h)); persist();
+      };
+      h.addEventListener('pointermove', move);
+      h.addEventListener('pointerup', up);
+      h.addEventListener('pointercancel', up);
+    });
+    h.addEventListener('focus', function () {
+      h.setAttribute('aria-valuenow', String(Math.round(sizeTo(h))));
+    });
+    h.addEventListener('keydown', function (ev) {
+      var a = axisData(), step = ev.shiftKey ? 64 : 16, d = 0, k = ev.key;
+      if (!a.y && k === 'ArrowLeft') d = -step;
+      if (!a.y && k === 'ArrowRight') d = step;
+      if (a.y && k === 'ArrowUp') d = -step;
+      if (a.y && k === 'ArrowDown') d = step;
+      if (!d) return;
+      ev.preventDefault();
+      commit(read(h) + a.sign * d);
+    });
+    h.addEventListener('dblclick', function () {
+      delete stored[h.dataset.split]; persist();
+      target(h).style.removeProperty(h.dataset.var);
+      h.setAttribute('aria-valuenow', String(Math.round(sizeTo(h))));
+    });
+  }
+  var scheduled = false;
+  function boot() {
+    var pending = Array.prototype.slice.call(document.querySelectorAll('.atlas-splitter[data-split]:not([data-split-ready])'));
+    pending.forEach(function (h) { h.setAttribute('data-split-ready', ''); init(h); });
+  }
+  boot();
+  new MutationObserver(function () {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () { scheduled = false; boot(); });
+  }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 </body>

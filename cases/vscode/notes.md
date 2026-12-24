@@ -76,3 +76,7 @@
 - `preview.png` / `preview-dark.png`（深色，主主题）内容相同；`preview-light.png` 为同一屏幕的浅色状态；`refs/state-*.png` 为交互状态：命令面板、终端、搜索、问题、浅色 Markdown、移动导航抽屉。
 - 参考站 `vscode.dev` 是真实网页的只读截图，页面中不嵌入任何其截图或品牌资源；本案例的 favicon 是自绘的 `C` 字 data URI SVG。
 - 移动端在 320–360px 宽度下侧栏抽屉宽度为 `min(86vw, 320px)`，实测 360px 时 310px 宽且无横向溢出。
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：侧边栏宽度（`--w-sidebar`，160px–45%，右侧保留 ≥420px）与底部面板高度（`--h-panel`，110px–55%，编辑器保留 ≥140px）。配色、键盘、双击复位与持久化 `atlas-split:vscode` 规范见 AGENTS.md「Resizable split panes」；≤720px 布局与侧栏折叠时分隔条隐藏。

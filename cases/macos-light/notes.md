@@ -111,3 +111,7 @@ Environment: Chromium headless, `file://` URL, no server.
   `preview-dark.png`, `preview-390.png` (all show `errors: none`). Previous checks still hold: mobile
   nav scrolls inside its own container with no page overflow; modal dialog 358px wide at 390; Inter
   400/500/600 loaded and applied.
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：页面内导航侧栏宽度（`--sidebar-w`，160px–35%）；<768px 横向导航布局时分隔条隐藏。持久化键 `atlas-split:macos-light`。

@@ -83,3 +83,7 @@ All icons come from Lucide (`data-lucide` + `lucide.createIcons()`); the only ha
 ## Verification (shared tools, 2026-12-24)
 
 `node /tmp/atlas-tools/verify.mjs ai-native` → `ok` : no horizontal overflow at 1440/1280/1024/768/390/360, zero console errors at every width, `prefers-color-scheme` selects the matching theme, the toggle flips it and the choice survives a reload, the four screenshots exist. `shot.mjs` reported `errors: none` for both schemes.
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：会话侧边栏宽度（`--sidebar-w`，200px–35%，主区左外边距随变量同步）；侧栏收起或 <1024px 隐藏。持久化键 `atlas-split:ai-native`。

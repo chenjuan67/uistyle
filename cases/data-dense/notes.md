@@ -57,3 +57,7 @@ No files outside `cases/data-dense/` were modified (`index.html`, `README.md` ti
 ## Verification (shared tools, 2026-12-24)
 
 `node /tmp/atlas-tools/verify.mjs data-dense` → `ok` : no horizontal overflow at 1440/1280/1024/768/390/360, zero console errors (the Tailwind browser-build notice is a warning, not an error), `prefers-color-scheme` selects the matching theme, the toggle flips and survives reload, the two theme screenshots and the mobile screenshot exist. `node /tmp/atlas-tools/shot.mjs` reported `errors: none` for both schemes.
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：侧边栏宽度（`--sidebar-w`，160px–35%）；≤900px 抽屉式导航时分隔条隐藏。持久化键 `atlas-split:data-dense`。

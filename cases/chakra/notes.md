@@ -115,3 +115,7 @@ npx --yes esbuild@0.25.11 entry.js --bundle --minify --format=iife --target=es20
 - `refs/state-mobile-nav.png` — 移动端左侧导航抽屉（320px）
 - `refs/state-mobile-form.png` — 移动端全屏新建表单
 - `refs/ref-chakra-home.png`、`refs/ref-chakra-home-dark.png`、`refs/ref-chakra-table.png`、`refs/ref-chakra-drawer.png`、`refs/ref-chakra-field.png` — 官方站点参考（2026-12-24）
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：Sidenav 宽度（`--sidenav-w`，180px–35%，主区保留 ≥520px）；≤767px 移动抽屉导航时分隔条不渲染。持久化键 `atlas-split:chakra`。

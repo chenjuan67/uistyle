@@ -100,6 +100,22 @@
   @media (max-width: 420px) {
     .stat-card .ant-statistic-content { font-size: 20px; }
   }
+  /* resizable sider */
+  .atlas-splitter {
+    position: sticky; top: 0; align-self: flex-start; flex: 0 0 auto;
+    width: 9px; height: 100vh; margin: 0 -4.5px; z-index: 35;
+    display: flex; justify-content: center;
+    cursor: col-resize; touch-action: none; background: transparent;
+  }
+  .atlas-splitter::after {
+    content: ""; width: 1px; align-self: stretch; background: transparent;
+    transition: background .12s ease, width .12s ease;
+  }
+  .atlas-splitter:hover::after, .atlas-splitter:focus-visible::after, .atlas-splitter.dragging::after {
+    background: var(--brand); width: 2px;
+  }
+  .atlas-splitter:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+  html:has(.atlas-splitter.dragging) .ant-layout-sider { transition: none !important; }
 </style>
 </head>
 <body>
@@ -276,6 +292,12 @@
     const isMobile = !screens.md;
 
     const [collapsed, setCollapsed] = useState(false);
+    const [siderW, setSiderW] = useState(function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('atlas-split:antd') || '{}').sidebar;
+        return typeof saved === 'number' && saved >= 160 ? saved : 208;
+      } catch (e) { return 208; }
+    });
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [rows, setRows] = useState(makeRows);
     const [scope, setScope] = useState('all');
@@ -288,6 +310,15 @@
     const [createForm] = Form.useForm();
     const seqRef = useRef(1301);
     const timerRef = useRef(null);
+    const siderWRef = useRef(siderW);
+    useEffect(function () { siderWRef.current = siderW; }, [siderW]);
+    function setSiderWidth(w) {
+      var max = Math.min(360, Math.round(window.innerWidth * 0.35), window.innerWidth - 480);
+      w = Math.round(Math.max(160, Math.min(max, w)));
+      siderWRef.current = w;
+      setSiderW(w);
+      try { localStorage.setItem('atlas-split:antd', JSON.stringify({ sidebar: w })); } catch (e) {}
+    }
 
     useEffect(() => () => clearTimeout(timerRef.current), []);
 
@@ -480,7 +511,7 @@
       <${Layout} className="app-layout">
         ${!isMobile && html`
           <${Sider}
-            width=${208}
+            width=${siderW}
             collapsedWidth=${64}
             collapsed=${collapsed}
             trigger=${null}
@@ -491,6 +522,48 @@
             ${menu}
             ${!collapsed && html`<div className="sider-foot">v2.8.0 · 云枢工作台<//>`}
           <//>`}
+        ${!isMobile && !collapsed && html`
+          <div
+            className="atlas-splitter"
+            data-split="sidebar"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="调整侧边栏宽度"
+            aria-valuemin="160"
+            aria-valuemax="360"
+            aria-valuenow=${siderW}
+            tabIndex=${0}
+            onPointerDown=${function (ev) {
+              if (ev.button !== 0) return;
+              ev.preventDefault();
+              var el = ev.currentTarget, startX = ev.clientX, base = siderWRef.current;
+              el.setPointerCapture(ev.pointerId);
+              el.classList.add('dragging');
+              function move(e) { setSiderWidth(base + (e.clientX - startX)); }
+              function up() {
+                el.classList.remove('dragging');
+                el.removeEventListener('pointermove', move);
+                el.removeEventListener('pointerup', up);
+                el.removeEventListener('pointercancel', up);
+              }
+              el.addEventListener('pointermove', move);
+              el.addEventListener('pointerup', up);
+              el.addEventListener('pointercancel', up);
+            }}
+            onKeyDown=${function (ev) {
+              var step = ev.shiftKey ? 64 : 16, d = 0;
+              if (ev.key === 'ArrowLeft') d = -step;
+              if (ev.key === 'ArrowRight') d = step;
+              if (!d) return;
+              ev.preventDefault();
+              setSiderWidth(siderWRef.current + d);
+            }}
+            onDoubleClick=${function () {
+              siderWRef.current = 208;
+              setSiderW(208);
+              try { localStorage.removeItem('atlas-split:antd'); } catch (e) {}
+            }}
+          ></div>`}
 
         <${Layout}>
           <${Header} className="app-header">

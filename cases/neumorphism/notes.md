@@ -61,3 +61,7 @@ The only inline SVG is the `<circle>` markup required by softui-css's radial-pro
 - Computed contrast against `#E8ECF2` (light): text 10.11, muted 5.91, light-muted 5.41, accent text 5.45. Dark (`#282C34`): 11.36 / 5.64 / 5.07 / 8.77 — all AA for normal text. `verify.mjs neumorphism` after the theme change: no overflow at 1440/1280/1024/768/390/360, zero console errors, toggle flips and survives reload.
 - A11y structure: no unlabeled buttons/inputs, no duplicate ids, one h1, labeled h2 cards; dial has `role="slider"`, `tabindex="0"`, min/max/now/valuetext and keyboard support while the native range remains the primary accessible control; status is `aria-live="polite"`; focus-visible rings; decorative icons `aria-hidden`; `prefers-reduced-motion` disables disc/wave animations (the lib also respects it).
 - Known limits: neumorphism edges are intentionally low-contrast, so state is always duplicated in text/icon/ARIA, and the page avoids dense tables/long prose; smallest secondary labels are 9.5–10.5px (decorative eyebrows, ETA, footers). Standalone status colour and gauge meaning are not the only cues (`aria-label`s / values present).
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：侧边栏宽度（`--side-w`，180px–35%）；≤1100px 堆叠布局时分隔条隐藏。持久化键 `atlas-split:neumorphism`。

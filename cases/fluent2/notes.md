@@ -173,3 +173,7 @@ sampling API); `backdrop-filter` rendering differs in headless capture, so flyou
 use a high-opacity fallback colour. The dark palette is derived from the Fluent 2 dark reference
 captured on 2026-12-24 and the documented dark neutral tokens; persistence of user settings is not
 stored across reloads (only the theme choice is).
+
+## 可调分栏（2026-12-25）
+
+桌面分栏可调：设置侧边栏（`--sidebar-w`，200px–35%）与右侧摘要栏（`--inspector-w`，220px–35%）；摘要栏只在 `data-pane="display"` 显示时出现分隔条，≤1260px 不显示摘要栏、≤980px 侧栏变抽屉时隐藏。持久化键 `atlas-split:fluent2`。
