@@ -65,9 +65,26 @@ flyout close.
   (CSS + WOFF2). All icons are `<i class="ph ph-…">`; no hand-written SVG icons.
 - **@fontsource/selawik 5.2.1** (OFL-1.1) — Selawik 400/600/700 WOFF2 at `vendor/fonts/`, first
   local fallback in the Segoe UI Variable stack.
-- Accent tokens: `--accent-fill-*`, `--accent-foreground-*`, `--foreground-on-accent-*`,
-  `--focus-stroke-outer` are set explicitly; setting only `--accent-base-color` did not recolor
-  the components in testing.
+- Accent tokens: `--accent-fill-*`, `--accent-foreground-*`, `--focus-stroke-outer` and
+  `--body-font` are declared on `body`. Declaring them on `:root` does not work: the design
+  system registers its default tokens on `:root` through adopted stylesheets, which win over
+  author stylesheet `:root` rules. Only overrides that differ from the defaults are listed;
+  `--neutral-fill-*` is left to the library so selects keep their white fill.
+
+## Styling fixes (2026-12-24)
+
+- Display pane around 1260–1420 px and 980–1150 px: the 236px slider control squeezed
+  `.row-main` to 0–30 px, wrapping “Brightness” one character per line and stretching the
+  preview card. `.row` now wraps (`flex-wrap: wrap`), `.row-main` uses `flex: 1 1 140px`, and
+  `.row-control` has `margin-left: auto` so the control drops below the label when it does not fit.
+- Sound / Multiple displays radio groups: the host-level `gap` never reached the slotted radios
+  (`gap: 0`), so the rows touched. Spacing is now set on `fluent-radio-group::part(positioning-region)`
+  (`gap: 8px`).
+- Update pane footer: `.card-foot` had overridden `.card` horizontal padding to 0, leaving the
+  hint and button flush against the card border. The rule is now `.card.card-foot` with
+  `padding: 10px 18px 12px` (14px sides at ≤560 px).
+- Fluent controls now resolve the page accent `#0067C0` and the Selawik-inclusive font stack
+  instead of the library defaults (`#036ac4`, sans-serif).
 
 ## Acceptance (headless Chromium, `file://` and a local HTTP server)
 
@@ -88,8 +105,13 @@ flyout close.
   `http://127.0.0.1` run — `/index.html`, `/vendor/fluent-web-components.min.js`,
   `/vendor/phosphor/regular/style.css`, `Phosphor.woff2`, Selawik 400/600 all 200; the page issues no
   other requests (favicon is a `data:` URI).
-- 1366×768: vertical scroll inside the content area (scrollHeight 739 vs clientHeight 664) as
+- 1366×768: vertical scroll inside the content area (scrollHeight 723 vs clientHeight 664) as
   designed; horizontal overflow 0.
+- Responsive re-check after the styling fixes (Chromium, 1440/1366/1310/1280/1200/1024/1000/980/
+  768/600/390): no horizontal overflow, `.row-main` never collapses, radio rows keep 8 px gaps,
+  footer padding stays 18 px; 1280×800 brightness row now wraps its slider below the label
+  (`row-main` width 249 px instead of 0). Interaction self-test passes (brightness, night light,
+  HDR, scale, resolution, display modes, flyout, search, panes, wallpaper/material, update flow).
 - State captures: `refs/state-quick.png` (Acrylic flyout), `refs/state-personalization.png`,
   `refs/state-sound.png`, `refs/state-bluetooth.png` (generic pane), `refs/state-mobile-quick.png`,
   `refs/state-mobile-nav.png`.

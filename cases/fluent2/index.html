@@ -34,12 +34,18 @@
   --radius-sm:4px;
   --shadow-1:0 1px 2px rgba(0,0,0,.05), 0 2px 6px -4px rgba(0,0,0,.12);
   --shadow-2:0 0 0 1px rgba(0,0,0,.08), 0 10px 30px rgba(0,0,0,.2), 0 2px 6px rgba(0,0,0,.12);
+}
 
-  /* Fluent 2 design tokens for @fluentui/web-components */
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{height:100%}
+body{
+  /* Fluent 2 design tokens for @fluentui/web-components.
+     Declared on body, not :root: the design system registers its default
+     tokens on :root through adopted stylesheets, which win over author
+     stylesheet :root declarations. A body-level declaration still inherits
+     into the components and beats those defaults. */
   --body-font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",Selawik,"Noto Sans",sans-serif;
-  --control-corner-radius:4;
-  --layer-corner-radius:8;
-  --focus-stroke-width:2;
   --accent-fill-rest:#0067C0;
   --accent-fill-hover:#005BA8;
   --accent-fill-active:#004E90;
@@ -48,28 +54,7 @@
   --accent-foreground-hover:#004E90;
   --accent-foreground-active:#00437C;
   --accent-foreground-focus:#005BA8;
-  --accent-stroke-control-rest:#0067C0;
-  --accent-stroke-control-hover:#005BA8;
-  --accent-stroke-control-active:#004E90;
-  --accent-stroke-control-focus:#0067C0;
-  --foreground-on-accent-rest:#ffffff;
-  --foreground-on-accent-hover:#ffffff;
-  --foreground-on-accent-active:#ffffff;
-  --foreground-on-accent-focus:#ffffff;
-  --neutral-foreground-rest:#1B1B1B;
-  --neutral-fill-input-rest:#ffffff;
-  --neutral-fill-input-hover:#ffffff;
-  --neutral-fill-input-active:#ffffff;
-  --neutral-fill-input-focus:#ffffff;
-  --neutral-fill-rest:rgba(0,0,0,.04);
-  --neutral-fill-hover:rgba(0,0,0,.06);
   --focus-stroke-outer:#0067C0;
-}
-
-*{box-sizing:border-box}
-[hidden]{display:none !important}
-html,body{height:100%}
-body{
   margin:0;
   font-family:var(--font);
   font-size:14px;
@@ -217,18 +202,18 @@ h1{font-size:28px;line-height:36px;font-weight:600;letter-spacing:-.015em;margin
 .card + .card,.top-grid + .card,.card + .top-grid{margin-top:16px}
 .card-title{display:flex;align-items:center;gap:9px;font-size:14px;line-height:20px;font-weight:600;padding:12px 0 4px}
 .card-title .ph{font-size:16px;color:var(--text-soft)}
-.card-foot{display:flex;align-items:center;gap:12px;padding:10px 0 12px;border-top:1px solid var(--divider);flex-wrap:wrap}
+.card.card-foot{display:flex;align-items:center;gap:12px;padding:10px 18px 12px;border-top:1px solid var(--border);flex-wrap:wrap}
 .card-foot .hint{margin:0;font-size:12px;line-height:16px;color:var(--muted);flex:1;min-width:180px}
 
 /* rows */
-.row{display:flex;align-items:center;gap:13px;padding:10px 0;border-top:1px solid var(--divider);min-width:0}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 13px;padding:10px 0;border-top:1px solid var(--divider);min-width:0}
 .card-title + .row,.card-title + .pane-row,.card-title + .display-modes{border-top:0}
 .row-icon{width:22px;height:22px;display:grid;place-items:center;color:#3f3f3f;flex:none}
 .row-icon .ph{font-size:18px}
-.row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.row-main{flex:1 1 140px;min-width:0;display:flex;flex-direction:column;gap:2px}
 .row-label{font-size:14px;line-height:20px;color:var(--text);overflow-wrap:anywhere}
 .row-desc{font-size:12px;line-height:16px;color:var(--muted);overflow-wrap:anywhere}
-.row-control{flex:none;display:flex;align-items:center;gap:10px;min-width:0}
+.row-control{flex:none;display:flex;align-items:center;gap:10px;min-width:0;margin-left:auto}
 .row-btn{border:0;background:transparent;width:100%;text-align:left;cursor:pointer;border-radius:4px;font:inherit;color:inherit;transition:background .12s ease}
 .row-btn:hover{background:rgba(0,0,0,.03)}
 .row-chevron{font-size:12px;color:#7a7a7a}
@@ -247,7 +232,8 @@ fluent-text-field{width:100%}
 .has-slider .row-control{width:236px}
 .has-slider fluent-slider{flex:1;min-width:120px}
 .has-select .row-control{align-self:center}
-fluent-radio-group{display:flex;flex-direction:column;gap:2px;padding:4px 0 6px}
+fluent-radio-group{padding:4px 0 6px}
+fluent-radio-group::part(positioning-region){gap:8px}
 fluent-radio{font-size:13px}
 fluent-button{margin:2px 0}
 
@@ -395,6 +381,7 @@ fluent-button{margin:2px 0}
   h1{font-size:24px;line-height:32px}
   .content{padding:14px 16px 28px}
   .card{padding:2px 14px 4px}
+  .card.card-foot{padding:10px 14px 12px}
   .row{gap:10px;padding:10px 0}
   .row-icon{display:none}
   .has-slider{flex-wrap:wrap}
