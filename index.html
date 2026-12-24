@@ -82,6 +82,7 @@ h1{margin:0;font:700 clamp(32px,4.2vw,48px)/1.05 var(--serif);letter-spacing:-.0
 
 .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 0 46px;border-top:1px solid var(--line);margin-top:8px;font-size:11.5px;color:#878276}
 .foot b{font-weight:600;color:#5A554C}
+.foot code{font:500 11px/1.4 var(--mono);color:#4E4A41;background:#F5F2EA;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
 
 /* modal */
 .modal{position:fixed;inset:0;z-index:100;display:none;align-items:flex-start;justify-content:center;padding:40px 20px;overflow:auto;background:rgba(20,18,15,.42);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
@@ -116,6 +117,8 @@ h1{margin:0;font:700 clamp(32px,4.2vw,48px)/1.05 var(--serif);letter-spacing:-.0
 .caution{margin-top:16px;padding:11px 13px;border-radius:10px;background:#FBF0E8;border:1px solid #EFD8C6;font-size:12.5px;color:#7A4525;line-height:1.55}
 .caution b{font-weight:650;color:#8F3D10}
 .promptbox{position:relative;background:#191714;color:#EDE9DF;border-radius:12px;padding:14px 16px;padding-right:78px;font:500 12.5px/1.65 var(--mono);white-space:pre-wrap;word-break:break-word}
+.promptuse{margin:8px 0 0;font-size:12px;line-height:1.65;color:#6F6A60}
+.promptuse code{font:500 11.5px/1.4 var(--mono);color:#2C2924;background:#F5F2EA;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
 .copy{position:absolute;right:10px;top:10px;height:28px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#F1EEE6;font-size:11.5px;transition:background .15s}
 .copy:hover{background:rgba(255,255,255,.18)}
 .copy.done{background:#3E7D4F;border-color:#3E7D4F}
@@ -153,7 +156,7 @@ h1{margin:0;font:700 clamp(32px,4.2vw,48px)/1.05 var(--serif);letter-spacing:-.0
   <main class="grid" id="grid"></main>
   <div class="empty" id="empty">没有匹配的风格，换个关键词试试。</div>
   <footer class="foot">
-    <span><b>用法：</b>点击卡片打开该风格的可交互案例站；点「Prompt」复制 Agent Prompt。案例均为虚构产品，参考站点与复用说明记录在每个案例的 notes.md。</span>
+    <span><b>用法：</b>点击卡片打开该风格的可交互案例站；点「Prompt」复制 Agent Prompt，并建议同时把对应 <code>cases/&lt;id&gt;/</code> 下的 <code>index.html</code> 与 <code>notes.md</code> 交给 Agent 参考（实际实现与参考站点/库说明）。案例均为虚构产品。</span>
     <span>28 live cases · 2026-12-24</span>
   </footer>
 </div>
@@ -500,7 +503,7 @@ h1{margin:0;font:700 clamp(32px,4.2vw,48px)/1.05 var(--serif);letter-spacing:-.0
         <div class="msec"><h4>Design tokens</h4><div class="tokgrid">${tokenRows(s)}</div></div>
         <div class="msec"><h4>Reference products</h4><div class="refrow">${s.refs.map(r=>`<a class="ref" href="${r.url}" target="_blank" rel="noopener">${r.name}${EXT}</a>`).join('')}</div></div>
         ${s.caution ? `<div class="caution"><b>注意 — </b>${s.caution}</div>` : ''}
-        <div class="msec"><h4>Agent prompt</h4><div class="promptbox" id="prompttext">${s.prompt}<button class="copy" id="copybtn">复制</button></div></div>
+        <div class="msec"><h4>Agent prompt</h4><div class="promptbox" id="prompttext">${s.prompt}<button class="copy" id="copybtn">复制</button></div><p class="promptuse">推荐同时让 Agent 阅读 <code>cases/${s.id}/index.html</code> 与 <code>cases/${s.id}/notes.md</code>（实际实现与参考站点/库说明）。</p></div>
       </div>`;
     modal.classList.add('on');
     document.documentElement.style.overflow = 'hidden';

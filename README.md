@@ -14,6 +14,8 @@
 
 - `cases/<风格 id>/preview.png`：1440×900 案例首屏截图。
 
+> 使用提示：卡片弹窗里的 Agent prompt 说明风格的效果机制与参考库组合，推荐同时把对应 `cases/<id>/index.html` 与 `cases/<id>/notes.md` 交给 Agent 阅读（实际实现与参考站点/库说明），比只贴 prompt 更稳定。
+
 
 ## 速查表
 
