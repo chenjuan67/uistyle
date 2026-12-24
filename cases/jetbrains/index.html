@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>
+  (function () {
+    var key = 'atlas-theme:jetbrains';
+    var theme = null;
+    try { theme = localStorage.getItem(key); } catch (e) {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+<title>Sable — estuary · src/router.ts</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233871E1'/%3E%3Cpath d='M9 23l7-14 7 14' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='square'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./vendor/fonts/fonts.css">
+<script src="./vendor/tailwind.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          win: 'var(--win-bg)', island: 'var(--island-bg)', inline: 'var(--island-inline)',
+          div: 'var(--divider)', line: 'var(--border)', ink: 'var(--text)', soft: 'var(--text-soft)',
+          muted: 'var(--muted)', faint: 'var(--faint)', accent: 'var(--accent)', onaccent: 'var(--on-accent)',
+          sel: 'var(--sel)', tabsel: 'var(--tab-sel)', hover: 'var(--hover)', pop: 'var(--pop-bg)',
+          popline: 'var(--pop-border)', ok: 'var(--ok)', warn: 'var(--warn)', err: 'var(--err)', link: 'var(--link)'
+        },
+        fontFamily: {
+          ui: ['Inter', 'system-ui', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+        }
+      }
+    }
+  };
+</script>
+<style>
+/* ------------------------------------------------------------------
+   Tokens: IntelliJ Platform "Islands" LAF themes (Apache-2.0),
+   ManyIslandsLight.theme.json / ManyIslandsDark.theme.json.
+   Only this block and the dark block below carry raw colours.
+------------------------------------------------------------------- */
+:root{
+  color-scheme: light;
+  --font-ui: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --win-bg:#E9EAEE;
+  --island-bg:#FFFFFF;
+  --island-inline:#F7F8F9;
+  --border:#E9EAEE;
+  --divider:#DFE1E5;
+  --text:#000000;
+  --text-soft:#383A42;
+  --muted:#5F6269;
+  --faint:#73767C;
+  --accent:#3871E1;
+  --accent-hover:#2F5EB9;
+  --on-accent:#FFFFFF;
+  --focus:#3871E1;
+  --sel:#D0DFFE;
+  --tab-sel:#E3EBFE;
+  --hover:rgba(0,0,0,.07);
+  --press:rgba(0,0,0,.13);
+  --pop-bg:#FFFFFF;
+  --pop-border:#DFE1E5;
+  --scrim:rgba(20,24,32,.28);
+  --shadow-pop:0 0 0 1px rgba(0,0,0,.05), 0 10px 30px rgba(0,0,0,.18);
+  --shadow-ball:0 0 0 1px rgba(0,0,0,.05), 0 6px 18px rgba(0,0,0,.14);
+  --ok:#338555;
+  --warn:#A56906;
+  --err:#C54E58;
+  --link:#2F5EB9;
+  --thumb:rgba(0,0,0,.22);
+  --thumb-hover:rgba(0,0,0,.34);
+  --win-close:#C42B1C;
+  --code-text:#080808;
+  --code-kw:#0033B3;
+  --code-str:#067D17;
+  --code-num:#1750EB;
+  --code-com:#8C8C8C;
+  --code-fn:#00627A;
+  --code-var:#871094;
+  --code-type:#000000;
+  --code-op:#080808;
+  --code-prop:#871094;
+  --code-const:#871094;
+  --code-ann:#9E880D;
+  --code-line:#F7F8F9;
+  --code-hover:#F2F4F7;
+  --code-gutter:#9FA2A8;
+  --code-bp:#E55765;
+  --match-bg:#FEE6B1;
+  --match-fg:#1b1408;
+}
+html[data-theme="dark"]{
+  color-scheme: dark;
+  --win-bg:#26282C;
+  --island-bg:#191A1C;
+  --island-inline:#212326;
+  --border:#26282C;
+  --divider:#33353B;
+  --text:#D1D3D9;
+  --text-soft:#C3C5CB;
+  --muted:#9FA2A8;
+  --faint:#73767C;
+  --accent:#3871E1;
+  --accent-hover:#538AF9;
+  --on-accent:#FFFFFF;
+  --focus:#538AF9;
+  --sel:#2A4371;
+  --tab-sel:#233558;
+  --hover:rgba(255,255,255,.09);
+  --press:rgba(255,255,255,.16);
+  --pop-bg:#26282C;
+  --pop-border:#33353B;
+  --scrim:rgba(0,0,0,.5);
+  --shadow-pop:0 0 0 1px rgba(0,0,0,.4), 0 14px 36px rgba(0,0,0,.55);
+  --shadow-ball:0 0 0 1px rgba(0,0,0,.4), 0 8px 22px rgba(0,0,0,.5);
+  --ok:#6DB083;
+  --warn:#D59637;
+  --err:#F57E84;
+  --link:#71A1FE;
+  --thumb:rgba(255,255,255,.2);
+  --thumb-hover:rgba(255,255,255,.32);
+  --win-close:#C42B1C;
+  --code-text:#BCBEC4;
+  --code-kw:#CF8E6D;
+  --code-str:#6AAB73;
+  --code-num:#2AACB8;
+  --code-com:#7A7E85;
+  --code-fn:#56A8F5;
+  --code-var:#C77DBB;
+  --code-type:#BCBEC4;
+  --code-op:#BCBEC4;
+  --code-prop:#BCBEC4;
+  --code-const:#C77DBB;
+  --code-ann:#B3AE60;
+  --code-line:#1F2024;
+  --code-hover:#212326;
+  --code-gutter:#5F6269;
+  --code-bp:#F75464;
+  --match-bg:#BA9752;
+  --match-fg:#1b1408;
+}
+
+/* ExpUI icons (JetBrains/intellij-community, Apache-2.0) */
+.expui{display:inline-block;width:16px;height:16px;flex:none;background:var(--ic) center/contain no-repeat}
+html[data-theme="dark"] .expui{background-image:var(--icd)}
+.i-ft-config{--ic:url("./vendor/expui/ft-config.svg");--icd:var(--ic)}
+.i-ft-css{--ic:url("./vendor/expui/ft-css.svg");--icd:var(--ic)}
+.i-ft-folder{--ic:url("./vendor/expui/ft-folder.svg");--icd:url("./vendor/expui/ft-folder_dark.svg")}
+.i-ft-folderOpened{--ic:url("./vendor/expui/ft-folderOpened.svg");--icd:url("./vendor/expui/ft-folderOpened_dark.svg")}
+.i-ft-gitignore{--ic:url("./vendor/expui/ft-gitignore.svg");--icd:var(--ic)}
+.i-ft-html{--ic:url("./vendor/expui/ft-html.svg");--icd:var(--ic)}
+.i-ft-json{--ic:url("./vendor/expui/ft-json.svg");--icd:var(--ic)}
+.i-ft-markdown{--ic:url("./vendor/expui/ft-markdown.svg");--icd:var(--ic)}
+.i-ft-properties{--ic:url("./vendor/expui/ft-properties.svg");--icd:var(--ic)}
+.i-ft-shell{--ic:url("./vendor/expui/ft-shell.svg");--icd:var(--ic)}
+.i-ft-text{--ic:url("./vendor/expui/ft-text.svg");--icd:var(--ic)}
+.i-ft-typeScript{--ic:url("./vendor/expui/ft-typeScript.svg");--icd:var(--ic)}
+.i-ft-xml{--ic:url("./vendor/expui/ft-xml.svg");--icd:var(--ic)}
+.i-ft-yaml{--ic:url("./vendor/expui/ft-yaml.svg");--icd:var(--ic)}
+.i-g-add{--ic:url("./vendor/expui/g-add.svg");--icd:url("./vendor/expui/g-add_dark.svg")}
+.i-g-chevronDown{--ic:url("./vendor/expui/g-chevronDown.svg");--icd:url("./vendor/expui/g-chevronDown_dark.svg")}
+.i-g-chevronLeft{--ic:url("./vendor/expui/g-chevronLeft.svg");--icd:url("./vendor/expui/g-chevronLeft_dark.svg")}
+.i-g-chevronRight{--ic:url("./vendor/expui/g-chevronRight.svg");--icd:url("./vendor/expui/g-chevronRight_dark.svg")}
+.i-g-close{--ic:url("./vendor/expui/g-close.svg");--icd:url("./vendor/expui/g-close_dark.svg")}
+.i-g-closeSmall{--ic:url("./vendor/expui/g-closeSmall.svg");--icd:url("./vendor/expui/g-closeSmall_dark.svg")}
+.i-g-codeBrackets{--ic:url("./vendor/expui/g-codeBrackets.svg");--icd:url("./vendor/expui/g-codeBrackets_dark.svg")}
+.i-g-filter{--ic:url("./vendor/expui/g-filter.svg");--icd:url("./vendor/expui/g-filter_dark.svg")}
+.i-g-history{--ic:url("./vendor/expui/g-history.svg");--icd:url("./vendor/expui/g-history_dark.svg")}
+.i-g-menu{--ic:url("./vendor/expui/g-menu.svg");--icd:url("./vendor/expui/g-menu_dark.svg")}
+.i-g-moreHorizontal{--ic:url("./vendor/expui/g-moreHorizontal.svg");--icd:url("./vendor/expui/g-moreHorizontal_dark.svg")}
+.i-g-refresh{--ic:url("./vendor/expui/g-refresh.svg");--icd:url("./vendor/expui/g-refresh_dark.svg")}
+.i-g-search{--ic:url("./vendor/expui/g-search.svg");--icd:url("./vendor/expui/g-search_dark.svg")}
+.i-g-settings{--ic:url("./vendor/expui/g-settings.svg");--icd:url("./vendor/expui/g-settings_dark.svg")}
+.i-ide-externalLink{--ic:url("./vendor/expui/ide-externalLink.svg");--icd:url("./vendor/expui/ide-externalLink_dark.svg")}
+.i-rc-application{--ic:url("./vendor/expui/rc-application.svg");--icd:url("./vendor/expui/rc-application_dark.svg")}
+.i-run-debug{--ic:url("./vendor/expui/run-debug.svg");--icd:url("./vendor/expui/run-debug_dark.svg")}
+.i-run-killProcess{--ic:url("./vendor/expui/run-killProcess.svg");--icd:url("./vendor/expui/run-killProcess_dark.svg")}
+.i-run-pause{--ic:url("./vendor/expui/run-pause.svg");--icd:url("./vendor/expui/run-pause_dark.svg")}
+.i-run-rerun{--ic:url("./vendor/expui/run-rerun.svg");--icd:url("./vendor/expui/run-rerun_dark.svg")}
+.i-run-restart{--ic:url("./vendor/expui/run-restart.svg");--icd:url("./vendor/expui/run-restart_dark.svg")}
+.i-run-resume{--ic:url("./vendor/expui/run-resume.svg");--icd:url("./vendor/expui/run-resume_dark.svg")}
+.i-run-run{--ic:url("./vendor/expui/run-run.svg");--icd:url("./vendor/expui/run-run_dark.svg")}
+.i-run-stepOver{--ic:url("./vendor/expui/run-stepOver.svg");--icd:url("./vendor/expui/run-stepOver_dark.svg")}
+.i-run-stop{--ic:url("./vendor/expui/run-stop.svg");--icd:url("./vendor/expui/run-stop_dark.svg")}
+.i-st-error{--ic:url("./vendor/expui/st-error.svg");--icd:url("./vendor/expui/st-error_dark.svg")}
+.i-st-info{--ic:url("./vendor/expui/st-info.svg");--icd:url("./vendor/expui/st-info_dark.svg")}
+.i-st-success{--ic:url("./vendor/expui/st-success.svg");--icd:url("./vendor/expui/st-success_dark.svg")}
+.i-st-warning{--ic:url("./vendor/expui/st-warning.svg");--icd:url("./vendor/expui/st-warning_dark.svg")}
+.i-tw-build{--ic:url("./vendor/expui/tw-build.svg");--icd:url("./vendor/expui/tw-build_dark.svg")}
+.i-tw-changes{--ic:url("./vendor/expui/tw-changes.svg");--icd:url("./vendor/expui/tw-changes_dark.svg")}
+.i-tw-debug{--ic:url("./vendor/expui/tw-debug.svg");--icd:url("./vendor/expui/tw-debug_dark.svg")}
+.i-tw-notifications{--ic:url("./vendor/expui/tw-notifications.svg");--icd:url("./vendor/expui/tw-notifications_dark.svg")}
+.i-tw-problems{--ic:url("./vendor/expui/tw-problems.svg");--icd:url("./vendor/expui/tw-problems_dark.svg")}
+.i-tw-project{--ic:url("./vendor/expui/tw-project.svg");--icd:url("./vendor/expui/tw-project_dark.svg")}
+.i-tw-run{--ic:url("./vendor/expui/tw-run.svg");--icd:url("./vendor/expui/tw-run_dark.svg")}
+.i-tw-services{--ic:url("./vendor/expui/tw-services.svg");--icd:url("./vendor/expui/tw-services_dark.svg")}
+.i-tw-structure{--ic:url("./vendor/expui/tw-structure.svg");--icd:url("./vendor/expui/tw-structure_dark.svg")}
+.i-vcs-commit{--ic:url("./vendor/expui/vcs-commit.svg");--icd:url("./vendor/expui/vcs-commit_dark.svg")}
+
+
+[hidden]{display:none!important}
+.theme-sun{display:none}
+html[data-theme="dark"] .theme-sun{display:inline-flex}
+html[data-theme="dark"] .theme-moon{display:none}
+
+*{scrollbar-width:thin;scrollbar-color:var(--thumb) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--thumb);border:3px solid transparent;background-clip:padding-box;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:var(--thumb-hover);border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+
+html,body{height:100%}
+body{background:var(--win-bg);font-family:var(--font-ui);font-size:13px;line-height:18px;color:var(--text);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--sel);color:var(--text)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+button{cursor:pointer}
+input{font-family:inherit}
+
+.island{background:var(--island-bg);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;color:var(--muted)}
+.iconbtn:hover{background:var(--hover);color:var(--text)}
+.iconbtn svg{width:16px;height:16px}
+
+.proj-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border-radius:6px;
+  font-weight:600;font-size:12.5px;color:var(--text);min-width:0}
+.proj-chip:hover{background:var(--hover)}
+.branch-chip{display:inline-flex;align-items:center;gap:2px;height:24px;padding:0 6px;border-radius:6px;
+  font-size:12px;color:var(--muted)}
+.branch-chip:hover{background:var(--hover);color:var(--text)}
+
+.run-widget{display:flex;align-items:center;gap:1px;height:30px;padding:0 2px;border-radius:7px}
+.run-widget:hover{background:var(--hover)}
+.run-cfg{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 6px;border-radius:5px;font-size:12.5px;color:var(--text)}
+.run-cfg:hover{background:var(--hover)}
+.runplay{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px}
+.runplay:hover{background:var(--hover)}
+
+.search-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:28px;padding:0 8px;
+  border-radius:6px;color:var(--muted);font-size:12.5px;width:36px}
+.search-trigger:hover{background:var(--hover);color:var(--text)}
+@media (min-width:768px){
+  .search-trigger{width:250px;justify-content:flex-start;padding:0 10px}
+}
+@media (min-width:768px) and (max-width:1023px){
+  .search-trigger{width:170px}
+}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;
+  margin-left:auto;border-radius:4px;border:1px solid var(--divider);background:var(--island-inline);
+  font-family:var(--font-mono);font-size:10px;line-height:1;color:var(--muted)}
+
+.win-btns{display:flex;align-items:center;margin-left:2px}
+.win-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:28px;border-radius:4px;
+  color:var(--muted);font-size:11px;line-height:1;pointer-events:auto}
+.win-btn:hover{background:var(--hover);color:var(--text)}
+.win-btn.win-close:hover{background:var(--win-close);color:var(--on-accent)}
+
+.stripe{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;flex:none}
+.stripebtn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;color:var(--muted)}
+.stripebtn:hover{background:var(--hover)}
+.stripebtn[aria-pressed="true"]{background:var(--accent)}
+.stripebtn[aria-pressed="true"] .expui{filter:brightness(0) invert(1)}
+
+.tw-head{display:flex;align-items:center;gap:4px;height:34px;padding:0 6px 0 10px;
+  border-bottom:1px solid var(--divider)}
+.tw-title{font-weight:600;font-size:12.5px;color:var(--text)}
+.tw-head .iconbtn{width:24px;height:24px}
+.tree-search{display:flex;align-items:center;gap:6px;height:26px;padding:0 8px;border-radius:5px;
+  border:1px solid var(--border);background:var(--island-inline);color:var(--muted)}
+.tree-search:focus-within{border-color:var(--focus)}
+.tree-search input{width:100%;background:transparent;border:0;outline:0;font-size:12px;color:var(--text)}
+.tree-search input::placeholder{color:var(--faint)}
+
+.tree{flex:1;min-height:0;overflow:auto;padding:4px 0 8px}
+.tree-row{display:flex;align-items:center;gap:5px;width:100%;height:24px;padding-right:8px;text-align:left;
+  font-size:12.5px;color:var(--text-soft);border-radius:6px;white-space:nowrap}
+.tree-row:hover{background:var(--hover)}
+.tree-row[data-active="true"]{background:var(--sel);color:var(--text)}
+.tree-row .truncate{overflow:hidden;text-overflow:ellipsis}
+.tree-row .expui{width:16px;height:16px}
+.tree-row .tw-chev{width:12px;height:12px;opacity:.75}
+.chev-spacer{display:inline-block;width:12px;height:12px;flex:none}
+.tree-kids[hidden]{display:none}
+
+.tabstrip{display:flex;align-items:flex-end;gap:1px;height:36px;padding:2px 6px 0;overflow-x:auto;
+  border-bottom:1px solid var(--divider);scrollbar-width:none}
+.tabstrip::-webkit-scrollbar{display:none}
+.tab{position:relative;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 9px;
+  border-radius:7px 7px 0 0;color:var(--muted);font-size:12.5px;white-space:nowrap;flex:none;cursor:pointer;
+  transition:background .12s ease,color .12s ease}
+.tab:hover{background:var(--hover);color:var(--text)}
+.tab[data-active="true"]{background:var(--tab-sel);color:var(--text)}
+.tab .expui{width:16px;height:16px}
+.tab-x{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;opacity:.65}
+.tab-x:hover{background:var(--press);opacity:1}
+.tab-x .expui{width:12px;height:12px}
+.tabstrip-empty{padding:0 10px;font-size:12px;color:var(--faint);height:36px;display:flex;align-items:center}
+
+.crumb{display:flex;align-items:center;gap:5px;height:28px;padding:0 10px;font-size:12px;color:var(--muted);
+  border-bottom:1px solid var(--divider);overflow:hidden;white-space:nowrap}
+.crumb-sep{color:var(--faint);font-size:11px}
+.crumb-last{color:var(--text)}
+.crumb-i{overflow:hidden;text-overflow:ellipsis}
+.crumb-sym{color:var(--muted)}
+
+.editor-scroll{flex:1;min-height:0;overflow:auto;padding:6px 0 24px}
+.code-lines{min-width:max-content;font-family:var(--font-mono);font-size:13px;line-height:20px;color:var(--code-text)}
+.cl{display:flex;align-items:stretch;height:20px}
+.cl .ln{position:sticky;left:0;z-index:2;flex:none;width:44px;padding-right:10px;text-align:right;
+  font-size:12px;color:var(--code-gutter);background:var(--island-bg);user-select:none}
+.cl .bp{position:sticky;left:44px;z-index:2;flex:none;width:18px;background:var(--island-bg);
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.cl .bp::after{content:"";width:8px;height:8px;border-radius:50%;background:transparent}
+.cl.cl-bp .bp::after{background:var(--code-bp)}
+.cl .tx{padding-right:14px;white-space:pre}
+.cl:hover{background:var(--code-hover)}
+.cl:hover .ln,.cl:hover .bp{background:var(--code-hover)}
+.cl-caret{background:var(--code-line)}
+.cl-caret .ln,.cl-caret .bp{background:var(--code-line)}
+.cl-warn .tx{text-decoration:underline wavy var(--warn);text-underline-offset:3px;text-decoration-skip-ink:none}
+.editor-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;
+  gap:8px;color:var(--faint);font-size:12.5px;font-family:var(--font-ui)}
+.t-com{color:var(--code-com)}
+.t-kw{color:var(--code-kw)}
+.t-str{color:var(--code-str)}
+.t-num{color:var(--code-num)}
+.t-fn{color:var(--code-fn)}
+.t-var{color:var(--code-var)}
+.t-type{color:var(--code-type)}
+.t-op{color:var(--code-op)}
+.t-prop{color:var(--code-prop)}
+.t-const{color:var(--code-const)}
+.t-ann{color:var(--code-ann)}
+
+.run-head{display:flex;align-items:center;gap:2px;height:34px;padding:0 6px 0 8px;border-bottom:1px solid var(--divider)}
+.rtab{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:6px;
+  font-size:12.5px;color:var(--muted);white-space:nowrap}
+.rtab:hover{background:var(--hover);color:var(--text)}
+.rtab[data-active="true"]{background:var(--tab-sel);color:var(--text)}
+.rtab .expui{width:14px;height:14px}
+.rtab .count{font-size:11px;color:var(--warn)}
+.run-tools{display:flex;align-items:center;gap:1px;margin-left:auto}
+.run-tools .iconbtn{width:24px;height:24px}
+.run-status{font-size:11.5px;color:var(--faint);margin-right:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.pane{height:100%;overflow:auto;padding:8px 12px}
+.pane[hidden]{display:none}
+.pane-inner{min-width:max-content}
+.rline{font-family:var(--font-mono);font-size:12px;line-height:19px;color:var(--text-soft);white-space:pre-wrap;word-break:break-word}
+.r-muted{color:var(--muted)}
+.r-ok{color:var(--ok)}
+.r-err{color:var(--err)}
+.runblock{margin-top:6px;padding-top:6px;border-top:1px dashed var(--divider)}
+.term-head{font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:6px}
+
+.prob-row{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;padding:5px 8px;border-radius:6px;
+  font-family:var(--font-mono);font-size:12px;color:var(--text-soft)}
+.prob-row:hover{background:var(--hover)}
+.prob-file{color:var(--link);flex:none}
+.prob-msg{color:var(--muted)}
+.prob-head{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:2px 8px 6px}
+.prob-head .expui{width:14px;height:14px}
+
+.dbg{font-family:var(--font-mono);font-size:12px;line-height:19px;color:var(--text-soft);white-space:pre-wrap}
+.dbg .k{color:var(--muted)}
+.dbg .v{color:var(--code-var)}
+
+.st-item{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 6px;border-radius:4px;
+  font-size:11.5px;line-height:1;color:var(--muted);white-space:nowrap}
+.st-item:hover{background:var(--hover);color:var(--text)}
+.st-item .expui{width:12px;height:12px}
+.statusbar{background:var(--win-bg);border-top:1px solid transparent;position:relative;z-index:20}
+
+.balloon{display:flex;gap:10px;padding:10px 10px 10px 12px;background:var(--pop-bg);border:1px solid var(--pop-border);
+  border-radius:8px;box-shadow:var(--shadow-ball);animation:balloon-in .18s ease-out}
+.balloon .balloon-ic{width:18px;height:18px;margin-top:1px}
+.balloon-x{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;
+  border-radius:5px;color:var(--muted)}
+.balloon-x:hover{background:var(--hover);color:var(--text)}
+.balloon-x svg{width:14px;height:14px}
+.balloon-act{align-self:center;flex:none;height:24px;padding:0 9px;border-radius:5px;font-size:12px;
+  background:var(--accent);color:var(--on-accent)}
+.balloon-act:hover{background:var(--accent-hover)}
+@keyframes balloon-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+#se-backdrop{animation:fade-in .12s ease-out}
+#se{animation:pop-in .14s ease-out}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes pop-in{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:none}}
+.se-tab{height:24px;padding:0 9px;border-radius:5px;font-size:12px;color:var(--muted)}
+.se-tab:hover{background:var(--hover);color:var(--text)}
+.se-tab[data-active="true"]{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent);border-radius:4px 4px 0 0}
+.se-input{width:100%;background:transparent;border:0;outline:0;font-size:14px;color:var(--text)}
+.se-input::placeholder{color:var(--faint)}
+.se-group{padding:6px 8px 3px;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--faint)}
+.se-row{display:flex;align-items:center;gap:8px;width:100%;min-height:28px;padding:2px 8px;border-radius:6px;
+  text-align:left;font-size:12.5px;color:var(--text-soft)}
+.se-row:hover{background:var(--hover)}
+.se-row.se-sel{background:var(--sel);color:var(--text)}
+.se-row .expui{width:16px;height:16px}
+.se-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.se-path{margin-left:auto;padding-left:12px;font-size:11.5px;color:var(--faint);white-space:nowrap}
+.se-hint{margin-left:8px;font-family:var(--font-mono);font-size:11px;color:var(--faint);white-space:nowrap}
+.se-path + .se-hint{margin-left:8px}
+.se-match{background:var(--match-bg);color:var(--match-fg);border-radius:2px}
+.se-empty{padding:28px 12px;text-align:center;font-size:12.5px;color:var(--faint)}
+.se-foot{display:flex;align-items:center;gap:12px;padding:7px 12px;border-top:1px solid var(--divider);
+  font-size:11.5px;color:var(--faint)}
+
+.mnav{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 12px;border-radius:6px;
+  font-size:12.5px;color:var(--muted)}
+.mnav[data-active="true"]{background:var(--tab-sel);color:var(--text)}
+
+/* mobile composition: one pane at a time */
+@media (max-width:767px){
+  #workspace{flex-direction:column;padding:0 0 0;gap:0}
+  #project-panel,#run-panel{display:none}
+  #center-col{flex:1;min-height:0}
+  body[data-mview="project"] #project-panel{display:flex;flex:1;width:auto;margin:0 6px 6px;border-radius:8px}
+  body[data-mview="project"] #center-col{display:none}
+  body[data-mview="run"] #run-panel{display:flex;flex:1;height:auto;margin:0 6px 6px;border-radius:8px}
+  body[data-mview="run"] #editor-panel{display:none}
+  body[data-mview="run"] #center-col{display:flex}
+  #editor-panel{flex:1;min-height:0;margin:0 6px 6px;border-radius:8px}
+  .run-status{display:none}
+  #balloons{top:auto;bottom:30px;left:8px;right:8px;width:auto}
+}
+@media (min-width:768px) and (max-width:1023px){
+  #right-stripe{display:none}
+  .run-status{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body class="flex h-[100dvh] select-none flex-col overflow-hidden bg-win font-ui text-[13px] text-ink antialiased">
+
+<!-- ============================ main toolbar ============================ -->
+<header class="flex h-10 shrink-0 items-center gap-0.5 pl-1 pr-1 sm:pl-1.5" id="topbar">
+  <button class="iconbtn md:hidden" id="m-menu" type="button" aria-label="Open project view">
+    <i data-lucide="menu" class="h-4 w-4"></i>
+  </button>
+
+  <button class="proj-chip" id="proj-chip" type="button" title="Project: estuary">
+    <span class="expui i-tw-project"></span>
+    <span class="truncate max-w-[92px] sm:max-w-none">estuary</span>
+    <span class="expui i-g-chevronDown" style="width:12px;height:12px;opacity:.7"></span>
+  </button>
+
+  <button class="branch-chip hidden sm:inline-flex" id="branch-chip" type="button" title="Git branch">
+    <span class="expui i-g-chevronLeft" style="width:12px;height:12px;opacity:.6"></span>
+    <span>main</span>
+  </button>
+
+  <span class="mx-1 hidden h-4 w-px bg-div sm:block"></span>
+
+  <div class="run-widget hidden md:flex" role="group" aria-label="Run configuration">
+    <button class="run-cfg" id="run-cfg" type="button" title="Run configuration: api: dev">
+      <span class="expui i-rc-application"></span><span>api: dev</span>
+    </button>
+    <button class="runplay js-run" type="button" aria-label="Run 'api: dev'">
+      <span class="expui i-run-run"></span>
+    </button>
+    <button class="iconbtn js-debug" type="button" aria-label="Debug 'api: dev'">
+      <span class="expui i-run-debug"></span>
+    </button>
+    <button class="iconbtn" id="run-more" type="button" aria-label="More run actions">
+      <span class="expui i-g-moreHorizontal"></span>
+    </button>
+  </div>
+
+  <div class="ml-auto flex items-center gap-0.5">
+    <button class="search-trigger" id="search-open" type="button" aria-label="Search Everywhere">
+      <span class="expui i-g-search"></span>
+      <span class="hidden md:inline">Search</span>
+      <kbd class="kbd hidden lg:inline-flex">Ctrl K</kbd>
+    </button>
+    <button class="iconbtn md:hidden js-run" type="button" aria-label="Run 'api: dev'">
+      <span class="expui i-run-run"></span>
+    </button>
+    <button class="iconbtn" id="bell" type="button" aria-label="Notifications" aria-expanded="true">
+      <i data-lucide="bell" class="h-4 w-4"></i>
+    </button>
+    <button class="iconbtn" id="themeBtn" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+      <span class="theme-moon"><i data-lucide="moon" class="h-4 w-4"></i></span>
+      <span class="theme-sun"><i data-lucide="sun" class="h-4 w-4"></i></span>
+    </button>
+    <div class="win-btns hidden lg:flex" aria-hidden="true">
+      <span class="win-btn">─</span>
+      <span class="win-btn">▢</span>
+      <span class="win-btn win-close">✕</span>
+    </div>
+  </div>
+</header>
+
+<!-- mobile view switcher -->
+<nav id="mobile-nav" class="mx-1.5 mb-1.5 flex items-center gap-1 rounded-lg border border-div bg-island p-1 md:hidden" aria-label="Layout">
+  <button class="mnav flex-1" type="button" data-mview="editor" data-active="true">Editor</button>
+  <button class="mnav flex-1" type="button" data-mview="project">Project</button>
+  <button class="mnav flex-1" type="button" data-mview="run">Run</button>
+</nav>
+
+<!-- ============================== workspace ============================= -->
+<div class="flex min-h-0 flex-1 gap-1.5 px-0 pb-0 md:px-1.5 md:pb-1.5" id="workspace">
+
+  <!-- left tool window stripe -->
+  <nav class="stripe hidden w-10 shrink-0 md:flex" aria-label="Tool windows">
+    <button class="stripebtn" type="button" data-tw="project" aria-label="Project tool window" aria-pressed="true" title="Project">
+      <span class="expui i-tw-project"></span>
+    </button>
+    <button class="stripebtn" type="button" data-tw="run" aria-label="Run tool window" aria-pressed="false" title="Run">
+      <span class="expui i-tw-run"></span>
+    </button>
+    <button class="stripebtn" type="button" data-tw="debug" aria-label="Debug tool window" aria-pressed="false" title="Debug">
+      <span class="expui i-tw-debug"></span>
+    </button>
+    <button class="stripebtn" type="button" data-tw="problems" aria-label="Problems tool window" aria-pressed="false" title="Problems">
+      <span class="expui i-tw-problems"></span>
+    </button>
+    <div class="mt-auto flex flex-col gap-0.5">
+      <button class="stripebtn" type="button" id="stripe-settings" aria-label="Settings" title="Settings">
+        <span class="expui i-g-settings"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- project tool window (island) -->
+  <aside id="project-panel" class="island flex w-64 shrink-0 flex-col md:w-[236px] xl:w-[252px]" aria-label="Project tool window">
+    <div class="tw-head">
+      <span class="tw-title">Project</span>
+      <span class="expui i-g-chevronDown" style="width:12px;height:12px;opacity:.6"></span>
+      <div class="ml-auto flex items-center">
+        <button class="iconbtn" type="button" id="tree-collapse" aria-label="Collapse all" title="Collapse All">
+          <span class="expui i-g-filter"></span>
+        </button>
+        <button class="iconbtn" type="button" aria-label="More project actions" title="More">
+          <span class="expui i-g-moreHorizontal"></span>
+        </button>
+      </div>
+    </div>
+    <div class="px-2 pb-1.5 pt-1.5">
+      <label class="tree-search">
+        <span class="expui i-g-search" style="width:14px;height:14px"></span>
+        <input id="tree-filter" type="text" placeholder="Filter files" autocomplete="off" spellcheck="false" aria-label="Filter project files">
+      </label>
+    </div>
+    <div class="tree" id="tree" role="tree" aria-label="Project files">
+      <button class="tree-row" type="button" role="treeitem" data-folder="root" aria-expanded="true" style="padding-left:8px">
+        <span class="expui i-g-chevronDown tw-chev"></span>
+        <span class="expui i-ft-folderOpened tw-folder"></span>
+        <span class="truncate">estuary</span>
+      </button>
+      <div class="tree-kids" data-kids="root">
+        <button class="tree-row" type="button" role="treeitem" data-folder="src" aria-expanded="true" style="padding-left:22px">
+          <span class="expui i-g-chevronDown tw-chev"></span>
+          <span class="expui i-ft-folderOpened tw-folder"></span>
+          <span class="truncate">src</span>
+        </button>
+        <div class="tree-kids" data-kids="src">
+          <button class="tree-row" type="button" role="treeitem" data-file="src/router.ts" data-name="router.ts" data-active="true" style="padding-left:38px">
+            <span class="chev-spacer"></span><span class="expui i-ft-typeScript"></span><span class="truncate">router.ts</span>
+          </button>
+          <button class="tree-row" type="button" role="treeitem" data-file="src/ledger.ts" data-name="ledger.ts" style="padding-left:38px">
+            <span class="chev-spacer"></span><span class="expui i-ft-typeScript"></span><span class="truncate">ledger.ts</span>
+          </button>
+          <button class="tree-row" type="button" role="treeitem" data-file="src/queue.ts" data-name="queue.ts" style="padding-left:38px">
+            <span class="chev-spacer"></span><span class="expui i-ft-typeScript"></span><span class="truncate">queue.ts</span>
+          </button>
+          <button class="tree-row" type="button" role="treeitem" data-file="src/metrics.ts" data-name="metrics.ts" style="padding-left:38px">
+            <span class="chev-spacer"></span><span class="expui i-ft-typeScript"></span><span class="truncate">metrics.ts</span>
+          </button>
+          <button class="tree-row" type="button" role="treeitem" data-file="src/config.ts" data-name="config.ts" style="padding-left:38px">
+            <span class="chev-spacer"></span><span class="expui i-ft-typeScript"></span><span class="truncate">config.ts</span>
+          </button>
+        </div>
+        <button class="tree-row" type="button" role="treeitem" data-folder="tests" aria-expanded="true" style="padding-left:22px">
+          <span class="expui i-g-chevronDown tw-chev"></span>
+          <span class="expui i-ft-folderOpened tw-folder"></span>
+          <span class="truncate">tests</span>
+        </button>
+        <div class="tree-kids" data-kids="tests">
+          <button class="tree-row" type="button" role="treeitem" data-file="tests/ledger.test.ts" data-name="ledger.test.ts" style="padding-left:38px">
+            <span class="chev-spacer"></span><span class="expui i-ft-typeScript"></span><span class="truncate">ledger.test.ts</span>
+          </button>
+        </div>
+        <button class="tree-row" type="button" role="treeitem" data-file="package.json" data-name="package.json" style="padding-left:22px">
+          <span class="chev-spacer"></span><span class="expui i-ft-json"></span><span class="truncate">package.json</span>
+        </button>
+        <button class="tree-row" type="button" role="treeitem" data-file="tsconfig.json" data-name="tsconfig.json" style="padding-left:22px">
+          <span class="chev-spacer"></span><span class="expui i-ft-json"></span><span class="truncate">tsconfig.json</span>
+        </button>
+        <button class="tree-row" type="button" role="treeitem" data-file="README.md" data-name="README.md" style="padding-left:22px">
+          <span class="chev-spacer"></span><span class="expui i-ft-markdown"></span><span class="truncate">README.md</span>
+        </button>
+        <button class="tree-row" type="button" role="treeitem" data-file=".gitignore" data-name=".gitignore" style="padding-left:22px">
+          <span class="chev-spacer"></span><span class="expui i-ft-gitignore"></span><span class="truncate">.gitignore</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- editor + run tool window -->
+  <div id="center-col" class="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5">
+
+    <section id="editor-panel" class="island flex min-h-0 flex-1 flex-col" aria-label="Editor">
+      <div class="flex items-stretch bg-island">
+        <div class="tabstrip min-w-0 flex-1" id="tabstrip" role="tablist" aria-label="Open editors"></div>
+        <div class="flex items-center gap-0.5 pr-1">
+          <button class="iconbtn" type="button" id="tab-more" aria-label="Editor actions" title="More">
+            <span class="expui i-g-moreHorizontal"></span>
+          </button>
+        </div>
+      </div>
+      <div class="crumb" id="crumb" aria-label="Navigation bar"></div>
+      <div class="editor-scroll" id="editor-scroll" role="region" aria-label="Source editor">
+        <div class="code-lines" id="code"></div>
+      </div>
+    </section>
+
+    <section id="run-panel" class="island flex h-[216px] shrink-0 flex-col lg:h-[224px]" aria-label="Run tool window">
+      <div class="run-head">
+        <button class="rtab" type="button" data-run="run" data-active="true" role="tab">
+          <span class="expui i-tw-run"></span>Run
+        </button>
+        <button class="rtab" type="button" data-run="debug" role="tab">
+          <span class="expui i-tw-debug"></span>Debug
+        </button>
+        <button class="rtab" type="button" data-run="problems" role="tab">
+          <span class="expui i-tw-problems"></span>Problems <span class="count">1</span>
+        </button>
+        <button class="rtab" type="button" data-run="terminal" role="tab">
+          <span class="expui i-g-codeBrackets"></span>Terminal
+        </button>
+        <div class="run-tools">
+          <span class="run-status" id="run-status">api: dev is running</span>
+          <button class="iconbtn js-run" type="button" aria-label="Rerun 'api: dev'" title="Rerun">
+            <span class="expui i-run-rerun"></span>
+          </button>
+          <button class="iconbtn" type="button" id="run-stop" aria-label="Stop 'api: dev'" title="Stop">
+            <span class="expui i-run-stop"></span>
+          </button>
+          <button class="iconbtn" type="button" id="run-pause" aria-label="Pause 'api: dev'" title="Pause">
+            <span class="expui i-run-pause"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="relative min-h-0 flex-1" id="run-body">
+        <div class="pane" data-pane="run">
+          <div class="pane-inner">
+            <div class="rline r-muted">&gt; estuary@0.9.2 dev</div>
+            <div class="rline r-muted">&gt; tsx watch src/router.ts</div>
+            <div class="rline">[dev] ledger: replayed 2,418 entries from .ledger/wal</div>
+            <div class="rline r-ok">[dev] api listening on http://127.0.0.1:4100</div>
+          </div>
+        </div>
+
+        <div class="pane" data-pane="debug" hidden>
+          <div class="dbg"><span class="k">Thread "main"</span> — RUNNING at breakpoint
+  handleRoute(req)            router.ts:13
+  Ledger.reserve(orderId)     ledger.ts:17
+  await new Promise           ledger.ts:17
+
+<span class="k">Variables · handleRoute frame</span>
+  req      <span class="v">Request</span>  { orderId: "ord_9f2c", body: { … } }
+  ledger   <span class="v">Ledger</span>   { entries: Map(128) }
+  queue    <span class="v">Queue</span>    { depth: 3, limit: 512 }
+  started  <span class="v">number</span>   4.12</div>
+        </div>
+
+        <div class="pane" data-pane="problems" hidden>
+          <div class="prob-head">
+            <span class="expui i-st-warning"></span> 1 warning · 1 note in 3 files
+          </div>
+          <button class="prob-row" type="button" data-file="src/queue.ts" data-line="10">
+            <span class="prob-file">src/queue.ts:10</span>
+            <span class="prob-msg">'publish' is deprecated — migrate to 'publishBatch()'</span>
+          </button>
+          <button class="prob-row" type="button" data-file="src/ledger.ts" data-line="20">
+            <span class="prob-file">src/ledger.ts:20</span>
+            <span class="prob-msg">Inspection only: 'TTL_MS' should use a named constant</span>
+          </button>
+        </div>
+
+        <div class="pane" data-pane="terminal" hidden>
+          <div class="term-head">estuary — zsh — 96×24</div>
+          <div class="pane-inner">
+            <div class="rline"><span class="r-muted">$</span> npm test</div>
+            <div class="rline"> </div>
+            <div class="rline r-ok"> ✓ tests/ledger.test.ts (2 tests) 184ms</div>
+            <div class="rline">   ✓ ledger.reserve &gt; returns an entry with a ttl</div>
+            <div class="rline">   ✓ ledger.reserve &gt; rejects a duplicate reservation</div>
+            <div class="rline"> </div>
+            <div class="rline"> Test Files  1 passed (1)</div>
+            <div class="rline">      Tests  2 passed (2)</div>
+            <div class="rline r-muted">   Duration  1.21s</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- right tool window stripe -->
+  <nav class="stripe hidden w-10 shrink-0 lg:flex" id="right-stripe" aria-label="Notifications and services">
+    <button class="stripebtn" type="button" id="stripe-bell" aria-label="Notifications" title="Notifications">
+      <span class="expui i-tw-notifications"></span>
+    </button>
+    <button class="stripebtn" type="button" data-tw="services" aria-label="Services" title="Services">
+      <span class="expui i-tw-services"></span>
+    </button>
+    <button class="stripebtn" type="button" data-tw="commit" aria-label="Commit" title="Commit">
+      <span class="expui i-tw-changes"></span>
+    </button>
+  </nav>
+</div>
+
+<!-- ============================== status bar ============================ -->
+<footer class="statusbar flex h-6 shrink-0 items-center gap-0.5 px-1.5" id="statusbar">
+  <button class="st-item" type="button" id="sb-branch" title="Git branch">
+    <span class="expui i-vcs-commit"></span> main
+  </button>
+  <button class="st-item" type="button" id="sb-problems" title="Problems">
+    <span class="expui i-st-warning"></span> 1 warning
+  </button>
+  <span class="flex-1"></span>
+  <button class="st-item hidden sm:inline-flex" type="button" id="sb-pos" title="Caret position">Ln 13, Col 18</button>
+  <button class="st-item" type="button" id="sb-lf" title="Line separator">LF</button>
+  <button class="st-item hidden sm:inline-flex" type="button" id="sb-enc" title="File encoding">UTF-8</button>
+  <button class="st-item hidden md:inline-flex" type="button" id="sb-indent" title="Indentation">4 spaces</button>
+  <button class="st-item hidden md:inline-flex" type="button" id="sb-lang" title="Language">TypeScript</button>
+  <button class="st-item hidden lg:inline-flex" type="button" id="sb-mem" title="Memory">412 of 2048 MB</button>
+</footer>
+
+<!-- ========================= notification balloons ====================== -->
+<div id="balloons" class="pointer-events-none fixed right-2 top-11 z-40 flex w-[min(348px,calc(100vw-16px))] flex-col gap-2"></div>
+
+<!-- ========================= Search Everywhere dialog =================== -->
+<div id="se-backdrop" class="fixed inset-0 z-50 hidden bg-[color:var(--scrim)] p-2 sm:pt-[11vh]" role="dialog" aria-modal="true" aria-label="Search Everywhere">
+  <div id="se" class="mx-auto flex max-h-[78vh] w-full max-w-[672px] flex-col overflow-hidden rounded-[10px] border border-popline bg-pop shadow-[var(--shadow-pop)]">
+    <div class="flex items-center gap-1 px-2 pt-2">
+      <button class="se-tab" type="button" data-setab="all" data-active="true">All</button>
+      <button class="se-tab" type="button" data-setab="klass">Classes</button>
+      <button class="se-tab" type="button" data-setab="file">Files</button>
+      <button class="se-tab" type="button" data-setab="symbol">Symbols</button>
+      <button class="se-tab" type="button" data-setab="action">Actions</button>
+      <span class="ml-auto pr-2 text-[11px] text-faint">Double Shift</span>
+    </div>
+    <div class="flex items-center gap-2 px-3 py-2.5">
+      <span class="expui i-g-search"></span>
+      <input class="se-input" id="se-input" type="text" placeholder="Search for files, classes, symbols, or actions" autocomplete="off" spellcheck="false" aria-label="Search for files, classes, symbols, or actions">
+      <kbd class="kbd">Esc</kbd>
+    </div>
+    <div class="h-px bg-div"></div>
+    <div id="se-results" class="min-h-0 flex-1 overflow-y-auto p-1.5" role="listbox" aria-label="Search results"></div>
+    <div class="se-foot">
+      <span><kbd class="kbd mr-1">↑</kbd><kbd class="kbd">↓</kbd> Navigate</span>
+      <span><kbd class="kbd mr-1">Enter</kbd> Open</span>
+      <span><kbd class="kbd mr-1">Ctrl K</kbd> Search Everywhere</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== source files ========================== -->
+<script type="text/plain" class="file-src" data-file="src/router.ts" data-icon="ft-typeScript" data-lang="ts" data-langlabel="TypeScript" data-pos="Ln 13, Col 18">
+import { Ledger, LedgerError } from "./ledger";
+import { Queue } from "./queue";
+import { metrics } from "./metrics";
+import type { Request, Response } from "./types";
+
+const ledger = new Ledger();
+const queue = new Queue();
+
+export async function handleRoute(req: Request): Promise<Response> {
+  const started = performance.now();
+
+  try {
+    const entry = await ledger.reserve(req.body.orderId);
+
+    await queue.publish("order.reserved", entry);
+    metrics.observe("route.duration", performance.now() - started);
+
+    return { status: 201, body: { id: entry.id, ttl: entry.ttl } };
+  } catch (error) {
+    if (error instanceof LedgerError) {
+      return { status: 409, body: { code: error.code } };
+    }
+
+    throw error;
+  }
+}
+
+export function health(): Response {
+  return { status: 200, body: { ok: true, queue: queue.depth } };
+}
+</script>
+
+<script type="text/plain" class="file-src" data-file="src/ledger.ts" data-icon="ft-typeScript" data-lang="ts" data-langlabel="TypeScript" data-pos="Ln 17, Col 24">
+export class LedgerError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+  }
+}
+
+export interface Entry {
+  id: string;
+  ttl: number;
+}
+
+const TTL_MS = 30_000;
+
+export class Ledger {
+  private readonly entries = new Map<string, Entry>();
+
+  async reserve(orderId: string): Promise<Entry> {
+    const existing = this.entries.get(orderId);
+
+    if (existing) {
+      throw new LedgerError("already_reserved");
+    }
+
+    const entry: Entry = { id: crypto.randomUUID(), ttl: TTL_MS };
+    this.entries.set(orderId, entry);
+
+    return entry;
+  }
+
+  release(orderId: string): void {
+    this.entries.delete(orderId);
+  }
+}
+</script>
+
+<script type="text/plain" class="file-src" data-file="src/queue.ts" data-icon="ft-typeScript" data-lang="ts" data-langlabel="TypeScript" data-pos="Ln 13, Col 5">
+export type Handler = (payload: unknown) => Promise<void>;
+
+export class Queue {
+  private readonly handlers = new Map<string, Handler[]>();
+  private pending: unknown[] = [];
+
+  constructor(private readonly limit = 512) {}
+
+  /** @deprecated use publishBatch() once the ledger replay lands */
+  async publish(topic: string, payload: unknown): Promise<void> {
+    const listeners = this.handlers.get(topic) ?? [];
+
+    if (this.pending.length >= this.limit) {
+      throw new Error("queue_full");
+    }
+
+    this.pending.push(payload);
+    await Promise.all(listeners.map((fn) => fn(payload)));
+  }
+
+  get depth(): number {
+    return this.pending.length;
+  }
+}
+</script>
+
+<script type="text/plain" class="file-src" data-file="src/metrics.ts" data-icon="ft-typeScript" data-lang="ts" data-langlabel="TypeScript" data-pos="Ln 6, Col 3">
+export interface Sample {
+  name: string;
+  ms: number;
+  at: number;
+}
+
+export const metrics = {
+  samples: [] as Sample[],
+
+  observe(name: string, ms: number): void {
+    this.samples.push({ name, ms, at: Date.now() });
+
+    if (this.samples.length > 500) {
+      this.samples.shift();
+    }
+  },
+
+  percentile(name: string, p: number): number {
+    const values = this.samples.filter((s) => s.name === name).map((s) => s.ms).sort((a, b) => a - b);
+    const index = Math.min(values.length - 1, Math.floor(values.length * p));
+
+    return values[index] ?? 0;
+  },
+};
+</script>
+
+<script type="text/plain" class="file-src" data-file="src/config.ts" data-icon="ft-typeScript" data-lang="ts" data-langlabel="TypeScript" data-pos="Ln 3, Col 22">
+import { env } from "node:process";
+
+export const config = {
+  port: Number(env.PORT ?? 4100),
+  ledgerPath: env.LEDGER_PATH ?? ".ledger/wal",
+  queueLimit: Number(env.QUEUE_LIMIT ?? 512),
+  logLevel: env.LOG_LEVEL ?? "info",
+} as const;
+</script>
+
+<script type="text/plain" class="file-src" data-file="package.json" data-icon="ft-json" data-lang="json" data-langlabel="JSON" data-pos="Ln 1, Col 1">
+{
+  "name": "estuary",
+  "version": "0.9.2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/router.ts",
+    "test": "vitest run",
+    "lint": "eslint src tests"
+  },
+  "dependencies": {
+    "fastify": "^5.2.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.9.2",
+    "vitest": "^3.0.4"
+  }
+}
+</script>
+
+<script type="text/plain" class="file-src" data-file="tsconfig.json" data-icon="ft-json" data-lang="json" data-langlabel="JSON" data-pos="Ln 1, Col 1">
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "outDir": "dist"
+  },
+  "include": ["src", "tests"]
+}
+</script>
+
+<script type="text/plain" class="file-src" data-file="README.md" data-icon="ft-markdown" data-lang="md" data-langlabel="Markdown" data-pos="Ln 1, Col 1">
+# estuary
+
+Order intake for the estuary ledger.
+
+## Scripts
+
+- `npm run dev` — start the API on :4100
+- `npm test` — run the vitest suite
+
+## Layout
+
+- `src/router.ts` — HTTP entry point
+- `src/ledger.ts` — reservation ledger
+- `src/queue.ts` — in-process event queue
+</script>
+
+<script type="text/plain" class="file-src" data-file="tests/ledger.test.ts" data-icon="ft-typeScript" data-lang="ts" data-langlabel="TypeScript" data-pos="Ln 8, Col 5">
+import { describe, expect, it } from "vitest";
+import { Ledger, LedgerError } from "../src/ledger";
+
+describe("ledger.reserve", () => {
+  it("returns an entry with a ttl", async () => {
+    const ledger = new Ledger();
+    const entry = await ledger.reserve("order-1");
+
+    expect(entry.id).toBeTruthy();
+    expect(entry.ttl).toBe(30_000);
+  });
+
+  it("rejects a duplicate reservation", async () => {
+    const ledger = new Ledger();
+    await ledger.reserve("order-1");
+
+    await expect(ledger.reserve("order-1")).rejects.toBeInstanceOf(LedgerError);
+  });
+});
+</script>
+
+<script type="text/plain" class="file-src" data-file=".gitignore" data-icon="ft-gitignore" data-lang="gitignore" data-langlabel="GitIgnore" data-pos="Ln 1, Col 1">
+node_modules
+dist
+.ledger
+.env
+*.log
+</script>
+
+<script src="./vendor/lucide.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+
+  /* ------------------------------ theme ------------------------------ */
+  var themeBtn = $('#themeBtn');
+  function syncThemeLabel() {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    var label = dark ? 'Switch to light theme' : 'Switch to dark theme';
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.setAttribute('title', label);
+  }
+  themeBtn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('atlas-theme:jetbrains', next); } catch (e) {}
+    syncThemeLabel();
+  });
+  syncThemeLabel();
+
+  /* ------------------------------ files ------------------------------ */
+  var FILES = {};
+  $$('script.file-src').forEach(function (el) {
+    FILES[el.dataset.file] = {
+      icon: el.dataset.icon,
+      lang: el.dataset.lang,
+      langLabel: el.dataset.langlabel,
+      pos: el.dataset.pos || 'Ln 1, Col 1',
+      code: el.textContent.replace(/^\n/, '').replace(/\s+$/, '')
+    };
+  });
+
+  var SYMBOL = {
+    'src/router.ts': 'handleRoute()',
+    'src/ledger.ts': 'Ledger',
+    'src/queue.ts': 'Queue',
+    'tests/ledger.test.ts': 'ledger.reserve'
+  };
+  var WARN_LINE = { 'src/queue.ts': 10 };
+
+  /* --------------------------- syntax colour ------------------------- */
+  var KW = new Set(('import export from async await function return const let var new try catch finally throw ' +
+    'if else for of in instanceof typeof class extends implements interface type enum readonly public private ' +
+    'static void true false null undefined this super as default case break continue switch while do delete yield ' +
+    'get set constructor').split(' '));
+
+  function tok(line, lang) {
+    var out = '', i = 0, m, rest, ch, w, cls, isKey;
+    function push(cls, t) {
+      if (!t) return;
+      out += cls ? '<span class="t-' + cls + '">' + esc(t) + '</span>' : esc(t);
+    }
+    while (i < line.length) {
+      rest = line.slice(i); ch = rest[0];
+      if (lang === 'ts' || lang === 'json') {
+        if (ch === '/' && rest[1] === '/') { push('com', rest); break; }
+      }
+      if (lang === 'gitignore') {
+        if (ch === '#') { push('com', rest); break; }
+        push('', ch); i++; continue;
+      }
+      if (lang === 'md') {
+        if (ch === '#') {
+          m = /^#{1,3} /.exec(rest);
+          if (m) { push('kw', m[0]); i += m[0].length; continue; }
+        }
+        if (ch === '`') {
+          m = /^`[^`]+`/.exec(rest);
+          if (m) { push('str', m[0]); i += m[0].length; continue; }
+        }
+        push('', ch); i++; continue;
+      }
+      if (ch === '"' || ch === "'" || ch === '`') {
+        m = /^("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)/.exec(rest);
+        if (m) {
+          isKey = lang === 'json' && /^\s*:/.test(line.slice(i + m[0].length));
+          push(isKey ? 'kw' : 'str', m[0]); i += m[0].length; continue;
+        }
+      }
+      if (/[0-9]/.test(ch) && !/[A-Za-z0-9_$]/.test(line.charAt(i - 1))) {
+        m = /^\d[\d_]*(?:\.\d+)?/.exec(rest);
+        if (m) { push('num', m[0]); i += m[0].length; continue; }
+      }
+      if (/[A-Za-z_$]/.test(ch)) {
+        m = /^[A-Za-z_$][\w$]*/.exec(rest); w = m[0]; cls = '';
+        if (KW.has(w)) cls = 'kw';
+        else if (/^[A-Z]/.test(w)) cls = /^[A-Z][A-Z0-9_]+$/.test(w) && w.length > 2 ? 'const' : 'type';
+        else if (/^\s*\(/.test(line.slice(i + w.length))) cls = 'fn';
+        else if (line.charAt(i - 1) === '.') cls = 'prop';
+        else if (/^[a-z][A-Za-z0-9_]*$/.test(w) && /^\s*:/.test(line.slice(i + w.length)) && lang === 'json') cls = 'kw';
+        push(cls, w); i += w.length; continue;
+      }
+      m = /^(<=|>=|===?|!==?|=>|&&|\|\||[{}()\[\];,.:=+\-*/<>!&|?])/.exec(rest);
+      if (m) { push('op', m[0]); i += m[0].length; continue; }
+      push('', ch); i++;
+    }
+    return out;
+  }
+
+  /* ------------------------------ state ------------------------------ */
+  var openTabs = ['src/router.ts', 'src/ledger.ts', 'src/queue.ts', 'package.json'];
+  var activeFile = 'src/router.ts';
+  var caretLine = 13;
+  var bps = new Set(['src/router.ts:9']);
+
+  var tabstrip = $('#tabstrip');
+  var crumbEl = $('#crumb');
+  var codeEl = $('#code');
+  var sbPos = $('#sb-pos');
+  var sbLang = $('#sb-lang');
+
+  function base(p) { return p.split('/').pop(); }
+
+  function renderTabs() {
+    if (!openTabs.length) {
+      tabstrip.innerHTML = '<div class="tabstrip-empty">No open files</div>';
+      return;
+    }
+    tabstrip.innerHTML = openTabs.map(function (p) {
+      var on = p === activeFile;
+      return '<div class="tab" role="tab" tabindex="0" data-file="' + p + '" data-active="' + on + '" aria-selected="' + on + '">' +
+        '<span class="expui i-' + FILES[p].icon + '"></span>' +
+        '<span class="tab-name">' + esc(base(p)) + '</span>' +
+        '<span class="tab-x" role="button" tabindex="-1" data-close="' + p + '" aria-label="Close ' + esc(base(p)) + '">' +
+          '<span class="expui i-g-closeSmall"></span>' +
+        '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderCrumb() {
+    if (!activeFile) {
+      crumbEl.innerHTML = '<span class="crumb-i">No file open</span>';
+      return;
+    }
+    var parts = activeFile.split('/');
+    var bits = ['<span class="crumb-i">estuary</span>'];
+    parts.forEach(function (p, i) {
+      bits.push('<span class="crumb-sep">›</span>');
+      bits.push('<span class="' + (i === parts.length - 1 ? 'crumb-last' : 'crumb-i') + '">' + esc(p) + '</span>');
+    });
+    if (SYMBOL[activeFile]) {
+      bits.push('<span class="crumb-sep">›</span><span class="crumb-sym">' + esc(SYMBOL[activeFile]) + '</span>');
+    }
+    crumbEl.innerHTML = bits.join('');
+  }
+
+  function renderCode() {
+    if (!activeFile) {
+      codeEl.innerHTML = '<div class="editor-empty"><span>No file open</span><span>Pick a file in the Project tool window or press Ctrl K</span></div>';
+      return;
+    }
+    var f = FILES[activeFile];
+    var lines = f.code.split('\n');
+    var warn = WARN_LINE[activeFile];
+    codeEl.innerHTML = lines.map(function (line, idx) {
+      var n = idx + 1;
+      var cls = 'cl' +
+        (n === caretLine ? ' cl-caret' : '') +
+        (warn === n ? ' cl-warn' : '') +
+        (bps.has(activeFile + ':' + n) ? ' cl-bp' : '');
+      return '<div class="' + cls + '" data-ln="' + n + '">' +
+        '<span class="ln">' + n + '</span>' +
+        '<span class="bp" data-bp="' + n + '"></span>' +
+        '<span class="tx">' + (tok(line, f.lang) || ' ') + '</span>' +
+      '</div>';
+    }).join('');
+    sbPos.textContent = (activeFile === 'src/router.ts' && caretLine === 13) ? f.pos : ('Ln ' + caretLine + ', Col 1');
+    if (sbLang) sbLang.textContent = f.langLabel;
+  }
+
+  function renderAll() { renderTabs(); renderCrumb(); renderCode(); }
+  renderAll();
+
+  function activate(p) {
+    if (!FILES[p]) return;
+    if (openTabs.indexOf(p) === -1) openTabs.push(p);
+    activeFile = p;
+    caretLine = 1;
+    renderAll();
+    var row = $('#tree [data-file="' + p + '"]');
+    if (row) {
+      $$('#tree [data-active]').forEach(function (r) { r.removeAttribute('data-active'); });
+      row.setAttribute('data-active', 'true');
+    }
+    if (window.innerWidth < 768) setMView('editor');
+  }
+
+  function closeTab(p) {
+    var idx = openTabs.indexOf(p);
+    if (idx === -1) return;
+    openTabs.splice(idx, 1);
+    if (activeFile === p) {
+      activeFile = openTabs[idx] || openTabs[idx - 1] || null;
+      caretLine = 1;
+    }
+    renderAll();
+  }
+
+  tabstrip.addEventListener('click', function (e) {
+    var x = e.target.closest('[data-close]');
+    if (x) { e.stopPropagation(); closeTab(x.dataset.close); return; }
+    var t = e.target.closest('.tab');
+    if (t) activate(t.dataset.file);
+  });
+  tabstrip.addEventListener('keydown', function (e) {
+    var t = e.target.closest('.tab');
+    if (!t) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(t.dataset.file); }
+  });
+
+  codeEl.addEventListener('click', function (e) {
+    var dot = e.target.closest('[data-bp]');
+    if (dot) {
+      var key = activeFile + ':' + dot.dataset.bp;
+      if (bps.has(key)) bps.delete(key); else bps.add(key);
+      renderCode();
+      return;
+    }
+    var line = e.target.closest('.cl');
+    if (line) {
+      caretLine = Number(line.dataset.ln);
+      renderCode();
+      sbPos.textContent = 'Ln ' + caretLine + ', Col 1';
+    }
+  });
+
+  /* ------------------------------ project tree ------------------------------ */
+  var tree = $('#tree');
+  tree.addEventListener('click', function (e) {
+    var folder = e.target.closest('[data-folder]');
+    if (folder) {
+      var kids = tree.querySelector('.tree-kids[data-kids="' + folder.dataset.folder + '"]');
+      if (!kids) return;
+      var open = kids.hasAttribute('hidden');
+      if (open) kids.removeAttribute('hidden'); else kids.setAttribute('hidden', '');
+      folder.setAttribute('aria-expanded', String(open));
+      var chev = folder.querySelector('.tw-chev');
+      if (chev) {
+        chev.classList.toggle('i-g-chevronDown', open);
+        chev.classList.toggle('i-g-chevronRight', !open);
+      }
+      var fi = folder.querySelector('.tw-folder');
+      if (fi) {
+        fi.classList.toggle('i-ft-folderOpened', open);
+        fi.classList.toggle('i-ft-folder', !open);
+      }
+      return;
+    }
+    var row = e.target.closest('[data-file]');
+    if (row) activate(row.dataset.file);
+  });
+
+  $('#tree-filter').addEventListener('input', function (e) {
+    var q = e.target.value.trim().toLowerCase();
+    $$('#tree [data-file]').forEach(function (row) {
+      row.hidden = !!q && row.dataset.name.toLowerCase().indexOf(q) === -1;
+    });
+  });
+
+  $('#tree-collapse').addEventListener('click', function () {
+    $$('#tree .tree-kids').forEach(function (k) { k.setAttribute('hidden', ''); });
+    $$('#tree [data-folder]').forEach(function (f) {
+      f.setAttribute('aria-expanded', 'false');
+      f.querySelector('.tw-chev').classList.replace('i-g-chevronDown', 'i-g-chevronRight');
+      f.querySelector('.tw-folder').classList.replace('i-ft-folderOpened', 'i-ft-folder');
+    });
+  });
+
+  /* ------------------------- tool window stripes ------------------------- */
+  var projectPanel = $('#project-panel');
+  function setStripe(name, on) {
+    var b = document.querySelector('.stripebtn[data-tw="' + name + '"]');
+    if (b) b.setAttribute('aria-pressed', String(on));
+  }
+  function toggleProject() {
+    var hide = !projectPanel.hasAttribute('hidden');
+    if (hide) projectPanel.setAttribute('hidden', ''); else projectPanel.removeAttribute('hidden');
+    setStripe('project', !hide);
+  }
+
+  $$('.stripebtn[data-tw]').forEach(function (b) {
+    if (b.dataset.tw === 'services' || b.dataset.tw === 'commit') return;
+    b.addEventListener('click', function () {
+      var tw = b.dataset.tw;
+      if (tw === 'project') { toggleProject(); return; }
+      openRun(tw);
+    });
+  });
+
+  function openRun(tab) {
+    showPane(tab);
+    if (window.innerWidth < 768) setMView('run');
+  }
+
+  /* ------------------------------ run tool window ------------------------ */
+  var runPane = document.querySelector('.pane[data-pane="run"]');
+  var runStatus = $('#run-status');
+  var runTimer = null;
+  var running = false;
+
+  function showPane(name) {
+    $$('.rtab').forEach(function (b) { b.dataset.active = String(b.dataset.run === name); });
+    $$('.pane').forEach(function (p) { p.hidden = p.dataset.pane !== name; });
+  }
+  $$('.rtab').forEach(function (b) {
+    b.addEventListener('click', function () { showPane(b.dataset.run); });
+  });
+
+  function runOnce() {
+    if (running) return;
+    running = true;
+    showPane('run');
+    if (window.innerWidth < 768) setMView('run');
+    var block = document.createElement('div');
+    block.className = 'runblock';
+    block.innerHTML =
+      '<div class="rline r-muted">[dev] starting api on :4100…</div>' +
+      '<div class="rline">&gt; estuary@0.9.2 dev</div>' +
+      '<div class="rline">&gt; tsx watch src/router.ts</div>';
+    runPane.appendChild(block);
+    runPane.scrollTop = runPane.scrollHeight;
+    runStatus.textContent = 'Running "api: dev"…';
+    runTimer = setTimeout(function () {
+      runTimer = null;
+      block.insertAdjacentHTML('beforeend',
+        '<div class="rline r-ok">[dev] api listening on http://127.0.0.1:4100</div>' +
+        '<div class="rline r-ok">Process finished with exit code 0</div>');
+      runPane.scrollTop = runPane.scrollHeight;
+      running = false;
+      runStatus.textContent = 'Process finished with exit code 0';
+      notify({
+        icon: 'st-success',
+        title: 'Run finished',
+        body: '"api: dev" exited with code 0 in 0.9 s.',
+        action: { label: 'Show output', act: 'output' }
+      });
+    }, 900);
+  }
+
+  function stopRun() {
+    if (runTimer) { clearTimeout(runTimer); runTimer = null; }
+    running = false;
+    var div = document.createElement('div');
+    div.className = 'rline r-err';
+    div.textContent = 'Process "api: dev" was terminated (SIGTERM)';
+    runPane.appendChild(div);
+    runPane.scrollTop = runPane.scrollHeight;
+    runStatus.textContent = 'Stopped';
+  }
+
+  $$('.js-run').forEach(function (b) { b.addEventListener('click', runOnce); });
+  $$('.js-debug').forEach(function (b) {
+    b.addEventListener('click', function () {
+      showPane('debug');
+      if (window.innerWidth < 768) setMView('run');
+      runStatus.textContent = 'Debugging "api: dev"';
+    });
+  });
+  $('#run-stop').addEventListener('click', stopRun);
+  $('#run-pause').addEventListener('click', function () {
+    showPane('debug');
+    runStatus.textContent = 'Paused at breakpoint';
+    notify({ icon: 'st-info', title: 'Debugger paused', body: 'Suspended on router.ts:13 in the "main" thread.' });
+  });
+  $('#run-body').addEventListener('click', function (e) {
+    var row = e.target.closest('.prob-row');
+    if (!row) return;
+    activate(row.dataset.file);
+    caretLine = Number(row.dataset.line) || 1;
+    renderCode();
+  });
+
+  /* --------------------------- status bar ------------------------------- */
+  $('#sb-problems').addEventListener('click', function () { openRun('problems'); });
+  $('#sb-lf').addEventListener('click', function (e) {
+    e.currentTarget.textContent = e.currentTarget.textContent === 'LF' ? 'CRLF' : 'LF';
+  });
+  $('#sb-indent').addEventListener('click', function (e) {
+    e.currentTarget.textContent = e.currentTarget.textContent === '4 spaces' ? '2 spaces' : '4 spaces';
+  });
+  $('#sb-branch').addEventListener('click', function () {
+    notify({ icon: 'st-info', title: 'Git: main', body: 'Up to date with origin/main. 0 modified files in the working tree.' });
+  });
+  $('#sb-mem').addEventListener('click', function () {
+    notify({ icon: 'st-info', title: 'Memory', body: 'Heap 412 of 2048 MB · GC 78 ms ago · 2,418 indexed files.' });
+  });
+  $('#stripe-settings').addEventListener('click', function () {
+    notify({ icon: 'st-info', title: 'Settings', body: 'Appearance: Inter 13 px UI font, Islands theme. This demo keeps settings read-only.' });
+  });
+  $('#run-more').addEventListener('click', function () {
+    notify({ icon: 'st-info', title: 'Run options', body: 'Edit configuration "api: dev" — Node.js 22, tsx watch, port 4100.' });
+  });
+  $$('.stripebtn[data-tw="services"]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      notify({ icon: 'st-success', title: 'Services', body: 'api: dev is listening on 127.0.0.1:4100. 1 of 1 services is healthy.' });
+    });
+  });
+  $$('.stripebtn[data-tw="commit"]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      notify({ icon: 'st-info', title: 'Commit', body: '2 files changed: src/queue.ts, src/router.ts. Nothing staged yet.' });
+    });
+  });
+
+  /* ---------------------------- notifications ---------------------------- */
+  var balloonsEl = $('#balloons');
+  var bellBtn = $('#bell');
+
+  function notify(o) {
+    var el = document.createElement('article');
+    el.className = 'balloon';
+    el.innerHTML =
+      '<span class="expui balloon-ic i-' + o.icon + '"></span>' +
+      '<div class="min-w-0 flex-1">' +
+        '<div class="text-[12.5px] font-semibold text-ink">' + esc(o.title) + '</div>' +
+        '<div class="mt-0.5 text-[12px] leading-[17px] text-muted">' + esc(o.body) + '</div>' +
+      '</div>' +
+      (o.action ? '<button class="balloon-act" type="button" data-bact="' + o.action.act + '">' + esc(o.action.label) + '</button>' : '') +
+      '<button class="balloon-x" type="button" aria-label="Dismiss notification"><i data-lucide="x" class="h-3.5 w-3.5"></i></button>';
+    balloonsEl.prepend(el);
+    while (balloonsEl.children.length > 2) balloonsEl.lastElementChild.remove();
+    balloonsEl.classList.remove('hidden');
+    bellBtn.setAttribute('aria-expanded', 'true');
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  balloonsEl.addEventListener('click', function (e) {
+    var x = e.target.closest('.balloon-x');
+    if (x) { x.closest('.balloon').remove(); return; }
+    var act = e.target.closest('[data-bact]');
+    if (act) {
+      doAction(act.dataset.bact);
+      act.closest('.balloon').remove();
+    }
+  });
+
+  function syncBell() {
+    var hidden = balloonsEl.classList.contains('hidden') || !balloonsEl.children.length;
+    bellBtn.setAttribute('aria-expanded', String(!hidden));
+  }
+  bellBtn.addEventListener('click', function () {
+    var isHidden = balloonsEl.classList.contains('hidden');
+    if (isHidden) {
+      balloonsEl.classList.remove('hidden');
+      if (!balloonsEl.children.length) seedBalloon();
+    } else {
+      balloonsEl.classList.add('hidden');
+    }
+    syncBell();
+  });
+  $('#stripe-bell').addEventListener('click', function () { bellBtn.click(); });
+
+  function seedBalloon() {
+    notify({
+      icon: 'st-info',
+      title: 'Indexing complete',
+      body: 'Sable indexed 2,418 files in 1.4 s. Code insight is ready for estuary.',
+      action: { label: 'Show log', act: 'log' }
+    });
+  }
+
+  /* -------------------------- Search Everywhere -------------------------- */
+  var SE_ITEMS = [
+    { kind: 'klass', name: 'Ledger', path: 'src/ledger.ts', file: 'src/ledger.ts', icon: 'ft-typeScript' },
+    { kind: 'klass', name: 'LedgerError', path: 'src/ledger.ts', file: 'src/ledger.ts', icon: 'ft-typeScript' },
+    { kind: 'klass', name: 'Queue', path: 'src/queue.ts', file: 'src/queue.ts', icon: 'ft-typeScript' }
+  ];
+  Object.keys(FILES).forEach(function (p) {
+    SE_ITEMS.push({ kind: 'file', name: base(p), path: p, file: p, icon: FILES[p].icon });
+  });
+  [
+    { name: 'handleRoute()', file: 'src/router.ts', line: 9 },
+    { name: 'health()', file: 'src/router.ts', line: 28 },
+    { name: 'Ledger.reserve()', file: 'src/ledger.ts', line: 17 },
+    { name: 'Queue.publish()', file: 'src/queue.ts', line: 10 },
+    { name: 'metrics.observe()', file: 'src/metrics.ts', line: 10 },
+    { name: 'config', file: 'src/config.ts', line: 3 }
+  ].forEach(function (s) {
+    SE_ITEMS.push({ kind: 'symbol', name: s.name, path: s.file + ':' + s.line, file: s.file, line: s.line, icon: 'g-codeBrackets' });
+  });
+  [
+    { name: 'Run "api: dev"', hint: 'Ctrl+Shift+F10', act: 'run', icon: 'run-run' },
+    { name: 'Debug "api: dev"', hint: 'Ctrl+Shift+F9', act: 'debug', icon: 'run-debug' },
+    { name: 'Show Problems', act: 'problems', icon: 'st-warning' },
+    { name: 'Open Terminal', act: 'terminal', icon: 'g-menu' },
+    { name: 'Toggle Theme', act: 'theme', icon: 'g-settings' },
+    { name: 'Close All Tabs', act: 'closeall', icon: 'g-close' }
+  ].forEach(function (a) {
+    SE_ITEMS.push({ kind: 'action', name: a.name, hint: a.hint || '', act: a.act, icon: a.icon });
+  });
+
+  var KIND_LABEL = { klass: 'Classes', file: 'Files', symbol: 'Symbols', action: 'Actions' };
+  var seBackdrop = $('#se-backdrop');
+  var seInput = $('#se-input');
+  var seResults = $('#se-results');
+  var seTab = 'all';
+  var seIndex = 0;
+  var seVisible = [];
+
+  function mark(text, q) {
+    if (!q) return esc(text);
+    var i = text.toLowerCase().indexOf(q);
+    if (i < 0) return esc(text);
+    return esc(text.slice(0, i)) + '<span class="se-match">' + esc(text.slice(i, i + q.length)) + '</span>' + esc(text.slice(i + q.length));
+  }
+
+  function renderSearch() {
+    var q = seInput.value.trim().toLowerCase();
+    var items = SE_ITEMS.filter(function (it) { return seTab === 'all' || it.kind === seTab; });
+    if (q) {
+      items = items.filter(function (it) {
+        return (it.name + ' ' + (it.path || '') + ' ' + (it.hint || '')).toLowerCase().indexOf(q) !== -1;
+      });
+    }
+    seVisible = items;
+    if (seIndex >= items.length) seIndex = 0;
+    var html = '', lastKind = '';
+    items.forEach(function (it, idx) {
+      if (seTab === 'all' && it.kind !== lastKind) {
+        lastKind = it.kind;
+        html += '<div class="se-group">' + KIND_LABEL[it.kind] + '</div>';
+      }
+      var hint = it.hint || '';
+      html += '<button class="se-row' + (idx === seIndex ? ' se-sel' : '') + '" type="button" data-se="' + idx + '" role="option">' +
+        '<span class="expui i-' + it.icon + '"></span>' +
+        '<span class="se-name">' + mark(it.name, q) + '</span>' +
+        (it.path ? '<span class="se-path">' + esc(it.path) + '</span>' : '') +
+        (hint ? '<span class="se-hint">' + esc(hint) + '</span>' : '') +
+      '</button>';
+    });
+    seResults.innerHTML = html || '<div class="se-empty">No results for “' + esc(seInput.value) + '”</div>';
+  }
+
+  function setSeTab(tab) {
+    seTab = tab;
+    seIndex = 0;
+    $$('.se-tab').forEach(function (b) { b.dataset.active = String(b.dataset.setab === tab); });
+    renderSearch();
+  }
+
+  function openSearch() {
+    seBackdrop.classList.remove('hidden');
+    seInput.value = '';
+    setSeTab('all');
+    setTimeout(function () { seInput.focus(); }, 20);
+  }
+  function closeSearch() {
+    seBackdrop.classList.add('hidden');
+  }
+  function runItem(it) {
+    if (!it) return;
+    closeSearch();
+    if (it.kind === 'action') { doAction(it.act); return; }
+    activate(it.file);
+    if (it.line) {
+      caretLine = it.line;
+      renderCode();
+      sbPos.textContent = 'Ln ' + it.line + ', Col 1';
+    }
+  }
+  function doAction(a) {
+    if (a === 'run') runOnce();
+    else if (a === 'debug') { showPane('debug'); if (window.innerWidth < 768) setMView('run'); }
+    else if (a === 'theme') themeBtn.click();
+    else if (a === 'problems') openRun('problems');
+    else if (a === 'terminal') openRun('terminal');
+    else if (a === 'output') showPane('run');
+    else if (a === 'closeall') { openTabs = []; activeFile = null; renderAll(); }
+    else if (a === 'log') openRun('terminal');
+  }
+
+  $('#search-open').addEventListener('click', openSearch);
+  seInput.addEventListener('input', function () { seIndex = 0; renderSearch(); });
+  seInput.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (seVisible.length) { seIndex = (seIndex + 1) % seVisible.length; renderSearch(); }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (seVisible.length) { seIndex = (seIndex - 1 + seVisible.length) % seVisible.length; renderSearch(); }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      runItem(seVisible[seIndex]);
+    } else if (e.key === 'Escape') {
+      closeSearch();
+    }
+  });
+  seResults.addEventListener('click', function (e) {
+    var row = e.target.closest('[data-se]');
+    if (row) runItem(seVisible[Number(row.dataset.se)]);
+  });
+  $$('.se-tab').forEach(function (b) {
+    b.addEventListener('click', function () { setSeTab(b.dataset.setab); seInput.focus(); });
+  });
+  seBackdrop.addEventListener('mousedown', function (e) { if (e.target === seBackdrop) closeSearch(); });
+
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      openSearch();
+    } else if (e.key === 'Escape' && !seBackdrop.classList.contains('hidden')) {
+      closeSearch();
+    } else if (e.shiftKey && (e.ctrlKey || e.metaKey) && e.key === 'F10') {
+      e.preventDefault();
+      runOnce();
+    }
+  });
+
+  /* ------------------------------ mobile layout -------------------------- */
+  function setMView(v) {
+    document.body.dataset.mview = v;
+    $$('#mobile-nav [data-mview]').forEach(function (b) {
+      b.dataset.active = String(b.dataset.mview === v);
+    });
+  }
+  $$('#mobile-nav [data-mview]').forEach(function (b) {
+    b.addEventListener('click', function () { setMView(b.dataset.mview); });
+  });
+  $('#m-menu').addEventListener('click', function () { setMView('project'); });
+  $('#proj-chip').addEventListener('click', function () {
+    if (window.innerWidth < 768) setMView('project');
+  });
+  $('#branch-chip').addEventListener('click', function () {
+    notify({ icon: 'st-info', title: 'Git: main', body: 'Up to date with origin/main. 0 modified files in the working tree.' });
+  });
+
+  /* ------------------------------- boot ---------------------------------- */
+  seedBalloon();
+  if (window.lucide) window.lucide.createIcons();
+  requestAnimationFrame(function () { requestAnimationFrame(function () { root.dataset.ready = '1'; }); });
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Working on UI Style Atlas
 
-Static reference atlas of 28 UI styles (4 families), each with a live, interactive case page and an
+Static reference atlas of 38 UI styles (4 families), each with a live, interactive case page and an
 English Agent prompt. Served at <https://ui.nite07.com/>. No build step: pages must render straight
 from `file://`.
 
@@ -141,7 +141,7 @@ prompt back into a long spec: it stays short because the case files carry the de
 
 ## Checks before hand-back
 
-- `index.html` JSON parses and every entry has `prompt`, `tokens`, `refs`, and all 28 cards render in
+- `index.html` JSON parses and every entry has `prompt`, `tokens`, `refs`, and all 38 cards render in
   headless Chromium without console errors.
 - Any new or edited prompt contains both `Suggested palette` and `Reference stack`, names every
   library with a link, and every link returns 200.

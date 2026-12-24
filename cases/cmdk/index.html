@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<!-- UI style atlas case: Command launcher. Fictional product "Keyway"; a generic floating
+     quick-actions window, not modelled on any specific product's branding or layout. -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#E8E9EC">
+<script>
+  (function () {
+    var key = 'atlas-theme:cmdk';
+    var theme = null;
+    try { theme = localStorage.getItem(key); } catch (e) {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0C0D10' : '#E8E9EC');
+  })();
+</script>
+<title>Keyway — Quick Launcher</title>
+<meta name="description" content="Keyway is a fictional command launcher: a floating window that searches actions, pages, files and settings from the keyboard.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234C56C8'/%3E%3Cpath d='M16 7l2.2 6.8L25 16l-6.8 2.2L16 25l-2.2-6.8L7 16l6.8-2.2z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('vendor/fonts/inter-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; font-display: swap; src: url('vendor/fonts/inter-latin-500-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('vendor/fonts/inter-latin-600-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 700; font-display: swap; src: url('vendor/fonts/inter-latin-700-normal.woff2') format('woff2'); }
+
+  /* Light palette. The dark palette below is a second block of the same roles;
+     component rules only ever read these variables. */
+  :root {
+    color-scheme: light;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --wall: #E8E9EC;
+    --wall-1: #FFFFFF;
+    --wall-2: #D8DCE4;
+    --wall-3: #EEE8E1;
+    --grid: rgba(22, 26, 36, .05);
+    --panel: #FCFCFD;
+    --panel-border: #E2E3E7;
+    --panel-border-focus: #D2D5DC;
+    --panel-elevated: #F4F5F7;
+    --text: #17181B;
+    --text-soft: #3B3E45;
+    --muted: #6C7078;
+    --faint: #9A9EA6;
+    --border: rgba(20, 22, 28, .08);
+    --border-strong: rgba(20, 22, 28, .15);
+    --divider: rgba(20, 22, 28, .07);
+    --row-hover: rgba(20, 22, 28, .04);
+    --row-selected: #EFEFF3;
+    --row-selected-border: rgba(20, 22, 28, .10);
+    --tile: #F0F1F4;
+    --tile-selected: rgba(76, 86, 200, .12);
+    --icon: #4A4E57;
+    --icon-selected: #3F49BA;
+    --accent: #4C56C8;
+    --accent-hover: #3E48B6;
+    --accent-soft: rgba(76, 86, 200, .10);
+    --accent-border: rgba(76, 86, 200, .22);
+    --accent-contrast: #FFFFFF;
+    --focus: rgba(76, 86, 200, .34);
+    --kbd-bg: #F1F2F5;
+    --kbd-border: rgba(20, 22, 28, .10);
+    --kbd-text: #565A63;
+    --chrome-bg: rgba(255, 255, 255, .66);
+    --chrome-border: rgba(20, 22, 28, .10);
+    --chrome-text: #34373D;
+    --scroll-thumb: rgba(20, 22, 28, .16);
+    --toast-bg: #1D1F24;
+    --toast-text: #F4F5F7;
+    --toast-border: rgba(255, 255, 255, .10);
+    --shadow-panel: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 30px 80px rgba(18, 22, 35, .22), 0 4px 14px rgba(18, 22, 35, .08);
+    --shadow-reopen: 0 16px 40px rgba(18, 22, 35, .16);
+    --shadow-toast: 0 14px 40px rgba(12, 16, 26, .28);
+    --status-idle: #8A8E96;
+    --status-ok: #2F8F6B;
+  }
+
+  /* Dark palette: neutral charcoal surfaces, brighter text, a lifted selection row
+     and hairline borders; the accent shifts to a lighter periwinkle for contrast. */
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --wall: #0C0D10;
+    --wall-1: #1B1F27;
+    --wall-2: #12151A;
+    --wall-3: #221F1B;
+    --grid: rgba(255, 255, 255, .04);
+    --panel: #1C1D20;
+    --panel-border: rgba(255, 255, 255, .09);
+    --panel-border-focus: rgba(255, 255, 255, .16);
+    --panel-elevated: #16171A;
+    --text: #EDEEF0;
+    --text-soft: #C6C9CE;
+    --muted: #9DA1A9;
+    --faint: #6E727A;
+    --border: rgba(255, 255, 255, .08);
+    --border-strong: rgba(255, 255, 255, .15);
+    --divider: rgba(255, 255, 255, .07);
+    --row-hover: rgba(255, 255, 255, .05);
+    --row-selected: rgba(255, 255, 255, .075);
+    --row-selected-border: rgba(255, 255, 255, .12);
+    --tile: rgba(255, 255, 255, .06);
+    --tile-selected: rgba(142, 151, 255, .18);
+    --icon: #B4B8C0;
+    --icon-selected: #A9B1FF;
+    --accent: #8E97FF;
+    --accent-hover: #A4ACFF;
+    --accent-soft: rgba(142, 151, 255, .14);
+    --accent-border: rgba(142, 151, 255, .28);
+    --accent-contrast: #101127;
+    --focus: rgba(142, 151, 255, .42);
+    --kbd-bg: rgba(255, 255, 255, .07);
+    --kbd-border: rgba(255, 255, 255, .12);
+    --kbd-text: #B8BCC4;
+    --chrome-bg: rgba(28, 29, 32, .62);
+    --chrome-border: rgba(255, 255, 255, .12);
+    --chrome-text: #D9DCE1;
+    --scroll-thumb: rgba(255, 255, 255, .16);
+    --toast-bg: #F2F3F5;
+    --toast-text: #17181B;
+    --toast-border: rgba(0, 0, 0, .08);
+    --shadow-panel: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 44px 110px rgba(0, 0, 0, .66), 0 8px 28px rgba(0, 0, 0, .45);
+    --shadow-reopen: 0 20px 56px rgba(0, 0, 0, .5);
+    --shadow-toast: 0 18px 48px rgba(0, 0, 0, .5);
+    --status-idle: #8A8E96;
+    --status-ok: #59C59C;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text);
+    background: var(--wall);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: hidden;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  ::selection { background: var(--accent-soft); color: var(--text); }
+
+  /* ---------------------------------------------------------------- desktop stage */
+  .stage {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 96px 48px 72px;
+  }
+  .stage::before {
+    content: '';
+    position: fixed;
+    inset: -18%;
+    z-index: -2;
+    pointer-events: none;
+    background:
+      radial-gradient(46% 40% at 16% 20%, var(--wall-1), transparent 68%),
+      radial-gradient(40% 36% at 84% 16%, var(--wall-2), transparent 70%),
+      radial-gradient(46% 44% at 74% 88%, var(--wall-3), transparent 72%);
+    filter: blur(6px);
+  }
+  .stage::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 72px 72px;
+    -webkit-mask-image: radial-gradient(72% 64% at 50% 44%, #000 12%, transparent 76%);
+    mask-image: radial-gradient(72% 64% at 50% 44%, #000 12%, transparent 76%);
+  }
+
+  .desk-brand {
+    position: fixed;
+    top: 20px;
+    left: 26px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    user-select: none;
+  }
+  .desk-brand .mark {
+    width: 28px; height: 28px;
+    border-radius: 9px;
+    display: grid; place-items: center;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+  }
+  .desk-brand .name { display: flex; flex-direction: column; line-height: 1.25; }
+  .desk-brand b { font-size: 12.5px; font-weight: 600; color: var(--text-soft); letter-spacing: -.005em; }
+  .desk-brand em { font-style: normal; font-size: 10.5px; color: var(--faint); }
+
+  .theme-toggle {
+    position: fixed;
+    top: 20px; right: 22px;
+    z-index: 7;
+    width: 36px; height: 36px;
+    display: grid; place-items: center;
+    border-radius: 11px;
+    background: var(--chrome-bg);
+    border: 1px solid var(--chrome-border);
+    color: var(--chrome-text);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    transition: background .15s ease, transform .15s ease;
+  }
+  .theme-toggle:hover { background: var(--panel); }
+  .theme-toggle:active { transform: scale(.94); }
+
+  .desk-foot {
+    position: fixed;
+    left: 26px; bottom: 20px;
+    z-index: 3;
+    font-size: 11px;
+    color: var(--faint);
+    max-width: calc(100vw - 52px);
+  }
+
+  .reopen {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    border-radius: 14px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    box-shadow: var(--shadow-reopen);
+    text-align: left;
+    transition: transform .15s ease;
+  }
+  .reopen:hover { transform: translateY(-1px); }
+  .reopen-keys { display: flex; gap: 4px; }
+  .reopen b { display: block; font-size: 13px; font-weight: 600; }
+  .reopen em { display: block; font-style: normal; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* ---------------------------------------------------------------- launcher panel */
+  .palette {
+    position: relative;
+    z-index: 2;
+    width: min(900px, calc(100vw - 96px));
+    max-height: calc(100dvh - 140px);
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 18px;
+    box-shadow: var(--shadow-panel);
+    overflow: hidden;
+    outline: none;
+    transform-origin: 50% 16%;
+    animation: launcher-in .22s cubic-bezier(.2, .75, .25, 1) both;
+    transition: border-color .15s ease;
+  }
+  .palette:focus-within { border-color: var(--panel-border-focus); }
+  @keyframes launcher-in {
+    from { opacity: 0; transform: translateY(10px) scale(.985); }
+    to { opacity: 1; transform: none; }
+  }
+  .grabber { display: none; }
+
+  .palette-head {
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--divider);
+    flex: none;
+  }
+  .search-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; }
+  .search-icon { flex: none; color: var(--muted); }
+  .search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    outline: none;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: -.012em;
+    color: var(--text);
+    padding: 8px 0;
+  }
+  .search-input::placeholder { color: var(--faint); }
+  .clear-btn {
+    flex: none;
+    width: 24px; height: 24px;
+    display: grid; place-items: center;
+    border-radius: 999px;
+    background: var(--tile);
+    color: var(--muted);
+    transition: background .12s ease, color .12s ease;
+  }
+  .clear-btn:hover { background: var(--border-strong); color: var(--text); }
+
+  .chips-row {
+    display: flex;
+    gap: 6px;
+    padding: 10px 2px 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chips-row::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background .12s ease, color .12s ease, border-color .12s ease;
+  }
+  .chip:hover { background: var(--row-hover); color: var(--text-soft); }
+  .chip .chip-count { font-size: 11px; font-weight: 400; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .chip[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+  .chip[aria-pressed="true"] .chip-count { color: var(--accent); opacity: .75; }
+
+  .palette-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: min(430px, 48vh);
+  }
+  .palette.no-detail .palette-body { grid-template-columns: minmax(0, 1fr); }
+  .palette.no-detail .detail { display: none; }
+
+  /* ---------------------------------------------------------------- results */
+  .result-list {
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px 10px 12px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+  .result-list::-webkit-scrollbar { width: 8px; }
+  .result-list::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  .group { padding-top: 8px; }
+  .group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 10px 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .075em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .group-head span:last-child { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    scroll-margin: 8px;
+    transition: background .1s ease, border-color .1s ease;
+  }
+  .item + .item { margin-top: 2px; }
+  .item:hover { background: var(--row-hover); }
+  .item[aria-selected="true"] { background: var(--row-selected); border-color: var(--row-selected-border); }
+  .item-icon {
+    flex: none;
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+    border-radius: 8px;
+    background: var(--tile);
+    color: var(--icon);
+    transition: background .1s ease, color .1s ease;
+  }
+  .item[aria-selected="true"] .item-icon { background: var(--tile-selected); color: var(--icon-selected); }
+  .item-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
+  .item-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: -.005em;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-meta {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 42%;
+    color: var(--faint);
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: var(--kbd-bg);
+    border: 1px solid var(--kbd-border);
+    color: var(--kbd-text);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .item-meta .kbd { min-width: 20px; height: 20px; padding: 0 5px; font-size: 11px; }
+
+  /* ---------------------------------------------------------------- empty state */
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 46px 20px 40px;
+    text-align: center;
+  }
+  .empty-icon {
+    width: 36px; height: 36px;
+    display: grid; place-items: center;
+    border-radius: 10px;
+    background: var(--tile);
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .empty-title { margin: 0; font-size: 13.5px; font-weight: 500; color: var(--text-soft); }
+  .empty-sub { margin: 0; font-size: 12px; color: var(--muted); }
+  .empty-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+  .empty-chip {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11.5px;
+    transition: background .12s ease, color .12s ease;
+  }
+  .empty-chip:hover { background: var(--row-hover); color: var(--text); }
+
+  /* ---------------------------------------------------------------- detail pane */
+  .detail {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    padding: 18px 18px 16px;
+    border-left: 1px solid var(--divider);
+    background: var(--panel-elevated);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+  .detail-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .detail-icon {
+    flex: none;
+    width: 44px; height: 44px;
+    display: grid; place-items: center;
+    border-radius: 12px;
+    background: var(--tile);
+    color: var(--icon-selected);
+  }
+  .detail-heading { min-width: 0; }
+  .detail-kind {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .075em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .detail-title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    line-height: 1.3;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .detail-desc { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--divider);
+  }
+  .meta-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .meta dt { flex: none; font-size: 11.5px; color: var(--faint); }
+  .meta dd {
+    margin: 0;
+    min-width: 0;
+    font-size: 11.5px;
+    color: var(--text-soft);
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .meta dd .kbd { height: 20px; min-width: 20px; font-size: 11px; margin-left: 3px; }
+  .detail-spacer { flex: 1 1 auto; min-height: 4px; }
+  .detail-run {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: 12.5px;
+    font-weight: 550;
+    transition: background .12s ease;
+  }
+  .detail-run:hover { background: var(--accent-hover); }
+  .detail-run .kbd { background: transparent; border-color: currentColor; color: inherit; opacity: .85; }
+  .detail-hint { margin: 0; font-size: 11px; line-height: 1.5; color: var(--faint); }
+  .detail-empty { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+  .detail-empty .detail-icon { background: var(--tile); color: var(--muted); }
+
+  /* ---------------------------------------------------------------- footer */
+  .palette-foot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--divider);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .foot-status { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
+  .status-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--status-ok); }
+  .status-dot[data-kind="idle"] { background: var(--status-idle); }
+  .status-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .focus-pill {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11.5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .foot-keys { flex: none; display: flex; align-items: center; gap: 12px; color: var(--faint); }
+  .hint { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .hint .kbd { height: 20px; min-width: 20px; padding: 0 5px; font-size: 11px; }
+
+  /* ---------------------------------------------------------------- toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    z-index: 9;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100vw - 32px);
+    padding: 10px 14px;
+    border-radius: 11px;
+    background: var(--toast-bg);
+    color: var(--toast-text);
+    border: 1px solid var(--toast-border);
+    box-shadow: var(--shadow-toast);
+    font-size: 12.5px;
+    font-weight: 500;
+    animation: toast-in .2s ease-out both;
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translate(-50%, 8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .search-input:focus-visible { outline: none; }
+  .palette :focus:not(:focus-visible) { outline: none; }
+
+  /* ---------------------------------------------------------------- tablet */
+  @media (max-width: 1024px) {
+    .palette-body { grid-template-columns: minmax(0, 1fr); height: min(420px, 52vh); }
+    .detail { display: none; }
+  }
+
+  /* ---------------------------------------------------------------- mobile sheet */
+  @media (max-width: 640px) {
+    .stage { padding: 0; align-items: flex-end; }
+    .desk-brand, .desk-foot { display: none; }
+    .theme-toggle { top: 16px; right: 14px; width: 34px; height: 34px; border-radius: 10px; }
+    .palette {
+      position: fixed;
+      inset: 12px 0 0 0;
+      width: 100%;
+      max-height: none;
+      height: auto;
+      border-radius: 20px 20px 0 0;
+      border-left: 0;
+      border-right: 0;
+      border-bottom: 0;
+      transform-origin: 50% 100%;
+      animation: sheet-in .24s cubic-bezier(.2, .75, .25, 1) both;
+    }
+    @keyframes sheet-in {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: none; }
+    }
+    .grabber {
+      display: block;
+      flex: none;
+      width: 36px; height: 4px;
+      margin: 8px auto 0;
+      border-radius: 999px;
+      background: var(--border-strong);
+    }
+    .palette-head { padding: 8px 52px 8px 12px; }
+    .search-row { min-height: 48px; padding: 0 2px; gap: 8px; }
+    .chips-row { padding-top: 8px; }
+    .palette-body { flex: 1 1 auto; height: auto; min-height: 0; display: flex; flex-direction: column; }
+    .result-list { flex: 1 1 auto; padding: 4px 8px 12px; }
+    .item { height: 52px; }
+    .item-keys { display: none; }
+    .palette-foot { padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); }
+    .foot-keys .hint-opt { display: none; }
+    .toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+    .reopen { margin: 0 16px 96px; width: calc(100% - 32px); max-width: 360px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="padding:24px">Keyway needs JavaScript to run the launcher.</p></noscript>
+<script src="vendor/keyway-ui.iife.js"></script>
+<script>
+(function () {
+  'use strict';
+  var UI = window.KeywayUI;
+  if (!UI) return;
+  var React = UI.React;
+  var h = React.createElement;
+  var useState = React.useState;
+  var useEffect = React.useEffect;
+  var useMemo = React.useMemo;
+  var useCallback = React.useCallback;
+  var useRef = React.useRef;
+  var Cmd = UI.Command;
+  var icons = UI.icons;
+  var THEME_KEY = 'atlas-theme:cmdk';
+
+  var SCOPE_CHIPS = [
+    { id: 'all', label: 'All' },
+    { id: 'actions', label: 'Quick actions' },
+    { id: 'pages', label: 'Pages' },
+    { id: 'files', label: 'Recent files' },
+    { id: 'settings', label: 'Settings' }
+  ];
+
+  var INITIAL_FILES = [
+    { title: 'q4-roadmap.md', icon: 'FileText', activity: 'Edited 12 minutes ago', size: '4.2 KB', meta: '12 min',
+      path: '~/keyway/workspace/docs/q4-roadmap.md',
+      desc: 'The planning document for the next quarter: goals, owners and the open questions still waiting on a decision.',
+      keywords: ['roadmap', 'plan', 'docs', 'markdown', 'q4'] },
+    { title: 'field-notes-1124.pdf', icon: 'BookOpenText', activity: 'Added yesterday', size: '1.8 MB', meta: '1d',
+      path: '~/keyway/workspace/reading/field-notes-1124.pdf',
+      desc: 'Scanned field notes from the November site visit, fourteen pages with a short index at the front.',
+      keywords: ['pdf', 'notes', 'reading', 'field'] },
+    { title: 'pricing-draft.csv', icon: 'Table2', activity: 'Edited 2 days ago', size: '18 rows', meta: '2d',
+      path: '~/keyway/workspace/sheets/pricing-draft.csv',
+      desc: 'Draft seat pricing for the small-team plan, including the annual uplift and two empty scenarios.',
+      keywords: ['pricing', 'csv', 'sheet', 'rows', 'table'] },
+    { title: 'brand-tokens.json', icon: 'Braces', activity: 'Edited 4 days ago', size: '96 tokens', meta: '4d',
+      path: '~/keyway/workspace/design/brand-tokens.json',
+      desc: 'Colour, spacing and radius tokens shared by the design system and the marketing site.',
+      keywords: ['tokens', 'json', 'design', 'colors', 'theme'] },
+    { title: 'standup-notes.md', icon: 'StickyNote', activity: 'Edited 5 days ago', size: '1.1 KB', meta: '5d',
+      path: '~/keyway/workspace/docs/standup-notes.md',
+      desc: 'Short daily notes: decisions, blockers and who is on call for the rest of the week.',
+      keywords: ['standup', 'notes', 'markdown', 'daily'] }
+  ];
+
+  var PAGES = [
+    { title: 'Overview', icon: 'LayoutDashboard', subtitle: 'Workspace health and recent activity', meta: '/overview',
+      path: 'Keyway › Pages › Overview',
+      desc: 'A single view of activity, storage use and open reviews across the workspace.',
+      keywords: ['home', 'dashboard', 'overview', 'health'] },
+    { title: 'Inbox', icon: 'Inbox', subtitle: '3 unread updates', meta: '/inbox',
+      path: 'Keyway › Pages › Inbox',
+      desc: 'Comments, mentions and change requests assigned to you, newest first.',
+      keywords: ['updates', 'messages', 'unread', 'notifications'] },
+    { title: 'Projects', icon: 'FolderKanban', subtitle: '12 active · 2 archived', meta: '/projects',
+      path: 'Keyway › Pages › Projects',
+      desc: 'Active boards grouped by owner, status and due date, with archived work one click away.',
+      keywords: ['boards', 'tasks', 'work', 'archive'] },
+    { title: 'Calendar', icon: 'CalendarDays', subtitle: 'Meetings and focus blocks', meta: '/calendar',
+      path: 'Keyway › Pages › Calendar',
+      desc: 'A week view of meetings, focus blocks and shared deadlines across the workspace.',
+      keywords: ['schedule', 'week', 'events', 'meetings'] },
+    { title: 'Members', icon: 'Users', subtitle: '8 people in this workspace', meta: '/members',
+      path: 'Keyway › Pages › Members',
+      desc: 'People, roles and access for this workspace, including pending invitations.',
+      keywords: ['people', 'team', 'roles', 'access'] },
+    { title: 'Billing & usage', icon: 'CreditCard', subtitle: 'Plan, seats and invoices', meta: '/billing',
+      path: 'Keyway › Pages › Billing',
+      desc: 'Current plan, seat usage over the month and downloadable invoices.',
+      keywords: ['plan', 'seats', 'invoices', 'usage', 'payment'] }
+  ];
+
+  var SETTINGS = [
+    { title: 'Appearance', icon: 'Palette', subtitle: 'Theme, density and accent', meta: 'General',
+      path: 'Keyway › Settings › General › Appearance',
+      desc: 'Choose light or dark, adjust density and pick the accent used for selections.',
+      keywords: ['theme', 'dark', 'light', 'density', 'color'] },
+    { title: 'Keyboard shortcuts', icon: 'Keyboard', subtitle: 'Review launcher and workspace shortcuts', meta: 'General',
+      path: 'Keyway › Settings › General › Shortcuts',
+      desc: 'The full shortcut map, including scope switching, quick actions and navigation.',
+      keywords: ['keys', 'hotkeys', 'shortcuts', 'keyboard'] },
+    { title: 'Default editor', icon: 'SquareTerminal', subtitle: 'Choose what opens Markdown files', meta: 'Files',
+      path: 'Keyway › Settings › Files › Default editor',
+      desc: 'Pick the application that opens Markdown, JSON and plain-text files from the launcher.',
+      keywords: ['editor', 'markdown', 'open with', 'files'] },
+    { title: 'Privacy', icon: 'ShieldCheck', subtitle: 'Local index, history and telemetry', meta: 'Account',
+      path: 'Keyway › Settings › Account › Privacy',
+      desc: 'Control what the local index remembers and whether diagnostics are shared.',
+      keywords: ['security', 'history', 'index', 'telemetry', 'private'] },
+    { title: 'Notifications', icon: 'Bell', subtitle: 'Desktop alerts and quiet hours', meta: 'Account',
+      path: 'Keyway › Settings › Account › Notifications',
+      desc: 'Choose which events raise a banner and when quiet hours begin each evening.',
+      keywords: ['alerts', 'quiet', 'do not disturb', 'banners'] }
+  ];
+
+  function fmtClock(total) {
+    var m = Math.floor(total / 60);
+    var s = total % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function currentTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  var keepFocus = function (e) { e.preventDefault(); };
+
+  function Item(props) {
+    var item = props.item;
+    var Icon = icons[item.icon] || icons.FileText;
+    return h(Cmd.Item, {
+      className: 'item',
+      value: item.title,
+      keywords: item.keywords,
+      onMouseDown: keepFocus,
+      onSelect: function () { props.onRun(item); }
+    },
+      h('span', { className: 'item-icon' }, h(Icon, { size: 16, strokeWidth: 1.75, 'aria-hidden': 'true' })),
+      h('span', { className: 'item-text' },
+        h('span', { className: 'item-title' }, item.title),
+        h('span', { className: 'item-sub' }, item.subtitle)
+      ),
+      h('span', { className: item.keys ? 'item-meta item-keys' : 'item-meta' },
+        item.keys
+          ? item.keys.map(function (k, i) { return h('kbd', { key: k + i, className: 'kbd' }, k); })
+          : item.meta
+      )
+    );
+  }
+
+  function DetailPane(props) {
+    var count = UI.useCommandState(function (s) { return s.filtered.count; });
+    var value = UI.useCommandState(function (s) { return s.value; });
+    var item = null;
+    if (count > 0) {
+      item = props.candidates.find(function (it) { return it.title === value; }) || props.candidates[0] || null;
+    }
+    if (!item) {
+      return h('aside', { className: 'detail', 'aria-label': 'Selected result' },
+        h('div', { className: 'detail-empty' },
+          h('span', { className: 'detail-icon' }, h(icons.Search, { size: 20, strokeWidth: 1.75, 'aria-hidden': 'true' })),
+          h('p', { className: 'detail-title' }, 'No result selected'),
+          h('p', { className: 'detail-hint' }, 'Type a different keyword or switch the scope chip to see results here.')
+        )
+      );
+    }
+    var Icon = icons[item.icon] || icons.FileText;
+    var rows = [
+      { label: 'Scope', value: item.groupTitle }
+    ];
+    if (item.keys) {
+      rows.push({ label: 'Shortcut', keys: item.keys });
+    } else if (item.path) {
+      rows.push({ label: 'Path', value: item.path });
+    }
+    if (item.updated) rows.push({ label: 'Updated', value: item.updated });
+
+    return h('aside', { className: 'detail', 'aria-label': 'Selected result' },
+      h('div', { className: 'detail-top' },
+        h('span', { className: 'detail-icon' }, h(Icon, { size: 22, strokeWidth: 1.75, 'aria-hidden': 'true' })),
+        h('div', { className: 'detail-heading' },
+          h('div', { className: 'detail-kind' }, item.kind),
+          h('div', { className: 'detail-title' }, item.title)
+        )
+      ),
+      h('p', { className: 'detail-desc' }, item.desc),
+      h('dl', { className: 'meta' },
+        rows.map(function (row) {
+          return h('div', { className: 'meta-row', key: row.label },
+            h('dt', null, row.label),
+            h('dd', null,
+              row.keys
+                ? row.keys.map(function (k, i) { return h('kbd', { key: k + i, className: 'kbd' }, k); })
+                : row.value
+            )
+          );
+        })
+      ),
+      h('div', { className: 'detail-spacer' }),
+      h('button', {
+        type: 'button',
+        className: 'detail-run',
+        onClick: function () { props.onRun(item); if (props.onRefocus) props.onRefocus(); }
+      },
+        h('span', null, item.kind === 'Action' ? 'Run action' : 'Open'),
+        h('span', { className: 'kbd' }, '↵')
+      ),
+      h('p', { className: 'detail-hint' }, 'Enter runs the highlighted result. Escape clears the search first, then steps back.')
+    );
+  }
+
+  function App() {
+    var themeState = useState(currentTheme);
+    var theme = themeState[0];
+    var setTheme = themeState[1];
+
+    var openState = useState(true);
+    var open = openState[0];
+    var setOpen = openState[1];
+
+    var queryState = useState('');
+    var query = queryState[0];
+    var setQuery = queryState[1];
+
+    var scopeState = useState('all');
+    var scope = scopeState[0];
+    var setScope = scopeState[1];
+
+    var detailState = useState(true);
+    var showDetail = detailState[0];
+    var setShowDetail = detailState[1];
+
+    var filesState = useState(INITIAL_FILES);
+    var files = filesState[0];
+    var setFiles = filesState[1];
+
+    var noteSeqState = useState(1);
+    var noteSeq = noteSeqState[0];
+    var setNoteSeq = noteSeqState[1];
+
+    var focusState = useState(0);
+    var focusLeft = focusState[0];
+    var setFocusLeft = focusState[1];
+
+    var toastState = useState(null);
+    var toast = toastState[0];
+    var setToast = toastState[1];
+
+    var statusInit = { kind: 'idle', text: 'Ready · type to filter, or pick a scope' };
+    var statusState = useState(statusInit);
+    var status = statusState[0];
+    var setStatus = statusState[1];
+
+    var inputRef = useRef(null);
+    var toastTimer = useRef(null);
+    var focusWasActive = useRef(false);
+
+    var toastMsg = useCallback(function (text, kind) {
+      kind = kind || 'ok';
+      setToast({ text: text, kind: kind, id: Date.now() });
+      setStatus({ kind: kind, text: text });
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+      toastTimer.current = setTimeout(function () { setToast(null); }, 2800);
+    }, []);
+
+    useEffect(function () {
+      return function () { if (toastTimer.current) clearTimeout(toastTimer.current); };
+    }, []);
+
+    var applyTheme = useCallback(function (next) {
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', next === 'dark' ? '#0C0D10' : '#E8E9EC');
+      setTheme(next);
+    }, []);
+
+    var toggleTheme = useCallback(function () {
+      applyTheme(theme === 'dark' ? 'light' : 'dark');
+    }, [theme, applyTheme]);
+
+    var focusInput = useCallback(function () {
+      if (inputRef.current) inputRef.current.focus();
+    }, []);
+
+    var copyText = useCallback(function (text, okMsg, failMsg) {
+      var finish = function (ok) { toastMsg(ok ? okMsg : failMsg, ok ? 'ok' : 'idle'); };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(function () { finish(true); }, function () { finish(fallbackCopy(text)); });
+      } else {
+        finish(fallbackCopy(text));
+      }
+    }, [toastMsg]);
+
+    useEffect(function () {
+      if (focusLeft > 0) {
+        focusWasActive.current = true;
+        var id = setInterval(function () {
+          setFocusLeft(function (v) { return v > 1 ? v - 1 : 0; });
+        }, 1000);
+        return function () { clearInterval(id); };
+      }
+      if (focusWasActive.current) {
+        focusWasActive.current = false;
+        toastMsg('Focus session complete · take a short break');
+      }
+    }, [focusLeft > 0]);
+
+    var execute = useCallback(function (item) {
+      if (item.action === 'toggle-theme') {
+        var nextTheme = theme === 'dark' ? 'light' : 'dark';
+        toggleTheme();
+        toastMsg('Appearance switched to ' + nextTheme);
+        return;
+      }
+      if (item.action === 'toggle-detail') {
+        var nextDetail = !showDetail;
+        setShowDetail(nextDetail);
+        toastMsg(nextDetail ? 'Preview panel shown' : 'Preview panel hidden');
+        return;
+      }
+      if (item.action === 'copy-path') {
+        copyText('~/keyway/workspace', 'Copied ~/keyway/workspace to the clipboard', 'Copy is unavailable in this browser');
+        return;
+      }
+      if (item.action === 'focus') {
+        if (focusLeft > 0) {
+          focusWasActive.current = false;
+          setFocusLeft(0);
+          toastMsg('Focus session stopped');
+        } else {
+          setFocusLeft(1500);
+          toastMsg('Focus session started · 25:00');
+        }
+        return;
+      }
+      if (item.action === 'new-note') {
+        var title = noteSeq <= 1 ? 'Untitled note' : 'Untitled note ' + noteSeq;
+        var slug = noteSeq <= 1 ? 'untitled-note' : 'untitled-note-' + noteSeq;
+        setNoteSeq(noteSeq + 1);
+        setFiles(function (prev) {
+          return [{
+            title: title,
+            icon: 'FilePlus2',
+            activity: 'Created just now',
+            size: 'blank',
+            meta: 'now',
+            updated: 'Just now',
+            path: '~/keyway/workspace/inbox/' + slug + '.md',
+            desc: 'A blank note created from the launcher. It is saved in Inbox and listed at the top of Recent files.',
+            keywords: ['note', 'new', 'blank', 'inbox', 'untitled']
+          }].concat(prev);
+        });
+        toastMsg('Created ' + title + ' in Inbox');
+        return;
+      }
+      if (item.kind === 'File') {
+        setFiles(function (prev) {
+          var found = null;
+          var rest = [];
+          prev.forEach(function (f) {
+            if (f.title === item.title && !found) found = f; else rest.push(f);
+          });
+          if (!found) return prev;
+          var opened = Object.assign({}, found, { activity: 'Opened just now', meta: 'now', updated: 'Just now' });
+          return [opened].concat(rest);
+        });
+        toastMsg('Opened ' + item.title);
+        return;
+      }
+      toastMsg('Opened ' + item.title);
+    }, [theme, showDetail, focusLeft, noteSeq, toggleTheme, setShowDetail, copyText, toastMsg]);
+
+    var groups = useMemo(function () {
+      var actionItems = [
+        {
+          title: 'Toggle appearance', icon: 'SunMoon', kind: 'Action', action: 'toggle-theme',
+          subtitle: 'Switch the launcher between light and dark',
+          desc: 'Flip the whole workspace between its light and dark palettes. The choice is remembered on this device.',
+          keys: ['⌘', '⇧', 'T'],
+          keywords: ['theme', 'dark mode', 'light mode', 'appearance', 'color']
+        },
+        {
+          title: 'Toggle preview panel', icon: 'PanelLeft', kind: 'Action', action: 'toggle-detail',
+          subtitle: showDetail ? 'Preview panel is visible' : 'Preview panel is hidden',
+          desc: 'Show or hide the details panel that previews the highlighted result.',
+          keys: ['⌘', '⇧', 'P'], meta: showDetail ? 'On' : 'Off',
+          keywords: ['detail', 'preview', 'sidebar', 'panel', 'layout']
+        },
+        {
+          title: 'Copy current path', icon: 'Copy', kind: 'Action', action: 'copy-path',
+          subtitle: 'Copy the active workspace path',
+          desc: 'Put ~/keyway/workspace on the clipboard so you can paste it into a file picker or a terminal.',
+          keys: ['⌘', '⇧', 'C'],
+          keywords: ['clipboard', 'path', 'workspace', 'copy']
+        },
+        {
+          title: 'Start focus session', icon: 'Timer', kind: 'Action', action: 'focus',
+          subtitle: focusLeft > 0 ? fmtClock(focusLeft) + ' remaining · run again to stop' : '25 minutes, notifications muted',
+          desc: 'Start a quiet 25-minute block. A small timer stays in the launcher footer until it ends.',
+          keys: ['⌘', '⇧', 'F'], meta: focusLeft > 0 ? fmtClock(focusLeft) : null,
+          keywords: ['timer', 'focus', 'pomodoro', 'quiet', 'session']
+        },
+        {
+          title: 'New note', icon: 'SquarePen', kind: 'Action', action: 'new-note',
+          subtitle: 'Create a blank note in Inbox',
+          desc: 'Add a new blank note to Inbox and list it at the top of Recent files.',
+          keys: ['⌘', 'N'],
+          keywords: ['create', 'note', 'document', 'new', 'blank']
+        }
+      ];
+
+      var fileItems = files.map(function (f) {
+        return Object.assign({}, f, {
+          kind: 'File',
+          subtitle: f.activity + ' · ' + f.size
+        });
+      });
+
+      return [
+        { id: 'actions', title: 'Quick actions', kind: 'Action', items: actionItems },
+        { id: 'pages', title: 'Pages', kind: 'Page', items: PAGES.map(function (p) { return Object.assign({ kind: 'Page' }, p); }) },
+        { id: 'files', title: 'Recent files', kind: 'File', items: fileItems },
+        { id: 'settings', title: 'Settings', kind: 'Setting', items: SETTINGS.map(function (s) { return Object.assign({ kind: 'Setting' }, s); }) }
+      ];
+    }, [showDetail, focusLeft, files]);
+
+    var counts = useMemo(function () {
+      var out = { all: 0 };
+      groups.forEach(function (g) { out[g.id] = g.items.length; out.all += g.items.length; });
+      return out;
+    }, [groups]);
+
+    var visibleGroups = scope === 'all' ? groups : groups.filter(function (g) { return g.id === scope; });
+
+    var candidates = useMemo(function () {
+      var list = [];
+      visibleGroups.forEach(function (g) {
+        g.items.forEach(function (it) {
+          list.push(Object.assign({ groupTitle: g.title, kind: g.kind }, it));
+        });
+      });
+      return list;
+    }, [visibleGroups]);
+
+    useEffect(function () {
+      if (!open) return;
+      setQuery('');
+      setScope('all');
+      setStatus(statusInit);
+      var t = setTimeout(function () { if (inputRef.current) inputRef.current.focus(); }, 40);
+      return function () { clearTimeout(t); };
+    }, [open]);
+
+    useEffect(function () {
+      function onKey(e) {
+        if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K')) {
+          e.preventDefault();
+          setOpen(function (o) { return !o; });
+          return;
+        }
+        if (e.key === 'Escape' && open) {
+          e.preventDefault();
+          if (query) {
+            setQuery('');
+            setStatus({ kind: 'idle', text: 'Search cleared' });
+            return;
+          }
+          if (scope !== 'all') {
+            setScope('all');
+            setStatus({ kind: 'idle', text: 'Showing every scope' });
+            return;
+          }
+          setOpen(false);
+        }
+      }
+      window.addEventListener('keydown', onKey);
+      return function () { window.removeEventListener('keydown', onKey); };
+    }, [open, query, scope]);
+
+    var pickScope = function (id) {
+      setScope(id);
+      var label = 'Showing every scope';
+      for (var i = 0; i < SCOPE_CHIPS.length; i++) {
+        if (SCOPE_CHIPS[i].id === id) label = id === 'all' ? label : 'Scope · ' + SCOPE_CHIPS[i].label;
+      }
+      setStatus({ kind: 'idle', text: label });
+      setTimeout(focusInput, 0);
+    };
+
+    var toastEl = toast ? h('div', { className: 'toast', role: 'status', key: toast.id },
+      h(icons.Check, { size: 14, strokeWidth: 2, 'aria-hidden': 'true' }),
+      h('span', null, toast.text)
+    ) : null;
+
+    var launcher = null;
+    if (open) {
+      launcher = h(Cmd, {
+        className: 'palette' + (showDetail ? '' : ' no-detail'),
+        label: 'Keyway quick launcher',
+        loop: true
+      },
+        h('div', { className: 'grabber', 'aria-hidden': 'true' }),
+        h('div', { className: 'palette-head' },
+          h('div', { className: 'search-row' },
+            h(icons.Search, { size: 18, strokeWidth: 1.75, className: 'search-icon', 'aria-hidden': 'true' }),
+            h(Cmd.Input, {
+              ref: inputRef,
+              className: 'search-input',
+              placeholder: 'Search actions, pages, files and settings',
+              value: query,
+              onValueChange: setQuery,
+              'aria-label': 'Search actions, pages, files and settings'
+            }),
+            query ? h('button', {
+              type: 'button',
+              className: 'clear-btn',
+              'aria-label': 'Clear search',
+              onMouseDown: keepFocus,
+              onClick: function () { setQuery(''); focusInput(); }
+            }, h(icons.X, { size: 14, strokeWidth: 2, 'aria-hidden': 'true' })) : null
+          ),
+          h('div', { className: 'chips-row', role: 'group', 'aria-label': 'Scopes' },
+            SCOPE_CHIPS.map(function (c) {
+              return h('button', {
+                key: c.id,
+                type: 'button',
+                className: 'chip',
+                'aria-pressed': scope === c.id ? 'true' : 'false',
+                onMouseDown: keepFocus,
+                onClick: function () { pickScope(c.id); }
+              },
+                h('span', null, c.label),
+                h('span', { className: 'chip-count' }, counts[c.id] || 0)
+              );
+            })
+          )
+        ),
+        h('div', { className: 'palette-body' },
+          h(Cmd.List, { className: 'result-list', label: 'Results' },
+            h(Cmd.Empty, { className: 'empty' },
+              h('span', { className: 'empty-icon' }, h(icons.CircleAlert, { size: 18, strokeWidth: 1.75, 'aria-hidden': 'true' })),
+              h('p', { className: 'empty-title' }, 'No matches for “' + (query || 'this scope') + '”'),
+              h('p', { className: 'empty-sub' }, 'Try a shorter keyword, or switch the scope above.'),
+              h('div', { className: 'empty-chips' },
+                ['theme', 'roadmap', 'keyboard'].map(function (q) {
+                  return h('button', {
+                    key: q,
+                    type: 'button',
+                    className: 'empty-chip',
+                    onMouseDown: keepFocus,
+                    onClick: function () { setScope('all'); setQuery(q); setTimeout(focusInput, 0); }
+                  }, q);
+                })
+              )
+            ),
+            visibleGroups.map(function (g) {
+              return h(Cmd.Group, { key: g.id, className: 'group', value: g.title },
+                h('div', { className: 'group-head' },
+                  h('span', null, g.title),
+                  query ? null : h('span', null, g.items.length)
+                ),
+                g.items.map(function (it) {
+                  return h(Item, { key: it.title, item: Object.assign({ groupTitle: g.title }, it), onRun: execute });
+                })
+              );
+            })
+          ),
+          h(DetailPane, {
+            candidates: candidates,
+            onRun: execute,
+            onRefocus: focusInput
+          })
+        ),
+        h('footer', { className: 'palette-foot' },
+          h('div', { className: 'foot-status' },
+            h('span', { className: 'status-dot', 'data-kind': status.kind, 'aria-hidden': 'true' }),
+            h('span', { className: 'status-text', role: 'status', 'aria-live': 'polite' }, status.text),
+            focusLeft > 0 ? h('span', { className: 'focus-pill' },
+              h(icons.Timer, { size: 12, strokeWidth: 2, 'aria-hidden': 'true' }),
+              fmtClock(focusLeft)
+            ) : null
+          ),
+          h('div', { className: 'foot-keys' },
+            h('span', { className: 'hint hint-opt' }, h('kbd', { className: 'kbd' }, '↑'), h('kbd', { className: 'kbd' }, '↓'), 'Navigate'),
+            h('span', { className: 'hint hint-opt' }, h('kbd', { className: 'kbd' }, '↵'), 'Run'),
+            h('span', { className: 'hint' }, h('kbd', { className: 'kbd' }, 'Esc'), 'Back'),
+            h('span', { className: 'hint' }, h('kbd', { className: 'kbd' }, '⌘'), h('kbd', { className: 'kbd' }, 'K'), 'Toggle')
+          )
+        )
+      );
+    }
+
+    return h('div', { className: 'stage', 'data-open': open ? 'true' : 'false' },
+      h('div', { className: 'desk-brand' },
+        h('span', { className: 'mark' }, h(icons.Sparkles, { size: 14, strokeWidth: 1.75, 'aria-hidden': 'true' })),
+        h('span', { className: 'name' }, h('b', null, 'Keyway'), h('em', null, 'Quick Launcher'))
+      ),
+      h('button', {
+        type: 'button',
+        className: 'theme-toggle',
+        'data-theme-toggle': '',
+        'aria-label': theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+        title: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+        onClick: toggleTheme
+      }, h(theme === 'dark' ? icons.Sun : icons.Moon, { size: 16, strokeWidth: 1.75, 'aria-hidden': 'true' })),
+      launcher,
+      open ? null : h('button', {
+        type: 'button',
+        className: 'reopen',
+        onClick: function () { setOpen(true); }
+      },
+        h('span', { className: 'reopen-keys' },
+          h('kbd', { className: 'kbd' }, '⌘'), h('kbd', { className: 'kbd' }, 'K')
+        ),
+        h('span', null,
+          h('b', null, 'Open Keyway'),
+          h('em', null, 'or press Ctrl K from anywhere')
+        )
+      ),
+      h('div', { className: 'desk-foot' }, 'Fictional workspace · all data is local demo content'),
+      toastEl
+    );
+  }
+
+  UI.createRoot(document.getElementById('app')).render(h(App));
+})();
+</script>
+</body>
+</html>

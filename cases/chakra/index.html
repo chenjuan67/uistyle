@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tallymark 记录台 · 通用记录管理</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d9488'/%3E%3Cpath d='M9 7v18M14 7v18M19 7v18M24 7v14' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M14 25l12-12' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+(function () {
+  var KEY = 'atlas-theme:chakra';
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) { /* storage blocked */ }
+  var mode = stored === 'light' || stored === 'dark' ? stored
+    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', mode);
+})();
+</script>
+<style>
+  /* ---------- offline font ---------- */
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('./vendor/inter/inter-latin-wght-normal.woff2') format('woff2');
+  }
+
+  /* ---------- app tokens: light block ---------- */
+  :root {
+    --app-bg: #fafafa;
+    --app-surface: #ffffff;
+    --app-surface-2: #f4f4f5;
+    --app-surface-3: #e4e4e7;
+    --app-ink: #18181b;
+    --app-ink-2: #3f3f46;
+    --app-muted: #71717a;
+    --app-subtle: #a1a1aa;
+    --app-line: #e4e4e7;
+    --app-line-strong: #d4d4d8;
+    --app-accent: #0d9488;
+    --app-accent-soft: #ccfbf1;
+    --app-accent-ink: #0c5d56;
+    --app-on-accent: #ffffff;
+    --app-warn: #b45309;
+    --app-danger: #dc2626;
+    --app-danger-soft: #fee2e2;
+    --app-selected: #f0fdfa;
+    --app-hover: #f4f4f5;
+    --app-sidebar: #ffffff;
+    --app-statusbar: #ffffff;
+    --app-shadow: 0 1px 2px rgba(24, 24, 27, .04), 0 1px 1px rgba(24, 24, 27, .02);
+    color-scheme: light;
+  }
+  /* ---------- app tokens: dark block (same variables) ---------- */
+  html[data-theme="dark"] {
+    --app-bg: #111111;
+    --app-surface: #111111;
+    --app-surface-2: #18181b;
+    --app-surface-3: #27272a;
+    --app-ink: #fafafa;
+    --app-ink-2: #e4e4e7;
+    --app-muted: #a1a1aa;
+    --app-subtle: #71717a;
+    --app-line: #27272a;
+    --app-line-strong: #3f3f46;
+    --app-accent: #2dd4bf;
+    --app-accent-soft: #114240;
+    --app-accent-ink: #99f6e4;
+    --app-on-accent: #042f2e;
+    --app-warn: #fbbf24;
+    --app-danger: #f87171;
+    --app-danger-soft: #301a1a;
+    --app-selected: #0e2b28;
+    --app-hover: #18181b;
+    --app-sidebar: #111111;
+    --app-statusbar: #111111;
+    --app-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: 'Inter', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', system-ui, sans-serif;
+    background: var(--app-bg);
+    color: var(--app-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  #root { min-height: 100vh; }
+
+  .icon { display: inline-block; flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+
+  /* ---------- shell ---------- */
+  .shell { display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar {
+    position: sticky; top: 0; z-index: 30; height: 56px; flex: none;
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 16px; background: var(--app-surface); border-bottom: 1px solid var(--app-line);
+  }
+  .brand { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 4px 6px; cursor: pointer; border-radius: 8px; color: var(--app-ink); font-size: 14.5px; font-weight: 650; letter-spacing: -.01em; font-family: inherit; }
+  .brand:hover { background: var(--app-hover); }
+  .brand-mark { display: inline-flex; width: 26px; height: 26px; border-radius: 7px; background: var(--app-accent); color: var(--app-on-accent); align-items: center; justify-content: center; flex: none; }
+  .brand-chip { font-size: 10.5px; font-weight: 600; color: var(--app-muted); border: 1px solid var(--app-line); padding: 1px 6px; border-radius: 999px; background: var(--app-surface-2); }
+  .crumbs { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--app-muted); margin-left: 2px; white-space: nowrap; }
+  .crumbs [aria-current="page"] { color: var(--app-ink); font-weight: 550; }
+  .crumb-sep { color: var(--app-line-strong); }
+  .topbar-spacer { flex: 1; min-width: 0; }
+  .user-chip { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; border-radius: 8px; padding: 3px 6px; cursor: pointer; color: var(--app-ink); font-size: 13px; font-family: inherit; white-space: nowrap; }
+  .user-chip:hover { background: var(--app-hover); }
+  .win-controls { display: flex; gap: 2px; margin-left: 6px; padding-left: 10px; border-left: 1px solid var(--app-line); }
+  .win-controls span { width: 30px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; color: var(--app-muted); font-size: 12px; line-height: 1; }
+  .win-controls span:hover { background: var(--app-hover); color: var(--app-ink); }
+  .win-controls span:last-child:hover { background: var(--app-danger-soft); color: var(--app-danger); }
+  .bell-dot { position: absolute; top: 7px; right: 8px; width: 6px; height: 6px; border-radius: 999px; background: var(--app-accent); }
+
+  .layout { display: flex; flex: 1; min-width: 0; align-items: stretch; }
+  .sidenav {
+    width: 232px; flex: none; position: sticky; top: 56px; height: calc(100vh - 84px);
+    overflow: auto; background: var(--app-sidebar); border-right: 1px solid var(--app-line);
+    padding: 10px 8px 16px;
+  }
+  .sidenav-inner { display: flex; flex-direction: column; min-height: 100%; }
+  .nav-group { padding-bottom: 8px; }
+  .nav-label { font-size: 10.5px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--app-subtle); padding: 9px 10px 5px; }
+  .nav-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 10px; border: 0; background: none; border-radius: 7px; font-size: 13px; color: var(--app-ink-2); cursor: pointer; text-align: left; line-height: 1.3; font-family: inherit; }
+  .nav-item:hover { background: var(--app-hover); }
+  .nav-item.is-active { background: var(--app-accent-soft); color: var(--app-accent-ink); font-weight: 600; }
+  .nav-item-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav-count { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--app-subtle); }
+  .nav-item.is-active .nav-count { color: var(--app-accent-ink); opacity: .75; }
+  .side-card { margin-top: auto; border: 1px solid var(--app-line); background: var(--app-surface-2); border-radius: 10px; padding: 9px 11px; font-size: 11.5px; color: var(--app-muted); line-height: 1.6; }
+  .side-card-title { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--app-ink-2); margin-bottom: 1px; }
+  .dot-ok { width: 6px; height: 6px; border-radius: 999px; background: var(--app-accent); display: inline-block; }
+
+  .main { flex: 1; min-width: 0; background: var(--app-bg); padding: 18px 24px 48px; }
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .page-title { font-size: 22px; font-weight: 650; letter-spacing: -.015em; line-height: 1.25; margin: 0; color: var(--app-ink); }
+  .page-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--app-muted); }
+  .page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .card { background: var(--app-surface); border: 1px solid var(--app-line); border-radius: 12px; box-shadow: var(--app-shadow); }
+  .filterbar { padding: 10px 12px; margin-bottom: 12px; }
+  .bulkbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--app-accent-soft); color: var(--app-accent-ink); border: 1px solid color-mix(in srgb, var(--app-accent) 28%, transparent); border-radius: 10px; padding: 6px 10px; margin-bottom: 10px; font-size: 12.5px; }
+  .table-card { overflow: hidden; }
+  .table-scroll { max-width: 100%; min-width: 0; }
+  .table-scroll table { min-width: 760px; }
+  .tbl-head th { background: var(--app-surface-2) !important; font-size: 11.5px !important; font-weight: 600 !important; color: var(--app-muted) !important; border-bottom: 1px solid var(--app-line) !important; padding-top: 9px !important; padding-bottom: 9px !important; white-space: nowrap; }
+  .tbl-body td { padding-top: 9px !important; padding-bottom: 9px !important; border-bottom: 1px solid var(--app-line) !important; vertical-align: middle; }
+  .tbl-head th:first-child, .tbl-body td:first-child { padding-left: 14px !important; }
+  .tbl-head th:last-child, .tbl-body td:last-child { padding-right: 14px !important; }
+  .tbl-body tr[data-selected="true"] { background: var(--app-selected) !important; }
+  .tbl-body tr:last-child td { border-bottom: 0 !important; }
+  .row-link { background: none; border: 0; padding: 0; font-family: inherit; font-weight: 600; font-size: 13px; color: var(--app-ink); cursor: pointer; text-align: left; line-height: 1.35; }
+  .row-link:hover { color: var(--app-accent); text-decoration: underline; text-underline-offset: 2px; }
+  .row-id { font-size: 11px; color: var(--app-subtle); font-variant-numeric: tabular-nums; margin-top: 1px; display: flex; align-items: center; gap: 4px; }
+  .imp-star { color: var(--app-warn); display: inline-flex; align-items: center; gap: 2px; }
+  .cat { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--app-ink-2); white-space: nowrap; }
+  .owner { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--app-ink-2); white-space: nowrap; }
+  .tnum { font-variant-numeric: tabular-nums; font-size: 12.5px; color: var(--app-muted); white-space: nowrap; }
+  .tbl-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-top: 1px solid var(--app-line); }
+  .tbl-range { font-size: 12px; color: var(--app-muted); font-variant-numeric: tabular-nums; }
+  .empty { padding: 48px 16px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .empty-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--app-surface-2); display: flex; align-items: center; justify-content: center; color: var(--app-muted); }
+
+  .rec-card { background: var(--app-surface); border: 1px solid var(--app-line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .rec-card[data-selected="true"] { border-color: var(--app-accent); background: var(--app-selected); }
+  .rec-title { font-weight: 600; font-size: 13.5px; line-height: 1.4; color: var(--app-ink); background: none; border: 0; padding: 0; text-align: left; font-family: inherit; }
+  .rec-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--app-muted); }
+
+  .statusbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; height: 28px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 0 16px; background: var(--app-statusbar); border-top: 1px solid var(--app-line);
+    font-size: 11px; color: var(--app-muted);
+  }
+  .status-side { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .status-sep { color: var(--app-line-strong); }
+
+  /* pagination */
+  .pager [data-part="item"], .pager [data-part="prev-trigger"], .pager [data-part="next-trigger"] {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 28px; height: 28px; padding: 0 6px; border: 0; border-radius: 7px;
+    background: transparent; color: var(--app-ink-2); font-family: inherit;
+    font-size: 12px; font-variant-numeric: tabular-nums; cursor: pointer;
+  }
+  .pager [data-part="item"]:hover, .pager [data-part="prev-trigger"]:hover, .pager [data-part="next-trigger"]:hover { background: var(--app-hover); }
+  .pager [data-part="item"][aria-current="page"] { background: var(--app-accent-soft); color: var(--app-accent-ink); font-weight: 600; }
+  .pager [data-part="prev-trigger"][disabled], .pager [data-part="next-trigger"][disabled] { opacity: .35; cursor: default; }
+
+  /* overlay close triggers */
+  [data-scope="dialog"] > [data-part="close-trigger"] {
+    position: absolute; top: 12px; inset-inline-end: 10px; z-index: 2;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border: 0; border-radius: 7px; background: transparent;
+    color: var(--app-muted); cursor: pointer;
+  }
+  [data-scope="dialog"] > [data-part="close-trigger"]:hover { background: var(--app-hover); color: var(--app-ink); }
+
+  /* drawer navigation (mobile) */
+  .drawer-brand { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 650; color: var(--app-ink); }
+  .drawer-user { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--app-ink-2); }
+
+  @media (max-width: 1279px) { .win-controls { display: none; } }
+  @media (max-width: 1100px) { .crumbs { display: none; } }
+  @media (max-width: 1023px) { .user-name { display: none; } }
+  @media (max-width: 767px) {
+    .sidenav { display: none; }
+    .topbar { padding: 0 8px; gap: 4px; }
+    .main { padding: 14px 12px 46px; }
+    .page-title { font-size: 19px; }
+    .filterbar { padding: 10px; }
+    .tbl-foot { padding: 10px 12px; }
+    .statusbar { padding: 0 12px; font-size: 10.5px; }
+    .brand-chip { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-chevrons-left" viewBox="0 0 24 24"><path d="m11 17-5-5 5-5" /> <path d="m18 17-5-5 5-5" /></symbol><symbol id="i-chevrons-right" viewBox="0 0 24 24"><path d="m6 17 5-5-5-5" /> <path d="m13 17 5-5-5-5" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" /></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /> <path d="M13 5v2" /> <path d="M13 17v2" /> <path d="M13 11v2" /></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <polyline points="3.29 7 12 12 20.71 7" /> <path d="m7.5 4.27 9 5.15" /></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol><symbol id="i-layout-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 6v6l4 2" /> <circle cx="12" cy="12" r="10" /></symbol><symbol id="i-archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1" /> <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /> <path d="M10 12h4" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-building-2" viewBox="0 0 24 24"><path d="M10 12h4" /> <path d="M10 8h4" /> <path d="M14 21v-3a2 2 0 0 0-4 0v3" /> <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /> <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" /></symbol><symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></symbol><symbol id="i-panel-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol><symbol id="i-help-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /> <path d="M12 17h.01" /></symbol><symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" /> <path d="M3 5V19A9 3 0 0 0 21 19V5" /> <path d="M3 12A9 3 0 0 0 21 12" /></symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></symbol><symbol id="i-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol></svg>
+<script src="./vendor/atlas-chakra.bundle.js"></script>
+<script>
+(function () {
+  const { React, createRoot, Chakra, htm } = window.AtlasChakra;
+  const { useState, useMemo, useEffect } = React;
+  const html = htm.bind(React.createElement);
+
+  const {
+    Box, Flex, HStack, VStack, Grid, Heading, Text, Button, IconButton, Input, InputGroup,
+    Textarea, Badge, Spinner, Portal, ChakraProvider, createSystem, defaultConfig, createToaster,
+  } = Chakra;
+
+  const { Root: FieldRoot, Label: FieldLabel, ErrorText: FieldErrorText, HelperText: FieldHelperText } = Chakra.Field;
+  const { Root: NSRoot, Field: NSField, Indicator: NSIndicator } = Chakra.NativeSelect;
+  const { Root: SwRoot, Control: SwControl, Thumb: SwThumb, HiddenInput: SwHiddenInput, Label: SwLabel } = Chakra.Switch;
+  const { Root: TblRoot, ScrollArea: TblScrollArea, Header: TblHeader, Body: TblBody, Row: TblRow, Cell: TblCell, ColumnHeader: TblColumnHeader } = Chakra.Table;
+  const { Root: DrRoot, Backdrop: DrBackdrop, Positioner: DrPositioner, Content: DrContent, Header: DrHeader, Body: DrBody, Footer: DrFooter, CloseTrigger: DrClose, Title: DrTitle, Description: DrDesc } = Chakra.Drawer;
+  const { Root: DgRoot, Backdrop: DgBackdrop, Positioner: DgPositioner, Content: DgContent, Header: DgHeader, Body: DgBody, Footer: DgFooter, CloseTrigger: DgClose, Title: DgTitle, Description: DgDesc } = Chakra.Dialog;
+  const { Root: PgRoot, PrevTrigger: PgPrev, NextTrigger: PgNext, Items: PgItems, Item: PgItem, PageText: PgPageText } = Chakra.Pagination;
+  const { Root: AvRoot, Fallback: AvFallback } = Chakra.Avatar;
+  const { Root: SgRoot, Indicator: SgIndicator, Item: SgItem, ItemText: SgItemText, ItemHiddenInput: SgHiddenInput } = Chakra.SegmentGroup;
+  const { Root: CbRoot, Control: CbControl, Indicator: CbIndicator, HiddenInput: CbHiddenInput } = Chakra.Checkbox;
+  const { Root: ToastRoot, Title: ToastTitle, Description: ToastDescription, Indicator: ToastIndicator, CloseTrigger: ToastClose } = Chakra.Toast;
+  const Toaster = Chakra.Toaster;
+
+  /* ---------- theme: Chakra's dark condition is re-pointed at html[data-theme] ---------- */
+  const system = createSystem(defaultConfig, {
+    conditions: {
+      dark: 'html[data-theme="dark"] &',
+      light: 'html[data-theme="light"] &',
+    },
+    globalCss: {
+      body: { bg: 'bg.subtle', color: 'fg', fontFamily: 'body' },
+    },
+  });
+
+  const toaster = createToaster({ placement: 'bottom-end', pauseOnPageIdle: true });
+
+  const THEME_KEY = 'atlas-theme:chakra';
+  const ME = '林知夏';
+  const OWNERS = ['林知夏', '周言', '陈默', '苏芮', '高朗'];
+  const CATEGORIES = ['客户', '工单', '资产', '合同'];
+  const STATUSES = ['进行中', '待审核', '已完成', '已暂停', '已归档'];
+  const STATUS_PALETTE = { '进行中': 'teal', '待审核': 'orange', '已完成': 'green', '已暂停': 'gray', '已归档': 'purple' };
+  const STATUS_ORDER = { '进行中': 0, '待审核': 1, '已完成': 2, '已暂停': 3, '已归档': 4 };
+  const CATEGORY_ICON = { '客户': 'building-2', '工单': 'ticket', '资产': 'package', '合同': 'file-text' };
+  const PAGE_SIZE = 8;
+  const TODAY = '2026-12-24';
+  const TITLES = { all: '全部记录', '客户': '客户记录', '工单': '工单记录', '资产': '资产记录', '合同': '合同记录', important: '重要标记', mine: '我负责的', archived: '已归档' };
+  const NAV_GROUPS = [
+    { label: '记录', items: [
+      { key: 'all', label: '全部记录', icon: 'layout-grid' },
+      { key: '客户', label: '客户', icon: 'building-2' },
+      { key: '工单', label: '工单', icon: 'ticket' },
+      { key: '资产', label: '资产', icon: 'package' },
+      { key: '合同', label: '合同', icon: 'file-text' },
+    ] },
+    { label: '视图', items: [
+      { key: 'important', label: '重要标记', icon: 'star' },
+      { key: 'mine', label: '我负责的', icon: 'users' },
+      { key: 'archived', label: '已归档', icon: 'archive' },
+    ] },
+  ];
+
+  const SEED = [
+    ['海港物流 · 年度服务协议', '合同', '进行中', '林知夏', '2026-12-23', true, '年度框架协议，含 4 次季度回访。'],
+    ['晨星诊所 · 前台终端采购', '客户', '待审核', '周言', '2026-12-22', false, '3 台终端与配套外设，等待预算确认。'],
+    ['北岸仓库 · 巡检工单 #318', '工单', '进行中', '陈默', '2026-12-22', false, '二层货架照明与消防通道巡检。'],
+    ['高朗 · 设计评审排期', '工单', '待审核', '苏芮', '2026-12-21', false, '评审会安排在周四下午。'],
+    ['灯塔园区 · 门禁控制器 A-12', '资产', '已完成', '高朗', '2026-12-20', false, '已入库并完成验收。'],
+    ['青禾食品 · 续约沟通记录', '客户', '进行中', '林知夏', '2026-12-20', false, '客户希望增加两家门店。'],
+    ['云杉书店 · 会员系统迁移', '合同', '进行中', '苏芮', '2026-12-19', true, '迁移窗口定在元旦后。'],
+    ['星轨工作室 · 发票信息更新', '客户', '已完成', '周言', '2026-12-19', false, '已更新开票资料。'],
+    ['银线物流 · 车载终端更换', '资产', '已暂停', '陈默', '2026-12-18', false, '等待供应商到货。'],
+    ['南岸码头 · 周例会纪要', '客户', '已完成', '高朗', '2026-12-18', false, '例会纪要已同步至工作区。'],
+    ['远山咖啡 · 门店 Wi-Fi 改造', '工单', '进行中', '周言', '2026-12-17', false, '需要复核 2 号店覆盖范围。'],
+    ['北纬设计 · 品牌资产归档', '资产', '已归档', '苏芮', '2026-12-17', false, '2026 年品牌素材已归档。'],
+    ['松间民宿 · 设备清点', '资产', '待审核', '林知夏', '2026-12-16', false, '清点差异等待确认。'],
+    ['河湾商会 · 年度答谢活动', '客户', '待审核', '陈默', '2026-12-16', false, '预算流程进行中。'],
+    ['青禾食品 · 供应协议补充条款', '合同', '待审核', '林知夏', '2026-12-15', false, '补充条款等待法务意见。'],
+    ['星轨工作室 · 打印机维修 #77', '工单', '已完成', '高朗', '2026-12-15', false, '更换了进纸组件。'],
+    ['云杉书店 · 收银台资产登记', '资产', '已完成', '周言', '2026-12-14', false, '2 台收银设备已登记。'],
+    ['灯塔园区 · 消防演练记录', '客户', '已完成', '苏芮', '2026-12-14', false, '参与人数 46 人。'],
+    ['银线物流 · 数据同步异常', '工单', '进行中', '陈默', '2026-12-13', true, '凌晨同步任务偶发失败。'],
+    ['海港物流 · 季度回访记录', '客户', '进行中', '林知夏', '2026-12-13', false, '已确认下次回访时间。'],
+    ['南岸码头 · 备用电源合同', '合同', '已归档', '高朗', '2026-12-12', false, '合同已到期归档。'],
+    ['北岸仓库 · 叉车保养 #12', '工单', '已暂停', '周言', '2026-12-12', false, '等待配件采购。'],
+    ['松间民宿 · 客房终端 B-7', '资产', '进行中', '苏芮', '2026-12-11', false, '安装调试中。'],
+    ['河湾商会 · 年度服务协议', '合同', '待审核', '陈默', '2026-12-11', false, '等待双方用印。'],
+  ].map(function (r, i) {
+    return { id: 'REC-' + (1064 - i), name: r[0], category: r[1], status: r[2], owner: r[3], date: r[4], important: r[5], note: r[6] };
+  });
+
+  function Icon(props) {
+    return html`<svg className=${'icon ' + (props.className || '')} width=${props.size || 16} height=${props.size || 16} aria-hidden="true" focusable="false"><use href=${'#i-' + props.name} /></svg>`;
+  }
+
+  function BrandMark() {
+    return html`<span className="brand-mark" aria-hidden="true">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+        <path d="M3 3.2v9.6M6 3.2v9.6M9 3.2v9.6M12 3.2v8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M5.6 13.4l7.8-8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    </span>`;
+  }
+
+  function readTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+
+  function useMobile() {
+    const [mobile, setMobile] = useState(function () { return window.matchMedia('(max-width: 767px)').matches; });
+    useEffect(function () {
+      const mq = window.matchMedia('(max-width: 767px)');
+      const onChange = function (e) { setMobile(e.matches); };
+      mq.addEventListener('change', onChange);
+      return function () { mq.removeEventListener('change', onChange); };
+    }, []);
+    return mobile;
+  }
+
+  function SideNav(props) {
+    return html`
+      <div className="sidenav-inner">
+        <nav aria-label="主导航">
+          ${NAV_GROUPS.map(function (group) {
+            return html`
+              <div className="nav-group" key=${group.label}>
+                <div className="nav-label">${group.label}</div>
+                ${group.items.map(function (item) {
+                  const active = props.nav === item.key;
+                  return html`
+                    <button type="button" key=${item.key} className=${'nav-item' + (active ? ' is-active' : '')}
+                      aria-current=${active ? 'page' : undefined}
+                      onClick=${function () { props.setNav(item.key); if (props.onNavigate) props.onNavigate(); }}>
+                      <${Icon} name=${item.icon} size=${16} />
+                      <span className="nav-item-label">${item.label}</span>
+                      <span className="nav-count">${props.counts[item.key] || 0}</span>
+                    </button>`;
+                })}
+              </div>`;
+          })}
+        </nav>
+        <div className="side-card">
+          <div className="side-card-title"><span className="dot-ok"></span>默认工作区</div>
+          <div>本地数据 · ${props.total} 条记录<br />v1.4.0 · 通用记录管理</div>
+        </div>
+      </div>`;
+  }
+
+  function ToasterNode() {
+    return html`
+      <${Portal}>
+        <${Toaster} toaster=${toaster} insetInline=${{ mdDown: '4' }}>
+          ${function (toast) {
+            return html`
+              <${ToastRoot} width=${{ md: 'sm' }}>
+                ${toast.type === 'loading' ? html`<${Spinner} size="sm" />` : html`<${ToastIndicator} />`}
+                <${VStack} gap="1" flex="1" maxW="100%">
+                  ${toast.title ? html`<${ToastTitle}>${toast.title}</${ToastTitle}>` : null}
+                  ${toast.description ? html`<${ToastDescription}>${toast.description}</${ToastDescription}>` : null}
+                </${VStack}>
+                ${toast.closable ? html`<${ToastClose} />` : null}
+              </${ToastRoot}>`;
+          }}
+        </${Toaster}>
+      </${Portal}>`;
+  }
+
+  function CategorySelect(props) {
+    return html`
+      <${NSRoot} size="sm" w=${props.w}>
+        <${NSField} value=${props.value} onChange=${props.onChange} aria-label=${props.label}>
+          <option value="all">全部分类</option>
+          ${CATEGORIES.map(function (c) { return html`<option key=${c} value=${c}>${c}</option>`; })}
+        </${NSField}>
+        <${NSIndicator} />
+      </${NSRoot}>`;
+  }
+
+  function RecordCard(props) {
+    const r = props.record;
+    return html`
+      <div className="rec-card" data-selected=${props.selected ? 'true' : 'false'} data-record-id=${r.id}>
+        <div style=${{ display: 'flex', alignItems: 'flex-start', gap: '9px' }}>
+          <${CbRoot} size="sm" colorPalette="teal" checked=${props.selected} onCheckedChange=${function (d) { props.toggle(r.id, !!d.checked); }} aria-label=${'选择 ' + r.name}>
+            <${CbHiddenInput} /><${CbControl}><${CbIndicator} /></${CbControl}>
+          </${CbRoot}>
+          <div style=${{ flex: 1, minWidth: 0 }}>
+            <div style=${{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+              <button type="button" className="rec-title" onClick=${function () { props.onEdit(r); }}>${r.name}</button>
+              ${r.important ? html`<span className="imp-star" title="重要记录"><${Icon} name="star" size=${11} /></span>` : null}
+            </div>
+            <div style=${{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', flexWrap: 'wrap' }}>
+              <${Badge} colorPalette=${STATUS_PALETTE[r.status]} variant="subtle" size="sm">${r.status}</${Badge}>
+              <span className="row-id" style=${{ marginTop: 0 }}>${r.id}</span>
+            </div>
+          </div>
+          <${HStack} gap="1">
+            <${IconButton} size="2xs" variant="ghost" colorPalette="gray" aria-label=${'编辑 ' + r.name} onClick=${function () { props.onEdit(r); }}><${Icon} name="pencil" size=${15} /></${IconButton}>
+            <${IconButton} size="2xs" variant="ghost" colorPalette="red" aria-label=${'删除 ' + r.name} onClick=${function () { props.onDelete(r); }}><${Icon} name="trash-2" size=${15} /></${IconButton}>
+          </${HStack}>
+        </div>
+        <div className="rec-meta">
+          <span className="cat"><${Icon} name=${CATEGORY_ICON[r.category]} size=${13} />${r.category}</span>
+          <span className="owner"><${AvRoot} size="2xs" colorPalette="teal" variant="subtle"><${AvFallback} name=${r.owner}>${r.owner.slice(0, 1)}</${AvFallback}></${AvRoot}>${r.owner}</span>
+          <span className="tnum">${r.date}</span>
+        </div>
+      </div>`;
+  }
+
+  function App() {
+    const mobile = useMobile();
+    const [theme, setTheme] = useState(readTheme);
+    const [records, setRecords] = useState(SEED);
+    const [nav, setNav] = useState('all');
+    const [status, setStatus] = useState('all');
+    const [q, setQ] = useState('');
+    const [sort, setSort] = useState('updated');
+    const [page, setPage] = useState(1);
+    const [selected, setSelected] = useState(function () { return new Set(); });
+    const [navOpen, setNavOpen] = useState(false);
+    const [formOpen, setFormOpen] = useState(false);
+    const [editId, setEditId] = useState(null);
+    const [formError, setFormError] = useState('');
+    const [form, setForm] = useState({ name: '', status: '待审核', category: '客户', owner: ME, note: '', important: false });
+    const [confirm, setConfirm] = useState(null);
+
+    function toggleTheme() {
+      const next = theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
+      setTheme(next);
+    }
+
+    function notify(title, description) {
+      toaster.create({ title: title, description: description, type: 'success' });
+    }
+
+    useEffect(function () {
+      setSelected(new Set());
+      setPage(1);
+    }, [nav, status, q, sort]);
+
+    const counts = useMemo(function () {
+      return {
+        all: records.length,
+        '客户': records.filter(function (r) { return r.category === '客户'; }).length,
+        '工单': records.filter(function (r) { return r.category === '工单'; }).length,
+        '资产': records.filter(function (r) { return r.category === '资产'; }).length,
+        '合同': records.filter(function (r) { return r.category === '合同'; }).length,
+        important: records.filter(function (r) { return r.important; }).length,
+        mine: records.filter(function (r) { return r.owner === ME; }).length,
+        archived: records.filter(function (r) { return r.status === '已归档'; }).length,
+      };
+    }, [records]);
+
+    const filtered = useMemo(function () {
+      let list = records;
+      if (CATEGORIES.indexOf(nav) >= 0) list = list.filter(function (r) { return r.category === nav; });
+      if (nav === 'important') list = list.filter(function (r) { return r.important; });
+      if (nav === 'mine') list = list.filter(function (r) { return r.owner === ME; });
+      if (nav === 'archived') list = list.filter(function (r) { return r.status === '已归档'; });
+      if (status !== 'all') list = list.filter(function (r) { return r.status === status; });
+      const kw = q.trim().toLowerCase();
+      if (kw) list = list.filter(function (r) {
+        return (r.name + ' ' + r.id + ' ' + r.owner + ' ' + r.category + ' ' + r.status).toLowerCase().indexOf(kw) >= 0;
+      });
+      return list.slice().sort(function (a, b) {
+        if (sort === 'name') return a.name.localeCompare(b.name, 'zh-Hans-CN');
+        if (sort === 'status') return (STATUS_ORDER[a.status] - STATUS_ORDER[b.status]) || a.name.localeCompare(b.name, 'zh-Hans-CN');
+        return b.date.localeCompare(a.date) || b.id.localeCompare(a.id);
+      });
+    }, [records, nav, status, q, sort]);
+
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const pageSafe = Math.min(page, totalPages);
+    const start = total === 0 ? 0 : (pageSafe - 1) * PAGE_SIZE + 1;
+    const end = Math.min(pageSafe * PAGE_SIZE, total);
+    const pageRows = filtered.slice((pageSafe - 1) * PAGE_SIZE, pageSafe * PAGE_SIZE);
+    const title = TITLES[nav] || '全部记录';
+    const latest = records.reduce(function (acc, r) { return r.date > acc ? r.date : acc; }, '');
+    const selectedCount = records.filter(function (r) { return selected.has(r.id); }).length;
+    const pageIds = pageRows.map(function (r) { return r.id; });
+    const allPageSelected = pageIds.length > 0 && pageIds.every(function (id) { return selected.has(id); });
+    const categorySel = CATEGORIES.indexOf(nav) >= 0 ? nav : 'all';
+
+    function setNavAndPage(key) { setNav(key); setPage(1); }
+    function resetFilters() { setQ(''); setStatus('all'); setNav('all'); setSort('updated'); setPage(1); }
+
+    function toggleOne(id, checked) {
+      setSelected(function (prev) {
+        const next = new Set(prev);
+        if (checked) next.add(id); else next.delete(id);
+        return next;
+      });
+    }
+    function togglePage(checked) {
+      setSelected(function (prev) {
+        const next = new Set(prev);
+        pageRows.forEach(function (r) { if (checked) next.add(r.id); else next.delete(r.id); });
+        return next;
+      });
+    }
+
+    function openCreate() {
+      setEditId(null);
+      setFormError('');
+      setForm({ name: '', status: '待审核', category: CATEGORIES.indexOf(nav) >= 0 ? nav : '客户', owner: ME, note: '', important: false });
+      setFormOpen(true);
+    }
+    function openEdit(record) {
+      setEditId(record.id);
+      setFormError('');
+      setForm({ name: record.name, status: record.status, category: record.category, owner: record.owner, note: record.note, important: !!record.important });
+      setFormOpen(true);
+    }
+    function saveForm() {
+      const name = form.name.trim();
+      if (!name) { setFormError('请输入记录名称'); return; }
+      if (editId) {
+        setRecords(function (prev) {
+          return prev.map(function (r) {
+            return r.id === editId
+              ? { id: r.id, name: name, status: form.status, category: form.category, owner: form.owner, note: form.note, important: !!form.important, date: TODAY }
+              : r;
+          });
+        });
+        setFormOpen(false);
+        notify('记录已保存', editId + ' 已更新 · 更新日期 ' + TODAY);
+      } else {
+        const maxNum = records.reduce(function (acc, r) { return Math.max(acc, parseInt(r.id.replace('REC-', ''), 10) || 0); }, 1000);
+        const id = 'REC-' + (maxNum + 1);
+        const created = { id: id, name: name, status: form.status, category: form.category, owner: form.owner, note: form.note, important: !!form.important, date: TODAY };
+        setRecords(function (prev) { return [created].concat(prev); });
+        setFormOpen(false);
+        setNav('all'); setStatus('all'); setQ(''); setSort('updated'); setPage(1);
+        notify('记录已创建', id + ' · ' + name);
+      }
+    }
+    function requestDelete(record) {
+      setConfirm({ kind: 'one', id: record.id, name: record.name });
+    }
+    function requestBulkDelete() {
+      setConfirm({ kind: 'bulk' });
+    }
+    function doDelete() {
+      if (!confirm) return;
+      if (confirm.kind === 'bulk') {
+        const ids = selected;
+        const n = records.filter(function (r) { return ids.has(r.id); }).length;
+        setRecords(function (prev) { return prev.filter(function (r) { return !ids.has(r.id); }); });
+        setSelected(new Set());
+        setConfirm(null);
+        notify('已删除 ' + n + ' 条记录', '所选记录已从工作区移除');
+      } else {
+        setRecords(function (prev) { return prev.filter(function (r) { return r.id !== confirm.id; }); });
+        setSelected(function (prev) { const next = new Set(prev); next.delete(confirm.id); return next; });
+        if (editId === confirm.id) setFormOpen(false);
+        setConfirm(null);
+        notify('记录已删除', confirm.id + ' · ' + confirm.name);
+      }
+    }
+
+    function exportCsv() {
+      notify('已导出当前视图', total + ' 条记录 · CSV 示例导出');
+    }
+
+    const filterBar = html`
+      <div className="card filterbar">
+        <${HStack} gap="2" wrap="wrap" align="center">
+          <${InputGroup} startElement=${html`<${Icon} name="search" />`} flex="1 1 190px" maxW=${{ base: '100%', md: '300px' }}>
+            <${Input} size="sm" placeholder="在结果中筛选…" value=${q} onChange=${function (e) { setQ(e.target.value); }} aria-label="筛选记录" data-testid="filter-search" />
+          </${InputGroup}>
+          <${NSRoot} size="sm" w=${{ base: 'calc(50% - 4px)', md: '128px' }}>
+            <${NSField} value=${status} onChange=${function (e) { setStatus(e.target.value); }} aria-label="按状态筛选" data-testid="filter-status">
+              <option value="all">全部状态</option>
+              ${STATUSES.map(function (s) { return html`<option key=${s} value=${s}>${s}</option>`; })}
+            </${NSField}>
+            <${NSIndicator} />
+          </${NSRoot}>
+          <${CategorySelect} value=${categorySel} w=${{ base: 'calc(50% - 4px)', md: '116px' }} label="按分类筛选" onChange=${function (e) { setNavAndPage(e.target.value === 'all' ? 'all' : e.target.value); }} />
+          <${SgRoot} size="sm" value=${sort} onValueChange=${function (d) { if (d.value) setSort(d.value); }} aria-label="排序方式">
+            <${SgIndicator} />
+            <${SgItem} value="updated"><${SgItemText}>最近更新</${SgItemText}><${SgHiddenInput} /></${SgItem}>
+            <${SgItem} value="name"><${SgItemText}>名称</${SgItemText}><${SgHiddenInput} /></${SgItem}>
+            <${SgItem} value="status"><${SgItemText}>状态</${SgItemText}><${SgHiddenInput} /></${SgItem}>
+          </${SgRoot}>
+          <${Button} variant="ghost" colorPalette="gray" size="sm" gap="1.5" onClick=${resetFilters}><${Icon} name="rotate-ccw" size=${14} />重置</${Button}>
+        </${HStack}>
+      </div>`;
+
+    const bulkBar = selectedCount > 0 ? html`
+      <div className="bulkbar" data-testid="bulkbar">
+        <span>已选择 <strong>${selectedCount}</strong> 项</span>
+        <span className="status-sep">·</span>
+        <${Button} size="xs" variant="subtle" colorPalette="red" gap="1" onClick=${requestBulkDelete}><${Icon} name="trash-2" size=${13} />删除所选</${Button}>
+        <${Button} size="xs" variant="ghost" colorPalette="gray" onClick=${function () { setSelected(new Set()); }}>取消选择</${Button}>
+      </div>` : null;
+
+    const emptyState = html`
+      <div className="empty" data-testid="empty">
+        <div className="empty-icon"><${Icon} name="inbox" size=${22} /></div>
+        <div>
+          <div style=${{ fontSize: '13.5px', fontWeight: 600 }}>没有匹配的记录</div>
+          <div style=${{ fontSize: '12px', color: 'var(--app-muted)', marginTop: '3px' }}>调整搜索词或筛选条件后再试。</div>
+        </div>
+        <${Button} size="sm" variant="outline" colorPalette="gray" onClick=${resetFilters}>清除筛选</${Button}>
+      </div>`;
+
+    const desktopTable = html`
+      <div className="card table-card">
+        <${TblScrollArea} className="table-scroll">
+          <${TblRoot} size="sm" variant="line" interactive>
+            <${TblHeader} className="tbl-head">
+              <${TblRow}>
+                <${TblColumnHeader} w="44px">
+                  <${CbRoot} size="sm" colorPalette="teal" checked=${allPageSelected} onCheckedChange=${function (d) { togglePage(!!d.checked); }} aria-label="选择当前页全部记录">
+                    <${CbHiddenInput} /><${CbControl}><${CbIndicator} /></${CbControl}>
+                  </${CbRoot}>
+                </${TblColumnHeader}>
+                <${TblColumnHeader}>名称</${TblColumnHeader}>
+                <${TblColumnHeader} w="104px">状态</${TblColumnHeader}>
+                <${TblColumnHeader} w="112px">分类</${TblColumnHeader}>
+                <${TblColumnHeader} w="132px">负责人</${TblColumnHeader}>
+                <${TblColumnHeader} w="120px">更新日期</${TblColumnHeader}>
+                <${TblColumnHeader} w="92px" textAlign="end">操作</${TblColumnHeader}>
+              </${TblRow}>
+            </${TblHeader}>
+            <${TblBody} className="tbl-body">
+              ${pageRows.map(function (r) {
+                const isSel = selected.has(r.id);
+                return html`
+                  <${TblRow} key=${r.id} data-record-id=${r.id} data-selected=${isSel ? 'true' : 'false'} data-status=${r.status} data-category=${r.category}>
+                    <${TblCell}>
+                      <${CbRoot} size="sm" colorPalette="teal" checked=${isSel} onCheckedChange=${function (d) { toggleOne(r.id, !!d.checked); }} aria-label=${'选择 ' + r.name}>
+                        <${CbHiddenInput} /><${CbControl}><${CbIndicator} /></${CbControl}>
+                      </${CbRoot}>
+                    </${TblCell}>
+                    <${TblCell}>
+                      <button type="button" className="row-link" onClick=${function () { openEdit(r); }}>${r.name}</button>
+                      <div className="row-id">
+                        <span>${r.id}</span>
+                        ${r.important ? html`<span className="imp-star" title="重要记录"><${Icon} name="star" size=${11} />重要</span>` : null}
+                      </div>
+                    </${TblCell}>
+                    <${TblCell}>
+                      <${Badge} colorPalette=${STATUS_PALETTE[r.status]} variant="subtle" size="sm">${r.status}</${Badge}>
+                    </${TblCell}>
+                    <${TblCell}>
+                      <span className="cat"><${Icon} name=${CATEGORY_ICON[r.category]} size=${14} />${r.category}</span>
+                    </${TblCell}>
+                    <${TblCell}>
+                      <span className="owner">
+                        <${AvRoot} size="2xs" colorPalette="teal" variant="subtle"><${AvFallback} name=${r.owner}>${r.owner.slice(0, 1)}</${AvFallback}></${AvRoot}>
+                        ${r.owner}
+                      </span>
+                    </${TblCell}>
+                    <${TblCell}><span className="tnum">${r.date}</span></${TblCell}>
+                    <${TblCell} textAlign="end">
+                      <${HStack} gap="1" justify="flex-end">
+                        <${IconButton} size="2xs" variant="ghost" colorPalette="gray" aria-label=${'编辑 ' + r.name} onClick=${function () { openEdit(r); }}><${Icon} name="pencil" size=${15} /></${IconButton}>
+                        <${IconButton} size="2xs" variant="ghost" colorPalette="red" aria-label=${'删除 ' + r.name} onClick=${function () { requestDelete(r); }}><${Icon} name="trash-2" size=${15} /></${IconButton}>
+                      </${HStack}>
+                    </${TblCell}>
+                  </${TblRow}>`;
+              })}
+            </${TblBody}>
+          </${TblRoot}>
+        </${TblScrollArea}>
+        <div className="tbl-foot">
+          <div className="tbl-range" data-testid="range">第 ${start}–${end} 条，共 ${total} 条</div>
+          <${PgRoot} count=${total} page=${pageSafe} pageSize=${PAGE_SIZE} siblingCount=${1} className="pager" colorPalette="teal" onPageChange=${function (d) { setPage(d.page); }}>
+            <${HStack} gap="1" align="center">
+              <${PgPrev}><${Icon} name="chevron-left" size=${14} /></${PgPrev}>
+              <${PgItems} render=${function (p) { return html`<${PgItem} value=${p.value}>${p.value}</${PgItem}>`; }} />
+              <${PgNext}><${Icon} name="chevron-right" size=${14} /></${PgNext}>
+            </${HStack}>
+          </${PgRoot}>
+        </div>
+      </div>`;
+
+    const mobileList = html`
+      <div style=${{ display: 'flex', flexDirection: 'column', gap: '8px' }} data-testid="card-list">
+        ${pageRows.map(function (r) {
+          return html`<${RecordCard} key=${r.id} record=${r} selected=${selected.has(r.id)} toggle=${toggleOne} onEdit=${openEdit} onDelete=${requestDelete} />`;
+        })}
+      </div>
+      <div className="card" style=${{ marginTop: '10px', padding: '8px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+        <div className="tbl-range" data-testid="range">第 ${start}–${end} 条，共 ${total} 条</div>
+        <${PgRoot} count=${total} page=${pageSafe} pageSize=${PAGE_SIZE} siblingCount=${0} className="pager" colorPalette="teal" onPageChange=${function (d) { setPage(d.page); }}>
+          <${HStack} gap="1" align="center">
+            <${PgPrev}><${Icon} name="chevron-left" size=${14} /></${PgPrev}>
+            <${PgPageText} fontSize="xs" color="fg.muted" format=${function (d) { return '第 ' + d.page + ' / ' + d.totalPages + ' 页'; }} />
+            <${PgNext}><${Icon} name="chevron-right" size=${14} /></${PgNext}>
+          </${HStack}>
+        </${PgRoot}>
+      </div>`;
+
+    const main = html`
+      <main className="main">
+        <div className="page-head">
+          <div>
+            <h1 className="page-title">${title}</h1>
+            <p className="page-sub">${total} 条记录 · 最近更新 ${latest}</p>
+          </div>
+          <div className="page-actions">
+            <${Button} variant="outline" colorPalette="gray" size="sm" gap="1.5" onClick=${exportCsv}><${Icon} name="download" size=${15} />导出</${Button}>
+            <${Button} colorPalette="teal" size="sm" gap="1.5" onClick=${openCreate} data-testid="new-record"><${Icon} name="plus" size=${15} />新建记录</${Button}>
+          </div>
+        </div>
+        ${filterBar}
+        ${bulkBar}
+        ${total === 0 ? html`<div className="card">${emptyState}</div>` : (mobile ? mobileList : desktopTable)}
+      </main>`;
+
+    const topbar = html`
+      <header className="topbar">
+        ${mobile ? html`<${IconButton} variant="ghost" size="sm" colorPalette="gray" aria-label="打开导航" onClick=${function () { setNavOpen(true); }}><${Icon} name="menu" size=${18} /></${IconButton}>` : null}
+        <button type="button" className="brand" onClick=${function () { notify('Tallymark 记录台', '通用记录管理壳 · 本地演示数据'); }}>
+          <${BrandMark} />
+          <span className="brand-name">Tallymark</span>
+          <span className="brand-chip">记录台</span>
+        </button>
+        ${!mobile ? html`<nav className="crumbs" aria-label="面包屑"><span>工作区</span><span className="crumb-sep">/</span><span aria-current="page">${title}</span></nav>` : null}
+        ${!mobile ? html`
+          <${InputGroup} className="topbar-search" startElement=${html`<${Icon} name="search" />`} w="270px" ml="4">
+            <${Input} size="sm" placeholder="搜索记录、编号或负责人…" value=${q} onChange=${function (e) { setQ(e.target.value); }} aria-label="全局搜索记录" />
+          </${InputGroup}>` : null}
+        <span className="topbar-spacer"></span>
+        <${IconButton} variant="ghost" size="sm" colorPalette="gray" aria-label="通知（3 条未读）" position="relative" onClick=${function () { notify('通知', '3 条未读：2 条待审核提醒，1 条同步完成'); }}>
+          <${Icon} name="bell" size=${18} />
+          <span className="bell-dot" aria-hidden="true"></span>
+        </${IconButton}>
+        <${IconButton} data-theme-toggle aria-label=${theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'} title=${theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'} variant="ghost" size="sm" colorPalette="gray" onClick=${toggleTheme}>
+          <${Icon} name=${theme === 'dark' ? 'sun' : 'moon'} size=${18} />
+        </${IconButton}>
+        <button type="button" className="user-chip" onClick=${function () { notify('当前账号', ME + ' · 运营 · 默认工作区'); }}>
+          <${AvRoot} size="xs" colorPalette="teal" variant="subtle"><${AvFallback} name=${ME}>${ME.slice(0, 1)}</${AvFallback}></${AvRoot}>
+          <span className="user-name">${ME}</span>
+        </button>
+        ${!mobile ? html`<div className="win-controls" aria-hidden="true"><span>–</span><span>□</span><span>×</span></div>` : null}
+      </header>`;
+
+    const recordForm = html`
+      <${FieldRoot} required invalid=${!!formError}>
+        <${FieldLabel}>名称</${FieldLabel}>
+        <${Input} placeholder="例如：海港物流 · 年度服务协议" value=${form.name} onChange=${function (e) { setFormError(''); setForm(Object.assign({}, form, { name: e.target.value })); }} data-testid="form-name" autoFocus />
+        ${formError ? html`<${FieldErrorText}>${formError}</${FieldErrorText}>` : null}
+      </${FieldRoot}>
+      <${Grid} templateColumns="1fr 1fr" gap="3">
+        <${FieldRoot}>
+          <${FieldLabel}>状态</${FieldLabel}>
+          <${NSRoot} size="sm">
+            <${NSField} value=${form.status} onChange=${function (e) { setForm(Object.assign({}, form, { status: e.target.value })); }}>
+              ${STATUSES.map(function (s) { return html`<option key=${s} value=${s}>${s}</option>`; })}
+            </${NSField}>
+            <${NSIndicator} />
+          </${NSRoot}>
+        </${FieldRoot}>
+        <${FieldRoot}>
+          <${FieldLabel}>分类</${FieldLabel}>
+          <${NSRoot} size="sm">
+            <${NSField} value=${form.category} onChange=${function (e) { setForm(Object.assign({}, form, { category: e.target.value })); }}>
+              ${CATEGORIES.map(function (c) { return html`<option key=${c} value=${c}>${c}</option>`; })}
+            </${NSField}>
+            <${NSIndicator} />
+          </${NSRoot}>
+        </${FieldRoot}>
+      </${Grid}>
+      <${FieldRoot}>
+        <${FieldLabel}>负责人</${FieldLabel}>
+        <${NSRoot} size="sm">
+          <${NSField} value=${form.owner} onChange=${function (e) { setForm(Object.assign({}, form, { owner: e.target.value })); }}>
+            ${OWNERS.map(function (o) { return html`<option key=${o} value=${o}>${o}</option>`; })}
+          </${NSField}>
+          <${NSIndicator} />
+        </${NSRoot}>
+      </${FieldRoot}>
+      <${FieldRoot}>
+        <${FieldLabel}>备注</${FieldLabel}>
+        <${Textarea} rows="4" placeholder="补充说明，例如交付范围、跟进事项…" value=${form.note} onChange=${function (e) { setForm(Object.assign({}, form, { note: e.target.value })); }} />
+        <${FieldHelperText}>备注仅保存在当前本地工作区。</${FieldHelperText}>
+      </${FieldRoot}>
+      <${Box} borderWidth="1px" borderColor="border" rounded="md" p="3">
+        <${SwRoot} checked=${form.important} onCheckedChange=${function (d) { setForm(Object.assign({}, form, { important: !!d.checked })); }}>
+          <${SwHiddenInput} />
+          <${SwControl}><${SwThumb} /></${SwControl}>
+          <${SwLabel} fontWeight="medium">标记为重要</${SwLabel}>
+        </${SwRoot}>
+        <${Text} fontSize="xs" color="fg.muted" mt="1">重要记录会集中显示在侧栏的「重要标记」视图中。</${Text}>
+      </${Box}>`;
+
+    return html`
+      <${ChakraProvider} value=${system}>
+        <div className="shell">
+          ${topbar}
+          <div className="layout">
+            ${!mobile ? html`<aside className="sidenav"><${SideNav} nav=${nav} setNav=${setNav} counts=${counts} total=${records.length} /></aside>` : null}
+            ${main}
+          </div>
+          <footer className="statusbar">
+            <div className="status-side">
+              <span>共 ${records.length} 条记录</span>
+              <span className="status-sep">·</span>
+              <span>已选择 ${selectedCount} 条</span>
+              ${!mobile ? html`<span className="status-sep">·</span><span>当前视图 ${total} 条</span>` : null}
+            </div>
+            <div className="status-side">
+              <span className="dot-ok" aria-hidden="true"></span>
+              <span>本地数据 · 自动保存</span>
+              ${!mobile ? html`<span className="status-sep">·</span><span>v1.4.0</span>` : null}
+            </div>
+          </footer>
+        </div>
+
+        <${DrRoot} open=${navOpen} onOpenChange=${function (d) { setNavOpen(d.open); }} placement="start" size="xs">
+          <${Portal}>
+            <${DrBackdrop} />
+            <${DrPositioner}>
+              <${DrContent}>
+                <${DrHeader}>
+                  <div className="drawer-brand"><${BrandMark} /><span>Tallymark</span><span className="brand-chip">记录台</span></div>
+                </${DrHeader}>
+                <${DrClose} aria-label="关闭"><${Icon} name="x" size=${16} /></${DrClose}>
+                <${DrBody} pt="2">
+                  <${SideNav} nav=${nav} setNav=${setNav} counts=${counts} total=${records.length} onNavigate=${function () { setNavOpen(false); }} />
+                </${DrBody}>
+                <${DrFooter}>
+                  <div className="drawer-user">
+                    <${AvRoot} size="xs" colorPalette="teal" variant="subtle"><${AvFallback} name=${ME}>${ME.slice(0, 1)}</${AvFallback}></${AvRoot}>
+                    <span>${ME} · 运营</span>
+                  </div>
+                </${DrFooter}>
+              </${DrContent}>
+            </${DrPositioner}>
+          </${Portal}>
+        </${DrRoot}>
+
+        <${DrRoot} open=${formOpen} onOpenChange=${function (d) { if (!d.open) setFormOpen(false); }} placement="end" size=${mobile ? 'full' : 'md'}>
+          <${Portal}>
+            <${DrBackdrop} />
+            <${DrPositioner}>
+              <${DrContent}>
+                <${DrHeader}>
+                  <${DrTitle}>${editId ? '编辑记录' : '新建记录'}</${DrTitle}>
+                </${DrHeader}>
+                <${DrClose} aria-label="关闭"><${Icon} name="x" size=${16} /></${DrClose}>
+                <${DrBody}>
+                  <${Text} fontSize="xs" color="fg.muted" mb="4">${editId ? editId + ' · 最后更新 ' + TODAY : '填写记录信息，保存后立即出现在列表中。'}</${Text}>
+                  <${VStack} gap="4" align="stretch">
+                    ${recordForm}
+                  </${VStack}>
+                </${DrBody}>
+                <${DrFooter} justifyContent="space-between">
+                  ${editId ? html`
+                    <${Button} variant="ghost" colorPalette="red" size="sm" gap="1.5" onClick=${function () { setFormOpen(false); setConfirm({ kind: 'one', id: editId, name: form.name }); }}>
+                      <${Icon} name="trash-2" size=${15} />删除
+                    </${Button}>` : html`<span></span>`}
+                  <${HStack} gap="2">
+                    <${Button} variant="outline" colorPalette="gray" size="sm" onClick=${function () { setFormOpen(false); }}>取消</${Button}>
+                    <${Button} colorPalette="teal" size="sm" onClick=${saveForm} data-testid="save-record">${editId ? '保存更改' : '创建记录'}</${Button}>
+                  </${HStack}>
+                </${DrFooter}>
+              </${DrContent}>
+            </${DrPositioner}>
+          </${Portal}>
+        </${DrRoot}>
+
+        <${DgRoot} open=${!!confirm} onOpenChange=${function (d) { if (!d.open) setConfirm(null); }} role="alertdialog" placement="center">
+          <${Portal}>
+            <${DgBackdrop} />
+            <${DgPositioner}>
+              <${DgContent} maxW="sm">
+                <${DgHeader}>
+                  <${DgTitle}>${confirm && confirm.kind === 'bulk' ? '删除所选记录' : '删除记录'}</${DgTitle}>
+                </${DgHeader}>
+                <${DgClose} aria-label="关闭"><${Icon} name="x" size=${16} /></${DgClose}>
+                <${DgBody}>
+                  <${DgDesc}>${confirm && confirm.kind === 'bulk'
+                    ? '确定要删除所选 ' + selectedCount + ' 条记录吗？此操作无法撤销。'
+                    : '确定要删除「' + (confirm ? confirm.name : '') + '」吗？此操作无法撤销。'}</${DgDesc}>
+                </${DgBody}>
+                <${DgFooter}>
+                  <${Button} variant="outline" colorPalette="gray" size="sm" onClick=${function () { setConfirm(null); }}>取消</${Button}>
+                  <${Button} colorPalette="red" size="sm" onClick=${doDelete} data-testid="confirm-delete">删除</${Button}>
+                </${DgFooter}>
+              </${DgContent}>
+            </${DgPositioner}>
+          </${Portal}>
+        </${DgRoot}>
+
+        <${ToasterNode} />
+      </${ChakraProvider}>`;
+  }
+
+  createRoot(document.getElementById('root')).render(html`<${App} />`);
+})();
+</script>
+</body>
+</html>

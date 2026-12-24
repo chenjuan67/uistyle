@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>
+  (function () {
+    var key = 'atlas-theme:shoelace';
+    var theme = null;
+    try { theme = localStorage.getItem(key); } catch (e) {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+<title>Halyard · 资产台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231B2027'/%3E%3Cpath d='M11 8v16M11 16h10M21 8v16' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./vendor/shoelace-light.css">
+<style>
+/* ------------------------------------------------------------------
+   Vendor: @shoelace-style/shoelace 2.20.1 (MIT) — vendor/shoelace.iife.js
+   vendor/shoelace-light.css is the official theme used as the base token set.
+   Palette roles below flip with html[data-theme]; body re-maps the --sl-*
+   tokens onto them (Shoelace injects its own :root defaults, so overrides
+   live on a narrower scope per AGENTS.md).
+------------------------------------------------------------------ */
+:root {
+  color-scheme: light;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  /* Shoelace neutral scale (0 = lightest surface, 1000 = strongest ink) */
+  --n0: #FFFFFF; --n50: #FAFBFC; --n100: #F3F5F7; --n200: #E9ECF0; --n300: #D8DDE4;
+  --n400: #A8B1BD; --n500: #7C8694; --n600: #5D6776; --n700: #434C59; --n800: #2C333D;
+  --n900: #1B2027; --n950: #11151B; --n1000: #05070A;
+
+  --accent: #3B6FD4; --accent-hover: #3260BE; --accent-press: #2A53A6; --accent-soft: rgba(59, 111, 212, .12);
+  --ok: #1D7F4E; --ok-bg: rgba(29, 127, 78, .12);
+  --warn: #96610A; --warn-bg: rgba(150, 97, 10, .13);
+  --danger: #B93B2F; --danger-bg: rgba(185, 59, 47, .11);
+  --on-danger: #FFFFFF;
+
+  --bg: #F4F5F7; --toolbar: #FFFFFF; --list-bg: #FFFFFF; --detail-bg: #FBFBFC;
+  --surface: #FFFFFF; --surface-2: #F5F6F8; --surface-3: #EFF1F4;
+  --text: #1B2027; --text-soft: #3C444F; --muted: #6A7482; --faint: #8E97A4;
+  --border: #E3E6EB; --border-strong: #D2D7DE; --line-soft: #ECEEF2;
+  --row-hover: #F4F6F8; --row-selected: #EAF1FD; --row-selected-bar: #3B6FD4;
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .05);
+  --shadow-2: 0 16px 40px -12px rgba(16, 24, 40, .25), 0 2px 6px rgba(16, 24, 40, .08);
+  --overlay: rgba(16, 24, 40, .42);
+  --toast-bg: #1B2027; --toast-fg: #FFFFFF;
+  --scroll: rgba(16, 24, 40, .2);
+  --cap-hover: rgba(16, 24, 40, .06);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --n0: #1A1E24; --n50: #1E2329; --n100: #242A31; --n200: #2E353E; --n300: #3A424D;
+  --n400: #596372; --n500: #8B95A3; --n600: #AEB8C5; --n700: #CFD6DF; --n800: #E2E7EE;
+  --n900: #F0F3F7; --n950: #F8FAFC; --n1000: #FFFFFF;
+
+  --accent: #5C93F0; --accent-hover: #74A6F5; --accent-press: #4A80DC; --accent-soft: rgba(92, 147, 240, .16);
+  --ok: #57B988; --ok-bg: rgba(87, 185, 136, .15);
+  --warn: #D9A24A; --warn-bg: rgba(217, 162, 74, .14);
+  --danger: #E47063; --danger-bg: rgba(228, 112, 99, .15);
+  --on-danger: #121519;
+
+  --bg: #121519; --toolbar: #191D23; --list-bg: #1A1E24; --detail-bg: #161A1F;
+  --surface: #1E2329; --surface-2: #22282F; --surface-3: #272E36;
+  --text: #E8ECF1; --text-soft: #C6CDD7; --muted: #909AA8; --faint: #76808E;
+  --border: #2C333C; --border-strong: #3B4350; --line-soft: #252B33;
+  --row-hover: #21262D; --row-selected: #1F2C40; --row-selected-bar: #5C93F0;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .3);
+  --shadow-2: 0 18px 44px -12px rgba(0, 0, 0, .6), 0 2px 8px rgba(0, 0, 0, .35);
+  --overlay: rgba(0, 0, 0, .6);
+  --toast-bg: #E8ECF1; --toast-fg: #121519;
+  --scroll: rgba(255, 255, 255, .18);
+  --cap-hover: rgba(255, 255, 255, .07);
+}
+
+/* ---- Shoelace token map (narrower scope than :root) ---- */
+body {
+  --sl-color-neutral-0: var(--n0);
+  --sl-color-neutral-50: var(--n50);
+  --sl-color-neutral-100: var(--n100);
+  --sl-color-neutral-200: var(--n200);
+  --sl-color-neutral-300: var(--n300);
+  --sl-color-neutral-400: var(--n400);
+  --sl-color-neutral-500: var(--n500);
+  --sl-color-neutral-600: var(--n600);
+  --sl-color-neutral-700: var(--n700);
+  --sl-color-neutral-800: var(--n800);
+  --sl-color-neutral-900: var(--n900);
+  --sl-color-neutral-950: var(--n950);
+  --sl-color-neutral-1000: var(--n1000);
+  --sl-color-primary-500: var(--accent-hover);
+  --sl-color-primary-600: var(--accent);
+  --sl-color-primary-700: var(--accent-press);
+  --sl-color-success-500: var(--ok);
+  --sl-color-success-600: var(--ok);
+  --sl-color-warning-500: var(--warn);
+  --sl-color-warning-600: var(--warn);
+  --sl-color-danger-500: var(--danger);
+  --sl-color-danger-600: var(--danger);
+  --sl-focus-ring-color: var(--accent);
+  --sl-focus-ring-width: 2px;
+  --sl-overlay-background-color: var(--overlay);
+  --sl-border-radius-small: var(--radius-sm);
+  --sl-border-radius-medium: var(--radius-md);
+  --sl-border-radius-large: var(--radius-lg);
+  --sl-font-sans: var(--font);
+  --sl-font-mono: var(--mono);
+  --sl-shadow-small: var(--shadow-1);
+  --sl-shadow-medium: var(--shadow-1);
+  --sl-shadow-large: var(--shadow-2);
+  --sl-shadow-x-large: var(--shadow-2);
+  --sl-input-font-family: var(--font);
+  --sl-input-placeholder-color: var(--faint);
+  --sl-input-color: var(--text);
+  --sl-input-color-hover: var(--text);
+  --sl-input-color-focus: var(--text);
+  --sl-input-label-color: var(--text-soft);
+  --sl-input-help-text-color: var(--muted);
+  /* Derived tokens from shoelace-light.css are computed on :root against its own
+     palette; re-declare them here so they resolve against the theme roles above. */
+  --sl-input-background-color: var(--n0);
+  --sl-input-background-color-hover: var(--n0);
+  --sl-input-background-color-focus: var(--n0);
+  --sl-input-background-color-disabled: var(--n100);
+  --sl-input-border-color: var(--border-strong);
+  --sl-input-border-color-hover: var(--n400);
+  --sl-input-border-color-focus: var(--accent);
+  --sl-input-border-color-disabled: var(--n200);
+  --sl-input-icon-color: var(--muted);
+  --sl-input-icon-color-hover: var(--text-soft);
+  --sl-input-icon-color-focus: var(--text-soft);
+  --sl-input-placeholder-color-disabled: var(--faint);
+  --sl-input-focus-ring-color: var(--accent-soft);
+  --sl-input-filled-background-color: var(--n100);
+  --sl-input-filled-background-color-hover: var(--n100);
+  --sl-input-filled-background-color-focus: var(--n100);
+  --sl-input-filled-background-color-disabled: var(--n100);
+  --sl-input-filled-color: var(--n800);
+  --sl-input-filled-color-hover: var(--n800);
+  --sl-input-filled-color-focus: var(--n700);
+  --sl-input-filled-color-disabled: var(--n800);
+  --sl-panel-background-color: var(--surface);
+  --sl-panel-border-color: var(--border);
+  --sl-tooltip-background-color: var(--n800);
+  --sl-tooltip-color: var(--n0);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; }
+h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+.mono { font-family: var(--mono); font-size: .92em; letter-spacing: -.01em; }
+
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ------------------------------ top bar ------------------------------ */
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  min-height: 56px;
+  background: var(--toolbar);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 6;
+}
+.brand { display: flex; align-items: center; gap: 10px; flex: none; min-width: 0; }
+.mark {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--text); color: var(--toolbar);
+  display: grid; place-items: center; flex: none;
+  font-size: 13px; font-weight: 700; letter-spacing: .02em;
+}
+.brand-text { display: flex; align-items: baseline; gap: 7px; white-space: nowrap; }
+.brand-name { font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+.crumb { font-size: 13px; color: var(--muted); }
+.search-wrap { flex: 1 1 240px; max-width: 440px; min-width: 0; }
+.search-wrap sl-input { width: 100%; }
+.search-wrap sl-input {
+  --sl-input-height-small: 34px;
+  --sl-input-font-size-small: 13px;
+  --sl-input-background-color: var(--surface-3);
+  --sl-input-background-color-hover: var(--surface-3);
+  --sl-input-background-color-focus: var(--surface);
+  --sl-input-border-color: transparent;
+  --sl-input-border-color-hover: var(--border-strong);
+  --sl-input-border-color-focus: var(--accent);
+  --sl-input-border-radius-small: var(--radius-md);
+}
+.tools { display: flex; align-items: center; gap: 8px; flex: none; }
+.status-filter { width: 108px; }
+.status-filter sl-select {
+  width: 100%;
+  --sl-input-font-size-small: 12px;
+  --sl-input-spacing-small: 9px;
+  --sl-input-height-small: 34px;
+}
+.view-toggle sl-button::part(base) { font-size: 12px; }
+.view-btn.is-active::part(base) {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: transparent;
+}
+.new-label { white-space: nowrap; }
+.icon-btn {
+  width: 32px; height: 32px; flex: none;
+  border: 1px solid transparent; border-radius: var(--radius-md);
+  background: transparent; color: var(--text-soft);
+  display: grid; place-items: center;
+  cursor: pointer;
+  transition: background .12s ease, color .12s ease;
+}
+.icon-btn:hover { background: var(--surface-3); color: var(--text); }
+.icon-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent); }
+.theme-btn .ic-sun { display: none; }
+html[data-theme="dark"] .theme-btn .ic-sun { display: inline-flex; }
+html[data-theme="dark"] .theme-btn .ic-moon { display: none; }
+.captions {
+  display: flex; gap: 2px; align-items: center;
+  margin-left: 4px; padding-left: 10px;
+  border-left: 1px solid var(--border);
+}
+.captions button {
+  width: 30px; height: 28px; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--muted);
+  display: grid; place-items: center; cursor: default;
+  font-size: 12px;
+}
+.captions button:hover { background: var(--cap-hover); color: var(--text); }
+.captions .close:hover { background: var(--danger); color: var(--on-danger); }
+
+/* ------------------------------ workspace ------------------------------ */
+.workspace {
+  flex: 1; min-height: 0; min-width: 0;
+  display: flex;
+  position: relative;
+  --list-w: 384px;
+}
+.list-pane {
+  width: var(--list-w);
+  min-width: 0;
+  flex: none;
+  display: flex; flex-direction: column;
+  min-height: 0;
+  background: var(--list-bg);
+}
+.splitter {
+  flex: none; width: 9px; margin: 0 -4px;
+  position: relative; z-index: 3;
+  display: flex; justify-content: center;
+  cursor: col-resize; touch-action: none;
+  background: transparent;
+}
+.splitter::after {
+  content: ""; width: 1px; align-self: stretch;
+  background: var(--border);
+  transition: background .12s ease, width .12s ease;
+}
+.splitter:hover::after, .splitter:focus-visible::after, .splitter.dragging::after { background: var(--accent); width: 2px; }
+.splitter:focus-visible { outline: none; }
+
+.list-head {
+  flex: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px 10px 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.list-heading { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.list-title { font-size: 13px; font-weight: 650; letter-spacing: .01em; }
+.list-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.list-count b { color: var(--text-soft); font-weight: 600; }
+.sort-select { width: 118px; flex: none; }
+.sort-select sl-select { width: 100%; --sl-input-height-small: 32px; --sl-input-font-size-small: 12px; --sl-input-spacing-small: 9px; }
+
+.rows {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  padding: 6px 8px 12px;
+  display: flex; flex-direction: column; gap: 1px;
+  scrollbar-width: thin; scrollbar-color: var(--scroll) transparent;
+}
+.rows::-webkit-scrollbar { width: 10px; }
+.rows::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 6px; border: 3px solid transparent; background-clip: content-box; }
+.row {
+  position: relative;
+  display: flex; align-items: flex-start; gap: 10px;
+  width: 100%; flex: none;
+  padding: 9px 10px 9px 12px;
+  border: 1px solid transparent; border-radius: var(--radius-md);
+  background: transparent;
+  text-align: left; cursor: pointer;
+  transition: background .12s ease;
+}
+.row:hover { background: var(--row-hover); }
+.row:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.row[aria-current="true"] { background: var(--row-selected); }
+.row[aria-current="true"]::before {
+  content: ""; position: absolute; left: 3px; top: 9px; bottom: 9px;
+  width: 3px; border-radius: 2px; background: var(--row-selected-bar);
+}
+.row-icon {
+  width: 30px; height: 30px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 7px;
+  background: var(--surface-3); color: var(--text-soft);
+  font-size: 15px;
+}
+.row[aria-current="true"] .row-icon { background: var(--accent-soft); color: var(--accent); }
+.row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.row-name { font-size: 13.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+.row-tags sl-tag { --sl-font-size-x-small: 11px; }
+.row-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; padding-top: 1px; }
+.row-time { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+
+/* compact view */
+.rows[data-view="compact"] .row { align-items: center; padding: 5px 10px 5px 12px; }
+.rows[data-view="compact"] .row-icon { width: 22px; height: 22px; border-radius: 6px; font-size: 13px; }
+.rows[data-view="compact"] .row-name { font-size: 13px; }
+.rows[data-view="compact"] .row-sub { font-size: 11.5px; }
+.rows[data-view="compact"] .row-tags { display: none; }
+.rows[data-view="compact"] .row-side { flex-direction: row; align-items: center; gap: 8px; }
+.rows[data-view="compact"] .row-time { display: none; }
+
+.empty { padding: 40px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+.empty sl-icon { font-size: 22px; color: var(--faint); }
+.empty p { max-width: 240px; line-height: 1.5; }
+
+/* status pills (sl-badge + sl-tag) */
+sl-badge.status::part(base) {
+  font-family: var(--font); font-size: 11px; font-weight: 600;
+  padding: 2px 8px; border-radius: 999px; border: 0;
+  line-height: 1.45; letter-spacing: .01em;
+  background: var(--n200); color: var(--text-soft);
+}
+sl-badge.status[data-s="online"]::part(base) { background: var(--ok-bg); color: var(--ok); }
+sl-badge.status[data-s="offline"]::part(base) { background: var(--n200); color: var(--muted); }
+sl-badge.status[data-s="maintenance"]::part(base) { background: var(--warn-bg); color: var(--warn); }
+sl-badge.status[data-s="pending"]::part(base) { background: var(--accent-soft); color: var(--accent); }
+sl-badge.status[data-s="disabled"]::part(base) { background: var(--danger-bg); color: var(--danger); }
+sl-tag { --sl-tag-font-size: 11px; }
+sl-tag::part(base) { padding: 1px 8px; border-radius: 999px; background: var(--surface-3); border-color: transparent; color: var(--text-soft); font-family: var(--font); }
+
+/* ------------------------------ detail pane ------------------------------ */
+.detail-host { flex: 1; min-width: 0; display: flex; min-height: 0; }
+.detail-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; background: var(--detail-bg); }
+.detail-top { flex: none; padding: 14px 20px 0; }
+.back-btn {
+  display: none; align-items: center; gap: 6px;
+  margin-bottom: 8px; padding: 6px 10px 6px 6px;
+  border: 0; border-radius: var(--radius-md); background: transparent;
+  color: var(--muted); font-size: 13px; cursor: pointer;
+}
+.back-btn:hover { background: var(--surface-3); color: var(--text); }
+.detail-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 16px; padding-bottom: 12px; }
+.dt-main { min-width: 0; flex: 1; }
+.kicker { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.dot-sep { color: var(--faint); }
+.asset-name {
+  font-size: 20px; line-height: 1.3; font-weight: 650; letter-spacing: -.01em;
+  margin: 3px 0 7px; color: var(--text);
+  overflow-wrap: anywhere;
+}
+.dt-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dt-updated { font-size: 11.5px; color: var(--muted); margin-left: 2px; }
+.dt-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; flex: none; }
+.dt-actions sl-button::part(base) { font-size: 12.5px; }
+.dt-actions sl-tooltip { display: inline-flex; }
+
+.detail-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  padding: 0 20px 26px;
+  scrollbar-width: thin; scrollbar-color: var(--scroll) transparent;
+}
+.detail-scroll::-webkit-scrollbar { width: 10px; }
+.detail-scroll::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 6px; border: 3px solid transparent; background-clip: content-box; }
+
+.props {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+  padding: 12px 0 4px;
+  border-top: 1px solid var(--line-soft);
+}
+.prop {
+  display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 10px; align-items: baseline;
+  padding: 7px 0; border-bottom: 1px solid var(--line-soft);
+  font-size: 13px;
+}
+.prop dt { color: var(--muted); font-size: 12.5px; }
+.prop dd { color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+
+sl-tab-group {
+  margin-top: 10px;
+  --indicator-color: var(--accent);
+  --track-color: var(--line-soft);
+  --track-width: 2px;
+}
+sl-tab-group::part(base) { min-height: 0; }
+sl-tab::part(base) { font-family: var(--font); font-size: 13px; font-weight: 600; color: var(--muted); padding: 10px 4px; }
+sl-tab[active]::part(base) { color: var(--text); }
+sl-tab::part(base):focus-visible { box-shadow: none; }
+.tab-count {
+  display: inline-grid; place-items: center;
+  min-width: 18px; height: 18px; padding: 0 5px; margin-left: 5px;
+  border-radius: 999px; background: var(--surface-3); color: var(--muted);
+  font-size: 11px; font-weight: 600;
+}
+sl-tab[active] .tab-count { background: var(--accent-soft); color: var(--accent); }
+sl-tab-panel::part(base) { padding: 4px 0 0; }
+sl-tab-panel::part(base):focus-visible { box-shadow: none; }
+
+.events { display: flex; flex-direction: column; padding-top: 6px; }
+.event { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+.event:last-child { border-bottom: 0; }
+.ev-icon {
+  width: 26px; height: 26px; flex: none; border-radius: 999px;
+  display: grid; place-items: center; font-size: 14px;
+  background: var(--surface-3); color: var(--muted);
+}
+.ev-icon[data-tone="ok"] { background: var(--ok-bg); color: var(--ok); }
+.ev-icon[data-tone="warn"] { background: var(--warn-bg); color: var(--warn); }
+.ev-icon[data-tone="danger"] { background: var(--danger-bg); color: var(--danger); }
+.ev-icon[data-tone="info"] { background: var(--accent-soft); color: var(--accent); }
+.ev-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 1px; }
+.ev-title { font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+.ev-meta { font-size: 11.5px; color: var(--muted); }
+
+.hist { display: flex; flex-direction: column; padding-top: 4px; }
+.hist-row {
+  display: grid; grid-template-columns: 116px 84px minmax(0, 1fr); align-items: baseline; gap: 4px 12px;
+  padding: 9px 0; border-bottom: 1px solid var(--line-soft);
+  font-size: 12.5px;
+}
+.hist-row:last-child { border-bottom: 0; }
+.hist-time { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+.hist-field { color: var(--text-soft); }
+.hist-change { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; min-width: 0; overflow-wrap: anywhere; }
+.hist-old { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border-strong); }
+.hist-new { color: var(--text); font-weight: 500; }
+.arrow { color: var(--faint); font-size: 11px; }
+.tab-empty { padding: 22px 0; color: var(--muted); font-size: 13px; }
+
+.detail-empty {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 40px 24px; color: var(--muted); font-size: 13px; text-align: center;
+}
+.detail-empty sl-icon { font-size: 26px; color: var(--faint); }
+
+.reopen-rail {
+  display: none; flex: none; width: 40px;
+  border-left: 1px solid var(--border); background: var(--list-bg);
+  align-items: flex-start; justify-content: center; padding-top: 14px;
+}
+.reopen-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  border: 0; background: transparent; color: var(--muted);
+  font-size: 12px; cursor: pointer; padding: 6px 4px; border-radius: var(--radius-md);
+}
+.reopen-btn:hover { color: var(--text); background: var(--surface-3); }
+.reopen-btn span { writing-mode: vertical-rl; letter-spacing: .12em; }
+.workspace[data-inspector="closed"] .detail-host { display: none; }
+.workspace[data-inspector="closed"] .splitter { display: none; }
+.workspace[data-inspector="closed"] .list-pane { flex: 1 1 auto; width: auto; }
+.workspace[data-inspector="closed"] .reopen-rail { display: flex; }
+
+/* ------------------------------ status bar ------------------------------ */
+.statusbar {
+  flex: none;
+  display: flex; align-items: center; gap: 18px;
+  height: 30px; padding: 0 14px;
+  background: var(--toolbar); border-top: 1px solid var(--border);
+  font-size: 11.5px; color: var(--muted);
+  white-space: nowrap; overflow: hidden;
+}
+.sb-group { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.sb-mid { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.sb-right { margin-left: auto; flex: none; }
+.sb-item { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sb-item sl-icon { font-size: 13px; color: var(--faint); }
+.sb-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex: none; }
+.sb-hidden { display: none; }
+
+/* ------------------------------ dialogs / toasts ------------------------------ */
+sl-dialog::part(panel) {
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+  max-width: calc(100vw - 24px);
+  --width: 30rem;
+}
+sl-dialog::part(header) { padding: 16px 18px 4px; }
+sl-dialog::part(title) { font-family: var(--font); font-size: 15px; font-weight: 650; color: var(--text); }
+sl-dialog::part(body) { padding: 6px 18px 8px; }
+sl-dialog::part(footer) { padding: 8px 18px 16px; gap: 8px; }
+sl-dialog::part(close-button) { color: var(--muted); }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field > span { font-size: 12px; font-weight: 600; color: var(--text-soft); }
+.field.span2 { grid-column: 1 / -1; }
+.field sl-input, .field sl-select { width: 100%; }
+.field sl-input { --sl-input-background-color: var(--surface-2); }
+.form-hint { margin-top: 12px; font-size: 11.5px; color: var(--muted); }
+.dlg-footer { display: flex; justify-content: flex-end; gap: 8px; }
+.del-text { font-size: 13px; color: var(--text-soft); line-height: 1.6; overflow-wrap: anywhere; }
+.del-text strong { color: var(--text); font-weight: 600; }
+
+.toast-stack {
+  position: fixed; left: 50%; bottom: 46px; transform: translateX(-50%);
+  z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  pointer-events: none; width: max-content; max-width: calc(100vw - 24px);
+}
+.toast-stack sl-alert { width: auto; max-width: 100%; }
+.toast-stack sl-alert::part(base) {
+  background: var(--toast-bg); color: var(--toast-fg); border: 0;
+  border-radius: var(--radius-md); box-shadow: var(--shadow-2);
+  padding: 8px 12px; font-family: var(--font); font-size: 12.5px;
+}
+.toast-stack sl-alert::part(icon) { color: var(--toast-fg); }
+
+/* ------------------------------ mobile ------------------------------ */
+@media (max-width: 900px) {
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "brand theme new" "search search filter";
+    gap: 8px;
+    padding: 8px 12px;
+    min-height: 0;
+  }
+  .brand { grid-area: brand; }
+  .brand-name { font-size: 14px; }
+  .crumb { display: none; }
+  .search-wrap { grid-area: search; max-width: none; }
+  .tools { display: contents; }
+  .status-filter { grid-area: filter; width: 98px; }
+  .theme-btn { grid-area: theme; }
+  #newBtn { grid-area: new; justify-self: end; }
+  #newBtn::part(base) { padding-inline: 10px; }
+  .new-label { display: none; }
+  .view-toggle, .captions { display: none; }
+
+  .workspace { --list-w: 100%; }
+  .list-pane { width: 100%; flex: 1; min-width: 0; }
+  .splitter { display: none; }
+  .list-head { padding: 10px 12px 8px; }
+  .rows { padding: 6px 6px 10px; }
+  .row { padding: 10px 8px 10px 10px; }
+  .row-name { font-size: 14px; }
+  .row-sub { font-size: 12px; }
+  .row-icon { width: 32px; height: 32px; }
+
+  .detail-host { display: none; }
+  .app[data-pane="list"] .detail-host { display: none; }
+  .app[data-pane="detail"] .list-pane { display: none; }
+  .app[data-pane="detail"] .detail-host { display: flex; }
+  .workspace[data-inspector="closed"] .detail-host { display: none; }
+  .app[data-pane="detail"] .workspace[data-inspector="closed"] .detail-host { display: flex; }
+  .workspace[data-inspector="closed"] .reopen-rail { display: none; }
+  .detail-top { padding: 10px 14px 0; }
+  .back-btn { display: inline-flex; }
+  .detail-title-row { flex-wrap: wrap; padding-bottom: 10px; }
+  .dt-main { flex: 1 1 100%; }
+  .asset-name { font-size: 19px; }
+  .dt-actions { justify-content: flex-start; flex-wrap: wrap; }
+  .collapse-btn, .collapse-btn-wrap { display: none; }
+  .detail-scroll { padding: 0 14px 22px; }
+  .props { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
+  .hist-row { grid-template-columns: 64px minmax(0, 1fr); }
+  .hist-time { grid-column: 1 / -1; }
+  .statusbar { gap: 10px; padding: 0 12px; }
+  .sb-mid, .sb-extra { display: none; }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .toast-stack { bottom: 42px; }
+}
+@media (min-width: 901px) and (max-width: 1180px) {
+  .captions { display: none; }
+  .toolbar .status-filter { width: 100px; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-pane="list">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">H</span>
+      <span class="brand-text"><span class="brand-name">Halyard</span><span class="crumb">/ 资产台</span></span>
+    </div>
+
+    <div class="search-wrap">
+      <sl-input id="search" size="small" type="search" clearable placeholder="搜索名称、编号、位置或负责人" aria-label="搜索资产" autocomplete="off" spellcheck="false">
+        <sl-icon library="local" slot="prefix" name="search"></sl-icon>
+      </sl-input>
+    </div>
+
+    <div class="tools">
+      <div class="status-filter">
+        <sl-select id="statusFilter" size="small" value="all" hoist aria-label="按状态筛选">
+          <sl-option value="all">全部状态</sl-option>
+          <sl-option value="online">在线</sl-option>
+          <sl-option value="offline">离线</sl-option>
+          <sl-option value="maintenance">维护中</sl-option>
+          <sl-option value="pending">待部署</sl-option>
+        </sl-select>
+      </div>
+      <sl-button-group class="view-toggle" role="group" aria-label="列表视图">
+        <sl-button size="small" class="view-btn" data-view="comfortable" aria-pressed="true"><sl-icon library="local" slot="prefix" name="list-ul"></sl-icon>详细</sl-button>
+        <sl-button size="small" class="view-btn" data-view="compact" aria-pressed="false"><sl-icon library="local" slot="prefix" name="grid"></sl-icon>紧凑</sl-button>
+      </sl-button-group>
+      <sl-button id="newBtn" size="small" variant="primary" aria-label="新建资产"><sl-icon library="local" slot="prefix" name="plus-lg"></sl-icon><span class="new-label">新建资产</span></sl-button>
+      <button type="button" class="icon-btn theme-btn" data-theme-toggle aria-label="切换到深色模式" title="切换主题">
+        <sl-icon library="local" class="ic-moon" name="moon-stars" aria-hidden="true"></sl-icon>
+        <sl-icon library="local" class="ic-sun" name="sun" aria-hidden="true"></sl-icon>
+      </button>
+      <div class="captions" aria-hidden="true">
+        <button type="button" tabindex="-1" aria-label="最小化"><sl-icon library="local" name="dash"></sl-icon></button>
+        <button type="button" tabindex="-1" aria-label="最大化"><sl-icon library="local" name="square"></sl-icon></button>
+        <button type="button" tabindex="-1" class="close" aria-label="关闭"><sl-icon library="local" name="x-lg"></sl-icon></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace" id="workspace" data-inspector="open">
+    <section class="list-pane" id="listPane" aria-label="资产列表">
+      <div class="list-head">
+        <div class="list-heading">
+          <span class="list-title">资产</span>
+          <span class="list-count" id="listCount">共 <b>0</b> 项</span>
+        </div>
+        <div class="sort-select">
+          <sl-select id="sortSelect" size="small" value="recent" hoist aria-label="排序方式">
+            <sl-option value="recent">最近更新</sl-option>
+            <sl-option value="name">按名称</sl-option>
+            <sl-option value="status">按状态</sl-option>
+          </sl-select>
+        </div>
+      </div>
+      <div class="rows" id="rows" data-view="comfortable"></div>
+    </section>
+
+    <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="调整列表与检查器的宽度" tabindex="0"></div>
+
+    <div class="detail-host" id="detailHost"></div>
+
+    <div class="reopen-rail">
+      <button type="button" class="reopen-btn" id="reopenBtn" aria-label="展开检查器">
+        <sl-icon library="local" name="columns-gap" aria-hidden="true"></sl-icon><span>检查器</span>
+      </button>
+    </div>
+  </div>
+
+  <footer class="statusbar" aria-label="状态栏">
+    <div class="sb-group">
+      <span class="sb-item"><sl-icon library="local" name="hdd-network" aria-hidden="true"></sl-icon><span id="sbTotal">14 项资产</span></span>
+      <span class="sb-item sb-hidden" id="sbFiltered"></span>
+    </div>
+    <span class="sb-item sb-mid" id="sbSelected">未选中资产</span>
+    <div class="sb-group sb-right">
+      <span class="sb-item sb-extra"><span class="sb-dot" aria-hidden="true"></span>本地快照 · 离线可用</span>
+      <span class="sb-item sb-extra">v1.8.0</span>
+    </div>
+  </footer>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<sl-dialog id="newDialog" label="新建资产">
+  <div class="form-grid">
+    <div class="field span2">
+      <span>资产名称</span>
+      <sl-input id="fName" placeholder="例如：二楼会议室网关" aria-label="资产名称" maxlength="40"></sl-input>
+    </div>
+    <div class="field">
+      <span>类型</span>
+      <sl-select id="fType" value="网关设备" hoist aria-label="资产类型">
+        <sl-option value="网关设备">网关设备</sl-option>
+        <sl-option value="传感器">传感器</sl-option>
+        <sl-option value="显示终端">显示终端</sl-option>
+        <sl-option value="工作站">工作站</sl-option>
+        <sl-option value="网络设备">网络设备</sl-option>
+        <sl-option value="控制器">控制器</sl-option>
+      </sl-select>
+    </div>
+    <div class="field">
+      <span>初始状态</span>
+      <sl-select id="fStatus" value="pending" hoist aria-label="初始状态">
+        <sl-option value="pending">待部署</sl-option>
+        <sl-option value="online">在线</sl-option>
+        <sl-option value="maintenance">维护中</sl-option>
+        <sl-option value="offline">离线</sl-option>
+      </sl-select>
+    </div>
+    <div class="field">
+      <span>安装位置</span>
+      <sl-input id="fLoc" placeholder="例如：B 区 · 2F 机房" aria-label="安装位置" maxlength="40"></sl-input>
+    </div>
+    <div class="field">
+      <span>负责人</span>
+      <sl-input id="fOwner" placeholder="例如：周澈" aria-label="负责人" maxlength="20"></sl-input>
+    </div>
+  </div>
+  <p class="form-hint">资产编号会自动分配，创建后可在检查器中继续完善。</p>
+  <div slot="footer" class="dlg-footer">
+    <sl-button size="small" data-dlg-close="newDialog">取消</sl-button>
+    <sl-button size="small" variant="primary" id="createBtn">创建资产</sl-button>
+  </div>
+</sl-dialog>
+
+<sl-dialog id="delDialog" label="删除资产">
+  <p class="del-text">确定删除「<strong id="delName"></strong>」吗？该资产的活动与历史记录会一并移除，且无法恢复。</p>
+  <div slot="footer" class="dlg-footer">
+    <sl-button size="small" data-dlg-close="delDialog">取消</sl-button>
+    <sl-button size="small" variant="danger" id="delConfirm">删除</sl-button>
+  </div>
+</sl-dialog>
+
+<script src="./vendor/shoelace.iife.js" data-shoelace="./vendor"></script>
+<script src="./vendor/shoelace-icons.js"></script>
+<script>
+(function () {
+  'use strict';
+  if (window.Shoelace && window.Shoelace.setBasePath) {
+    window.Shoelace.setBasePath('./vendor');
+  }
+  if (window.Shoelace && window.Shoelace.registerIconLibrary) {
+    window.Shoelace.registerIconLibrary('local', {
+      resolver: function (name) {
+        var svg = window.SHOELACE_ICONS && window.SHOELACE_ICONS[name];
+        return svg ? 'data:image/svg+xml,' + encodeURIComponent(svg) : '';
+      }
+    });
+  }
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var THEME_KEY = 'atlas-theme:shoelace';
+  var MOBILE_QUERY = '(max-width: 900px)';
+  var mq = window.matchMedia ? window.matchMedia(MOBILE_QUERY) : { matches: false };
+
+  /* ---------------------------- icons / labels ---------------------------- */
+  var TYPE_ICON = {
+    '网关设备': 'hdd-network', '传感器': 'plug', '显示终端': 'laptop', '工作站': 'cpu',
+    '网络设备': 'router', '控制器': 'sliders2', '打印设备': 'inbox', '摄像头': 'globe',
+    '主机': 'server', '手持终端': 'laptop', '终端': 'laptop'
+  };
+  var STATUS = {
+    online: '在线', offline: '离线', maintenance: '维护中', pending: '待部署', disabled: '已停用'
+  };
+  var STATUS_ORDER = { online: 0, maintenance: 1, pending: 2, offline: 3, disabled: 4 };
+
+  /* ---------------------------- seed data ---------------------------- */
+  var SEED = [
+    { id: 'HY-0142', name: '仓储网关 · 3F', type: '网关设备', status: 'online', loc: 'B 区 · 3F 机房', owner: '周澈', sn: 'SN-7K2-0142', ip: '10.24.18.42', fw: '4.12.0', since: '2026-03-18', tags: ['核心区', '边缘'], mins: 12 },
+    { id: 'HY-0143', name: '展厅导览屏 A', type: '显示终端', status: 'online', loc: '总部大厅', owner: '林栩', sn: 'SN-5A1-0143', ip: '10.24.6.21', fw: '2.8.1', since: '2026-01-09', tags: ['访客区'], mins: 34 },
+    { id: 'HY-0145', name: '冷链温度探头 11', type: '传感器', status: 'maintenance', loc: '配送中心 · 冷库', owner: '贺嘉', sn: 'SN-9C4-0145', ip: '10.26.3.88', fw: '1.4.7', since: '2025-11-27', tags: ['冷链', '重点'], mins: 58 },
+    { id: 'HY-0148', name: '实验室工作站 04', type: '工作站', status: 'online', loc: '研发楼 2F', owner: '沈亦然', sn: 'SN-3D8-0148', ip: '10.24.32.104', fw: '5.2.0', since: '2026-04-02', tags: ['研发'], mins: 95 },
+    { id: 'HY-0151', name: '巡检测试仪 A2', type: '手持终端', status: 'offline', loc: '设备间 B1', owner: '周澈', sn: 'SN-6P1-0151', ip: '—', fw: '3.0.6', since: '2026-02-14', tags: ['巡检'], mins: 130 },
+    { id: 'HY-0152', name: '会议网络交换机', type: '网络设备', status: 'online', loc: '会议中心', owner: '郑北', sn: 'SN-2N7-0152', ip: '10.24.9.2', fw: '6.1.3', since: '2025-12-05', tags: ['会议区'], mins: 210 },
+    { id: 'HY-0156', name: '门禁控制面板 2', type: '控制器', status: 'pending', loc: '东门', owner: '林栩', sn: 'SN-8G3-0156', ip: '10.24.44.17', fw: '0.0.0', since: '2026-12-21', tags: ['安防'], mins: 400 },
+    { id: 'HY-0159', name: '前台打印终端', type: '打印设备', status: 'online', loc: '总部大厅', owner: '贺嘉', sn: 'SN-4P6-0159', ip: '10.24.6.33', fw: '1.9.2', since: '2026-05-11', tags: ['访客区'], mins: 580 },
+    { id: 'HY-0162', name: '光伏逆变器监测 07', type: '网关设备', status: 'offline', loc: '园区屋顶', owner: '沈亦然', sn: 'SN-1E9-0162', ip: '10.26.8.5', fw: '4.12.0', since: '2025-10-30', tags: ['能源'], mins: 1500 },
+    { id: 'HY-0164', name: '产线质检相机 12', type: '摄像头', status: 'online', loc: '二车间', owner: '郑北', sn: 'SN-7Q2-0164', ip: '10.25.2.112', fw: '2.3.4', since: '2026-06-23', tags: ['产线'], mins: 2900 },
+    { id: 'HY-0167', name: '访客自助登记机', type: '终端', status: 'maintenance', loc: '总部大厅', owner: '林栩', sn: 'SN-3R5-0167', ip: '10.24.6.40', fw: '1.2.0', since: '2026-03-27', tags: ['访客区', '重点'], mins: 4300 },
+    { id: 'HY-0170', name: '岸边气象站', type: '传感器', status: 'online', loc: '物流码头', owner: '周澈', sn: 'SN-9W1-0170', ip: '10.27.1.12', fw: '1.6.3', since: '2025-09-08', tags: ['室外'], mins: 5200 },
+    { id: 'HY-0173', name: '停车场道闸控制器', type: '控制器', status: 'pending', loc: '北门', owner: '郑北', sn: 'SN-5H8-0173', ip: '—', fw: '0.0.0', since: '2026-12-19', tags: ['安防'], mins: 6000 },
+    { id: 'HY-0176', name: '机房环境主机', type: '主机', status: 'online', loc: 'B 区 · 3F 机房', owner: '沈亦然', sn: 'SN-8J4-0176', ip: '10.24.18.9', fw: '3.3.1', since: '2026-02-01', tags: ['核心区'], mins: 7300 }
+  ];
+
+  function ago(mins) {
+    if (mins < 1) return '刚刚';
+    if (mins < 60) return mins + ' 分钟前';
+    if (mins < 1440) return Math.round(mins / 60) + ' 小时前';
+    var d = Math.round(mins / 1440);
+    return d === 1 ? '昨天' : d + ' 天前';
+  }
+
+  function buildEvents(a) {
+    var byStatus = {
+      online: [
+        { tone: 'ok', icon: 'check-circle', title: '设备心跳正常，固件 ' + a.fw, meta: '今天 09:42 · 自动巡检' },
+        { tone: 'info', icon: 'arrow-repeat', title: '配置已与基线同步', meta: '昨天 18:10 · ' + a.owner }
+      ],
+      offline: [
+        { tone: 'danger', icon: 'x-circle', title: '心跳超时，已标记为离线', meta: '今天 08:15 · 自动巡检' },
+        { tone: 'muted', icon: 'plug', title: '最后一次成功上报', meta: '昨天 22:40 · 系统' }
+      ],
+      maintenance: [
+        { tone: 'warn', icon: 'exclamation-triangle', title: '已进入维护窗口', meta: '今天 07:30 · ' + a.owner },
+        { tone: 'muted', icon: 'activity', title: '待更换电源模块', meta: '今天 07:32 · 工单 #4821' }
+      ],
+      pending: [
+        { tone: 'muted', icon: 'inbox', title: '等待现场安装与入网', meta: '今天 10:05 · ' + a.owner },
+        { tone: 'muted', icon: 'tag', title: '已分配标签模板', meta: '昨天 16:20 · 系统' }
+      ]
+    };
+    var list = (byStatus[a.status] || []).slice();
+    list.push({ tone: 'muted', icon: 'clock-history', title: '资产记录已创建', meta: a.since + ' 09:00 · 系统导入' });
+    return list;
+  }
+
+  function buildHistory(a) {
+    var created = { time: a.since + ' 09:00', field: '资产登记', from: '—', to: '已创建' };
+    if (a.status === 'online') {
+      return [
+        { time: '2026-11-02 10:18', field: '固件版本', from: '4.11.2', to: a.fw },
+        { time: '2026-09-14 15:02', field: '安装位置', from: '过渡库房', to: a.loc },
+        created
+      ];
+    }
+    if (a.status === 'offline') {
+      return [
+        { time: '2026-12-20 08:15', field: '运行状态', from: '在线', to: '离线' },
+        { time: '2026-09-14 15:02', field: '安装位置', from: '过渡库房', to: a.loc },
+        created
+      ];
+    }
+    if (a.status === 'maintenance') {
+      return [
+        { time: '今天 07:30', field: '运行状态', from: '在线', to: '维护中' },
+        { time: '2026-11-02 10:18', field: '固件版本', from: '4.11.2', to: a.fw },
+        created
+      ];
+    }
+    return [
+      { time: '今天 10:05', field: '运行状态', from: '—', to: '待部署' },
+      created
+    ];
+  }
+
+  var assets = SEED.map(function (a) {
+    a.enabled = true;
+    a.events = buildEvents(a);
+    a.hist = buildHistory(a);
+    return a;
+  });
+
+  var state = {
+    query: '', status: 'all', view: 'comfortable', sort: 'recent',
+    selectedId: assets.length ? assets[0].id : null,
+    inspectorOpen: true, pane: 'list', tab: 'activity'
+  };
+
+  /* ---------------------------- helpers ---------------------------- */
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function statusOf(a) {
+    var key = a.enabled === false ? 'disabled' : a.status;
+    return { key: key, label: STATUS[key] || key };
+  }
+  function findAsset(id) {
+    for (var i = 0; i < assets.length; i++) if (assets[i].id === id) return assets[i];
+    return null;
+  }
+  function currentAsset() { return state.selectedId ? findAsset(state.selectedId) : null; }
+
+  function visibleAssets() {
+    var q = state.query.trim().toLowerCase();
+    var out = assets.filter(function (a) {
+      if (state.status !== 'all' && a.status !== state.status) return false;
+      if (!q) return true;
+      var hay = [a.name, a.id, a.type, a.loc, a.owner, a.sn, a.ip, a.tags.join(' ')].join(' ').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    out.sort(function (x, y) {
+      if (state.sort === 'name') return x.name.localeCompare(y.name, 'zh-Hans-CN');
+      if (state.sort === 'status') {
+        var sx = STATUS_ORDER[x.enabled === false ? 'disabled' : x.status] || 9;
+        var sy = STATUS_ORDER[y.enabled === false ? 'disabled' : y.status] || 9;
+        return sx - sy || x.mins - y.mins;
+      }
+      return x.mins - y.mins;
+    });
+    return out;
+  }
+
+  /* ---------------------------- render: list ---------------------------- */
+  function rowHTML(a) {
+    var st = statusOf(a);
+    var tags = a.tags.map(function (t) { return '<sl-tag size="small" pill>' + esc(t) + '</sl-tag>'; }).join('');
+    return '<button type="button" class="row" data-id="' + esc(a.id) + '" aria-current="' + (a.id === state.selectedId) + '">' +
+      '<span class="row-icon" aria-hidden="true"><sl-icon library="local" name="' + (TYPE_ICON[a.type] || 'box-seam') + '"></sl-icon></span>' +
+      '<span class="row-main">' +
+        '<span class="row-name">' + esc(a.name) + '</span>' +
+        '<span class="row-sub">' + esc(a.id) + ' · ' + esc(a.loc) + '</span>' +
+        '<span class="row-tags">' + tags + '</span>' +
+      '</span>' +
+      '<span class="row-side">' +
+        '<sl-badge class="status" data-s="' + st.key + '" pill>' + esc(st.label) + '</sl-badge>' +
+        '<span class="row-time">' + ago(a.mins) + '</span>' +
+      '</span>' +
+    '</button>';
+  }
+
+  function renderList() {
+    var rows = visibleAssets();
+    var box = $('#rows');
+    box.setAttribute('data-view', state.view);
+
+    if (!assets.length) {
+      box.innerHTML = '<div class="empty"><sl-icon library="local" name="box-seam"></sl-icon><p>还没有资产，先登记第一台设备吧。</p>' +
+        '<sl-button size="small" variant="primary" data-action="new">新建资产</sl-button></div>';
+    } else if (!rows.length) {
+      box.innerHTML = '<div class="empty"><sl-icon library="local" name="search"></sl-icon><p>没有符合当前搜索与筛选条件的资产。</p>' +
+        '<sl-button size="small" data-action="clear-filters">清除筛选</sl-button></div>';
+    } else {
+      box.innerHTML = rows.map(rowHTML).join('');
+    }
+
+    var filtered = rows.length !== assets.length;
+    $('#listCount').innerHTML = filtered
+      ? '匹配 <b>' + rows.length + '</b> / ' + assets.length + ' 项'
+      : '共 <b>' + assets.length + '</b> 项';
+
+    $('#sbTotal').textContent = assets.length + ' 项资产';
+    var sf = $('#sbFiltered');
+    if (filtered) {
+      sf.classList.remove('sb-hidden');
+      sf.textContent = '筛选后 ' + rows.length + ' 项';
+    } else {
+      sf.classList.add('sb-hidden');
+    }
+  }
+
+  /* ---------------------------- render: detail ---------------------------- */
+  function prop(label, value, mono) {
+    return '<div class="prop"><dt>' + label + '</dt><dd' + (mono ? ' class="mono"' : '') + '>' + value + '</dd></div>';
+  }
+  function eventsHTML(a) {
+    return '<ul class="events">' + a.events.map(function (ev) {
+      return '<li class="event">' +
+        '<span class="ev-icon" data-tone="' + (ev.tone || 'muted') + '" aria-hidden="true"><sl-icon library="local" name="' + (ev.icon || 'activity') + '"></sl-icon></span>' +
+        '<span class="ev-body"><span class="ev-title">' + esc(ev.title) + '</span>' +
+        '<span class="ev-meta">' + esc(ev.meta) + '</span></span></li>';
+    }).join('') + '</ul>';
+  }
+  function historyHTML(a) {
+    if (!a.hist.length) return '<p class="tab-empty">暂无变更记录</p>';
+    return '<div class="hist">' + a.hist.map(function (h) {
+      return '<div class="hist-row">' +
+        '<span class="hist-time">' + esc(h.time) + '</span>' +
+        '<span class="hist-field">' + esc(h.field) + '</span>' +
+        '<span class="hist-change"><span class="hist-old">' + esc(h.from) + '</span><span class="arrow" aria-hidden="true">→</span>' +
+        '<span class="hist-new">' + esc(h.to) + '</span></span></div>';
+    }).join('') + '</div>';
+  }
+
+  var lastDetailId = null;
+
+  function renderDetail() {
+    var host = $('#detailHost');
+    var scroller = $('#detailScroll');
+    var keepScroll = scroller && lastDetailId === state.selectedId ? scroller.scrollTop : 0;
+    var a = currentAsset();
+
+    if (!a) {
+      host.innerHTML = '<section class="detail-pane"><div class="detail-empty">' +
+        '<sl-icon library="local" name="layout-sidebar" aria-hidden="true"></sl-icon>' +
+        '<p>' + (assets.length ? '从左侧选择一项资产查看详情。' : '还没有资产，点击「新建资产」开始登记。') + '</p>' +
+        '</div></section>';
+      $('#sbSelected').textContent = '未选中资产';
+      lastDetailId = null;
+      return;
+    }
+
+    var st = statusOf(a);
+    var tags = a.tags.map(function (t) { return '<sl-tag size="small" pill>' + esc(t) + '</sl-tag>'; }).join('');
+    var html =
+      '<section class="detail-pane" id="detailPane" aria-label="资产详情">' +
+        '<div class="detail-top">' +
+          '<button type="button" class="back-btn" data-action="back"><sl-icon library="local" name="arrow-left" aria-hidden="true"></sl-icon>返回列表</button>' +
+          '<div class="detail-title-row">' +
+            '<div class="dt-main">' +
+              '<div class="kicker">' + esc(a.type) + '<span class="dot-sep">·</span><span class="mono">' + esc(a.id) + '</span></div>' +
+              '<h1 class="asset-name">' + esc(a.name) + '</h1>' +
+              '<div class="dt-badges">' +
+                '<sl-badge class="status" data-s="' + st.key + '" pill>' + esc(st.label) + '</sl-badge>' + tags +
+                '<span class="dt-updated">更新于 ' + ago(a.mins) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="dt-actions">' +
+              '<sl-tooltip content="收起检查器" hoist class="collapse-btn-wrap">' +
+                '<button type="button" class="icon-btn collapse-btn" data-action="collapse" aria-label="收起检查器" aria-controls="detailPane" aria-expanded="true">' +
+                  '<sl-icon library="local" name="columns-gap" aria-hidden="true"></sl-icon></button>' +
+              '</sl-tooltip>' +
+              '<sl-tooltip content="复制资产编号" hoist>' +
+                '<sl-button size="small" data-action="copy"><sl-icon library="local" slot="prefix" name="copy" aria-hidden="true"></sl-icon>复制编号</sl-button>' +
+              '</sl-tooltip>' +
+              '<sl-button size="small" data-action="toggle"><sl-icon library="local" slot="prefix" name="' + (a.enabled === false ? 'check-circle' : 'x-circle') + '" aria-hidden="true"></sl-icon>' + (a.enabled === false ? '启用' : '停用') + '</sl-button>' +
+              '<sl-button size="small" variant="danger" outline data-action="delete"><sl-icon library="local" slot="prefix" name="trash" aria-hidden="true"></sl-icon>删除</sl-button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="detail-scroll" id="detailScroll">' +
+          '<dl class="props">' +
+            prop('安装位置', esc(a.loc)) +
+            prop('负责人', esc(a.owner)) +
+            prop('序列号', esc(a.sn), true) +
+            prop('网络地址', esc(a.ip), true) +
+            prop('固件版本', esc(a.fw), true) +
+            prop('启用日期', esc(a.since), true) +
+          '</dl>' +
+          '<sl-tab-group id="tabs">' +
+            '<sl-tab slot="nav" panel="activity"' + (state.tab === 'activity' ? ' active' : '') + '>活动 <span class="tab-count">' + a.events.length + '</span></sl-tab>' +
+            '<sl-tab slot="nav" panel="history"' + (state.tab === 'history' ? ' active' : '') + '>历史 <span class="tab-count">' + a.hist.length + '</span></sl-tab>' +
+            '<sl-tab-panel name="activity">' + eventsHTML(a) + '</sl-tab-panel>' +
+            '<sl-tab-panel name="history">' + historyHTML(a) + '</sl-tab-panel>' +
+          '</sl-tab-group>' +
+        '</div>' +
+      '</section>';
+
+    host.innerHTML = html;
+
+    var tabs = $('#tabs');
+    if (tabs) {
+      tabs.addEventListener('sl-tab-show', function (ev) {
+        if (ev.detail && (ev.detail.name === 'activity' || ev.detail.name === 'history')) {
+          state.tab = ev.detail.name;
+        }
+      });
+    }
+    var sc = $('#detailScroll');
+    if (sc) sc.scrollTop = keepScroll;
+
+    $('#sbSelected').textContent = '已选：' + a.name;
+    lastDetailId = state.selectedId;
+  }
+
+  function render() {
+    renderList();
+    renderDetail();
+  }
+
+  /* ---------------------------- panes / mobile ---------------------------- */
+  function setPane(pane) {
+    state.pane = pane;
+    $('#app').setAttribute('data-pane', pane);
+  }
+  function setInspector(open) {
+    state.inspectorOpen = open;
+    $('#workspace').setAttribute('data-inspector', open ? 'open' : 'closed');
+    var btn = $('.collapse-btn');
+    if (btn) btn.setAttribute('aria-expanded', String(open));
+  }
+
+  /* ---------------------------- theme ---------------------------- */
+  function syncThemeButton() {
+    var btn = document.querySelector('[data-theme-toggle]');
+    if (!btn) return;
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    var label = dark ? '切换到浅色模式' : '切换到深色模式';
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+  }
+  document.querySelector('[data-theme-toggle]').addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* storage blocked */ }
+    syncThemeButton();
+  });
+  syncThemeButton();
+
+  /* ---------------------------- toast ---------------------------- */
+  function toast(msg, icon) {
+    var stack = $('#toastStack');
+    var el = document.createElement('sl-alert');
+    el.setAttribute('variant', 'neutral');
+    el.setAttribute('duration', '2200');
+    el.setAttribute('closable', '');
+    el.className = 'toast';
+    el.innerHTML = '<sl-icon library="local" slot="icon" name="' + (icon || 'check2') + '" aria-hidden="true"></sl-icon>' + esc(msg);
+    stack.appendChild(el);
+    el.open = true;
+    el.addEventListener('sl-after-hide', function () { el.remove(); });
+  }
+
+  /* ---------------------------- dialogs ---------------------------- */
+  var newDialog = $('#newDialog');
+  var delDialog = $('#delDialog');
+
+  function openNewDialog() {
+    $('#fName').value = '';
+    $('#fLoc').value = '';
+    $('#fOwner').value = '';
+    $('#fType').value = '网关设备';
+    $('#fStatus').value = 'pending';
+    try { $('#fName').setCustomValidity(''); } catch (e) {}
+    newDialog.show();
+    setTimeout(function () { try { $('#fName').focus(); } catch (e) {} }, 60);
+  }
+
+  function nextId() {
+    var max = 0;
+    assets.forEach(function (a) {
+      var m = /^HY-(\d+)$/.exec(a.id);
+      if (m) max = Math.max(max, parseInt(m[1], 10));
+    });
+    var n = String(max + 1);
+    while (n.length < 4) n = '0' + n;
+    return 'HY-' + n;
+  }
+
+  function createAsset() {
+    var nameEl = $('#fName');
+    var name = (nameEl.value || '').trim();
+    if (!name) {
+      try {
+        nameEl.setCustomValidity('请输入资产名称');
+        nameEl.reportValidity();
+      } catch (e) {}
+      nameEl.focus();
+      return;
+    }
+    var type = $('#fType').value || '网关设备';
+    var status = $('#fStatus').value || 'pending';
+    var loc = ($('#fLoc').value || '').trim() || '未指定位置';
+    var owner = ($('#fOwner').value || '').trim() || '未分配';
+    var today = '2026-12-24';
+    var id = nextId();
+    var asset = {
+      id: id, name: name, type: type, status: status, loc: loc, owner: owner,
+      sn: 'SN-' + id.slice(3) + '-' + id.slice(3), ip: '—', fw: '待写入', since: today,
+      tags: [], mins: 0, enabled: true,
+      events: [
+        { tone: 'info', icon: 'plus-lg', title: '已登记为新资产', meta: '刚刚 · 你' },
+        { tone: 'muted', icon: 'inbox', title: '等待后续配置与入网', meta: '刚刚 · 系统' }
+      ],
+      hist: [
+        { time: '刚刚', field: '资产登记', from: '—', to: '已创建' },
+        { time: '刚刚', field: '安装位置', from: '—', to: loc }
+      ]
+    };
+    assets.unshift(asset);
+    state.selectedId = id;
+    state.query = '';
+    state.status = 'all';
+    $('#search').value = '';
+    $('#statusFilter').value = 'all';
+    newDialog.hide();
+    setPane(mq.matches ? 'detail' : state.pane);
+    render();
+    toast('已创建「' + name + '」', 'plus-lg');
+  }
+
+  var pendingDeleteId = null;
+  function openDeleteDialog(a) {
+    pendingDeleteId = a.id;
+    $('#delName').textContent = a.name;
+    delDialog.show();
+  }
+  function confirmDelete() {
+    var a = pendingDeleteId ? findAsset(pendingDeleteId) : null;
+    if (!a) { delDialog.hide(); return; }
+    var idx = assets.indexOf(a);
+    assets.splice(idx, 1);
+    pendingDeleteId = null;
+    if (state.selectedId === a.id) {
+      var next = assets[idx] || assets[idx - 1] || null;
+      state.selectedId = next ? next.id : null;
+    }
+    if (mq.matches) setPane('list');
+    delDialog.hide();
+    render();
+    toast('已删除「' + a.name + '」', 'trash');
+  }
+
+  function toggleEnabled(a) {
+    a.enabled = !(a.enabled !== false);
+    a.events.unshift(a.enabled
+      ? { tone: 'ok', icon: 'check-circle', title: '已重新启用该资产', meta: '刚刚 · 你' }
+      : { tone: 'danger', icon: 'x-circle', title: '已停用该资产', meta: '刚刚 · 你' });
+    a.hist.unshift({ time: '刚刚', field: '启用状态', from: a.enabled ? '已停用' : '启用', to: a.enabled ? '启用' : '已停用' });
+    render();
+    toast(a.enabled ? '已启用「' + a.name + '」' : '已停用「' + a.name + '」', a.enabled ? 'check-circle' : 'x-circle');
+  }
+
+  function copyId(a) {
+    var done = function (ok) {
+      toast(ok ? '已复制编号 ' + a.id : '复制失败，请手动选择编号 ' + a.id, ok ? 'copy' : 'exclamation-triangle');
+    };
+    var fallback = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = a.id;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        done(ok);
+      } catch (e) { done(false); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(a.id).then(function () { done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ---------------------------- actions ---------------------------- */
+  document.addEventListener('click', function (ev) {
+    var target = ev.target && ev.target.closest ? ev.target.closest('[data-action]') : null;
+    if (target) {
+      var action = target.getAttribute('data-action');
+      var a = currentAsset();
+      if (action === 'back') { setPane('list'); return; }
+      if (action === 'collapse') { setInspector(false); return; }
+      if (action === 'copy') { if (a) copyId(a); return; }
+      if (action === 'toggle') { if (a) toggleEnabled(a); return; }
+      if (action === 'delete') { if (a) openDeleteDialog(a); return; }
+      if (action === 'new') { openNewDialog(); return; }
+      if (action === 'clear-filters') {
+        state.query = ''; state.status = 'all';
+        $('#search').value = '';
+        $('#statusFilter').value = 'all';
+        renderList();
+        return;
+      }
+    }
+
+    var viewBtn = ev.target && ev.target.closest ? ev.target.closest('.view-btn') : null;
+    if (viewBtn) {
+      state.view = viewBtn.getAttribute('data-view') === 'compact' ? 'compact' : 'comfortable';
+      document.querySelectorAll('.view-btn').forEach(function (b) {
+        b.classList.toggle('is-active', b === viewBtn);
+        b.setAttribute('aria-pressed', String(b === viewBtn));
+      });
+      renderList();
+      return;
+    }
+
+    var closeBtn = ev.target && ev.target.closest ? ev.target.closest('[data-dlg-close]') : null;
+    if (closeBtn) {
+      var dlg = document.getElementById(closeBtn.getAttribute('data-dlg-close'));
+      if (dlg) dlg.hide();
+      return;
+    }
+
+    var row = ev.target && ev.target.closest ? ev.target.closest('.row') : null;
+    if (row) {
+      state.selectedId = row.getAttribute('data-id');
+      if (mq.matches) setPane('detail');
+      render();
+      var sc = $('#detailScroll');
+      if (sc) sc.scrollTop = 0;
+    }
+  });
+
+  $('#newBtn').addEventListener('click', openNewDialog);
+  $('#createBtn').addEventListener('click', createAsset);
+  $('#delConfirm').addEventListener('click', confirmDelete);
+  $('#reopenBtn').addEventListener('click', function () { setInspector(true); });
+
+  $('#search').addEventListener('sl-input', function (ev) {
+    state.query = ev.target.value || '';
+    renderList();
+  });
+  $('#search').addEventListener('sl-clear', function () {
+    state.query = '';
+    renderList();
+  });
+  $('#statusFilter').addEventListener('sl-change', function (ev) {
+    state.status = ev.target.value || 'all';
+    renderList();
+  });
+  $('#sortSelect').addEventListener('sl-change', function (ev) {
+    state.sort = ev.target.value || 'recent';
+    renderList();
+  });
+
+  /* ---------------------------- splitter ---------------------------- */
+  (function initSplitter() {
+    var workspace = $('#workspace');
+    var splitter = $('#splitter');
+    var MIN = 300, DETAIL_MIN = 420;
+    function setWidth(w) {
+      var max = Math.max(MIN, Math.min(workspace.clientWidth * 0.58, workspace.clientWidth - DETAIL_MIN));
+      w = Math.max(MIN, Math.min(max, w));
+      workspace.style.setProperty('--list-w', Math.round(w) + 'px');
+    }
+    function startFromEvent(ev) {
+      var rect = workspace.getBoundingClientRect();
+      return (ev && ev.clientX ? ev.clientX : rect.left) - rect.left;
+    }
+    splitter.addEventListener('pointerdown', function (ev) {
+      if (mq.matches) return;
+      ev.preventDefault();
+      splitter.setPointerCapture(ev.pointerId);
+      splitter.classList.add('dragging');
+      setWidth(startFromEvent(ev));
+      var move = function (e) { setWidth(startFromEvent(e)); };
+      var up = function () {
+        splitter.classList.remove('dragging');
+        splitter.removeEventListener('pointermove', move);
+        splitter.removeEventListener('pointerup', up);
+        splitter.removeEventListener('pointercancel', up);
+      };
+      splitter.addEventListener('pointermove', move);
+      splitter.addEventListener('pointerup', up);
+      splitter.addEventListener('pointercancel', up);
+    });
+    splitter.addEventListener('keydown', function (ev) {
+      var listPane = $('#listPane');
+      var current = listPane.getBoundingClientRect().width;
+      if (ev.key === 'ArrowLeft') { setWidth(current - 24); ev.preventDefault(); }
+      if (ev.key === 'ArrowRight') { setWidth(current + 24); ev.preventDefault(); }
+    });
+  })();
+
+  /* ---------------------------- init ---------------------------- */
+  if (mq.matches) setPane('list');
+  document.querySelector('.view-btn.is-active') && document.querySelectorAll('.view-btn').forEach(function (b) {
+    if (b.getAttribute('data-view') === state.view) {
+      b.classList.add('is-active'); b.setAttribute('aria-pressed', 'true');
+    }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

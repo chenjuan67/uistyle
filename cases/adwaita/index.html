@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff">
+<script>
+  (function () {
+    var key = 'atlas-theme:adwaita';
+    var theme = null;
+    try { theme = localStorage.getItem(key); } catch (e) {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+<title>Notes – Ginkgo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233584e4'/%3E%3Cpath d='M32 12c10 8 14 18 14 28-8 4-18 4-28 0 0-10 4-20 14-28z' fill='%23fff'/%3E%3Cpath d='M32 40v13' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./vendor/adwavecss.css">
+<style>
+/* ------------------------------------------------------------------
+   Fonts: Inter (OFL), vendored from @fontsource/inter 5.0.16. The HIG
+   names "Adwaita Sans" as the GNOME default, a custom variant of Inter,
+   so Inter is the local stand-in and first family in the stack.
+------------------------------------------------------------------- */
+@font-face{font-family:"Inter";src:url("./vendor/fonts/inter-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("./vendor/fonts/inter-latin-500-normal.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("./vendor/fonts/inter-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("./vendor/fonts/inter-latin-700-normal.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("./vendor/fonts/inter-latin-800-normal.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+
+/* ---------------------------- tokens -----------------------------
+   Light palette. Roles and values follow the libadwaita 1.10 CSS
+   variables (window/view/headerbar/sidebar/card/popover/dialog, accent,
+   destructive, success, warning, error) plus the Adwaita palette.
+   One role set, two blocks: :root and html[data-theme="dark"].
+----------------------------------------------------------------- */
+:root{
+  color-scheme:light;
+  --font:"Inter","Adwaita Sans","Cantarell","Noto Sans SC",system-ui,sans-serif;
+  /* type scale: libadwaita labels use 181% / 136% / 118% / 82% of the 11pt base */
+  --size-base:14px;
+  --size-title-1:25.3px;
+  --size-title-2:19px;
+  --size-title-3:19px;
+  --size-title-4:16.5px;
+  --size-caption:11.5px;
+  --radius-control:9px;
+  --radius-card:12px;
+  --radius-window:15px;
+  --radius-pill:999px;
+
+  --window-bg:#fafafb;
+  --window-fg:rgb(0 0 6 / 80%);
+  --view-bg:#ffffff;
+  --headerbar-bg:#ffffff;
+  --headerbar-shade:rgb(0 0 6 / 12%);
+  --sidebar-bg:#ebebed;
+  --sidebar-border:rgb(0 0 6 / 7%);
+  --card-bg:#ffffff;
+  --card-fg:rgb(0 0 6 / 80%);
+  --card-shade:rgb(0 0 6 / 7%);
+  --popover-bg:#ffffff;
+  --dialog-bg:#fafafb;
+  --text:var(--window-fg);
+  --muted:color-mix(in srgb,var(--window-fg) 55%,transparent);
+  --border-color:color-mix(in srgb,currentColor 15%,transparent);
+  --row-hover:color-mix(in srgb,currentColor 4%,transparent);
+  --btn-bg:color-mix(in srgb,currentColor 10%,transparent);
+  --btn-hover:color-mix(in srgb,currentColor 15%,transparent);
+  --btn-active:color-mix(in srgb,currentColor 20%,transparent);
+  --trough:color-mix(in srgb,currentColor 15%,transparent);
+  --knob:#ffffff;
+  --input-bg:color-mix(in srgb,currentColor 7%,transparent);
+  --active-toggle-bg:#ffffff;
+  --accent-bg:#3584e4;
+  --accent-fg:#ffffff;
+  --accent-color:#0461be;
+  --focus-ring:var(--accent-bg);
+  --destructive-bg:#e01b24;
+  --destructive-fg:#ffffff;
+  --success-bg:#2ec27e;
+  --success-fg:#ffffff;
+  --success-color:#007c3d;
+  --warning-bg:#e5a50a;
+  --warning-fg:rgb(0 0 0 / 80%);
+  --warning-color:#905400;
+  --error-bg:#e01b24;
+  --error-fg:#ffffff;
+  --error-color:#c30000;
+  --toast-bg:#505053;
+  --toast-fg:#ffffff;
+  --scrim:rgb(0 0 6 / 32%);
+  --app-tile:linear-gradient(160deg,#62a0ea,#3584e4 55%,#1c71d8);
+  --wallpaper:
+    radial-gradient(1100px 620px at 12% 0%,#e9e4f6 0%,rgb(233 228 246 / 0%) 62%),
+    radial-gradient(900px 520px at 92% 100%,#dbe6f4 0%,rgb(219 230 244 / 0%) 58%),
+    linear-gradient(135deg,#c8c6e2 0%,#b3c0df 46%,#d5c4d9 100%);
+  --shadow-card:0 0 0 1px rgb(0 0 6 / 3%),0 1px 3px 1px rgb(0 0 6 / 7%),0 2px 6px 2px rgb(0 0 6 / 3%);
+  --shadow-popover:0 0 0 1px rgb(0 0 6 / 3%),0 1px 3px 1px rgb(0 0 6 / 7%),0 2px 6px 2px rgb(0 0 6 / 3%),0 12px 28px 2px rgb(0 0 6 / 12%);
+  --shadow-window:0 0 0 1px rgb(0 0 6 / 12%),0 28px 64px -14px rgb(0 0 6 / 45%),0 8px 24px rgb(0 0 6 / 16%);
+  --shadow-toast:0 1px 3px 1px rgb(0 0 6 / 7%),0 2px 6px 2px rgb(0 0 6 / 3%),0 8px 20px rgb(0 0 6 / 18%);
+
+  /* adwavecss 0.5.1 expects --clr-* on a .light-theme/.dark-theme scope.
+     Instead of those theme classes, the same variables are mapped onto
+     the single Adwaita role set here and in the dark block below. */
+  --border-radius:var(--radius-control);
+  --clr-bg-1:var(--view-bg);
+  --clr-bg-2:var(--window-bg);
+  --clr-bg-3:var(--sidebar-bg);
+  --clr-bg-4:var(--card-bg);
+  --clr-bg-5:color-mix(in srgb,var(--window-fg) 12%,var(--window-bg));
+  --clr-bg-6:color-mix(in srgb,var(--window-fg) 20%,var(--window-bg));
+  --clr-text:var(--window-fg);
+  --clr-text-secondary:var(--muted);
+  --clr-info-text:var(--accent-fg);
+  --clr-info-fg:var(--accent-color);
+  --clr-info-bg:var(--accent-bg);
+  --clr-success-text:var(--success-fg);
+  --clr-success-fg:var(--success-color);
+  --clr-success-bg:var(--success-bg);
+  --clr-warning-text:var(--warning-fg);
+  --clr-warning-fg:var(--warning-color);
+  --clr-warning-bg:var(--warning-bg);
+  --clr-error-text:var(--error-fg);
+  --clr-error-fg:var(--error-color);
+  --clr-error-bg:var(--error-bg);
+  --clr-dimmed:var(--border-color);
+  --clr-btn:var(--btn-bg);
+  --clr-btn-toggled:var(--btn-active);
+  --clr-btn-hover:var(--btn-hover);
+  --clr-btn-pressed:var(--btn-active);
+  --clr-btn-adaptive:var(--btn-bg);
+  --clr-btn-adaptive-toggled:var(--btn-active);
+  --clr-btn-adaptive-hover:var(--btn-hover);
+  --clr-btn-adaptive-pressed:var(--btn-active);
+  --clr-focus:var(--focus-ring);
+  --clr-focus-accent:var(--accent-bg);
+  --clr-primary-text:var(--accent-fg);
+  --clr-list-elem:var(--card-bg);
+  --clr-list-elem-border:var(--card-shade);
+  --clr-list-elem-hover:var(--row-hover);
+  --clr-list-elem-2:var(--window-bg);
+  --clr-list-elem-border-2:var(--card-shade);
+  --clr-list-elem-hover-2:var(--row-hover);
+  --clr-slider-thumb:var(--knob);
+  --clr-spinner-bg:var(--accent-bg);
+  --clr-spinner-fg:var(--card-bg);
+  --adw-accent:var(--accent-bg);
+  --adw-accent-text:var(--accent-fg);
+  --adw-accent-focus:var(--focus-ring);
+  --adw-danger:var(--destructive-bg);
+  --adw-danger-text:var(--destructive-fg);
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --window-bg:#222226;
+  --window-fg:#ffffff;
+  --view-bg:#1d1d20;
+  --headerbar-bg:#2e2e32;
+  --headerbar-shade:rgb(0 0 6 / 36%);
+  --sidebar-bg:#2e2e32;
+  --sidebar-border:rgb(0 0 6 / 36%);
+  --card-bg:rgb(255 255 255 / 8%);
+  --card-fg:#ffffff;
+  --card-shade:rgb(0 0 6 / 36%);
+  --popover-bg:#36363a;
+  --dialog-bg:#36363a;
+  --text:var(--window-fg);
+  --muted:color-mix(in srgb,var(--window-fg) 55%,transparent);
+  --border-color:color-mix(in srgb,currentColor 15%,transparent);
+  --row-hover:color-mix(in srgb,currentColor 7%,transparent);
+  --btn-bg:color-mix(in srgb,currentColor 10%,transparent);
+  --btn-hover:color-mix(in srgb,currentColor 15%,transparent);
+  --btn-active:color-mix(in srgb,currentColor 20%,transparent);
+  --trough:color-mix(in srgb,currentColor 15%,transparent);
+  --knob:#ffffff;
+  --input-bg:color-mix(in srgb,currentColor 7%,transparent);
+  --active-toggle-bg:rgb(255 255 255 / 20%);
+  --accent-bg:#3584e4;
+  --accent-fg:#ffffff;
+  --accent-color:#81d0ff;
+  --focus-ring:var(--accent-bg);
+  --destructive-bg:#c01c28;
+  --destructive-fg:#ffffff;
+  --success-bg:#26a269;
+  --success-fg:#ffffff;
+  --success-color:#78e9ab;
+  --warning-bg:#cd9309;
+  --warning-fg:rgb(0 0 0 / 80%);
+  --warning-color:#ffc252;
+  --error-bg:#c01c28;
+  --error-fg:#ffffff;
+  --error-color:#ff938c;
+  --toast-bg:#505053;
+  --toast-fg:#ffffff;
+  --scrim:rgb(0 0 6 / 52%);
+  --app-tile:linear-gradient(160deg,#62a0ea,#3584e4 55%,#1c71d8);
+  --wallpaper:
+    radial-gradient(1100px 620px at 12% 0%,#38365a 0%,rgb(56 54 90 / 0%) 62%),
+    radial-gradient(900px 520px at 92% 100%,#223249 0%,rgb(34 50 73 / 0%) 58%),
+    linear-gradient(135deg,#181827 0%,#212036 46%,#2c2334 100%);
+  --shadow-card:0 0 0 1px rgb(0 0 6 / 36%),0 1px 3px 1px rgb(0 0 6 / 18%),0 2px 6px 2px rgb(0 0 6 / 10%);
+  --shadow-popover:0 0 0 1px rgb(0 0 6 / 36%),0 1px 3px 1px rgb(0 0 6 / 18%),0 2px 6px 2px rgb(0 0 6 / 10%),0 12px 28px 2px rgb(0 0 6 / 30%);
+  --shadow-window:0 0 0 1px rgb(0 0 6 / 50%),0 28px 64px -14px rgb(0 0 6 / 65%),0 8px 24px rgb(0 0 6 / 30%);
+  --shadow-toast:0 1px 3px 1px rgb(0 0 6 / 12%),0 2px 6px 2px rgb(0 0 6 / 8%),0 8px 20px rgb(0 0 6 / 30%);
+
+  --clr-bg-1:var(--view-bg);
+  --clr-bg-2:var(--window-bg);
+  --clr-bg-3:var(--sidebar-bg);
+  --clr-bg-4:var(--card-bg);
+  --clr-bg-5:color-mix(in srgb,var(--window-fg) 12%,var(--window-bg));
+  --clr-bg-6:color-mix(in srgb,var(--window-fg) 20%,var(--window-bg));
+  --clr-text:var(--window-fg);
+  --clr-text-secondary:var(--muted);
+  --clr-info-text:var(--accent-fg);
+  --clr-info-fg:var(--accent-color);
+  --clr-info-bg:var(--accent-bg);
+  --clr-success-text:var(--success-fg);
+  --clr-success-fg:var(--success-color);
+  --clr-success-bg:var(--success-bg);
+  --clr-warning-text:var(--warning-fg);
+  --clr-warning-fg:var(--warning-color);
+  --clr-warning-bg:var(--warning-bg);
+  --clr-error-text:var(--error-fg);
+  --clr-error-fg:var(--error-color);
+  --clr-error-bg:var(--error-bg);
+  --clr-dimmed:var(--border-color);
+  --clr-btn:var(--btn-bg);
+  --clr-btn-toggled:var(--btn-active);
+  --clr-btn-hover:var(--btn-hover);
+  --clr-btn-pressed:var(--btn-active);
+  --clr-btn-adaptive:var(--btn-bg);
+  --clr-btn-adaptive-toggled:var(--btn-active);
+  --clr-btn-adaptive-hover:var(--btn-hover);
+  --clr-btn-adaptive-pressed:var(--btn-active);
+  --clr-focus:var(--focus-ring);
+  --clr-focus-accent:var(--accent-bg);
+  --clr-primary-text:var(--accent-fg);
+  --clr-list-elem:var(--card-bg);
+  --clr-list-elem-border:var(--card-shade);
+  --clr-list-elem-hover:var(--row-hover);
+  --clr-list-elem-2:var(--window-bg);
+  --clr-list-elem-border-2:var(--card-shade);
+  --clr-list-elem-hover-2:var(--row-hover);
+  --clr-slider-thumb:var(--knob);
+  --clr-spinner-bg:var(--accent-bg);
+  --clr-spinner-fg:var(--card-bg);
+  --adw-accent:var(--accent-bg);
+  --adw-accent-text:var(--accent-fg);
+  --adw-accent-focus:var(--focus-ring);
+  --adw-danger:var(--destructive-bg);
+  --adw-danger-text:var(--destructive-fg);
+}
+/* optional accent (Preferences → Accent colour). Blue is the default. */
+html[data-accent="purple"]{--accent-bg:#9141ac;--accent-fg:#ffffff;--accent-color:#8939a4}
+html[data-theme="dark"][data-accent="purple"]{--accent-bg:#9141ac;--accent-fg:#ffffff;--accent-color:#fba7ff}
+
+/* ---------------------------- base -------------------------------- */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:var(--font);
+  font-size:var(--size-base);
+  line-height:1.45;
+  color:var(--text);
+  background-color:var(--window-bg);
+  background-image:var(--wallpaper);
+  background-size:cover;
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button{font-family:inherit}
+
+/* ---------------------- Adwaita symbolic icons ---------------------
+   The real symbolic SVGs from the Adwaita icon theme are vendored in
+   vendor/adwaita-icons/ and inlined above as a <symbol> sprite (CSS
+   mask-image of file:// SVGs fails CORS, and <img> cannot follow
+   currentColor). Every icon is an <svg class="ic"><use href="#i-…">. */
+.ic{display:inline-block;flex:none;width:16px;height:16px;fill:currentColor;vertical-align:middle;overflow:visible}
+
+/* ------------------------- desktop & window ----------------------- */
+.desktop{
+  min-height:100%;
+  display:flex;align-items:center;justify-content:center;
+  padding:34px;
+  position:relative;
+}
+.desktop.maximized{padding:0}
+.window{
+  position:relative;
+  width:min(1180px,100%);
+  height:min(792px,calc(100vh - 68px));
+  display:flex;flex-direction:column;
+  background:var(--window-bg);
+  color:var(--text);
+  border-radius:var(--radius-window);
+  box-shadow:var(--shadow-window);
+  overflow:hidden;
+}
+.window.maximized{width:100vw;height:100vh;height:100dvh;border-radius:0}
+.desktop.win-closed .window{display:none}
+.reopen{position:relative;z-index:1}
+
+/* --------------------------- headerbar ---------------------------- */
+.headerbar{
+  flex:none;
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;gap:6px;
+  min-height:47px;
+  padding:6px 7px 7px;
+  background:var(--headerbar-bg);
+  box-shadow:inset 0 -1px var(--headerbar-shade);
+}
+.hb-start{display:flex;align-items:center;gap:6px;min-width:0}
+.hb-end{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.hb-title{min-width:0;text-align:center;line-height:1.2}
+.hb-name{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.hb-sub{display:block;font-size:10.5px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-btn{width:34px;height:34px;min-height:34px;padding:0}
+.hb-start .btn.flat.hb-new{min-height:34px;font-weight:500;background-color:transparent}
+.win-controls{display:flex;align-items:center;gap:6px;margin-left:2px}
+.win-btn{width:30px;height:30px;min-height:30px;padding:0}
+
+/* headerbar and circular buttons keep the flat GNOME look */
+.btn{
+  font-family:inherit;font-size:13.5px;font-weight:500;line-height:1;
+  min-height:34px;padding:0 12px;
+  border-radius:var(--radius-control);
+  border:1px solid transparent;
+  gap:6px;
+  transition:background-color 200ms cubic-bezier(.25,.46,.45,.94),color 200ms cubic-bezier(.25,.46,.45,.94),box-shadow 200ms cubic-bezier(.25,.46,.45,.94);
+}
+.btn .ic{width:16px;height:16px}
+.btn.circular{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%}
+.btn:focus-visible,.pop-item:focus-visible,.nav-sidebar .nav-sidebar-btn:focus-visible{
+  outline:2px solid var(--focus-ring);outline-offset:2px;
+}
+.btn.primary{background-color:var(--accent-bg);border-color:var(--accent-bg);color:var(--accent-fg)}
+.btn.primary:hover:not(.toggled,.disabled){background-color:color-mix(in srgb,var(--accent-bg) 90%,white);border-color:color-mix(in srgb,var(--accent-bg) 90%,white)}
+.btn.primary:active:active:not(.disabled){background-color:color-mix(in srgb,var(--accent-bg) 90%,black)}
+.btn.danger{background-color:var(--destructive-bg);border-color:var(--destructive-bg);color:var(--destructive-fg)}
+.btn.danger:hover:not(.toggled,.disabled){background-color:color-mix(in srgb,var(--destructive-bg) 90%,black);border-color:color-mix(in srgb,var(--destructive-bg) 90%,black)}
+.btn.flat{background-color:transparent;border-color:transparent}
+.btn.flat:hover:not(.toggled,.disabled){background-color:var(--btn-bg);border-color:transparent}
+.btn.flat:active:active:not(.disabled){background-color:var(--btn-active);border-color:transparent}
+.btn.toggled{background-color:var(--btn-active);border-color:transparent}
+.btn.pill{border-radius:var(--radius-pill);padding:0 18px}
+
+/* --------------------------- searchbar ---------------------------- */
+.searchbar{
+  flex:none;display:flex;align-items:center;gap:8px;
+  padding:6px 8px 7px;
+  background:var(--headerbar-bg);
+  box-shadow:inset 0 -1px var(--headerbar-shade);
+  animation:search-in 220ms cubic-bezier(.25,.46,.45,.94);
+}
+@keyframes search-in{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
+.searchbox{position:relative;flex:1;min-width:0;display:flex;align-items:center}
+.searchbox .search-ic{position:absolute;left:10px;color:var(--muted);pointer-events:none}
+.searchbox .input{
+  width:100%;min-width:0;
+  font-family:inherit;font-size:14px;min-height:34px;
+  padding:0 38px 0 32px;
+  background-color:var(--input-bg);
+  border:1px solid transparent;border-radius:var(--radius-control);
+  color:var(--text);
+  -webkit-appearance:none;appearance:none;
+}
+.searchbox .input.input.input:focus{
+  outline:2px solid var(--focus-ring);outline-offset:-2px;
+}
+.searchbox .input::placeholder{color:var(--muted)}
+.searchbox .input::-webkit-search-cancel-button,.searchbox .input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.search-clear{position:absolute;right:3px;width:28px;height:28px;min-height:28px}
+.search-close{flex:none;min-height:34px}
+
+/* ------------------------ workspace / sidebar --------------------- */
+.workspace{flex:1 1 auto;min-height:0;display:flex;position:relative}
+.sidebar{
+  flex:none;width:216px;min-height:0;
+  display:flex;flex-direction:column;
+  background:var(--sidebar-bg);color:var(--window-fg);
+  box-shadow:inset -1px 0 var(--sidebar-border);
+  overflow-y:auto;overflow-x:hidden;
+}
+/* adwavecss .box + .nav-sidebar, colours mapped to Adwaita roles */
+.sidebar .nav-sidebar{padding:6px 0 0;background-color:transparent;align-items:stretch}
+.nav-heading{margin:10px 14px 4px;font-size:var(--size-caption);font-weight:700;color:var(--muted)}
+.nav-sidebar .nav-sidebar-btn{
+  display:flex;align-items:center;gap:10px;
+  min-height:36px;padding:0 8px;margin:0 6px 2px;
+  border-radius:var(--radius-control);border:0;
+  background-color:transparent;color:inherit;
+  font-family:inherit;font-size:14px;font-weight:500;text-align:left;
+  transition:background-color 100ms cubic-bezier(.25,.46,.45,.94);
+}
+.nav-sidebar .nav-sidebar-btn .ic{width:16px;height:16px;opacity:.92}
+.nav-sidebar .nav-sidebar-btn:hover{background-color:color-mix(in srgb,currentColor 7%,transparent)}
+.nav-sidebar .nav-sidebar-btn:active{background-color:color-mix(in srgb,currentColor 16%,transparent)}
+.nav-sidebar .nav-sidebar-btn.active{background-color:color-mix(in srgb,currentColor 10%,transparent)}
+.nav-sidebar .nav-sidebar-btn.active:hover{background-color:color-mix(in srgb,currentColor 13%,transparent)}
+.nav-count{margin-left:auto;font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.sidebar .separator{margin:6px;background-color:var(--sidebar-border)}
+.sidebar-foot{margin-top:auto;padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px}
+.foot-row{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.foot-row .ic{width:14px;height:14px}
+.foot-val{margin-left:auto;font-variant-numeric:tabular-nums}
+.meter{height:4px;border-radius:4px;background-color:var(--trough);overflow:hidden}
+.meter>span{display:block;height:100%;border-radius:4px;background-color:var(--accent-bg);width:19.4%}
+.foot-sync{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background-color:var(--success-bg);flex:none}
+
+/* --------------------------- content ------------------------------ */
+.content{flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;background-color:var(--window-bg);scrollbar-color:var(--clr-bg-6) transparent}
+.view{padding:24px 28px 40px}
+.view-inner{max-width:760px;margin:0 auto}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.page-head-text{min-width:0;flex:1 1 180px}
+.page-title{margin:0 0 3px;font-size:var(--size-title-1);font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.page-sub{margin:0;font-size:var(--size-caption);color:var(--muted)}
+.page-actions{display:flex;align-items:center;gap:8px;flex:none}
+.group-title{margin:22px 4px 8px;font-size:var(--size-caption);font-weight:700;color:var(--muted)}
+.caption{font-size:var(--size-caption);color:var(--muted);line-height:1.35}
+
+/* cards (adwavecss .card, reskinned to the Adwaita card role) */
+.card{
+  background-color:var(--card-bg);color:var(--card-fg);
+  border-radius:var(--radius-card);
+  box-shadow:var(--shadow-card);
+  padding:16px 18px;
+}
+.card-title{font-size:14px;font-weight:700}
+.overview{margin-bottom:4px}
+.ov-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ov-stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+  margin:12px 0 2px;padding:12px 0;
+  box-shadow:inset 0 1px var(--card-shade),inset 0 -1px var(--card-shade);
+}
+.stat-num{display:block;font-size:22px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat-label{display:block;font-size:var(--size-caption);color:var(--muted)}
+.ov-row{display:flex;align-items:center;gap:12px;padding-top:12px}
+.card-row{display:flex;align-items:center;gap:12px;padding:10px 0}
+.card-row + .card-row{box-shadow:inset 0 1px var(--card-shade)}
+.card-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:12px}
+
+/* boxed lists (adwavecss .list / .list-element, reskinned) */
+.list{box-shadow:var(--shadow-card);border-radius:var(--radius-card)}
+.list.boxed{background-color:transparent}
+.list .list-element{background-color:var(--card-bg);color:var(--card-fg);border-radius:0}
+.list .list-element:not(:first-child){border-top:1px solid var(--card-shade)}
+.list .list-element:not(:last-child){border-bottom:0}
+.list .list-element:first-child{border-top-left-radius:var(--radius-card);border-top-right-radius:var(--radius-card)}
+.list .list-element:last-child{border-bottom-left-radius:var(--radius-card);border-bottom-right-radius:var(--radius-card)}
+.list .list-element.activable:hover{background-color:color-mix(in srgb,var(--card-bg) 94%,currentColor)}
+.list-element.row{
+  display:flex;align-items:center;gap:12px;
+  padding:9px 12px;min-height:50px;
+  cursor:pointer;
+}
+.row-icon{width:16px;height:16px;color:var(--muted)}
+.row-text{flex:1 1 auto;min-width:0}
+.row-title{font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-sub{font-size:var(--size-caption);line-height:1.35;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-go{flex:none;width:30px;height:30px;min-height:30px}
+.row-control{flex:none;margin-left:auto;display:flex;align-items:center}
+.list-element.row .switch{flex:none;margin-left:2px}
+
+/* compact rows (Preferences → Compact rows) */
+.compact .list .list-element.row{min-height:40px;padding:5px 12px}
+.compact .row-sub{font-size:11px}
+
+/* switches (adwavecss .switch/.switch-knob resized to the Adwaita switch) */
+.switch{
+  width:46px;height:26px;min-width:46px;border-radius:14px;padding:3px;
+  background-color:var(--trough);
+  box-sizing:border-box;flex:none;
+  transition:background-color 200ms cubic-bezier(.25,.46,.45,.94);
+}
+.switch:hover{background-color:color-mix(in srgb,currentColor 20%,transparent)}
+.switch .switch-knob{
+  width:20px;height:20px;margin:0;left:0;top:0;border-radius:50%;
+  background-color:var(--knob);
+  box-shadow:0 2px 4px rgb(0 0 6 / 20%);
+  transition:left 200ms cubic-bezier(.25,.46,.45,.94);
+}
+.switch.active{background-color:var(--accent-bg)}
+.switch.active:hover{background-color:color-mix(in srgb,var(--accent-bg) 92%,white)}
+.switch.active .switch-knob{left:20px;background-color:var(--knob)}
+
+/* empty state (libadwaita status page proportions) */
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:36px 16px 44px}
+.empty-ic{width:64px;height:64px;color:var(--muted);opacity:.6;margin-bottom:10px}
+.empty-title{font-size:var(--size-title-2);font-weight:800;line-height:1.2}
+.empty-sub{margin:4px 0 0;font-size:var(--size-caption);color:var(--muted);max-width:34ch}
+
+/* detail page */
+.detail-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.detail-tile{width:44px;height:44px;border-radius:var(--radius-card);background-color:var(--btn-bg);display:grid;place-items:center;flex:none}
+.detail-tile .ic{width:20px;height:20px}
+.detail-title{font-size:var(--size-title-2);font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.detail-meta{font-size:var(--size-caption);color:var(--muted);margin-top:2px}
+.detail-actions{display:flex;justify-content:flex-end;margin-top:18px}
+.view.is-searching .search-hide{display:none}
+
+/* preferences */
+.pref-row{cursor:default}
+.pref-row .row-text{flex:1 1 150px}
+.seg{background-color:var(--btn-bg);border-radius:var(--radius-control);padding:2px;gap:2px;flex:none}
+.seg.linked > .btn.btn{min-height:30px;border-radius:7px;border:0;border-left:0;border-right:0;background-color:transparent;color:var(--text);font-size:13px;padding:0 12px;box-shadow:none}
+.seg.linked > .btn.btn:hover:not(.toggled){background-color:var(--btn-bg)}
+.seg.linked > .btn.btn.toggled{background-color:var(--active-toggle-bg);box-shadow:0 0 0 1px var(--card-shade)}
+.selector{
+  height:34px;width:190px;max-width:100%;
+  font-family:inherit;font-size:13.5px;font-weight:500;
+  background-color:var(--btn-bg);border:1px solid transparent;border-radius:var(--radius-control);
+}
+.selector .selected-option,.selector .options-list .option{font-family:inherit}
+.selector .options-list{
+  background-color:var(--popover-bg);color:var(--window-fg);
+  border-radius:var(--radius-control);padding:6px;gap:2px;
+  box-shadow:var(--shadow-popover);
+  z-index:4;
+  margin-top:4px;
+}
+.selector .options-list .option{border-radius:7px;min-height:32px;padding:6px 10px;font-size:13.5px;color:inherit}
+.selector .options-list .option[aria-selected="true"]{background-color:var(--btn-bg);font-weight:600}
+.selector .down-button::before{color:var(--muted)}
+
+/* menu popover */
+.menu-pop{
+  position:absolute;z-index:8;min-width:228px;max-width:calc(100vw - 24px);
+  display:flex;flex-direction:column;gap:2px;padding:6px;
+  background-color:var(--popover-bg);color:var(--window-fg);
+  border-radius:var(--radius-window);
+  box-shadow:var(--shadow-popover);
+  animation:pop-in 160ms cubic-bezier(.25,.46,.45,.94);
+}
+@keyframes pop-in{from{transform:scale(.97);opacity:0}to{transform:none;opacity:1}}
+.pop-item{
+  display:flex;align-items:center;gap:10px;
+  min-height:36px;padding:8px 10px;
+  border:0;border-radius:var(--radius-control);
+  background-color:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;
+}
+.pop-item:hover{background-color:color-mix(in srgb,currentColor 7%,transparent)}
+.pop-item .ic{width:16px;height:16px;color:var(--muted)}
+.pop-item .shortcut{margin-left:auto;font-size:var(--size-caption);color:var(--muted)}
+.pop-sep{height:1px;margin:4px 6px;background-color:var(--border-color)}
+
+/* toast: bottom-centre pill, dark in both themes (libadwaita toast) */
+.toast-host{
+  position:absolute;left:0;right:0;bottom:0;z-index:9;
+  display:flex;justify-content:center;
+  padding:12px 12px 24px;pointer-events:none;
+}
+.toast{
+  pointer-events:auto;
+  display:flex;align-items:center;gap:8px;
+  max-width:min(560px,100%);
+  padding:6px 8px 6px 14px;
+  border-radius:var(--radius-pill);
+  background-color:var(--toast-bg);color:var(--toast-fg);
+  box-shadow:var(--shadow-toast);
+  font-size:13.5px;line-height:1.3;
+  transform:translateY(8px);opacity:0;
+  transition:transform 200ms cubic-bezier(.25,.46,.45,.94),opacity 200ms cubic-bezier(.25,.46,.45,.94);
+}
+.toast.show{transform:none;opacity:1}
+.toast-msg{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast-action{
+  flex:none;border:0;border-radius:var(--radius-pill);
+  background-color:transparent;color:var(--toast-fg);
+  font:inherit;font-weight:600;padding:6px 10px;cursor:pointer;
+}
+.toast-action:hover{background-color:color-mix(in srgb,var(--toast-fg) 16%,transparent)}
+.toast-action:focus-visible{outline:2px solid var(--toast-fg);outline-offset:-2px}
+
+/* dialog (adwavecss .dialog, reskinned as an Adwaita dialog) */
+.dialog{
+  background-color:var(--dialog-bg);color:var(--text);
+  border-radius:var(--radius-window);
+  box-shadow:var(--shadow-popover);
+  font-family:inherit;
+}
+.about-dialog{width:min(430px,calc(100vw - 32px))}
+.about-dialog::backdrop{background-color:var(--scrim)}
+.about-dialog .dialog-header{
+  min-height:46px;padding:6px 6px 0 18px;
+  background-color:transparent;font-family:inherit;font-weight:700;
+}
+.about-dialog .dialog-title{margin:0;text-align:center;font-size:15px}
+.about-dialog .dialog-body{padding:8px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.about-top{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.app-tile{
+  width:64px;height:64px;border-radius:16px;display:grid;place-items:center;
+  background-image:var(--app-tile);box-shadow:0 2px 6px rgb(0 0 6 / 20%);
+}
+.app-tile .ic{width:30px;height:30px;color:var(--accent-fg)}
+.about-name{font-size:var(--size-title-2);font-weight:800;line-height:1.2}
+.about-ver{font-size:var(--size-caption);color:var(--muted)}
+.about-desc{margin:0;font-size:13.5px;color:var(--text);text-align:center}
+.about-meta{display:flex;flex-direction:column;gap:2px;padding:8px 0;box-shadow:inset 0 1px var(--card-shade),inset 0 -1px var(--card-shade)}
+.meta-row{display:flex;justify-content:space-between;gap:12px;font-size:12px}
+.meta-row > :first-child{color:var(--muted)}
+.about-actions{display:flex;justify-content:flex-end}
+
+/* scrim only exists in the narrow (drawer) layout */
+.scrim{display:none}
+.reopen{box-shadow:var(--shadow-popover)}
+
+/* spinner inside busy buttons (adwavecss .spinner) */
+.spinner{width:14px;height:14px}
+.spinner .inner-circle{width:11px;height:11px}
+.btn.is-busy{pointer-events:none;opacity:.8}
+.spin{animation:spin 700ms linear}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ------------------------- narrow layout -------------------------- */
+@media (min-width:861px){
+  .hb-drawer{display:none}
+}
+@media (max-width:860px){
+  html,body{height:100%;overflow:hidden}
+  .desktop{padding:0;display:block;height:100dvh;min-height:0}
+  .window{width:100%;height:100%;border-radius:0;box-shadow:none}
+  .hb-drawer{display:flex}
+  .win-min,.win-max{display:none}
+  .hb-name{max-width:40vw}
+  .sidebar{
+    position:absolute;top:0;left:0;bottom:0;z-index:6;
+    width:min(300px,84vw);
+    transform:translateX(-102%);
+    transition:transform 240ms cubic-bezier(.25,.46,.45,.94);
+    box-shadow:0 0 0 1px var(--sidebar-border),10px 0 30px rgb(0 0 6 / 26%);
+  }
+  .window.sidebar-open .sidebar{transform:none}
+  .scrim{display:block;position:absolute;inset:0;z-index:5;background-color:var(--scrim);animation:scrim-in 200ms ease-out}
+  @keyframes scrim-in{from{opacity:0}to{opacity:1}}
+  .view{padding:18px 16px 36px}
+  .group-title{margin-top:18px}
+  .card{padding:14px 14px}
+  .ov-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .menu-pop{max-width:calc(100vw - 16px)}
+}
+@media (max-width:700px){
+  .pref-row{flex-wrap:wrap}
+  .pref-row .row-control{margin-left:0;width:100%;margin-top:2px}
+  .pref-row .selector{width:100%}
+  .seg{width:100%}
+  .seg.linked > .btn.btn{flex:1}
+}
+@media (max-width:560px){
+  .hb-sub{display:none}
+  .hb-name{max-width:36vw}
+  .view{padding:16px 14px 32px}
+  .page-title{font-size:23px}
+  .page-actions{width:100%}
+  .page-actions .btn.primary{flex:1}
+  .row-title{font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" id="adwaita-sprite" style="display:none" aria-hidden="true">
+<symbol id="i-add" viewBox="0 0 16 16"><path fill="currentColor" d="M7 1v6H1v2h6v6h2V9h6V7H9V1zm0 0"/></symbol>
+<symbol id="i-open" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1C1.355469 1 0 2.355469 0 4v8c0 1.644531 1.355469 3 3 3h8.882812c.832032 0 1.578126-.402344 2.054688-.9375.472656-.53125.738281-1.167969.910156-1.800781l.972656-2.609375C16.210938 8.203125 15.726562 7 15 6.484375c-.484375-.34375-.714844-.292969-1-.324219V5c0-.855469-.558594-1.589844-1.09375-1.828125-.417969-.1875-.808594-.183594-.953125-.171875H8.414062L6.707031 1.292969C6.519531 1.105469 6.265625 1 6 1zm0 2h2.585938l1.707031 1.707031C7.480469 4.894531 7.734375 5 8 5h4v1H7h.039062c-.914062-.039062-1.746093.394531-2.1875.96875C4.136719 8.195312 3.691406 9.25 3.050781 10.6875c-.171875.527344.113281 1.09375.636719 1.265625.527344.167969 1.09375-.117187 1.261719-.640625.488281-1.011719.921875-1.816406 1.339843-2.808594C6.5 8 6.992188 8.011719 7.1875 8H13c1 0 1.046875.703125.886719 1.128906l-.96875 2.609375c-.121094.4375-.300781.800781-.476563.996094-.175781.199219-.285156.265625-.558594.265625H3c-.570312 0-1-.429688-1-1V4c0-.570312.46875-.792969 1-1m9.105469 1.996094h.003906V5h.003906l-.003906.003906h-.003906V5h-.015625l-.003906-.003906zm0 0"/></symbol>
+<symbol id="i-find" viewBox="0 0 16 16"><path fill="currentColor" d="M6.5 0C2.921875 0 0 2.921875 0 6.5S2.921875 13 6.5 13c1.429688 0 2.753906-.46875 3.828125-1.257812l2.945313 2.945312c.957031.9375 2.363281-.5 1.40625-1.4375L11.75 10.320312C12.535156 9.246094 13 7.925781 13 6.5 13 2.921875 10.078125 0 6.5 0m0 2C8.996094 2 11 4.003906 11 6.5S8.996094 11 6.5 11 2 8.996094 2 6.5 4.003906 2 6.5 2m0 0"/></symbol>
+<symbol id="i-clear" viewBox="0 0 16 16"><path fill="currentColor" d="M7 2c-.832031 0-1.558594.34375-2.292969.78125S3.242188 3.785156 2.578125 4.378906c-.660156.597656-1.253906 1.222656-1.707031 1.796875-.226563.289063-.417969.5625-.570313.835938C.148438 7.289062 0 7.542969 0 8s.148438.710938.300781.984375c.152344.277344.34375.550781.570313.835937.453125.578126 1.046875 1.203126 1.707031 1.796876.664063.597656 1.394531 1.164062 2.128906 1.601562S6.167969 14 7 14h6c1.644531 0 3-1.355469 3-3V5c0-1.644531-1.355469-3-3-3zm1 3c.265625 0 .519531.105469.707031.292969L10 6.585938l1.292969-1.292969C11.480469 5.105469 11.734375 5 12 5s.519531.105469.707031.292969c.390625.390625.390625 1.023437 0 1.414062L11.414062 8l1.292969 1.292969c.390625.390625.390625 1.023437 0 1.414062s-1.023437.390625-1.414062 0L10 9.414062l-1.292969 1.292969c-.390625.390625-1.023437.390625-1.414062 0s-.390625-1.023437 0-1.414062L8.585938 8 7.292969 6.707031c-.390625-.390625-.390625-1.023437 0-1.414062C7.480469 5.105469 7.734375 5 8 5m0 0"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 16 16"><path fill="currentColor" d="M7.40625 1c-.613281.007812-1.234375.089844-1.847656.253906C2.285156 2.132812 0 5.109375 0 8.5s2.285156 6.367188 5.558594 7.242188c3.273437.878906 6.742187-.558594 8.4375-3.492188.277344-.480469.109375-1.089844-.367188-1.367188-.476562-.273437-1.089844-.109374-1.367187.367188-1.246094 2.160156-3.777344 3.207031-6.1875 2.5625C3.667969 13.167969 2 10.992188 2 8.5c0-2.496094 1.667969-4.667969 4.074219-5.3125 2.410156-.644531 4.941406.402344 6.1875 2.5625.058593.085938.125.164062.203125.226562l-.019532.015626L12.4375 6H11c-.550781 0-1 .449219-1 1 0 0 0 1 1 1h5V3s.003906-1-1-1c-.550781 0-1 .449219-1 1v1.6875l-.015625.011719-.011719.011719c-1.277344-2.179688-3.53125-3.519532-5.953125-3.691407C7.816406 1.003906 7.613281 1 7.40625 1m0 0"/></symbol>
+<symbol id="i-next" viewBox="0 0 16 16"><path fill="currentColor" d="M4 2c0-.265625.105469-.519531.292969-.707031.390625-.390625 1.023437-.390625 1.414062 0l6 6C11.894531 7.480469 12 7.734375 12 8s-.105469.519531-.292969.707031l-6 6c-.390625.390625-1.023437.390625-1.414062 0C4.105469 14.519531 4 14.265625 4 14s.105469-.519531.292969-.707031L9.585938 8 4.292969 2.707031C4.105469 2.519531 4 2.265625 4 2m0 0"/></symbol>
+<symbol id="i-back" viewBox="0 0 16 16"><path fill="currentColor" d="M12 2c0-.265625-.105469-.519531-.292969-.707031-.390625-.390625-1.023437-.390625-1.414062 0l-6 6C4.105469 7.480469 4 7.734375 4 8s.105469.519531.292969.707031l6 6c.390625.390625 1.023437.390625 1.414062 0C11.894531 14.519531 12 14.265625 12 14s-.105469-.519531-.292969-.707031L6.414062 8l5.292969-5.292969C11.894531 2.519531 12 2.265625 12 2m0 0"/></symbol>
+<symbol id="i-menu" viewBox="0 0 16 16"><g fill="currentColor"><path d="m1 2h14v2h-14z"/><path d="m1 7h14v2h-14z"/><path d="m1 12h14v2h-14z"/></g></symbol>
+<symbol id="i-min" viewBox="0 0 16 16"><path d="m4 10.0078h8v1.98828h-8z" fill="currentColor"/></symbol>
+<symbol id="i-max" viewBox="0 0 16 16"><path fill="currentColor" d="M3.988281 3.992188v8.011718H12V3.992188zm2 2H10v4.011718H5.988281zm0 0"/></symbol>
+<symbol id="i-close" viewBox="0 0 16 16"><path fill="currentColor" d="M4 4h1.03125c.253906.011719.511719.128906.6875.3125L8 6.59375l2.3125-2.28125c.265625-.230469.445312-.304688.6875-.3125h1v1c0 .285156-.035156.550781-.25.75L9.46875 8.03125l2.25 2.25c.1875.1875.28125.453125.28125.71875v1h-1c-.265625 0-.53125-.09375-.71875-.28125L8 9.4375l-2.28125 2.28125C5.53125 11.90625 5.265625 12 5 12H4v-1c0-.265625.09375-.53125.28125-.71875l2.28125-2.25L4.28125 5.75C4.070312 5.554688 3.976562 5.28125 4 5zm0 0"/></symbol>
+<symbol id="i-sun" viewBox="0 0 16 16"><g fill="currentColor"><path d="M15 7h-1c-.550781 0-1 .449219-1 1s.449219 1 1 1h1c.550781 0 1-.449219 1-1s-.449219-1-1-1m-2.753906-4.660156-.707032.707031c-.390624.390625-.390624 1.023437 0 1.414063.390626.390624 1.023438.390624 1.414063 0l.707031-.707032c.390625-.390625.390625-1.023437 0-1.414062s-1.023437-.390625-1.414062 0M7.003906.992188v1c0 .550781.449219 1 1 1 .554688 0 1-.449219 1-1v-1c0-.554688-.445312-1-1-1-.550781 0-1 .445312-1 1m-4.660156 2.75.707031.707031c.253907.253906.621094.355469.96875.261719.34375-.09375.613281-.363282.707031-.707032.089844-.347656-.007812-.714844-.261718-.96875l-.707032-.707031c-.253906-.253906-.621093-.351563-.964843-.257813-.347657.089844-.617188.359376-.710938.707032-.089843.34375.007813.714844.261719.964844M.996094 8.984375h1c.550781 0 1-.445313 1-1 0-.550781-.449219-1-1-1h-1c-.554688 0-1 .449219-1 1 0 .554687.445312 1 1 1M3.75 13.648438l.707031-.707032c.390625-.390625.390625-1.027344 0-1.414062-.390625-.390625-1.027343-.390625-1.414062 0l-.710938.707031c-.386719.390625-.386719 1.023437 0 1.414063.390625.390624 1.027344.390624 1.417969 0m5.242188 1.347656v-1c0-.554688-.449219-1-1-1-.554688 0-1 .445312-1 1v1c0 .550781.445312 1 1 1 .550781 0 1-.449219 1-1m4.660156-2.753906-.707032-.707032c-.253906-.253906-.621093-.351562-.96875-.261718-.34375.09375-.613281.363281-.707031.710937-.09375.34375.007813.710937.261719.964844l.707031.707031c.25.253906.621094.351562.964844.261719.347656-.09375.617187-.363281.707031-.707031.09375-.347657-.003906-.714844-.257812-.96875m0 0"/><path d="m8 10c-1.11719 0-2-0.882812-2-2s0.882812-2 2-2 2 0.882812 2 2-0.882812 2-2 2m0-6c-2.20703 0-4 1.79297-4 4s1.79297 4 4 4 4-1.79297 4-4-1.79297-4-4-4"/></g></symbol>
+<symbol id="i-moon" viewBox="0 0 16 16"><path fill="currentColor" d="M.917969 8.003906c0 3.910156 3.167969 7.078125 7.078125 7.078125 3.597656-.007812 6.621094-2.710937 7.023437-6.285156.042969-.378906-.136719-.75-.457031-.957031-.324219-.203125-.738281-.207032-1.0625-.003906-.609375.375-1.316406.578124-2.03125.578124-2.15625 0-3.882812-1.726562-3.882812-3.882812 0-.714844.203124-1.421875.578124-2.03125.203126-.324219.199219-.738281-.003906-1.0625-.207031-.320312-.578125-.5-.957031-.457031C3.628906 1.382812.925781 4.40625.917969 8.003906M5.585938 4.53125c0 3.25 2.632812 5.882812 5.886718 5.882812 1.085938 0 2.152344-.304687 3.078125-.878906l-1.519531-.960937c-.289062 2.570312-2.449219 4.503906-5.035156 4.507812-2.816406 0-5.078125-2.261719-5.078125-5.078125.003906-2.585937 1.9375-4.746094 4.507812-5.035156l-.960937-1.519531c-.574219.925781-.875 1.992187-.878906 3.082031m0 0"/></symbol>
+<symbol id="i-notes" viewBox="0 0 16 16"><path fill="currentColor" d="M4.96875 1.003906c-1.644531 0-3 1.355469-3 3v9c0 1.644532 1.355469 3 3 3h6c1.644531 0 3-1.355468 3-3v-7.5c0-.265625-.105469-.519531-.292969-.707031l-3.5-3.5c-.1875-.1875-.441406-.292969-.707031-.292969zm0 2h4v1.5q0 1.5 1.5 1.5h1.5v7c0 .570313-.429688 1-1 1h-6c-.570312 0-1-.429687-1-1v-9c0-.570312.429688-1 1-1m0 0"/></symbol>
+<symbol id="i-folder" viewBox="0 0 16 16"><path fill="currentColor" d="M2.96875 1.003906c-1.644531 0-3 1.355469-3 3v8c0 1.644532 1.355469 3 3 3h10c1.644531 0 3-1.355468 3-3v-6c0-1.644531-1.355469-3-3-3H9.382812L7.675781 1.296875c-.1875-.1875-.441406-.292969-.707031-.292969zm0 2h3.585938l1 1H1.96875c0-.5625.4375-1 1-1m-1 2h11c.5625 0 1 .4375 1 1v6c0 .5625-.4375 1-1 1h-10c-.5625 0-1-.4375-1-1zm0 0"/></symbol>
+<symbol id="i-doc" viewBox="0 0 16 16"><path fill="currentColor" d="M4.96875 1.003906c-1.644531 0-3 1.355469-3 3v9c0 1.644532 1.355469 3 3 3h6c1.644531 0 3-1.355468 3-3v-7.5c0-.265625-.105469-.519531-.292969-.707031l-3.5-3.5c-.1875-.1875-.441406-.292969-.707031-.292969zm0 2h4v1.5q0 1.5 1.5 1.5h1.5v7c0 .570313-.429688 1-1 1h-6c-.570312 0-1-.429687-1-1v-9c0-.570312.429688-1 1-1m0 0"/></symbol>
+<symbol id="i-computer" viewBox="0 0 16 16"><path fill="currentColor" d="M3 0C1.339844 0 0 1.339844 0 3v7c0 1.660156 1.339844 3 3 3h10c1.660156 0 3-1.339844 3-3V3c0-1.660156-1.339844-3-3-3zm0 2h10c.554688 0 1 .445312 1 1v7c0 .554688-.445312 1-1 1H3c-.554688 0-1-.445312-1-1V3c0-.554688.445312-1 1-1m2 12c-1.105469 0-2 .894531-2 2h10c0-1.105469-.894531-2-2-2zm0 0"/></symbol>
+<symbol id="i-phone" viewBox="0 0 16 16"><path fill="currentColor" d="M5 0C3.355469 0 2 1.355469 2 3v10c0 1.644531 1.355469 3 3 3h6c1.644531 0 3-1.355469 3-3V3c0-1.644531-1.355469-3-3-3zm0 2h6c.570312 0 1 .429688 1 1v10c0 .554688-.445312 1-1 1H5c-.554688 0-1-.445312-1-1V3c0-.570312.429688-1 1-1m0 0"/><path fill="currentColor" fill-opacity="0.34902" d="M5.5 12c-.277344 0-.5.222656-.5.5s.222656.5.5.5h5c.277344 0 .5-.222656.5-.5s-.222656-.5-.5-.5zm0 0"/></symbol>
+<symbol id="i-tablet" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1C1.355469 1 0 2.355469 0 4v8c0 1.644531 1.355469 3 3 3h10c1.644531 0 3-1.355469 3-3V4c0-1.644531-1.355469-3-3-3zm0 2h10c.570312 0 1 .429688 1 1v7c0 .554688-.445312 1-1 1H3c-.554688 0-1-.445312-1-1V4c0-.570312.429688-1 1-1m0 0"/></symbol>
+<symbol id="i-disk" viewBox="0 0 16 16"><path fill="currentColor" d="M4 0C2.355469 0 1 1.355469 1 3v10c0 1.644531 1.355469 3 3 3h8c1.644531 0 3-1.355469 3-3V3c0-1.644531-1.355469-3-3-3zm0 2h8c.570312 0 1 .429688 1 1v9c0 .570312-.429688 1-1 1H4c-.554688 0-1-.445312-1-1V3c0-.554688.445312-1 1-1m4 1C5.789062 3 4 4.789062 4 7v4h4c2.5 0 4-1.789062 4-4s-1.789062-4-4-4m0 2c1.105469 0 2 .894531 2 2s-.894531 2-2 2-2-.894531-2-2 .894531-2 2-2m0 0"/></symbol>
+<symbol id="i-prefs" viewBox="0 0 16 16"><path fill="currentColor" d="m13.855469 0-1.539063 1.4375c-.453125.421875-.53125 1.148438-.269531 1.707031L6.160156 9.140625h-.03125c-.257812-.128906-.550781-.183594-.839844-.148437-.328124.046874-.632812.199218-.867187.441406L.476562 13.429688c-.390625.375-.546875.933593-.40625 1.457031.140626.523437.554688.929687 1.082032 1.058593.527344.132813 1.082031-.03125 1.453125-.425781l3.945312-3.996093c.472657-.453126.59375-1.15625.296875-1.738282l5.890625-5.964844c.558594.25 1.273438.148438 1.707031-.289062l1.414063-1.5625zM3.546875.089844c-.398437 0-.785156.09375-1.140625.21875L4.289062 2.1875c.390626.382812.390626 1 0 1.386719l-.710937.707031c-.386719.386719-1 .386719-1.390625 0L.304688 2.402344c-.125.355468-.21875.742187-.21875 1.140625 0 1.90625 1.550781 3.453125 3.460937 3.453125.402344 0 .789063-.09375 1.144531-.21875l1.175782 1.171875h.058593l2.070313-2.0625-1.203125-1.203125c.125-.359375.214843-.742188.214843-1.140625 0-1.90625-1.546874-3.453125-3.460937-3.453125m6.550781 7.890625-2.070312 2.066406c.011718.027344.023437.058594.03125.089844l1.144531 1.140625c-.125.355468-.21875.742187-.21875 1.140625 0 1.902343 1.550781 3.449219 3.460937 3.449219.433594 0 .855469-.101563 1.238282-.246094l-2.007813-2c-.386719-.386719-.386719-1.035156 0-1.417969l.679688-.679687c.195312-.191407.457031-.308594.710937-.308594s.515625.117187.710938.308594l1.945312 1.941406c.105469-.328125.183594-.683594.183594-1.046875 0-1.90625-1.546875-3.453125-3.460938-3.453125-.398437 0-.785156.09375-1.140624.21875zm0 0"/></symbol>
+<symbol id="i-other" viewBox="0 0 16 16"><path fill="currentColor" d="M12.503906.023438c-.292968-.003907-.59375.01953-.882812.09375C9.753906.605469 8.636719 2.5 9.125 4.351562c.101562.386719.289062.742188.5 1.054688C9.515625 5.421875 8 8 8 8l3.410156.023438.800782-1.117188c.378906.03125.78125.023438 1.171874-.078125 1.863282-.484375 2.980469-2.382813 2.496094-4.234375-.105468-.386719-.292968-.738281-.503906-1.054688L14.015625 3.84375c-.28125.476562-.882813.632812-1.355469.355469l-.875-.507813c-.476562-.277344-.636718-.875-.355468-1.347656L12.792969.035156c-.097657-.003906-.195313-.011719-.289063-.011719m-8.875.691406c-.011718 0-.019531 0-.027344.003906-.230468.046875-.445312.132812-.65625.21875-.019531.625.085938 1.441406-.15625 1.65625-.242187.210938-1.039062.035156-1.652343-.03125-.132813.238281-.238281.484375-.3125.75.476562.394531 1.136719.839844 1.152343 1.15625.015626.320312-.625.804688-1.058593 1.25.101562.257812.25.492188.40625.71875.605469-.125 1.359375-.375 1.621093-.1875.261719.1875.261719 1.003906.34375 1.625.246094.074219.507813.105469.777344.125.28125-.554688.566406-1.320312.875-1.40625.316406-.089844.960938.457031 1.5.78125.214844-.152344.410156-.335938.589844-.53125-.253906-.574219-.71875-1.292969-.589844-1.59375.125-.300781.96875-.46875 1.558594-.6875.003906-.074219.03125-.144531.03125-.21875 0-.191406-.035156-.378906-.0625-.5625-.605469-.160156-1.464844-.242188-1.621094-.53125-.160156-.289062.238282-1.0625.433594-1.65625-.199219-.179688-.417969-.335938-.652344-.46875-.503906.375-1.085937.996094-1.40625.9375-.316406-.054688-.660156-.820312-.996094-1.34375-.03125.003906-.066406 0-.097656-.003906m.59375 1.878906c.929688 0 1.6875.753906 1.6875 1.6875s-.757812 1.6875-1.6875 1.6875-1.683594-.753906-1.683594-1.6875.753907-1.6875 1.683594-1.6875M12.84375 8.92578c-.144531 0-.273438.023438-.359375.074219H3.433594c-.246094-.105469-.746094-.046875-.964844.179688L.308594 11.292969C.117188 11.46875.007812 11.777344.003906 12c-.054687.886719 1 1.320312 1.636719.792969l1.363281-1.332031L3.007812 15c0 .570312.457032 1 .996094 1h7.992188c.523437 0 .996094-.445312.996094-.9375l-.003907-3.601562 1.335938 1.308593c.636719.527344 1.6875.09375 1.636719-.792969-.003907-.222656-.113282-.53125-.300782-.703124L13.496094 9.15625c-.144532-.152344-.417969-.226562-.652344-.230469m0 0"/></symbol>
+<symbol id="i-info" viewBox="0 0 16 16"><g fill="currentColor"><path d="M7.996094 0C5.160156 0 2.703125 2 2.125 4.777344 1.597656 7.3125 2.8125 9.8125 5 11.105469V12c0 .554688.449219 1 1 1h4c.550781 0 1-.445312 1-1l.003906-.898438c2.179688-1.292968 3.398438-3.796874 2.867188-6.332031C13.289062 1.996094 10.832031 0 7.996094 0m0 2c1.898437 0 3.527344 1.320312 3.917968 3.179688.390626 1.863281-.570312 3.726562-2.3125 4.488281-.363281.15625-.597656.515625-.601562.914062V11H7v-.417969c-.003906-.398437-.238281-.753906-.601562-.914062-1.742188-.761719-2.703126-2.625-2.316407-4.484375S6.097656 2 7.996094 2M6 14v1c0 .554688.445312 1 1 1h2c.554688 0 1-.445312 1-1v-1zm0 0"/><path fill-opacity="0.34902" d="M6.644531 6.144531c-.195312.195313-.195312.515625 0 .707031l1 1c.195313.195313.511719.195313.707031 0l1-1c.195313-.191406.195313-.511718 0-.707031-.195312-.191406-.511718-.191406-.707031 0l-.648437.648438-.644532-.648438c-.195312-.191406-.511718-.191406-.707031 0m0 0"/></g></symbol>
+<symbol id="i-warn" viewBox="0 0 16 16"><path fill="currentColor" d="M7.90625.09375C7.378906.066406 6.867188.375 6.46875 1.0625l-6.25 11.59375C-.316406 13.621094.265625 15 1.3125 15h13.15625c.980469 0 1.902344-1.160156 1.21875-2.34375L9.375 1.125C8.976562.480469 8.433594.121094 7.90625.09375M9 4v5c.007812.527344-.472656 1-1 1s-1.007812-.472656-1-1V4zm-1 7c.550781 0 1 .449219 1 1s-.449219 1-1 1-1-.449219-1-1 .449219-1 1-1m0 0"/></symbol>
+<symbol id="i-image" viewBox="0 0 16 16"><g fill="currentColor"><path d="M6.015625 5.03125c-.550781 0-1 .449219-1 1s.449219 1 1 1 1-.449219 1-1-.449219-1-1-1m3.5 3-2 2-1.5-1-2 2v.5c0 .5.5.5.5.5h7s.472656-.035156.5-.5v-1zm0 0"/><path d="m4.01562 1.03125c-1.64453 0-3 1.35547-3 3v8c0 1.64453 1.35547 3 3 3h8c1.64453 0 3-1.35547 3-3v-8c0-1.64453-1.35547-3-3-3zm0 2h8c0.570313 0 1 0.429688 1 1v8c0 0.570312-0.429687 1-1 1h-8c-0.570313 0-1-0.429688-1-1v-8c0-0.570312 0.429687-1 1-1"/></g></symbol>
+<symbol id="i-audio" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1C6.355469 1 5 2.355469 5 4v4.34375C4.542969 8.125 4.035156 8 3.5 8 1.578125 8 0 9.578125 0 11.5S1.578125 15 3.5 15c1.914062 0 3.492188-1.570312 3.5-3.480469V4c0-.5625.4375-1 1-1h4c.5625 0 1 .4375 1 1v4.34375C12.542969 8.125 12.035156 8 11.5 8 9.578125 8 8 9.578125 8 11.5S9.578125 15 11.5 15s3.5-1.578125 3.5-3.5V4c0-1.644531-1.355469-3-3-3zm-4.5 9c.839844 0 1.5.660156 1.5 1.5v.015625C4.992188 12.347656 4.335938 13 3.5 13c-.839844 0-1.5-.660156-1.5-1.5S2.660156 10 3.5 10m8 0c.839844 0 1.5.660156 1.5 1.5s-.660156 1.5-1.5 1.5-1.5-.660156-1.5-1.5.660156-1.5 1.5-1.5m0 0"/></symbol>
+<symbol id="i-exec" viewBox="0 0 16 16"><path fill="currentColor" d="M8.015625.015625c-.769531 0-1.539063.292969-2.121094.875L.890625 5.894531c-1.164063 1.164063-1.164063 3.078125 0 4.242188l5.003906 5.003906c1.164063 1.164063 3.078125 1.164063 4.242188 0l5.007812-5.003906c1.164063-1.164063 1.164063-3.078125 0-4.242188L10.136719.890625c-.582031-.582031-1.351563-.875-2.121094-.875m.101563 1.988281c.210937.023438.414062.117188.585937.28125l-.339844.113282c-.074219-.136719-.15625-.269532-.246093-.394532M6.546875 3.0625c.300781.421875.464844.929688.46875 1.453125 0 1.378906-1.121094 2.5-2.5 2.5-.523437-.003906-1.03125-.171875-1.449219-.472656zm3.441406.503906 3.742188 3.742188c.402343.402344.402343 1.011718 0 1.414062l-.253907.25c-.039062-.046875-.074218-.09375-.117187-.140625l.621094-.855469-.808594-.585937-.621094.851563c-.167969-.078126-.347656-.136719-.535156-.175782V7.015625h-1v1.050781c-.183594.039063-.363281.097656-.53125.175782l-.621094-.851563-.804687.585937.617187.855469c-.125.136719-.238281.289063-.332031.453125l-1-.324218-.308594.949218 1 .324219c-.011718.09375-.019531.1875-.019531.28125s.007813.1875.019531.28125l-1 .324219.308594.949218 1-.324218c.09375.164062.207031.316406.332031.453125l-.617187.855469.195312.140624-.53125.53125c-.402344.40625-1.011718.40625-1.414062 0L2.40625 8.824219l.027344-.039063.210937-.289062c.328125.152344.679688.269531 1.046875.339844v1.179687h1.648438V8.835938c.363281-.070313.714844-.1875 1.046875-.339844l.207031.289062.484375.667969 1.335937-.972656-.484374-.667969-.210938-.289062c.25-.269532.46875-.566407.648438-.890626l.339843.113282L9.492188 7 10 5.433594l-.785156-.257813-.335938-.109375c.019532-.179687.035156-.363281.035156-.550781s-.015624-.371094-.035156-.550781l.335938-.109375L10 3.597656zm1.527344 5.449219c.527344 0 .984375.265625 1.25.667969L10.6875 11.765625c-.40625-.269531-.671875-.722656-.671875-1.25 0-.835937.667969-1.5 1.5-1.5m0 0"/><path fill="currentColor" d="M4.039062-18.988281c-1.449218 0-2.679687 1.046875-2.964843 2.421875-.019531.097656-.035157.199218-.046875.300781-.007813.101563-.015625.203125-.015625.304687v7.910157c0 1.660156 1.367187 3.027343 3.027343 3.027343h7.949219c1.660157 0 3.027344-1.367187 3.027344-3.027343v-7.910157c0-.105468-.003906-.207031-.015625-.304687-.011719-.101563-.027344-.203125-.046875-.300781-.285156-1.375-1.511719-2.421875-2.964844-2.421875zm0 2.003906h2.976563v3H4.039062c-.585937 0-1.027343-.441406-1.027343-1.027344v-.949219c.003906-.035156.003906-.070312.007812-.105468l.011719-.105469c.007812-.035156.019531-.066406.027344-.097656.125-.421875.503906-.714844.980468-.714844m4.976563 0h2.972656c.585938 0 1.023438.4375 1.027344 1.023437v.949219c0 .585938-.441406 1.027344-1.027344 1.027344H9.015625zm4 3.71875v5.214844c0 .585937-.441406 1.027343-1.027344 1.027343H4.039062c-.585937 0-1.027343-.441406-1.027343-1.027343v-5.175781c.324219.148437.671875.246093 1.027343.246093h2.976563v3.035157l2 .992187v-4.027344h2.972656c.34375 0 .695313-.113281 1.027344-.285156m-5 33.28125c-.851563 0-1.699219.328125-2.351563.976563L.992188 25.664062c-1.300782 1.300782-1.300782 3.402344 0 4.703126l4.671874 4.671874c1.300782 1.300782 3.402344 1.300782 4.699219 0l4.675781-4.671874c1.300782-1.300782 1.300782-3.402344 0-4.703126l-4.675781-4.671874c-.648437-.648438-1.496093-.976563-2.347656-.976563m0 1.984375c.335937 0 .675781.132812.941406.402344l3.03125 3.027344q-.09961.058593-.210937.09375c-.019532.003906-.039063.011718-.0625.015624-.441406.148438-1.003906.019532-1.277344-.359374l-.140625-.195313c-.15625-.210937-.390625-.355469-.652344-.398437q-.099609-.017579-.199219-.011719c-.195312.007812-.382812.074219-.542968.191406-.449219.324219-.550782.949219-.226563 1.394531l.144531.199219c.273438.378906.226563.953125-.050781 1.332031-.011719.015625-.023437.03125-.035156.050782-.273437.378906-.808594.597656-1.253906.453124l-.226563-.074218c-.523437-.167969-1.089844.117187-1.257812.644531-.171875.523437.113281 1.089844.636718 1.261719l.226563.070312c.445313.144532.738281.640625.746094 1.105469.003906.023437.003906.042969.003906.066406.015625.464844-.304687.960938-.75 1.105469l-.226563.074219c-.179687.058593-.332031.164062-.445312.296875l-3.785156-3.785156c-.535156-.535157-.535156-1.355469 0-1.890626l4.667968-4.667968C7.339844 22.132812 7.679688 22 8.015625 22m5.585937 5.234375c.058594 0 .117188.003906.175782.007813.382812.523437.335937 1.234374-.144532 1.71875l-3.753906 3.75c-.027344-.066407-.050781-.136719-.070312-.203126l-.011719-.035156c-.003906-.007812-.007813-.011718-.011719-.019531-.285156-.84375-.152344-1.644531 0-2.4375.003906-.003906.007813-.007813.011719-.015625.003906-.011719.007813-.027344.011719-.039062.261718-.789063.757812-1.464844 1.410156-1.945313.011719-.003906.023438-.011719.03125-.015625.019531-.015625.042969-.03125.058594-.046875.648437-.453125 1.4375-.71875 2.292968-.71875m0 0"/></symbol>
+<symbol id="i-font" viewBox="0 0 16 16"><path fill="currentColor" d="M10.015625 2.015625c-.550781 0-1 .449219-1 1v11c0 .550781.449219 1 1 1h3c1.636719 0 2.988281-1.347656 2.988281-2.984375V9.988281c0-1.636719-1.351562-2.984375-2.988281-2.984375h-2V3.015625c0-.550781-.449219-1-1-1m-8 3c-.550781 0-1 .449219-1 1s.449219 1 1 1h2c.558594 0 .992187.429687 1 .988281H3.613281C1.6875 7.960938.070312 9.511719.03125 11.433594v.019531c0 1.957031 1.605469 3.5625 3.558594 3.5625h2.425781c.550781 0 1-.449219 1-1v-6c0-1.644531-1.355469-3-3-3zm9 3.988281h2c.554687 0 .988281.429688.988281.984375v2.042969c0 .554688-.433594.984375-.988281.984375h-2zm-7.445313 1h1.445313v3.011719H3.589844c-.867188 0-1.546875-.683594-1.554688-1.550781.023438-.835938.695313-1.480469 1.535156-1.460938m0 0"/></symbol>
+<symbol id="i-display" viewBox="0 0 16 16"><path fill="currentColor" d="M3 0C1.339844 0 0 1.339844 0 3v7c0 1.660156 1.339844 3 3 3h10c1.660156 0 3-1.339844 3-3V3c0-1.660156-1.339844-3-3-3zm0 2h10c.554688 0 1 .445312 1 1v7c0 .554688-.445312 1-1 1H3c-.554688 0-1-.445312-1-1V3c0-.554688.445312-1 1-1m2 12c-1.105469 0-2 .894531-2 2h10c0-1.105469-.894531-2-2-2zm0 0"/></symbol>
+<symbol id="i-keyboard" viewBox="0 0 16 16"><path fill="currentColor" d="M2.5 2C1.132812 2 0 3.132812 0 4.5v7C0 12.867188 1.132812 14 2.5 14h11c1.367188 0 2.5-1.132812 2.5-2.5v-7C16 3.132812 14.867188 2 13.5 2zm0 2h1c.277344 0 .5.222656.5.5v1c0 .277344-.222656.5-.5.5h-1c-.277344 0-.5-.222656-.5-.5v-1c0-.242188.171875-.445312.398438-.488281C2.429688 4.003906 2.464844 4 2.5 4m3 0h1c.277344 0 .5.222656.5.5v1c0 .277344-.222656.5-.5.5h-1c-.277344 0-.5-.222656-.5-.5v-1c0-.277344.222656-.5.5-.5m3 0h1c.277344 0 .5.222656.5.5v1c0 .277344-.222656.5-.5.5h-1c-.277344 0-.5-.222656-.5-.5v-1c0-.277344.222656-.5.5-.5m3 0h1c.277344 0 .5.222656.5.5v1c0 .277344-.222656.5-.5.5h-1c-.277344 0-.5-.222656-.5-.5v-1c0-.277344.222656-.5.5-.5m-8 3h1c.277344 0 .5.222656.5.5v1c0 .277344-.222656.5-.5.5h-1c-.277344 0-.5-.222656-.5-.5v-1c0-.277344.222656-.5.5-.5m3 0h1c.277344 0 .5.222656.5.5v1c0 .277344-.222656.5-.5.5h-1c-.277344 0-.5-.222656-.5-.5v-1c0-.277344.222656-.5.5-.5m3 0h1c.277344 0 .5.222656.5.5v1c0 .277344-.222656.5-.5.5h-1c-.277344 0-.5-.222656-.5-.5v-1c0-.277344.222656-.5.5-.5m3 0h1c.277344 0 .5.222656.5.5v1c0 .277344-.222656.5-.5.5h-1c-.277344 0-.5-.222656-.5-.5v-1c0-.277344.222656-.5.5-.5m-10 3h1c.277344 0 .5.222656.5.5v1c0 .277344-.222656.5-.5.5h-1c-.277344 0-.5-.222656-.5-.5v-1c0-.277344.222656-.5.5-.5m3 0h4c.277344 0 .5.222656.5.5v1c0 .277344-.222656.5-.5.5h-4c-.277344 0-.5-.222656-.5-.5v-1c0-.277344.222656-.5.5-.5m6 0h1c.277344 0 .5.222656.5.5v1c0 .277344-.222656.5-.5.5h-1c-.277344 0-.5-.222656-.5-.5v-1c0-.277344.222656-.5.5-.5m0 0"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1.992188c-2.617188 0-5.238281.933593-7.195312 2.808593l-.496094.480469c-.398438.378906-.410156 1.011719-.03125 1.410156.382812.398438 1.015625.410156 1.414062.03125l.5-.476562c3.085938-2.957032 8.53125-2.957032 11.617188 0l.5.476562c.398437.378906 1.03125.367188 1.414062-.03125.378906-.398437.367188-1.03125-.03125-1.410156l-.496094-.484375C13.238281 2.925781 10.617188 1.992188 8 1.992188M7.96875 6c-1.570312.011719-3.128906.628906-4.207031 1.8125l-.5.550781c-.179688.195313-.277344.453125-.261719.71875.011719.265625.128906.515625.328125.695313.195313.179687.453125.273437.71875.257812.265625-.011718.515625-.128906.695313-.328125l.496093-.546875c1.277344-1.402344 4.160157-1.496094 5.523438.003906l.5.542969c.175781.199219.425781.316407.691406.328125.265625.015625.523437-.078125.722656-.257812.195313-.179688.3125-.429688.324219-.695313.011719-.261719-.082031-.523437-.261719-.71875l-.5-.546875C11.117188 6.582031 9.535156 5.988281 7.96875 6M8 10c-.511719 0-1.023438.195312-1.414062.585938-.78125.78125-.78125 2.046874 0 2.828124s2.046874.78125 2.828124 0 .78125-2.046874 0-2.828124C9.023438 10.195312 8.511719 10 8 10m0 0"/></symbol>
+<symbol id="i-shield" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1C5.800781 1 4 2.800781 4 5v2c-1.109375 0-2 .890625-2 2v5c0 .554688.445312 1 1 1h10c.554688 0 1-.445312 1-1V9c0-1.109375-.890625-2-2-2V5c0-2.199219-1.800781-4-4-4m0 2c1.125 0 2 .875 2 2v2H6V5c0-1.125.875-2 2-2m0 0"/></symbol>
+<symbol id="i-more" viewBox="0 0 16 16"><path fill="currentColor" d="M7.996094 0c-1.105469 0-2 .894531-2 2s.894531 2 2 2c1.101562 0 2-.894531 2-2s-.898438-2-2-2m0 6c-1.105469 0-2 .894531-2 2s.894531 2 2 2c1.101562 0 2-.894531 2-2s-.898438-2-2-2m0 6c-1.105469 0-2 .894531-2 2s.894531 2 2 2c1.101562 0 2-.894531 2-2s-.898438-2-2-2m0 0"/></symbol>
+</svg>
+<div class="desktop" id="desktop">
+  <div class="window" id="app">
+    <header class="headerbar">
+      <div class="hb-start">
+        <button class="btn flat circular hb-btn hb-back" type="button" id="backBtn" aria-label="Go back" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"></use></svg></button>
+        <button class="btn flat circular hb-btn hb-drawer" type="button" id="drawerBtn" aria-label="Open sidebar" aria-controls="sidebar" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-menu"></use></svg></button>
+      </div>
+      <div class="hb-title">
+        <span class="hb-name" id="hbTitle">Ginkgo</span>
+        <span class="hb-sub" id="hbSub">Notes</span>
+      </div>
+      <div class="hb-end">
+        <button class="btn flat circular hb-btn" type="button" data-theme-toggle aria-label="Switch to dark appearance" aria-pressed="false" title="Switch to dark appearance"><svg class="ic" aria-hidden="true"><use href="#i-moon"></use></svg></button>
+        <button class="btn flat circular hb-btn" type="button" id="searchBtn" aria-label="Search" aria-pressed="false" title="Search"><svg class="ic" aria-hidden="true"><use href="#i-find"></use></svg></button>
+        <button class="btn flat circular hb-btn" type="button" id="menuBtn" aria-label="Main menu" aria-haspopup="menu" aria-expanded="false" title="Main menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"></use></svg></button>
+        <div class="win-controls">
+          <button class="btn flat circular win-btn win-min" type="button" id="winMin" aria-label="Minimize window"><svg class="ic" aria-hidden="true"><use href="#i-min"></use></svg></button>
+          <button class="btn flat circular win-btn win-max" type="button" id="winMax" aria-label="Maximize window" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-max"></use></svg></button>
+          <button class="btn flat circular win-btn win-close" type="button" id="winClose" aria-label="Close window"><svg class="ic" aria-hidden="true"><use href="#i-close"></use></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="searchbar" id="searchbar" hidden>
+      <div class="searchbox">
+        <svg class="ic search-ic" aria-hidden="true"><use href="#i-find"></use></svg>
+        <input class="input" id="searchInput" type="search" placeholder="Search notes, files and devices…" aria-label="Search notes, files and devices" autocomplete="off" spellcheck="false">
+        <button class="btn flat circular search-clear" type="button" id="searchClear" aria-label="Clear search" hidden><svg class="ic" aria-hidden="true"><use href="#i-clear"></use></svg></button>
+      </div>
+      <button class="btn flat search-close" type="button" id="searchClose">Done</button>
+    </div>
+
+    <div class="workspace">
+      <div class="scrim" id="scrim" hidden></div>
+      <nav class="sidebar" id="sidebar" aria-label="Sidebar">
+        <div class="box nav-sidebar">
+        <p class="nav-heading">Workspace</p>
+        <button class="nav-sidebar-btn active" type="button" data-nav="notes" aria-current="page">
+          <svg class="ic" aria-hidden="true"><use href="#i-notes"></use></svg><span class="nav-label">Notes</span><span class="nav-count" data-count="notes">5</span>
+        </button>
+        <button class="nav-sidebar-btn" type="button" data-nav="files">
+          <svg class="ic" aria-hidden="true"><use href="#i-folder"></use></svg><span class="nav-label">Files</span><span class="nav-count" data-count="files">6</span>
+        </button>
+        <button class="nav-sidebar-btn" type="button" data-nav="devices">
+          <svg class="ic" aria-hidden="true"><use href="#i-computer"></use></svg><span class="nav-label">Devices</span><span class="nav-count" data-count="devices">4</span>
+        </button>
+        <div class="separator" role="separator"></div>
+        <p class="nav-heading">Application</p>
+        <button class="nav-sidebar-btn" type="button" data-nav="prefs">
+          <svg class="ic" aria-hidden="true"><use href="#i-prefs"></use></svg><span class="nav-label">Preferences</span>
+        </button>
+        <button class="nav-sidebar-btn" type="button" data-action="about">
+          <svg class="ic" aria-hidden="true"><use href="#i-info"></use></svg><span class="nav-label">About Ginkgo</span>
+        </button>
+        </div>
+        <div class="sidebar-foot">
+          <div class="foot-row">
+            <svg class="ic" aria-hidden="true"><use href="#i-disk"></use></svg><span>Local storage</span><span class="foot-val">12.4 / 64 GB</span>
+          </div>
+          <div class="meter" role="img" aria-label="19 percent of local storage used"><span></span></div>
+          <div class="foot-sync"><span class="dot"></span><span id="syncNote">Synced 2 minutes ago</span></div>
+        </div>
+      </nav>
+
+      <main class="content" id="content">
+        <!-- Notes -->
+        <section class="view" data-view="notes" aria-labelledby="notesTitle">
+          <div class="view-inner">
+            <div class="page-head">
+              <div class="page-head-text">
+                <h1 class="page-title" id="notesTitle">Notes</h1>
+                <p class="page-sub">5 notes · local-first</p>
+              </div>
+              <div class="page-actions">
+                <button class="btn primary" type="button" id="newNoteBtn"><svg class="ic" aria-hidden="true"><use href="#i-add"></use></svg>New note</button>
+              </div>
+            </div>
+
+            <div class="card overview search-hide">
+              <div class="ov-head">
+                <div>
+                  <div class="card-title">Sync overview</div>
+                  <div class="caption">Everything is already saved on this machine</div>
+                </div>
+                <button class="btn flat circular" type="button" id="refreshBtn" aria-label="Sync now" title="Sync now"><svg class="ic" aria-hidden="true" id="refreshIcon"><use href="#i-refresh"></use></svg></button>
+              </div>
+              <div class="ov-stats">
+                <div class="stat"><span class="stat-num">5</span><span class="stat-label">Notes</span></div>
+                <div class="stat"><span class="stat-num">6</span><span class="stat-label">Files</span></div>
+                <div class="stat"><span class="stat-num">4</span><span class="stat-label">Devices</span></div>
+                <div class="stat"><span class="stat-num">12.4</span><span class="stat-label">GB used</span></div>
+              </div>
+              <div class="ov-row">
+                <div class="row-text">
+                  <div class="row-title">Automatic sync</div>
+                  <div class="row-sub">Push changes to connected devices as soon as you edit</div>
+                </div>
+                <div class="switch active" role="switch" aria-checked="true" tabindex="0" data-switch="autosync" aria-label="Automatic sync"><div class="switch-knob"></div></div>
+              </div>
+            </div>
+
+            <p class="group-title search-hide" id="notesGroupTitle">All notes · <span id="pinCount">1</span> pinned</p>
+            <div class="list boxed" id="notesList">
+              <div class="list-element activable row" data-row data-kind="notes" data-id="n1" data-title="Inbox tidy-up · December" data-meta="10 minutes ago · 412 words" data-icon="notes" data-keywords="inbox tidy december weekly review">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-notes"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Inbox tidy-up · December</div>
+                  <div class="row-sub">10 minutes ago · 412 words</div>
+                </div>
+                <div class="switch active" role="switch" aria-checked="true" tabindex="0" data-switch="pin" aria-label="Pin Inbox tidy-up · December"><div class="switch-knob"></div></div>
+                <button class="btn flat circular row-go" type="button" aria-label="Open Inbox tidy-up · December"><svg class="ic" aria-hidden="true"><use href="#i-next"></use></svg></button>
+              </div>
+              <div class="list-element activable row" data-row data-kind="notes" data-id="n2" data-title="Trip list: Lisbon" data-meta="Yesterday, 21:14 · 286 words" data-icon="notes" data-keywords="trip lisbon packing travel">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-notes"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Trip list: Lisbon</div>
+                  <div class="row-sub">Yesterday, 21:14 · 286 words</div>
+                </div>
+                <div class="switch" role="switch" aria-checked="false" tabindex="0" data-switch="pin" aria-label="Pin Trip list: Lisbon"><div class="switch-knob"></div></div>
+                <button class="btn flat circular row-go" type="button" aria-label="Open Trip list: Lisbon"><svg class="ic" aria-hidden="true"><use href="#i-next"></use></svg></button>
+              </div>
+              <div class="list-element activable row" data-row data-kind="notes" data-id="n3" data-title="Desktop colour notes" data-meta="Mon, 09:30 · 154 words" data-icon="notes" data-keywords="colour palette desktop theme">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-notes"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Desktop colour notes</div>
+                  <div class="row-sub">Mon, 09:30 · 154 words</div>
+                </div>
+                <div class="switch" role="switch" aria-checked="false" tabindex="0" data-switch="pin" aria-label="Pin Desktop colour notes"><div class="switch-knob"></div></div>
+                <button class="btn flat circular row-go" type="button" aria-label="Open Desktop colour notes"><svg class="ic" aria-hidden="true"><use href="#i-next"></use></svg></button>
+              </div>
+              <div class="list-element activable row" data-row data-kind="notes" data-id="n4" data-title="Device backup steps" data-meta="Last Friday · 520 words" data-icon="notes" data-keywords="backup restore device steps">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-notes"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Device backup steps</div>
+                  <div class="row-sub">Last Friday · 520 words</div>
+                </div>
+                <div class="switch" role="switch" aria-checked="false" tabindex="0" data-switch="pin" aria-label="Pin Device backup steps"><div class="switch-knob"></div></div>
+                <button class="btn flat circular row-go" type="button" aria-label="Open Device backup steps"><svg class="ic" aria-hidden="true"><use href="#i-next"></use></svg></button>
+              </div>
+              <div class="list-element activable row" data-row data-kind="notes" data-id="n5" data-title="Reading notes: local-first" data-meta="28 Nov · 98 words" data-icon="notes" data-keywords="reading local first offline sync">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-notes"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Reading notes: local-first</div>
+                  <div class="row-sub">28 Nov · 98 words</div>
+                </div>
+                <div class="switch" role="switch" aria-checked="false" tabindex="0" data-switch="pin" aria-label="Pin Reading notes: local-first"><div class="switch-knob"></div></div>
+                <button class="btn flat circular row-go" type="button" aria-label="Open Reading notes: local-first"><svg class="ic" aria-hidden="true"><use href="#i-next"></use></svg></button>
+              </div>
+            </div>
+            <div class="empty" hidden>
+              <svg class="ic empty-ic" aria-hidden="true"><use href="#i-warn"></use></svg>
+              <div class="empty-title">No matches</div>
+              <p class="empty-sub">Try a shorter keyword, or pick another category in the sidebar.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Files -->
+        <section class="view" data-view="files" aria-labelledby="filesTitle" hidden>
+          <div class="view-inner">
+            <div class="page-head">
+              <div class="page-head-text">
+                <h1 class="page-title" id="filesTitle">Files</h1>
+                <p class="page-sub">6 files · synced 2 minutes ago</p>
+              </div>
+              <div class="page-actions">
+                <button class="btn" type="button" id="importBtn"><svg class="ic" aria-hidden="true"><use href="#i-open"></use></svg>Import</button>
+              </div>
+            </div>
+            <p class="group-title search-hide">Recent files</p>
+            <div class="list boxed" id="filesList">
+              <div class="list-element activable row" data-row data-kind="files" data-id="f1" data-title="q4-inventory.md" data-meta="2.4 KB · Today, 14:02 · saved on this device" data-icon="notes" data-keywords="inventory markdown notes">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-notes"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">q4-inventory.md</div>
+                  <div class="row-sub">2.4 KB · Today, 14:02 · saved on this device</div>
+                </div>
+                <div class="switch active" role="switch" aria-checked="true" tabindex="0" data-switch="offline" aria-label="Available offline: q4-inventory.md"><div class="switch-knob"></div></div>
+                <button class="btn flat circular row-go" type="button" aria-label="Open q4-inventory.md"><svg class="ic" aria-hidden="true"><use href="#i-next"></use></svg></button>
+              </div>
+              <div class="list-element activable row" data-row data-kind="files" data-id="f2" data-title="studio-floorplan.png" data-meta="1.8 MB · Yesterday · saved on this device" data-icon="image" data-keywords="plan drawing image">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-image"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">studio-floorplan.png</div>
+                  <div class="row-sub">1.8 MB · Yesterday · saved on this device</div>
+                </div>
+                <div class="switch" role="switch" aria-checked="false" tabindex="0" data-switch="offline" aria-label="Available offline: studio-floorplan.png"><div class="switch-knob"></div></div>
+                <button class="btn flat circular row-go" type="button" aria-label="Open studio-floorplan.png"><svg class="ic" aria-hidden="true"><use href="#i-next"></use></svg></button>
+              </div>
+              <div class="list-element activable row" data-row data-kind="files" data-id="f3" data-title="field-notes.ogg" data-meta="6.2 MB · Monday · available on some devices" data-icon="audio" data-keywords="recording voice audio">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-audio"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">field-notes.ogg</div>
+                  <div class="row-sub">6.2 MB · Monday · available on some devices</div>
+                </div>
+                <div class="switch active" role="switch" aria-checked="true" tabindex="0" data-switch="offline" aria-label="Available offline: field-notes.ogg"><div class="switch-knob"></div></div>
+                <button class="btn flat circular row-go" type="button" aria-label="Open field-notes.ogg"><svg class="ic" aria-hidden="true"><use href="#i-next"></use></svg></button>
+              </div>
+              <div class="list-element activable row" data-row data-kind="files" data-id="f4" data-title="sync-helper.sh" data-meta="3.1 KB · Monday · saved on this device" data-icon="exec" data-keywords="script shell executable">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-exec"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">sync-helper.sh</div>
+                  <div class="row-sub">3.1 KB · Monday · saved on this device</div>
+                </div>
+                <div class="switch" role="switch" aria-checked="false" tabindex="0" data-switch="offline" aria-label="Available offline: sync-helper.sh"><div class="switch-knob"></div></div>
+                <button class="btn flat circular row-go" type="button" aria-label="Open sync-helper.sh"><svg class="ic" aria-hidden="true"><use href="#i-next"></use></svg></button>
+              </div>
+              <div class="list-element activable row" data-row data-kind="files" data-id="f5" data-title="letterhead.otf" data-meta="48 KB · 27 Nov · saved on this device" data-icon="font" data-keywords="font typeface letterhead">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-font"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">letterhead.otf</div>
+                  <div class="row-sub">48 KB · 27 Nov · saved on this device</div>
+                </div>
+                <div class="switch active" role="switch" aria-checked="true" tabindex="0" data-switch="offline" aria-label="Available offline: letterhead.otf"><div class="switch-knob"></div></div>
+                <button class="btn flat circular row-go" type="button" aria-label="Open letterhead.otf"><svg class="ic" aria-hidden="true"><use href="#i-next"></use></svg></button>
+              </div>
+              <div class="list-element activable row" data-row data-kind="files" data-id="f6" data-title="Contract archive" data-meta="12 files · 20 Nov · folder" data-icon="doc" data-keywords="folder contract archive">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-doc"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Contract archive</div>
+                  <div class="row-sub">12 files · 20 Nov · folder</div>
+                </div>
+                <div class="switch" role="switch" aria-checked="false" tabindex="0" data-switch="offline" aria-label="Available offline: Contract archive"><div class="switch-knob"></div></div>
+                <button class="btn flat circular row-go" type="button" aria-label="Open Contract archive"><svg class="ic" aria-hidden="true"><use href="#i-next"></use></svg></button>
+              </div>
+            </div>
+            <div class="empty" hidden>
+              <svg class="ic empty-ic" aria-hidden="true"><use href="#i-warn"></use></svg>
+              <div class="empty-title">No matches</div>
+              <p class="empty-sub">Try a shorter keyword, or pick another category in the sidebar.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Devices -->
+        <section class="view" data-view="devices" aria-labelledby="devicesTitle" hidden>
+          <div class="view-inner">
+            <div class="page-head">
+              <div class="page-head-text">
+                <h1 class="page-title" id="devicesTitle">Devices</h1>
+                <p class="page-sub">4 devices · 3 online</p>
+              </div>
+            </div>
+            <p class="group-title search-hide">Connected devices</p>
+            <div class="list boxed" id="devicesList">
+              <div class="list-element activable row" data-row data-kind="devices" data-id="d1" data-title="Workstation · foxglove" data-meta="Online · synced 2 minutes ago" data-icon="computer" data-online="1" data-keywords="workstation laptop computer online">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-computer"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Workstation · foxglove</div>
+                  <div class="row-sub">Online · synced 2 minutes ago</div>
+                </div>
+                <div class="switch active" role="switch" aria-checked="true" tabindex="0" data-switch="allow" aria-label="Allow sync with Workstation · foxglove"><div class="switch-knob"></div></div>
+                <button class="btn flat circular row-go" type="button" aria-label="Open Workstation · foxglove"><svg class="ic" aria-hidden="true"><use href="#i-next"></use></svg></button>
+              </div>
+              <div class="list-element activable row" data-row data-kind="devices" data-id="d2" data-title="Handset · juniper" data-meta="Online · synced just now" data-icon="phone" data-online="1" data-keywords="phone handset mobile">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Handset · juniper</div>
+                  <div class="row-sub">Online · synced just now</div>
+                </div>
+                <div class="switch active" role="switch" aria-checked="true" tabindex="0" data-switch="allow" aria-label="Allow sync with Handset · juniper"><div class="switch-knob"></div></div>
+                <button class="btn flat circular row-go" type="button" aria-label="Open Handset · juniper"><svg class="ic" aria-hidden="true"><use href="#i-next"></use></svg></button>
+              </div>
+              <div class="list-element activable row" data-row data-kind="devices" data-id="d3" data-title="Tablet · larch" data-meta="Offline · 3 days ago" data-icon="tablet" data-keywords="tablet reader offline">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-tablet"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Tablet · larch</div>
+                  <div class="row-sub">Offline · 3 days ago</div>
+                </div>
+                <div class="switch" role="switch" aria-checked="false" tabindex="0" data-switch="allow" aria-label="Allow sync with Tablet · larch"><div class="switch-knob"></div></div>
+                <button class="btn flat circular row-go" type="button" aria-label="Open Tablet · larch"><svg class="ic" aria-hidden="true"><use href="#i-next"></use></svg></button>
+              </div>
+              <div class="list-element activable row" data-row data-kind="devices" data-id="d4" data-title="Backup drive" data-meta="Connected · 54 GB free" data-icon="disk" data-online="1" data-keywords="disk backup storage drive">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-disk"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Backup drive</div>
+                  <div class="row-sub">Connected · 54 GB free</div>
+                </div>
+                <div class="switch active" role="switch" aria-checked="true" tabindex="0" data-switch="allow" aria-label="Allow sync with Backup drive"><div class="switch-knob"></div></div>
+                <button class="btn flat circular row-go" type="button" aria-label="Open Backup drive"><svg class="ic" aria-hidden="true"><use href="#i-next"></use></svg></button>
+              </div>
+            </div>
+
+            <div class="card backup-card search-hide" style="margin-top:22px">
+              <div class="ov-head">
+                <div>
+                  <div class="card-title">Backup</div>
+                  <div class="caption">Nightly copies stay on this machine</div>
+                </div>
+              </div>
+              <div class="card-row">
+                <div class="row-text">
+                  <div class="row-title">Nightly backup</div>
+                  <div class="row-sub">Runs at 03:00 while the device is idle</div>
+                </div>
+                <div class="switch active" role="switch" aria-checked="true" tabindex="0" data-switch="nightly" aria-label="Nightly backup"><div class="switch-knob"></div></div>
+              </div>
+              <div class="card-row">
+                <div class="row-text">
+                  <div class="row-title">Backup location</div>
+                  <div class="row-sub">Internal disk · 54 GB free</div>
+                </div>
+                <span class="caption">Local</span>
+              </div>
+              <div class="card-actions">
+                <button class="btn" type="button" id="backupBtn"><svg class="ic" aria-hidden="true"><use href="#i-refresh"></use></svg>Back up now</button>
+              </div>
+            </div>
+            <div class="empty" hidden>
+              <svg class="ic empty-ic" aria-hidden="true"><use href="#i-warn"></use></svg>
+              <div class="empty-title">No matches</div>
+              <p class="empty-sub">Try a shorter keyword, or pick another category in the sidebar.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Preferences -->
+        <section class="view" data-view="prefs" aria-labelledby="prefsTitle" hidden>
+          <div class="view-inner">
+            <div class="page-head">
+              <div class="page-head-text">
+                <h1 class="page-title" id="prefsTitle">Preferences</h1>
+                <p class="page-sub">Appearance and sync</p>
+              </div>
+            </div>
+
+            <p class="group-title">Appearance</p>
+            <div class="list boxed">
+              <div class="list-element row pref-row">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-display"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Style</div>
+                  <div class="row-sub">Follow the system setting, or pick light or dark</div>
+                </div>
+                <div class="row-control">
+                  <div class="linked seg" id="themeSeg" role="group" aria-label="Colour style">
+                    <button class="btn" type="button" data-theme-choice="system" aria-pressed="false">System</button>
+                    <button class="btn" type="button" data-theme-choice="light" aria-pressed="true">Light</button>
+                    <button class="btn" type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+                  </div>
+                </div>
+              </div>
+              <div class="list-element row pref-row">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-other"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Accent colour</div>
+                  <div class="row-sub">Used for buttons, switches and selected items</div>
+                </div>
+                <div class="row-control">
+                  <div class="selector" id="accentSelector" tabindex="0" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="Accent colour">
+                    <span class="selected-option">Blue</span>
+                    <span class="down-button" aria-hidden="true"></span>
+                    <div class="options-list" role="listbox" hidden>
+                      <button class="option" type="button" role="option" data-accent="blue" aria-selected="true">Blue</button>
+                      <button class="option" type="button" role="option" data-accent="purple" aria-selected="false">Purple</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="list-element row pref-row">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-more"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Compact rows</div>
+                  <div class="row-sub">Shrinks list rows so more items fit on screen</div>
+                </div>
+                <div class="switch" role="switch" aria-checked="false" tabindex="0" data-switch="compact" aria-label="Compact rows"><div class="switch-knob"></div></div>
+              </div>
+            </div>
+
+            <p class="group-title">Sync</p>
+            <div class="list boxed">
+              <div class="list-element row pref-row">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Automatic sync</div>
+                  <div class="row-sub">Push changes to connected devices as soon as you edit</div>
+                </div>
+                <div class="switch active" role="switch" aria-checked="true" tabindex="0" data-switch="autosync" aria-label="Automatic sync"><div class="switch-knob"></div></div>
+              </div>
+              <div class="list-element row pref-row">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-wifi"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Only sync on Wi-Fi</div>
+                  <div class="row-sub">Wait for a metered connection to finish</div>
+                </div>
+                <div class="switch" role="switch" aria-checked="false" tabindex="0" data-switch="wifi" aria-label="Only sync on Wi-Fi"><div class="switch-knob"></div></div>
+              </div>
+              <div class="list-element row pref-row">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Resolve conflicts</div>
+                  <div class="row-sub">Keep the newer copy and save the other one aside</div>
+                </div>
+                <span class="caption">Keep newer</span>
+              </div>
+            </div>
+
+            <p class="group-title">Storage</p>
+            <div class="list boxed">
+              <div class="list-element row pref-row">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-disk"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Local cache</div>
+                  <div class="row-sub">Thumbnails and previews · 214 MB</div>
+                </div>
+                <button class="btn" type="button" id="clearCacheBtn">Clear cache</button>
+              </div>
+              <div class="list-element row pref-row">
+                <svg class="ic row-icon" aria-hidden="true"><use href="#i-info"></use></svg>
+                <div class="row-text">
+                  <div class="row-title">Sync logs</div>
+                  <div class="row-sub">Kept for 7 days on this device</div>
+                </div>
+                <span class="caption">7 days</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Detail -->
+        <section class="view" data-view="detail" aria-labelledby="detailTitle" hidden>
+          <div class="view-inner">
+            <div class="card detail-top">
+              <div class="detail-tile"><svg class="ic" aria-hidden="true" id="detailIcon"><use href="#i-notes"></use></svg></div>
+              <div class="detail-heading">
+                <div class="detail-title" id="detailTitle">Item</div>
+                <div class="detail-meta" id="detailMeta"></div>
+              </div>
+            </div>
+            <div class="list boxed" id="detailRows"></div>
+            <div class="detail-actions">
+              <button class="btn danger" type="button" id="detailDelete">Move to Trash</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="menu-pop" id="menuPop" role="menu" aria-label="Main menu" hidden>
+      <button class="pop-item" type="button" role="menuitem" data-menu="new"><svg class="ic" aria-hidden="true"><use href="#i-add"></use></svg>New note<span class="shortcut">Ctrl+N</span></button>
+      <button class="pop-item" type="button" role="menuitem" data-menu="import"><svg class="ic" aria-hidden="true"><use href="#i-open"></use></svg>Import file…</button>
+      <div class="pop-sep" role="separator"></div>
+      <button class="pop-item" type="button" role="menuitem" data-menu="prefs"><svg class="ic" aria-hidden="true"><use href="#i-prefs"></use></svg>Preferences</button>
+      <button class="pop-item" type="button" role="menuitem" data-menu="shortcuts"><svg class="ic" aria-hidden="true"><use href="#i-keyboard"></use></svg>Keyboard shortcuts</button>
+      <div class="pop-sep" role="separator"></div>
+      <button class="pop-item" type="button" role="menuitem" data-menu="about"><svg class="ic" aria-hidden="true"><use href="#i-info"></use></svg>About Ginkgo</button>
+    </div>
+
+    <dialog class="dialog about-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
+      <div class="dialog-header">
+        <span></span>
+        <span class="dialog-title" id="aboutTitle">About Ginkgo</span>
+        <button class="btn flat circular" type="button" data-close-dialog aria-label="Close dialog"><svg class="ic" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="dialog-body">
+        <div class="about-top">
+          <div class="app-tile"><svg class="ic" aria-hidden="true"><use href="#i-notes"></use></svg></div>
+          <div class="about-name">Ginkgo</div>
+          <div class="about-ver">Version 1.8 · notes, files and devices in one window</div>
+        </div>
+        <p class="about-desc">Ginkgo keeps your notes, files and connected devices together. Everything is saved on this machine first, then synced when another device is available.</p>
+        <div class="about-meta">
+          <div class="meta-row"><span>Build</span><span>1.8.2 · 18 December 2026</span></div>
+          <div class="meta-row"><span>Storage</span><span>12.4 GB of 64 GB used</span></div>
+        </div>
+        <div class="about-actions">
+          <button class="btn pill" type="button" data-close-dialog>Close</button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+
+  <button class="btn pill reopen" type="button" id="reopenBtn" hidden>Restore Ginkgo</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var KEY = 'atlas-theme:adwaita';
+  var app = document.getElementById('app');
+  var desktop = document.getElementById('desktop');
+  var content = document.getElementById('content');
+  var sidebar = document.getElementById('sidebar');
+  var scrim = document.getElementById('scrim');
+  var backBtn = document.getElementById('backBtn');
+  var drawerBtn = document.getElementById('drawerBtn');
+  var hbTitle = document.getElementById('hbTitle');
+  var hbSub = document.getElementById('hbSub');
+  var searchBtn = document.getElementById('searchBtn');
+  var searchbar = document.getElementById('searchbar');
+  var searchInput = document.getElementById('searchInput');
+  var searchClear = document.getElementById('searchClear');
+  var searchClose = document.getElementById('searchClose');
+  var menuBtn = document.getElementById('menuBtn');
+  var menuPop = document.getElementById('menuPop');
+  var toastHost = document.getElementById('toastHost');
+  var aboutDialog = document.getElementById('aboutDialog');
+  var reopenBtn = document.getElementById('reopenBtn');
+  var themeToggle = document.querySelector('[data-theme-toggle]');
+  var themeSeg = document.getElementById('themeSeg');
+  var accentSelector = document.getElementById('accentSelector');
+  var openDialogs = [];
+
+  var VIEW_LABELS = { notes: 'Notes', files: 'Files', devices: 'Devices', prefs: 'Preferences' };
+  var KIND_LABELS = { notes: 'Note', files: 'File', devices: 'Device' };
+  var FILTERABLE = { notes: true, files: true, devices: true };
+  var currentView = 'notes';
+  var detailRow = null;
+  var detailOrigin = 'notes';
+  var searchQuery = '';
+  var themePref = 'system';
+
+  function viewEl(name) { return document.querySelector('.view[data-view="' + name + '"]'); }
+
+  /* ----------------------------- theme ---------------------------- */
+  function readStored() {
+    try { var v = localStorage.getItem(KEY); return (v === 'light' || v === 'dark') ? v : null; } catch (e) { return null; }
+  }
+  function systemTheme() {
+    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+  function currentTheme() { return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+
+  function refreshThemeUI() {
+    var dark = currentTheme() === 'dark';
+    var label = dark ? 'Switch to light appearance' : 'Switch to dark appearance';
+    themeToggle.setAttribute('aria-label', label);
+    themeToggle.setAttribute('title', label);
+    themeToggle.setAttribute('aria-pressed', String(dark));
+    var themeUse = themeToggle.querySelector('.ic use');
+    if (themeUse) themeUse.setAttribute('href', '#i-' + (dark ? 'sun' : 'moon'));
+    if (themeSeg) {
+      Array.prototype.forEach.call(themeSeg.querySelectorAll('[data-theme-choice]'), function (b) {
+        var on = b.getAttribute('data-theme-choice') === themePref;
+        b.classList.toggle('toggled', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      var c = getComputedStyle(root).getPropertyValue('--headerbar-bg').trim();
+      if (c) meta.setAttribute('content', c);
+    }
+  }
+  function setTheme(t, persist) {
+    if (t !== 'light' && t !== 'dark') return;
+    root.setAttribute('data-theme', t);
+    if (persist) {
+      try { localStorage.setItem(KEY, t); } catch (e) {}
+      themePref = t;
+    }
+    refreshThemeUI();
+  }
+  themePref = readStored() || 'system';
+  themeToggle.addEventListener('click', function () {
+    setTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
+  });
+  if (themeSeg) {
+    themeSeg.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-theme-choice]');
+      if (!b) return;
+      var choice = b.getAttribute('data-theme-choice');
+      if (choice === 'system') {
+        try { localStorage.removeItem(KEY); } catch (err) {}
+        themePref = 'system';
+        root.setAttribute('data-theme', systemTheme());
+        refreshThemeUI();
+        showToast('Style follows the system setting');
+      } else {
+        setTheme(choice, true);
+        showToast(choice === 'dark' ? 'Dark style' : 'Light style');
+      }
+    });
+  }
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var onSystem = function () {
+      if (themePref === 'system') {
+        root.setAttribute('data-theme', mq.matches ? 'dark' : 'light');
+        refreshThemeUI();
+      }
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onSystem);
+    else if (mq.addListener) mq.addListener(onSystem);
+  }
+  refreshThemeUI();
+
+  /* ---------------------------- toast ----------------------------- */
+  var toastTimer = null;
+  function showToast(message, opts) {
+    opts = opts || {};
+    toastHost.textContent = '';
+    var toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.setAttribute('role', 'status');
+    var msg = document.createElement('span');
+    msg.className = 'toast-msg';
+    msg.textContent = message;
+    toast.appendChild(msg);
+    function hide() {
+      toast.classList.remove('show');
+      window.setTimeout(function () { if (toast.parentNode === toastHost) toastHost.removeChild(toast); }, 240);
+    }
+    if (opts.actionLabel) {
+      var act = document.createElement('button');
+      act.type = 'button';
+      act.className = 'toast-action';
+      act.textContent = opts.actionLabel;
+      act.addEventListener('click', function () {
+        clearTimeout(toastTimer);
+        hide();
+        if (opts.onAction) opts.onAction();
+      });
+      toast.appendChild(act);
+    }
+    toastHost.appendChild(toast);
+    window.requestAnimationFrame(function () { toast.classList.add('show'); });
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(hide, opts.duration || 4000);
+  }
+
+  /* --------------------------- counts ----------------------------- */
+  function rowsOf(kind) {
+    return Array.prototype.filter.call(
+      document.querySelectorAll('.view[data-view="' + kind + '"] [data-row]'),
+      function (r) { return r.dataset.deleted !== '1'; }
+    );
+  }
+  function countRows(kind) { return rowsOf(kind).length; }
+  function onlineDevices() {
+    return rowsOf('devices').filter(function (r) { return r.dataset.online === '1'; }).length;
+  }
+  function baseSub(name) {
+    if (name === 'notes') return countRows('notes') + ' notes · local-first';
+    if (name === 'files') return countRows('files') + ' files · synced 2 minutes ago';
+    if (name === 'devices') return countRows('devices') + ' devices · ' + onlineDevices() + ' online';
+    return '';
+  }
+  function updateCounts() {
+    ['notes', 'files', 'devices'].forEach(function (k) {
+      var n = countRows(k);
+      Array.prototype.forEach.call(document.querySelectorAll('.nav-count[data-count="' + k + '"]'), function (el) {
+        el.textContent = String(n);
+      });
+    });
+    var stats = document.querySelectorAll('.view[data-view="notes"] .stat-num');
+    if (stats.length >= 3) {
+      stats[0].textContent = String(countRows('notes'));
+      stats[1].textContent = String(countRows('files'));
+      stats[2].textContent = String(countRows('devices'));
+    }
+  }
+  function updatePinCount() {
+    var pinned = rowsOf('notes').filter(function (r) {
+      var sw = r.querySelector('.switch[data-switch="pin"]');
+      return sw && sw.classList.contains('active');
+    }).length;
+    var el = document.getElementById('pinCount');
+    if (el) el.textContent = String(pinned);
+  }
+
+  /* ------------------------- filtering ---------------------------- */
+  function applyFilter() {
+    var q = searchQuery.trim().toLowerCase();
+    ['notes', 'files', 'devices'].forEach(function (name) {
+      var v = viewEl(name);
+      if (!v) return;
+      var searching = q.length > 0;
+      v.classList.toggle('is-searching', searching);
+      var rows = v.querySelectorAll('[data-row]');
+      var visible = 0;
+      Array.prototype.forEach.call(rows, function (r) {
+        var deleted = r.dataset.deleted === '1';
+        var match = !searching || (r.dataset.search || '').indexOf(q) !== -1;
+        r.hidden = deleted || (searching && !match);
+        if (!deleted && match) visible++;
+      });
+      var empty = v.querySelector('.empty');
+      if (empty) empty.hidden = !(searching && visible === 0);
+      var sub = v.querySelector('.page-sub');
+      if (sub) sub.textContent = searching ? 'Search “' + searchQuery.trim() + '” · ' + visible + (visible === 1 ? ' result' : ' results') : baseSub(name);
+    });
+  }
+  function refresh() {
+    updateCounts();
+    updatePinCount();
+    applyFilter();
+  }
+
+  /* --------------------------- search ----------------------------- */
+  function openSearch() {
+    if (!FILTERABLE[currentView]) showView('notes');
+    searchbar.hidden = false;
+    searchBtn.classList.add('toggled');
+    searchBtn.setAttribute('aria-pressed', 'true');
+    searchInput.focus();
+    if (searchInput.select) searchInput.select();
+  }
+  function closeSearch() {
+    searchbar.hidden = true;
+    searchBtn.classList.remove('toggled');
+    searchBtn.setAttribute('aria-pressed', 'false');
+    searchQuery = '';
+    searchInput.value = '';
+    searchClear.hidden = true;
+    applyFilter();
+  }
+  searchBtn.addEventListener('click', function () {
+    if (searchbar.hidden) openSearch(); else closeSearch();
+  });
+  searchInput.addEventListener('input', function () {
+    searchQuery = searchInput.value;
+    searchClear.hidden = searchQuery.length === 0;
+    applyFilter();
+  });
+  searchInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.stopPropagation(); closeSearch(); searchBtn.focus(); }
+  });
+  searchClear.addEventListener('click', function () {
+    searchInput.value = '';
+    searchQuery = '';
+    searchClear.hidden = true;
+    applyFilter();
+    searchInput.focus();
+  });
+  searchClose.addEventListener('click', function () { closeSearch(); searchBtn.focus(); });
+
+  /* ------------------------- navigation --------------------------- */
+  function closeDrawer() {
+    if (!app.classList.contains('sidebar-open')) return;
+    app.classList.remove('sidebar-open');
+    scrim.hidden = true;
+    drawerBtn.setAttribute('aria-expanded', 'false');
+  }
+  function openDrawer() {
+    app.classList.add('sidebar-open');
+    scrim.hidden = false;
+    drawerBtn.setAttribute('aria-expanded', 'true');
+    window.setTimeout(function () {
+      var active = sidebar.querySelector('.nav-sidebar-btn.active') || sidebar.querySelector('.nav-sidebar-btn');
+      if (active) active.focus();
+    }, 60);
+  }
+  function showView(name) {
+    if (!viewEl(name)) return;
+    currentView = name;
+    detailRow = null;
+    Array.prototype.forEach.call(document.querySelectorAll('.view'), function (v) { v.hidden = v.dataset.view !== name; });
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-sidebar-btn[data-nav]'), function (b) {
+      var on = b.dataset.nav === name;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    backBtn.hidden = true;
+    hbTitle.textContent = 'Ginkgo';
+    hbSub.textContent = VIEW_LABELS[name] || '';
+    if (!FILTERABLE[name]) closeSearch(); else applyFilter();
+    closeDrawer();
+    closeMenu();
+    content.scrollTop = 0;
+  }
+  function openDetail(row) {
+    if (!row) return;
+    if (currentView !== 'detail') detailOrigin = currentView;
+    detailRow = row;
+    var kind = row.dataset.kind;
+    var detailUse = document.querySelector('#detailIcon use');
+    if (detailUse) detailUse.setAttribute('href', '#i-' + (row.dataset.icon || 'notes'));
+    document.getElementById('detailTitle').textContent = row.dataset.title || 'Item';
+    document.getElementById('detailMeta').textContent = row.dataset.meta || '';
+    var host = document.getElementById('detailRows');
+    host.textContent = '';
+    addMetaRow(host, 'Type', KIND_LABELS[kind] || 'Item');
+    addMetaRow(host, 'Details', row.dataset.meta || '—');
+    addMetaRow(host, 'Location', kind === 'devices' ? 'Ginkgo devices' : '~/Ginkgo/' + (kind === 'notes' ? 'notes' : 'files'));
+    var del = document.getElementById('detailDelete');
+    del.textContent = kind === 'notes' ? 'Move to Trash' : (kind === 'files' ? 'Remove from collection' : 'Forget this device');
+    Array.prototype.forEach.call(document.querySelectorAll('.view'), function (v) { v.hidden = v.dataset.view !== 'detail'; });
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-sidebar-btn[data-nav]'), function (b) {
+      b.classList.remove('active'); b.removeAttribute('aria-current');
+    });
+    backBtn.hidden = false;
+    hbTitle.textContent = row.dataset.title || 'Item';
+    hbSub.textContent = KIND_LABELS[kind] || '';
+    currentView = 'detail';
+    closeSearch();
+    closeDrawer();
+    closeMenu();
+    content.scrollTop = 0;
+  }
+  function addMetaRow(host, label, value) {
+    var row = document.createElement('div');
+    row.className = 'list-element row pref-row';
+    var text = document.createElement('div');
+    text.className = 'row-text';
+    var sub = document.createElement('div');
+    sub.className = 'row-sub';
+    sub.textContent = label;
+    var title = document.createElement('div');
+    title.className = 'row-title';
+    title.textContent = value;
+    text.appendChild(sub);
+    text.appendChild(title);
+    row.appendChild(text);
+    host.appendChild(row);
+  }
+  backBtn.addEventListener('click', function () {
+    var row = detailRow;
+    showView(detailOrigin);
+    if (row && !row.hidden) {
+      var go = row.querySelector('.row-go');
+      if (go) go.focus();
+    }
+  });
+  sidebar.addEventListener('click', function (e) {
+    var b = e.target.closest('.nav-sidebar-btn');
+    if (!b) return;
+    if (b.dataset.nav) showView(b.dataset.nav);
+    else if (b.dataset.action === 'about') { closeDrawer(); openAbout(); }
+  });
+  drawerBtn.addEventListener('click', function () {
+    if (app.classList.contains('sidebar-open')) closeDrawer(); else openDrawer();
+  });
+  scrim.addEventListener('click', closeDrawer);
+
+  /* ------------------------- rows & switches ---------------------- */
+  function initRow(el) {
+    el.dataset.search = ((el.dataset.keywords || '') + ' ' + el.textContent).toLowerCase();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-row]'), initRow);
+
+  function setSwitch(sw, on) {
+    sw.classList.toggle('active', on);
+    sw.setAttribute('aria-checked', String(on));
+  }
+  function toggleSwitch(sw) {
+    var kind = sw.dataset.switch;
+    var on = !sw.classList.contains('active');
+    if (kind === 'autosync') {
+      Array.prototype.forEach.call(document.querySelectorAll('.switch[data-switch="autosync"]'), function (s) { setSwitch(s, on); });
+      var note = document.getElementById('syncNote');
+      if (note) note.textContent = on ? 'Synced 2 minutes ago' : 'Automatic sync is off';
+      showToast(on ? 'Automatic sync turned on' : 'Automatic sync turned off');
+      return;
+    }
+    setSwitch(sw, on);
+    var row = sw.closest('[data-row]');
+    var title = row ? row.dataset.title : '';
+    if (kind === 'pin') {
+      updatePinCount();
+      showToast((on ? 'Pinned “' : 'Unpinned “') + title + '”');
+    } else if (kind === 'offline') {
+      showToast(on ? 'Available offline: ' + title : 'Removed the offline copy of ' + title);
+    } else if (kind === 'allow') {
+      showToast(on ? 'Sync allowed for ' + title : 'Sync paused for ' + title);
+    } else if (kind === 'compact') {
+      app.classList.toggle('compact', on);
+      showToast(on ? 'Compact rows on' : 'Compact rows off');
+    } else if (kind === 'wifi') {
+      showToast(on ? 'Sync only on Wi-Fi turned on' : 'Sync only on Wi-Fi turned off');
+    } else if (kind === 'nightly') {
+      showToast(on ? 'Nightly backup turned on' : 'Nightly backup turned off');
+    }
+  }
+  content.addEventListener('click', function (e) {
+    var sw = e.target.closest('.switch');
+    if (sw) { toggleSwitch(sw); return; }
+    var go = e.target.closest('.row-go');
+    if (go) { openDetail(go.closest('[data-row]')); return; }
+    var row = e.target.closest('[data-row]');
+    if (row) openDetail(row);
+  });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t && t.matches && t.matches('.switch[role="switch"]') && (e.key === ' ' || e.key === 'Enter')) {
+      e.preventDefault();
+      toggleSwitch(t);
+    }
+  });
+
+  /* ----------------------- add / delete items --------------------- */
+  function iconSvg(name) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'ic');
+    svg.setAttribute('aria-hidden', 'true');
+    var use = document.createElementNS(NS, 'use');
+    use.setAttribute('href', '#i-' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+  function makeRow(o) {
+    var el = document.createElement('div');
+    el.className = 'list-element activable row';
+    el.setAttribute('data-row', '');
+    el.dataset.kind = o.kind; el.dataset.id = o.id; el.dataset.title = o.title;
+    el.dataset.meta = o.meta; el.dataset.icon = o.icon;
+    if (o.keywords) el.dataset.keywords = o.keywords;
+    if (o.online) el.dataset.online = '1';
+    var icon = iconSvg(o.icon);
+    icon.setAttribute('class', 'ic row-icon');
+    var text = document.createElement('div');
+    text.className = 'row-text';
+    var title = document.createElement('div');
+    title.className = 'row-title'; title.textContent = o.title;
+    var sub = document.createElement('div');
+    sub.className = 'row-sub'; sub.textContent = o.meta;
+    text.appendChild(title); text.appendChild(sub);
+    var sw = document.createElement('div');
+    sw.className = 'switch' + (o.on ? ' active' : '');
+    sw.setAttribute('role', 'switch');
+    sw.setAttribute('aria-checked', o.on ? 'true' : 'false');
+    sw.setAttribute('tabindex', '0');
+    sw.dataset.switch = o.switchType;
+    sw.setAttribute('aria-label', o.switchLabel);
+    var knob = document.createElement('div');
+    knob.className = 'switch-knob';
+    sw.appendChild(knob);
+    var go = document.createElement('button');
+    go.type = 'button'; go.className = 'btn flat circular row-go';
+    go.setAttribute('aria-label', 'Open ' + o.title);
+    var gi = document.createElement('span');
+    gi.className = 'ic ic-next';
+    go.appendChild(gi);
+    el.appendChild(icon); el.appendChild(text); el.appendChild(sw); el.appendChild(go);
+    initRow(el);
+    return el;
+  }
+  var noteSeq = 0;
+  function addNote() {
+    noteSeq += 1;
+    var title = noteSeq === 1 ? 'Untitled note' : 'Untitled note ' + (noteSeq + 1);
+    var row = makeRow({
+      kind: 'notes', id: 'n-new-' + noteSeq, title: title, meta: 'Just now · 0 words',
+      icon: 'notes', switchType: 'pin', switchLabel: 'Pin ' + title, on: false
+    });
+    document.getElementById('notesList').prepend(row);
+    if (searchQuery) closeSearch();
+    showView('notes');
+    refresh();
+    showToast('Created “' + title + '”');
+    var go = row.querySelector('.row-go');
+    if (go) go.focus();
+  }
+  function importFile() {
+    var list = document.getElementById('filesList');
+    if (list.querySelector('[data-id="f-imp"]')) { showToast('“inspiration.md” is already in the collection'); return; }
+    var row = makeRow({
+      kind: 'files', id: 'f-imp', title: 'inspiration.md', meta: '1.2 KB · Just now · saved on this device',
+      icon: 'notes', switchType: 'offline', switchLabel: 'Available offline: inspiration.md', on: false
+    });
+    list.prepend(row);
+    if (searchQuery) closeSearch();
+    showView('files');
+    refresh();
+    showToast('Imported “inspiration.md”');
+    var go = row.querySelector('.row-go');
+    if (go) go.focus();
+  }
+  document.getElementById('newNoteBtn').addEventListener('click', addNote);
+  document.getElementById('importBtn').addEventListener('click', importFile);
+  document.getElementById('detailDelete').addEventListener('click', function () {
+    if (!detailRow) return;
+    var row = detailRow;
+    var kind = row.dataset.kind;
+    var title = row.dataset.title;
+    row.dataset.deleted = '1';
+    row.hidden = true;
+    var back = detailOrigin;
+    showView(back);
+    refresh();
+    showToast(kind === 'devices' ? 'Forgot “' + title + '”' : 'Moved “' + title + '” to Trash', {
+      actionLabel: 'Undo',
+      onAction: function () {
+        delete row.dataset.deleted;
+        row.hidden = false;
+        refresh();
+        showToast('Restored “' + title + '”');
+      }
+    });
+  });
+
+  /* ------------------------ menu popover -------------------------- */
+  function openMenu() {
+    menuPop.hidden = false;
+    var r = menuBtn.getBoundingClientRect();
+    var w = app.getBoundingClientRect();
+    menuPop.style.top = (r.bottom - w.top + 6) + 'px';
+    menuPop.style.right = Math.max(8, w.right - r.right) + 'px';
+    menuPop.style.left = 'auto';
+    menuBtn.setAttribute('aria-expanded', 'true');
+  }
+  function closeMenu() {
+    menuPop.hidden = true;
+    menuBtn.setAttribute('aria-expanded', 'false');
+  }
+  menuBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (menuPop.hidden) openMenu(); else closeMenu();
+  });
+  menuPop.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-menu]');
+    if (!b) return;
+    closeMenu();
+    var m = b.dataset.menu;
+    if (m === 'new') addNote();
+    else if (m === 'import') importFile();
+    else if (m === 'prefs') showView('prefs');
+    else if (m === 'shortcuts') showToast('Ctrl+F search · Ctrl+N new note · Esc closes');
+    else if (m === 'about') openAbout();
+  });
+
+  /* ---------------------- about dialog ---------------------------- */
+  function openAbout() {
+    if (aboutDialog.showModal) aboutDialog.showModal(); else aboutDialog.setAttribute('open', '');
+  }
+  Array.prototype.forEach.call(aboutDialog.querySelectorAll('[data-close-dialog]'), function (b) {
+    b.addEventListener('click', function () { aboutDialog.close(); });
+  });
+  aboutDialog.addEventListener('click', function (e) {
+    if (e.target === aboutDialog) aboutDialog.close();
+  });
+
+  /* --------------------- accent selector -------------------------- */
+  function closeAccentList() {
+    accentSelector.classList.remove('opened');
+    accentSelector.setAttribute('aria-expanded', 'false');
+    var list = accentSelector.querySelector('.options-list');
+    if (list) list.hidden = true;
+  }
+  function toggleAccentList() {
+    var open = accentSelector.classList.toggle('opened');
+    accentSelector.setAttribute('aria-expanded', String(open));
+    var list = accentSelector.querySelector('.options-list');
+    if (list) list.hidden = !open;
+  }
+  accentSelector.addEventListener('click', function (e) {
+    var opt = e.target.closest('.option');
+    if (opt) {
+      if (opt.dataset.accent === 'purple') root.setAttribute('data-accent', 'purple');
+      else root.removeAttribute('data-accent');
+      var label = accentSelector.querySelector('.selected-option');
+      if (label) label.textContent = opt.textContent;
+      Array.prototype.forEach.call(accentSelector.querySelectorAll('.option'), function (o) {
+        o.setAttribute('aria-selected', String(o === opt));
+      });
+      closeAccentList();
+      showToast('Accent colour set to ' + opt.textContent);
+      return;
+    }
+    toggleAccentList();
+  });
+  accentSelector.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleAccentList(); }
+    if (e.key === 'Escape') { e.stopPropagation(); closeAccentList(); }
+  });
+
+  /* --------------------- small card actions ----------------------- */
+  document.getElementById('refreshBtn').addEventListener('click', function () {
+    var ic = document.getElementById('refreshIcon');
+    ic.classList.add('spin');
+    window.setTimeout(function () {
+      ic.classList.remove('spin');
+      showToast('Everything is up to date');
+    }, 700);
+  });
+  document.getElementById('backupBtn').addEventListener('click', function () {
+    var btn = this;
+    if (btn.disabled) return;
+    var original = btn.innerHTML;
+    btn.disabled = true;
+    btn.classList.add('is-busy');
+    btn.innerHTML = '<span class="spinner"><span class="inner-circle"></span></span>Backing up…';
+    window.setTimeout(function () {
+      btn.disabled = false;
+      btn.classList.remove('is-busy');
+      btn.innerHTML = original;
+      showToast('Backup finished · written to the internal disk');
+    }, 1100);
+  });
+  document.getElementById('clearCacheBtn').addEventListener('click', function () {
+    showToast('Cache cleared · 214 MB freed');
+  });
+
+  /* --------------------- window controls -------------------------- */
+  document.getElementById('winMax').addEventListener('click', function () {
+    var max = app.classList.toggle('maximized');
+    desktop.classList.toggle('maximized', max);
+    this.setAttribute('aria-pressed', String(max));
+  });
+  function closeWindow(kind) {
+    app.classList.remove('maximized');
+    desktop.classList.remove('maximized');
+    desktop.classList.add('win-closed');
+    reopenBtn.hidden = false;
+    reopenBtn.textContent = kind === 'close' ? 'Reopen Ginkgo' : 'Restore Ginkgo';
+    reopenBtn.focus();
+  }
+  document.getElementById('winMin').addEventListener('click', function () { closeWindow('min'); });
+  document.getElementById('winClose').addEventListener('click', function () { closeWindow('close'); });
+  reopenBtn.addEventListener('click', function () {
+    desktop.classList.remove('win-closed');
+    reopenBtn.hidden = true;
+    if (currentView === 'detail') showView(detailOrigin); else showView(currentView);
+    var active = sidebar.querySelector('.nav-sidebar-btn.active');
+    if (active) active.focus();
+  });
+
+  /* ----------------------- global listeners ----------------------- */
+  document.addEventListener('click', function (e) {
+    if (!menuPop.hidden && !e.target.closest('#menuPop') && !e.target.closest('#menuBtn')) closeMenu();
+    if (!e.target.closest('#accentSelector')) closeAccentList();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!aboutDialog.open) {
+        if (!menuPop.hidden) { closeMenu(); menuBtn.focus(); return; }
+        if (app.classList.contains('sidebar-open')) { closeDrawer(); drawerBtn.focus(); return; }
+        if (accentSelector.classList.contains('opened')) { closeAccentList(); return; }
+        if (!searchbar.hidden) { closeSearch(); searchBtn.focus(); return; }
+        if (currentView === 'detail') { backBtn.click(); return; }
+      }
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); openSearch(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') { e.preventDefault(); addNote(); }
+  });
+
+  /* ------------------------------ init ---------------------------- */
+  showView('notes');
+  refresh();
+})();
+</script>
+</body>
+</html>

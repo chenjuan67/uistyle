@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rivet 工作台 — 通用桌面工作台壳</title>
+<script>
+(function () {
+  var KEY = 'atlas-theme:mantine';
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) { /* storage blocked */ }
+  var mode = stored === 'light' || stored === 'dark' ? stored
+    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', mode);
+})();
+</script>
+<link rel="stylesheet" href="./vendor/app.css">
+</head>
+<body>
+<div id="root"></div>
+<noscript>此页面需要启用 JavaScript 才能渲染工作台界面。</noscript>
+<script src="./vendor/app.js"></script>
+</body>
+</html>

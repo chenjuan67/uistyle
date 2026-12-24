@@ -2,7 +2,7 @@
 
 在线预览：<https://ui.nite07.com/>
 
-28 种常见界面风格，每一种配一个**可交互的案例站点**。打开 [index.html](index.html) 可以浏览全部风格并点击卡片直接进入案例；每个案例都按真实参考站的样式语言实现，而不是凭印象手写。
+38 种常见界面风格，每一种配一个**可交互的案例站点**。打开 [index.html](index.html) 可以浏览全部风格并点击卡片直接进入案例；每个案例都按真实参考站的样式语言实现，而不是凭印象手写。
 
 ## 目录
 
@@ -33,6 +33,16 @@
 | 应用与后台 | Ant Design | Ant Design | [打开](cases/antd/index.html) · [notes](cases/antd/notes.md) | #1677FF 主色；6px 圆角；深色侧边导航 | Ant Design、Ant Design Pro |
 | 应用与后台 | 数据密集型仪表盘 | Data-Dense Dashboard | [打开](cases/data-dense/index.html) · [notes](cases/data-dense/notes.md) | 12–13px 小字号；8px 间距体系；KPI + 图表 + 表格 | Grafana、Datadog、Bloomberg Terminal |
 | 应用与后台 | AI 原生界面 | AI-Native UI | [打开](cases/ai-native/index.html) · [notes](cases/ai-native/notes.md) | 对话 / 流式内容优先；极简外壳；输入框固定底部 | ChatGPT、Claude、Perplexity、Cursor |
+| 应用与后台 | VS Code 工作台 | VS Code Workbench | [打开](cases/vscode/index.html) · [notes](cases/vscode/notes.md) | 标题栏 / 活动栏 / 状态栏 + 文件树；标签页与面包屑；底部问题 / 输出 / 终端；命令面板 | VS Code、vscode.dev |
+| 应用与后台 | JetBrains New UI | JetBrains New UI | [打开](cases/jetbrains/index.html) · [notes](cases/jetbrains/notes.md) | 岛屿式圆角工具窗口与编辑器；左右工具窗口条；Inter 13px / JetBrains Mono；通知气泡 | IntelliJ IDEA、JetBrains IDEs |
+| 应用与后台 | GNOME libadwaita | GNOME libadwaita | [打开](cases/adwaita/index.html) · [notes](cases/adwaita/notes.md) | headerbar + 侧栏列表；分组卡片与开关；圆角窗口 + 蓝色强调 | GNOME Files、GNOME Text Editor |
+| 应用与后台 | 桌面音乐播放器 | Desktop Music Player | [打开](cases/media-player/index.html) · [notes](cases/media-player/notes.md) | #000 画布 + #121212 面板；左侧库导航；底部常驻播放条；绿色强调 | Spotify 桌面播放器 |
+| 应用与后台 | Obsidian 笔记界面 | Obsidian-style Notes | [打开](cases/obsidian/index.html) · [notes](cases/obsidian/notes.md) | ribbon 图标栏 + 文件树 + 标签页；编辑 / 预览分栏；双链与 callout；快速切换 | Obsidian |
+| 应用与后台 | Mantine 通用工作台 | Mantine App Shell | [打开](cases/mantine/index.html) · [notes](cases/mantine/notes.md) | 顶栏 + 可折叠侧栏 + KPI 卡片 / 表格主区 + 状态栏；8–10px 圆角；发丝边框 + 单一蓝主色 | Mantine、Rivet |
+| 应用与后台 | Radix Themes 偏好设置 | Radix Themes Preferences | [打开](cases/radix-themes/index.html) · [notes](cases/radix-themes/notes.md) | 浮动窗口 + 分类侧栏 + 分组设置表单；Switch / Select / SegmentedControl / Slider；底部 Cancel / Save | Radix Themes、Trellis |
+| 应用与后台 | Shoelace 主从工具窗 | Shoelace Master–Detail Tool | [打开](cases/shoelace/index.html) · [notes](cases/shoelace/notes.md) | 工具栏 + 可搜索列表 + 详情检查器；可拖分栏与折叠面板；状态栏 | Shoelace、Halyard |
+| 应用与后台 | cmdk 命令启动器 | cmdk Command Launcher | [打开](cases/cmdk/index.html) · [notes](cases/cmdk/notes.md) | 无边框圆角浮窗；搜索 + 范围 chips + 分组结果 + 右侧预览；keycap 快捷键条 | cmdk、Keyway |
+| 应用与后台 | Chakra UI 记录管理 | Chakra UI Records Shell | [打开](cases/chakra/index.html) · [notes](cases/chakra/notes.md) | 侧栏 + 筛选条 + 数据表格 / 分页；滑出编辑抽屉与表单；单一 teal 强调 | Chakra UI、Tallymark |
 | 营销与品牌 | 瑞士极简 / 国际主义 | Swiss Minimalism | [打开](cases/swiss/index.html) · [notes](cases/swiss/notes.md) | 模块化网格；Helvetica / Inter；黑白 + 单红点色 | Braun、Muji、Apple |
 | 营销与品牌 | Bento 便当格 | Bento Grid | [打开](cases/bento/index.html) · [notes](cases/bento/notes.md) | 非对称分格；16–24px 圆角；混合尺寸卡片 | Apple iPhone、Linear |
 | 营销与品牌 | Aurora / 极光网格渐变 | Aurora UI | [打开](cases/aurora/index.html) · [notes](cases/aurora/notes.md) | 深色底 + 多色模糊光团；蓝紫粉青 mesh；玻璃卡片 | Stripe、Linear、Arc |
@@ -66,6 +76,16 @@
 | Ant Design | 云枢工作台 | ant.design、pro.ant.design | Ant Design、React、@ant-design/icons |
 | 数据密集型仪表盘 | Sentriq | Grafana Play、Prometheus Demo | Chart.js、Tabulator、Tailwind、Lucide |
 | AI 原生界面 | Aster | ChatGPT / DeepSeek / AI Elements / AI SDK demo | Tailwind、Lucide、Typed.js |
+| VS Code 工作台 | Cinder Workbench | vscode.dev、VS Code 文档、VS Code UX Guidelines | CodeMirror 5、Codicons |
+| JetBrains New UI | Sable | JetBrains IDEA New UI 帮助、IntelliJ 开源主题与 UI 指南 | Tailwind、Lucide、Inter、JetBrains Mono、ExpUI 图标 |
+| GNOME libadwaita | Ginkgo | apps.gnome.org、libadwaita 文档、GNOME HIG | ADWaveCSS、Adwaita 图标、Inter |
+| 桌面音乐播放器 | Overtone | Spotify 下载页、open.spotify.com、Spotify 支持页 | Tailwind、Lucide、Inter |
+| Obsidian 笔记界面 | Tessera | obsidian.md、help.obsidian.md | CodeMirror 5、marked、Lucide、Inter、JetBrains Mono |
+| Mantine 通用工作台 | Rivet 工作台 | mantine.dev、Mantine AppShell / Table / Modal 文档 | Mantine、React、Lucide、Inter |
+| Radix Themes 偏好设置 | Trellis | radix-ui.com/themes 文档（getting started、theme、组件页） | Radix Themes、Radix Icons、React、Inter |
+| Shoelace 主从工具窗 | Halyard 资产台 | shoelace.style 官网与组件文档（button / input / drawer / tab-group / tree / themes） | Shoelace 2.20.1（原生 Web Components，无框架）、系统字体 |
+| cmdk 命令启动器 | Keyway | cmdk 官方 demo（Wayback 快照）、pacocoursey/cmdk README | cmdk、React、Lucide、Inter |
+| Chakra UI 记录管理 | Tallymark 记录台 | chakra-ui.com 文档（Home、Table、Drawer、Field） | Chakra UI v3、Emotion、React、Lucide、Inter |
 | 瑞士极简 / 国际主义 | Büro Raster | Poster House · The Swiss Grid、Kunsthaus Zürich | Tailwind、Phosphor、Inter Tight |
 | Bento 便当格 | Cove | Linear、Apple iPhone | Tailwind、Lucide、Chart.js |
 | Aurora / 极光网格渐变 | Lumen | Linear、Stripe | Tailwind、GSAP、Lucide |
