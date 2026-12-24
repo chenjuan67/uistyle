@@ -6,7 +6,7 @@
 
 ## 目录
 
-- [index.html](index.html)：图鉴首页，缩略图是各案例首屏截图；点卡片打开案例，点卡片右下 `Prompt` 查看设计 Token 与英文 Agent Prompt。
+- [index.html](index.html)：图鉴首页，缩略图是各案例首屏截图；点卡片打开案例，点卡片右下 `Prompt` 查看设计 Token 与英文 Agent Prompt。首页同样提供浅色 / 深色主题：默认跟随系统，工具栏右侧的按钮可手动切换，选择保存在 `localStorage` 的 `atlas-theme:home`。
 
 - `cases/<风格 id>/index.html`：该风格的可交互案例站，无构建步骤，`file://` 可直接打开（外部库尽量已放入 `vendor/`，可离线运行）。
 
