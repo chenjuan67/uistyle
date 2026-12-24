@@ -40,6 +40,7 @@
   --green:#34C759;
   --red:#FF3B30;
   --sep:rgba(60,60,67,.29);
+  --list-sep:rgba(60,60,67,.14);
   --hairline:rgba(60,60,67,.12);
   --sep-soft:rgba(60,60,67,.22);
   --chrome-bg:rgba(242,242,247,.82);
@@ -88,6 +89,7 @@ html[data-theme="dark"]{
   --green:#30D158;
   --red:#FF453A;
   --sep:rgba(84,84,88,.6);
+  --list-sep:rgba(84,84,88,.28);
   --hairline:rgba(235,235,245,.15);
   --sep-soft:rgba(84,84,88,.5);
   --chrome-bg:rgba(18,18,20,.78);
@@ -126,13 +128,21 @@ html.ios{
   --f7-font-family:var(--font);
   --f7-list-inset-border-radius:10px;
   --f7-list-bg-color:var(--surface);
+  --f7-list-strong-bg-color:var(--surface);
   --f7-page-bg-color:var(--bg);
   --f7-list-font-size:16px;
   --f7-text-color:var(--text);
   --f7-list-item-text-color:var(--text);
   --f7-list-item-subtitle-text-color:var(--muted);
   --f7-list-item-after-text-color:var(--muted);
-  --f7-list-item-border-color:var(--sep);
+  --f7-list-item-border-color:var(--list-sep);
+  --f7-list-margin-vertical:0;
+  --f7-list-item-min-height:50px;
+  --f7-list-item-padding-vertical:6px;
+  --f7-list-item-title-font-size:16px;
+  --f7-list-item-subtitle-font-size:13px;
+  --f7-list-item-after-font-size:15px;
+  --f7-list-item-media-margin:12px;
   --f7-list-bg-color-pressed:var(--surface-2);
   --f7-toggle-inactive-color:var(--toggle-off);
 }
@@ -286,7 +296,7 @@ i.icon{font-style:normal}
 .signal-bars i:nth-child(3){height:8.5px}
 .signal-bars i:nth-child(4){height:11px}
 .nav-small{
-  position:absolute;top:54px;left:0;right:0;height:44px;z-index:35;pointer-events:none;
+  position:absolute;top:0;left:0;right:0;height:98px;padding-top:54px;z-index:35;pointer-events:none;
   display:flex;align-items:center;justify-content:center;
   font-size:16px;font-weight:600;letter-spacing:-.01em;
   background:var(--chrome-bg);
@@ -296,6 +306,7 @@ i.icon{font-style:normal}
   opacity:0;transform:translateY(-8px);transition:opacity .22s ease,transform .22s ease;
 }
 .device.is-scrolled .nav-small{opacity:1;transform:none}
+.device.is-scrolled .status-bar{background:transparent}
 .scroll{
   position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
   padding-top:54px;scrollbar-width:none;overscroll-behavior:contain;
@@ -342,24 +353,13 @@ i.icon{font-style:normal}
 .cover-card .name{display:block;margin:8px 2px 0;font-size:14px;font-weight:500;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cover-card .meta{display:block;margin:2px 2px 0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ---------- f7 list overrides inside phone ---------- */
-.phone-list.list.inset{margin:0 16px;border-radius:10px;background:var(--surface)}
-.phone-list, .phone-list li{list-style:none}
-.phone-list{padding-left:0;padding-right:0}
-.phone-list.list ul{background:var(--surface);border-radius:10px}
-.phone-list.list .item-content{display:flex;align-items:center;min-height:50px;padding-left:16px}
-.phone-list.list .item-inner{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:1px;min-height:50px;padding-top:6px;padding-bottom:6px;padding-right:16px}
-.phone-list .item-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0}
-.phone-list .item-title,.phone-list .item-subtitle{display:block;max-width:100%}
-.phone-list .item-title{font-size:16px;letter-spacing:-.01em}
-.phone-list .item-subtitle{font-size:13px;color:var(--muted);margin-top:1px}
-.phone-list .item-after{font-size:15px;color:var(--muted);display:flex;align-items:center;gap:4px}
+/* ---------- F7 list typography / icon tweaks ---------- */
+.phone-list .item-title{letter-spacing:-.01em}
+.phone-list .item-title-row{min-width:0}
+.phone-list .item-subtitle{margin-top:1px}
+.phone-list .item-after{align-items:center;gap:4px}
 .phone-list .item-after i.chev{font-size:19px;color:var(--tertiary);line-height:1}
-.phone-list .item-media+.item-inner{margin-left:12px}
 .phone-list .item-media i.icon{font-size:20px}
-.phone-list li+li .item-inner::before{
-  content:"";position:absolute;left:0;right:0;top:0;height:.5px;background:var(--sep);opacity:.55;
-}
 .phone-list .item-content:active{background:var(--press)}
 
 /* rows with glyph */
@@ -732,16 +732,18 @@ i.icon{font-style:normal}
                         </button>
                       </div>
                       <h3 class="section-title">继续收听</h3>
-                      <ul class="list inset phone-list" id="recentList">
-                        <li><div class="item-content" data-play="0" role="button" tabindex="0">
-                          <div class="item-media"><span class="cover cover-1" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">N</span></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">夜航西飞</div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div><div class="item-subtitle">林间信号 · 夜航</div></div>
-                        </div></li>
-                        <li><div class="item-content" data-play="3" role="button" tabindex="0">
-                          <div class="item-media"><span class="cover cover-4" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">C</span></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">City in Bloom</div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div><div class="item-subtitle">Mono Lake · Field Notes</div></div>
-                        </div></li>
-                      </ul>
+                      <div class="list list-strong inset phone-list list-dividers-ios" id="recentList">
+                        <ul>
+                          <li><div class="item-content" data-play="0" role="button" tabindex="0">
+                            <div class="item-media"><span class="cover cover-1" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">N</span></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">夜航西飞</div><div class="item-subtitle">林间信号 · 夜航</div></div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div>
+                          </div></li>
+                          <li><div class="item-content" data-play="3" role="button" tabindex="0">
+                            <div class="item-media"><span class="cover cover-4" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">C</span></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">City in Bloom</div><div class="item-subtitle">Mono Lake · Field Notes</div></div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div>
+                          </div></li>
+                        </ul>
+                      </div>
                     </section>
 
                     <!-- 资料库 -->
@@ -774,43 +776,47 @@ i.icon{font-style:normal}
                         </button>
                       </div>
                       <h3 class="section-title">歌曲</h3>
-                      <ul class="list inset phone-list" id="librarySongs">
-                        <li><div class="item-content" data-play="0" role="button" tabindex="0">
-                          <div class="item-media"><span class="cover cover-1" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">N</span></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">夜航西飞</div><div class="item-after">3:34</div></div><div class="item-subtitle">林间信号 · 夜航</div></div>
-                        </div></li>
-                        <li><div class="item-content" data-play="1" role="button" tabindex="0">
-                          <div class="item-media"><span class="cover cover-2" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">T</span></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">凌晨四点的海</div><div class="item-after">3:58</div></div><div class="item-subtitle">周晚晴 · 潮汐</div></div>
-                        </div></li>
-                        <li><div class="item-content" data-play="2" role="button" tabindex="0">
-                          <div class="item-media"><span class="cover cover-3" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">G</span></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">Glass Garden</div><div class="item-after">3:06</div></div><div class="item-subtitle">Nova Kite · Greenhouse</div></div>
-                        </div></li>
-                        <li><div class="item-content" data-play="3" role="button" tabindex="0">
-                          <div class="item-media"><span class="cover cover-4" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">C</span></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">City in Bloom</div><div class="item-after">3:22</div></div><div class="item-subtitle">Mono Lake · Field Notes</div></div>
-                        </div></li>
-                        <li><div class="item-content" data-play="4" role="button" tabindex="0">
-                          <div class="item-media"><span class="cover cover-5" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">S</span></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">慢速光年</div><div class="item-after">4:22</div></div><div class="item-subtitle">陈屿 · 慢速光年</div></div>
-                        </div></li>
-                      </ul>
+                      <div class="list list-strong inset phone-list list-dividers-ios" id="librarySongs">
+                        <ul>
+                          <li><div class="item-content" data-play="0" role="button" tabindex="0">
+                            <div class="item-media"><span class="cover cover-1" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">N</span></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">夜航西飞</div><div class="item-subtitle">林间信号 · 夜航</div></div><div class="item-after">3:34</div></div>
+                          </div></li>
+                          <li><div class="item-content" data-play="1" role="button" tabindex="0">
+                            <div class="item-media"><span class="cover cover-2" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">T</span></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">凌晨四点的海</div><div class="item-subtitle">周晚晴 · 潮汐</div></div><div class="item-after">3:58</div></div>
+                          </div></li>
+                          <li><div class="item-content" data-play="2" role="button" tabindex="0">
+                            <div class="item-media"><span class="cover cover-3" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">G</span></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">Glass Garden</div><div class="item-subtitle">Nova Kite · Greenhouse</div></div><div class="item-after">3:06</div></div>
+                          </div></li>
+                          <li><div class="item-content" data-play="3" role="button" tabindex="0">
+                            <div class="item-media"><span class="cover cover-4" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">C</span></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">City in Bloom</div><div class="item-subtitle">Mono Lake · Field Notes</div></div><div class="item-after">3:22</div></div>
+                          </div></li>
+                          <li><div class="item-content" data-play="4" role="button" tabindex="0">
+                            <div class="item-media"><span class="cover cover-5" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">S</span></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">慢速光年</div><div class="item-subtitle">陈屿 · 慢速光年</div></div><div class="item-after">4:22</div></div>
+                          </div></li>
+                        </ul>
+                      </div>
                       <h3 class="section-title">播放列表</h3>
-                      <ul class="list inset phone-list">
-                        <li><div class="item-content" data-play="1" role="button" tabindex="0">
-                          <div class="item-media"><span class="cover cover-2" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">T</span></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">清晨通勤</div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div><div class="item-subtitle">28 首 · 1 小时 46 分钟</div></div>
-                        </div></li>
-                        <li><div class="item-content" data-play="0" role="button" tabindex="0">
-                          <div class="item-media"><span class="cover cover-1" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">N</span></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">专注工作</div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div><div class="item-subtitle">40 首 · 2 小时 32 分钟</div></div>
-                        </div></li>
-                        <li><div class="item-content" data-play="4" role="button" tabindex="0">
-                          <div class="item-media"><span class="cover cover-5" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">S</span></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">深夜慢行</div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div><div class="item-subtitle">18 首 · 1 小时 08 分钟</div></div>
-                        </div></li>
-                      </ul>
+                      <div class="list list-strong inset phone-list list-dividers-ios">
+                        <ul>
+                          <li><div class="item-content" data-play="1" role="button" tabindex="0">
+                            <div class="item-media"><span class="cover cover-2" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">T</span></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">清晨通勤</div><div class="item-subtitle">28 首 · 1 小时 46 分钟</div></div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div>
+                          </div></li>
+                          <li><div class="item-content" data-play="0" role="button" tabindex="0">
+                            <div class="item-media"><span class="cover cover-1" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">N</span></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">专注工作</div><div class="item-subtitle">40 首 · 2 小时 32 分钟</div></div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div>
+                          </div></li>
+                          <li><div class="item-content" data-play="4" role="button" tabindex="0">
+                            <div class="item-media"><span class="cover cover-5" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">S</span></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">深夜慢行</div><div class="item-subtitle">18 首 · 1 小时 08 分钟</div></div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div>
+                          </div></li>
+                        </ul>
+                      </div>
                     </section>
 
                     <!-- 搜索 -->
@@ -826,28 +832,30 @@ i.icon{font-style:normal}
                         </div>
                       </div>
                       <h3 class="section-title">全部歌曲</h3>
-                      <ul class="list inset phone-list" id="searchResults">
-                        <li data-search="夜航西飞 林间信号 夜航"><div class="item-content" data-play="0" role="button" tabindex="0">
-                          <div class="item-media"><span class="cover cover-1" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">N</span></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">夜航西飞</div><div class="item-after"><i class="icon f7-icons" style="font-size:20px;color:#C7C7CC">play_circle</i></div></div><div class="item-subtitle">林间信号 · 夜航</div></div>
-                        </div></li>
-                        <li data-search="凌晨四点的海 周晚晴 潮汐"><div class="item-content" data-play="1" role="button" tabindex="0">
-                          <div class="item-media"><span class="cover cover-2" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">T</span></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">凌晨四点的海</div><div class="item-after"><i class="icon f7-icons" style="font-size:20px;color:#C7C7CC">play_circle</i></div></div><div class="item-subtitle">周晚晴 · 潮汐</div></div>
-                        </div></li>
-                        <li data-search="glass garden nova kite greenhouse"><div class="item-content" data-play="2" role="button" tabindex="0">
-                          <div class="item-media"><span class="cover cover-3" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">G</span></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">Glass Garden</div><div class="item-after"><i class="icon f7-icons" style="font-size:20px;color:#C7C7CC">play_circle</i></div></div><div class="item-subtitle">Nova Kite · Greenhouse</div></div>
-                        </div></li>
-                        <li data-search="city in bloom mono lake field notes"><div class="item-content" data-play="3" role="button" tabindex="0">
-                          <div class="item-media"><span class="cover cover-4" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">C</span></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">City in Bloom</div><div class="item-after"><i class="icon f7-icons" style="font-size:20px;color:#C7C7CC">play_circle</i></div></div><div class="item-subtitle">Mono Lake · Field Notes</div></div>
-                        </div></li>
-                        <li data-search="慢速光年 陈屿"><div class="item-content" data-play="4" role="button" tabindex="0">
-                          <div class="item-media"><span class="cover cover-5" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">S</span></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">慢速光年</div><div class="item-after"><i class="icon f7-icons" style="font-size:20px;color:#C7C7CC">play_circle</i></div></div><div class="item-subtitle">陈屿 · 慢速光年</div></div>
-                        </div></li>
-                      </ul>
+                      <div class="list list-strong inset phone-list list-dividers-ios" id="searchResults">
+                        <ul>
+                          <li data-search="夜航西飞 林间信号 夜航"><div class="item-content" data-play="0" role="button" tabindex="0">
+                            <div class="item-media"><span class="cover cover-1" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">N</span></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">夜航西飞</div><div class="item-subtitle">林间信号 · 夜航</div></div><div class="item-after"><i class="icon f7-icons" style="font-size:20px;color:#C7C7CC">play_circle</i></div></div>
+                          </div></li>
+                          <li data-search="凌晨四点的海 周晚晴 潮汐"><div class="item-content" data-play="1" role="button" tabindex="0">
+                            <div class="item-media"><span class="cover cover-2" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">T</span></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">凌晨四点的海</div><div class="item-subtitle">周晚晴 · 潮汐</div></div><div class="item-after"><i class="icon f7-icons" style="font-size:20px;color:#C7C7CC">play_circle</i></div></div>
+                          </div></li>
+                          <li data-search="glass garden nova kite greenhouse"><div class="item-content" data-play="2" role="button" tabindex="0">
+                            <div class="item-media"><span class="cover cover-3" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">G</span></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">Glass Garden</div><div class="item-subtitle">Nova Kite · Greenhouse</div></div><div class="item-after"><i class="icon f7-icons" style="font-size:20px;color:#C7C7CC">play_circle</i></div></div>
+                          </div></li>
+                          <li data-search="city in bloom mono lake field notes"><div class="item-content" data-play="3" role="button" tabindex="0">
+                            <div class="item-media"><span class="cover cover-4" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">C</span></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">City in Bloom</div><div class="item-subtitle">Mono Lake · Field Notes</div></div><div class="item-after"><i class="icon f7-icons" style="font-size:20px;color:#C7C7CC">play_circle</i></div></div>
+                          </div></li>
+                          <li data-search="慢速光年 陈屿"><div class="item-content" data-play="4" role="button" tabindex="0">
+                            <div class="item-media"><span class="cover cover-5" style="width:40px;height:40px;border-radius:8px"><span class="cover-letter" style="display:none">S</span></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">慢速光年</div><div class="item-subtitle">陈屿 · 慢速光年</div></div><div class="item-after"><i class="icon f7-icons" style="font-size:20px;color:#C7C7CC">play_circle</i></div></div>
+                          </div></li>
+                        </ul>
+                      </div>
                       <div class="empty-state" id="searchEmpty" aria-live="polite">
                         <i class="icon f7-icons" aria-hidden="true">magnifyingglass</i>
                         <span id="searchEmptyText">没有找到相关内容</span>
@@ -871,16 +879,18 @@ i.icon{font-style:normal}
                         </button>
                       </div>
                       <h3 class="section-title">即将播出</h3>
-                      <ul class="list inset phone-list">
-                        <li><div class="item-content">
-                          <div class="item-media"><span class="glyph g-orange"><i class="icon f7-icons">sun_max_fill</i></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">午后漫游</div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div><div class="item-subtitle">15:00 · 陈屿的私人歌单</div></div>
-                        </div></li>
-                        <li><div class="item-content">
-                          <div class="item-media"><span class="glyph g-indigo"><i class="icon f7-icons">moon_fill</i></span></div>
-                          <div class="item-inner"><div class="item-title-row"><div class="item-title">午夜频率</div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div><div class="item-subtitle">23:00 · 电子与氛围</div></div>
-                        </div></li>
-                      </ul>
+                      <div class="list list-strong inset phone-list list-dividers-ios">
+                        <ul>
+                          <li><div class="item-content">
+                            <div class="item-media"><span class="glyph g-orange"><i class="icon f7-icons">sun_max_fill</i></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">午后漫游</div><div class="item-subtitle">15:00 · 陈屿的私人歌单</div></div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div>
+                          </div></li>
+                          <li><div class="item-content">
+                            <div class="item-media"><span class="glyph g-indigo"><i class="icon f7-icons">moon_fill</i></span></div>
+                            <div class="item-inner"><div class="item-title-row flex-direction-column align-items-flex-start"><div class="item-title">午夜频率</div><div class="item-subtitle">23:00 · 电子与氛围</div></div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div>
+                          </div></li>
+                        </ul>
+                      </div>
                     </section>
 
                   </div><!-- /tabs -->
@@ -947,75 +957,81 @@ i.icon{font-style:normal}
                   </div>
 
                   <p class="list-label">网络与连接</p>
-                  <ul class="list inset phone-list">
-                    <li><div class="item-content">
-                      <div class="item-media"><span class="glyph g-orange"><i class="icon f7-icons">airplane</i></span></div>
-                      <div class="item-inner"><div class="item-title-row"><div class="item-title">飞行模式</div><div class="item-after">
-                        <label class="toggle toggle-init" aria-label="飞行模式">
-                          <input type="checkbox" id="airplaneToggle">
-                          <span class="toggle-icon"></span>
-                        </label>
-                      </div></div></div>
-                    </div></li>
-                    <li><div class="item-content">
-                      <div class="item-media"><span class="glyph g-blue"><i class="icon f7-icons">wifi</i></span></div>
-                      <div class="item-inner"><div class="item-title-row"><div class="item-title" id="wifiTitle">无线局域网</div><div class="item-after"><span id="wifiValue">Studio 5G</span><i class="icon f7-icons chev">chevron_right</i></div></div></div>
-                    </div></li>
-                    <li><div class="item-content">
-                      <div class="item-media"><span class="glyph g-green"><i class="icon f7-icons">antenna_radiowaves_left_right</i></span></div>
-                      <div class="item-inner"><div class="item-title-row"><div class="item-title" id="cellularTitle">蜂窝网络</div><div class="item-after"><span id="cellularValue">已启用</span><i class="icon f7-icons chev">chevron_right</i></div></div></div>
-                    </div></li>
-                    <li><div class="item-content">
-                      <div class="item-media"><span class="glyph g-green"><i class="icon f7-icons">link</i></span></div>
-                      <div class="item-inner"><div class="item-title-row"><div class="item-title">个人热点</div><div class="item-after">
-                        <label class="toggle toggle-init" aria-label="个人热点">
-                          <input type="checkbox" id="hotspotToggle" checked>
-                          <span class="toggle-icon"></span>
-                        </label>
-                      </div></div></div>
-                    </div></li>
-                  </ul>
+                  <div class="list list-strong inset phone-list list-dividers-ios">
+                        <ul>
+                      <li><div class="item-content">
+                        <div class="item-media"><span class="glyph g-orange"><i class="icon f7-icons">airplane</i></span></div>
+                        <div class="item-inner"><div class="item-title">飞行模式</div><div class="item-after">
+                          <label class="toggle toggle-init" aria-label="飞行模式">
+                            <input type="checkbox" id="airplaneToggle">
+                            <span class="toggle-icon"></span>
+                          </label>
+                        </div></div>
+                      </div></li>
+                      <li><div class="item-content">
+                        <div class="item-media"><span class="glyph g-blue"><i class="icon f7-icons">wifi</i></span></div>
+                        <div class="item-inner"><div class="item-title" id="wifiTitle">无线局域网</div><div class="item-after"><span id="wifiValue">Studio 5G</span><i class="icon f7-icons chev">chevron_right</i></div></div>
+                      </div></li>
+                      <li><div class="item-content">
+                        <div class="item-media"><span class="glyph g-green"><i class="icon f7-icons">antenna_radiowaves_left_right</i></span></div>
+                        <div class="item-inner"><div class="item-title" id="cellularTitle">蜂窝网络</div><div class="item-after"><span id="cellularValue">已启用</span><i class="icon f7-icons chev">chevron_right</i></div></div>
+                      </div></li>
+                      <li><div class="item-content">
+                        <div class="item-media"><span class="glyph g-green"><i class="icon f7-icons">link</i></span></div>
+                        <div class="item-inner"><div class="item-title">个人热点</div><div class="item-after">
+                          <label class="toggle toggle-init" aria-label="个人热点">
+                            <input type="checkbox" id="hotspotToggle" checked>
+                            <span class="toggle-icon"></span>
+                          </label>
+                        </div></div>
+                      </div></li>
+                        </ul>
+                      </div>
                   <p class="group-footer" id="networkSummary">无线局域网已连接 Studio 5G · 个人热点已关闭</p>
 
                   <p class="list-label">通知与专注</p>
-                  <ul class="list inset phone-list">
-                    <li><div class="item-content">
-                      <div class="item-media"><span class="glyph g-red"><i class="icon f7-icons">bell</i></span></div>
-                      <div class="item-inner"><div class="item-title-row"><div class="item-title">通知</div><div class="item-after"><span>已开启</span><i class="icon f7-icons chev">chevron_right</i></div></div></div>
-                    </div></li>
-                    <li><div class="item-content">
-                      <div class="item-media"><span class="glyph g-pink"><i class="icon f7-icons">speaker_2</i></span></div>
-                      <div class="item-inner"><div class="item-title-row"><div class="item-title">声音与触感</div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div></div>
-                    </div></li>
-                    <li><div class="item-content">
-                      <div class="item-media"><span class="glyph g-indigo"><i class="icon f7-icons">moon</i></span></div>
-                      <div class="item-inner"><div class="item-title-row"><div class="item-title">专注模式</div><div class="item-after"><span>勿扰模式</span><i class="icon f7-icons chev">chevron_right</i></div></div></div>
-                    </div></li>
-                    <li><div class="item-content">
-                      <div class="item-media"><span class="glyph g-purple"><i class="icon f7-icons">hourglass</i></span></div>
-                      <div class="item-inner"><div class="item-title-row"><div class="item-title">屏幕使用时间</div><div class="item-after"><span>2 小时 18 分</span><i class="icon f7-icons chev">chevron_right</i></div></div></div>
-                    </div></li>
-                  </ul>
+                  <div class="list list-strong inset phone-list list-dividers-ios">
+                        <ul>
+                      <li><div class="item-content">
+                        <div class="item-media"><span class="glyph g-red"><i class="icon f7-icons">bell</i></span></div>
+                        <div class="item-inner"><div class="item-title">通知</div><div class="item-after"><span>已开启</span><i class="icon f7-icons chev">chevron_right</i></div></div>
+                      </div></li>
+                      <li><div class="item-content">
+                        <div class="item-media"><span class="glyph g-pink"><i class="icon f7-icons">speaker_2</i></span></div>
+                        <div class="item-inner"><div class="item-title">声音与触感</div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div>
+                      </div></li>
+                      <li><div class="item-content">
+                        <div class="item-media"><span class="glyph g-indigo"><i class="icon f7-icons">moon</i></span></div>
+                        <div class="item-inner"><div class="item-title">专注模式</div><div class="item-after"><span>勿扰模式</span><i class="icon f7-icons chev">chevron_right</i></div></div>
+                      </div></li>
+                      <li><div class="item-content">
+                        <div class="item-media"><span class="glyph g-purple"><i class="icon f7-icons">hourglass</i></span></div>
+                        <div class="item-inner"><div class="item-title">屏幕使用时间</div><div class="item-after"><span>2 小时 18 分</span><i class="icon f7-icons chev">chevron_right</i></div></div>
+                      </div></li>
+                        </ul>
+                      </div>
 
                   <p class="list-label">通用</p>
-                  <ul class="list inset phone-list">
-                    <li><div class="item-content">
-                      <div class="item-media"><span class="glyph g-gray"><i class="icon f7-icons">gear_alt</i></span></div>
-                      <div class="item-inner"><div class="item-title-row"><div class="item-title">通用</div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div></div>
-                    </div></li>
-                    <li><div class="item-content">
-                      <div class="item-media"><span class="glyph g-blue"><i class="icon f7-icons">person_crop_circle</i></span></div>
-                      <div class="item-inner"><div class="item-title-row"><div class="item-title">辅助功能</div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div></div>
-                    </div></li>
-                    <li><div class="item-content">
-                      <div class="item-media"><span class="glyph g-blue"><i class="icon f7-icons">lock</i></span></div>
-                      <div class="item-inner"><div class="item-title-row"><div class="item-title">隐私与安全性</div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div></div>
-                    </div></li>
-                    <li><div class="item-content">
-                      <div class="item-media"><span class="glyph g-teal"><i class="icon f7-icons">music_note_2</i></span></div>
-                      <div class="item-inner"><div class="item-title-row"><div class="item-title">Tempo 音乐</div><div class="item-after"><span>1.8.0</span><i class="icon f7-icons chev">chevron_right</i></div></div></div>
-                    </div></li>
-                  </ul>
+                  <div class="list list-strong inset phone-list list-dividers-ios">
+                        <ul>
+                      <li><div class="item-content">
+                        <div class="item-media"><span class="glyph g-gray"><i class="icon f7-icons">gear_alt</i></span></div>
+                        <div class="item-inner"><div class="item-title">通用</div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div>
+                      </div></li>
+                      <li><div class="item-content">
+                        <div class="item-media"><span class="glyph g-blue"><i class="icon f7-icons">person_crop_circle</i></span></div>
+                        <div class="item-inner"><div class="item-title">辅助功能</div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div>
+                      </div></li>
+                      <li><div class="item-content">
+                        <div class="item-media"><span class="glyph g-blue"><i class="icon f7-icons">lock</i></span></div>
+                        <div class="item-inner"><div class="item-title">隐私与安全性</div><div class="item-after"><i class="icon f7-icons chev">chevron_right</i></div></div>
+                      </div></li>
+                      <li><div class="item-content">
+                        <div class="item-media"><span class="glyph g-teal"><i class="icon f7-icons">music_note_2</i></span></div>
+                        <div class="item-inner"><div class="item-title">Tempo 音乐</div><div class="item-after"><span>1.8.0</span><i class="icon f7-icons chev">chevron_right</i></div></div>
+                      </div></li>
+                        </ul>
+                      </div>
                   <p class="group-footer">飞行模式开启后会关闭无线局域网与个人热点；此原型中的开关均可操作。</p>
                   <p class="status-note"><b>iOS 风格要点</b>：白色 10px 分组卡、内容缩进 16px 的发丝分隔线、44pt 以上的触控热区。</p>
                 </div>

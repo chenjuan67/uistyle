@@ -75,12 +75,21 @@ Chromium 159.0.8154.58 headless, `file://`, `--virtual-time-budget=6000`:
 - Interaction run in Chrome: tab links switch `tab-active`; selecting a track sets the title, play icon and state; next/prev changes track; mini player opens/closes the sheet; search “glass” → 1 result, unknown query → empty state; Airplane mode → Wi‑Fi shows “已关闭”, hotspot disabled, summary updated; scroll past 18px adds `is-scrolled` and shows the 44px translucent nav bar (opacity 1).
 - Framework7 runtime confirmed: `<html class="ios ios-translucent-bars ios-translucent-modals …">`; enabled toggle computed background is `rgb(52, 199, 89)`.
 
-- Trailing-element and divider fix (2026-12-25): the rows originally placed `.item-after` outside
-  `.item-inner`, so trailing chevrons / toggles / values sat flush with the card edge and the inset hairline
-  (`.item-inner::before`) stopped at the trailing column. All rows now use Framework7's native nesting —
-  `.item-inner > .item-title-row > (.item-title + .item-after)`, with `.item-subtitle` as the next child —
-  so `.item-inner` covers the full row, the trailing column keeps the 16px right inset from
-  `.item-inner`'s padding, and the hairline runs from the text edge to the card's right edge. All four
-  preview screenshots were regenerated and the 1440→390 widths re-checked for overflow.
+- Native list refactor and row-centering fix (2026-12-25): the lists now use Framework7's own structure
+  `<div class="list list-strong inset phone-list list-dividers-ios"><ul>…</ul></div>` with the F7 variables
+  (`--f7-list-item-*`) carrying the typography, row height and hairline colour instead of hand-written
+  `.phone-list` layout CSS. Single-line rows are `.item-inner > .item-title + .item-after`; two-line rows
+  put `.item-title + .item-subtitle` in a `.item-title-row` using the bundled F7 classes
+  `flex-direction-column align-items-flex-start` so `.item-inner` stays F7's native
+  `justify-content:space-between; align-items:center` flex row. That keeps trailing chevrons, switches and
+  durations vertically centred on the whole row (measured row center == trailing center), gives the 16px
+  right inset from F7's `.item-inner` padding, and lets F7's `list-dividers-ios` draw the hairline at the
+  bottom of each row across the full card width (last row omitted by F7).
+- Small-title scrolled state: `.nav-small` now spans `top:0` to 98px (`padding-top:54px`) so its
+  `--chrome-bg` blur backs the status-bar area as well; the title stays centred in the 44px band below the
+  status bar, `.device.is-scrolled .status-bar{background:transparent}` lets that blur show through, and no
+  unblurred strip remains above the bar when scrolled. All four preview screenshots were regenerated and
+  the 1440→390 widths re-checked for overflow; interactions (tabs, search, play, toggles, theme toggle)
+  still pass in Chromium, and a synthetic long title truncates without pushing `.item-after` off the row.
 
 Remaining notes: SF Pro itself is not redistributable, so Linux screenshots fall back to Inter; the exact glyph shapes of SF Symbols are therefore replaced by Framework7 Icons, which is the expected trade-off of this stack. The real iPhone frames are CSS chrome (not device screenshots).
