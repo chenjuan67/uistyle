@@ -35,6 +35,16 @@ this repo it wins on conflict.
   on a narrower scope (`body`) with only the tokens that must change, then check computed values in the
   browser instead of trusting the source order.
 
+## Libraries and code
+
+- Prefer mature, maintained external libraries over hand-written implementations; do not reinvent
+  what an established package already does. Only implement it in-house when no candidate fits, and
+  say why in `notes.md`.
+- Keep the code as simple as possible. A maintained package is preferred even at the cost of extra
+  dependencies; do not grow custom code just to avoid one.
+- Check maintenance activity, release recency, license and dependency weight before adopting. The
+  order remains: standard library or platform built-in, then a maintained package, then own code.
+
 ## References and evidence
 
 - Every case is grounded in real, reachable sources: sites that genuinely use the style, plus the
