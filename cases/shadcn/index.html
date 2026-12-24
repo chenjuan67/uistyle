@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,12 +8,20 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181b'/%3E%3Cpath d='M10 21V11h3v10h-3zm6-10v10h3v-6h4v-3h-4v-1h-3z' fill='%23fafafa'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="vendor/fonts/geist.css">
   <script>
-    try { if (localStorage.getItem('kestrel-theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
+    (function () {
+      var theme = 'light';
+      try {
+        var stored = localStorage.getItem('atlas-theme:shadcn');
+        if (stored === 'light' || stored === 'dark') theme = stored;
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
   </script>
   <script src="vendor/tailwind.min.js"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
+      darkMode: ['class', 'html[data-theme="dark"]'],
       theme: {
         extend: {
           colors: {
@@ -80,7 +88,7 @@
       --sidebar-border: 240 5.9% 90%;
       --radius: 0.625rem;
     }
-    .dark {
+    html[data-theme="dark"] {
       color-scheme: dark;
       --background: 240 10% 3.9%;
       --foreground: 0 0% 98%;
@@ -153,10 +161,10 @@
     .status-warning { border-color: #fde68a; background: #fffbeb; color: #b45309; }
     .status-danger { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
     .status-muted { border-color: hsl(var(--border)); background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
-    .dark .status-success { border-color: rgb(16 185 129 / .3); background: rgb(16 185 129 / .1); color: #34d399; }
-    .dark .status-warning { border-color: rgb(245 158 11 / .3); background: rgb(245 158 11 / .1); color: #fbbf24; }
-    .dark .status-danger { border-color: rgb(239 68 68 / .3); background: rgb(239 68 68 / .1); color: #f87171; }
-    .dark .status-muted { border-color: hsl(var(--border)); background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
+    html[data-theme="dark"] .status-success { border-color: rgb(16 185 129 / .3); background: rgb(16 185 129 / .1); color: #34d399; }
+    html[data-theme="dark"] .status-warning { border-color: rgb(245 158 11 / .3); background: rgb(245 158 11 / .1); color: #fbbf24; }
+    html[data-theme="dark"] .status-danger { border-color: rgb(239 68 68 / .3); background: rgb(239 68 68 / .1); color: #f87171; }
+    html[data-theme="dark"] .status-muted { border-color: hsl(var(--border)); background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
     [data-row].is-selected { background-color: hsl(var(--muted) / .6); }
     [data-bar] { transition: height .45s cubic-bezier(.4, 0, .2, 1); }
     kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
@@ -296,7 +304,7 @@
             <kbd class="ml-auto text-[10px] text-muted-foreground">⌘K</kbd>
           </button>
           <button type="button" data-open-palette aria-label="Search" class="btn btn-icon md:hidden"><i data-lucide="search" class="h-4 w-4"></i></button>
-          <button type="button" data-toggle-theme aria-label="Toggle theme" class="btn btn-icon">
+          <button type="button" data-toggle-theme data-theme-toggle aria-label="Switch to dark theme" class="btn btn-icon">
             <i data-lucide="sun" class="h-4 w-4 dark:hidden"></i>
             <i data-lucide="moon" class="hidden h-4 w-4 dark:block"></i>
           </button>
@@ -1076,15 +1084,25 @@
       var root = document.documentElement;
 
       /* ---------- theme ---------- */
-      var THEME_KEY = 'kestrel-theme';
-      function applyTheme(theme) { root.classList.toggle('dark', theme === 'dark'); }
+      var THEME_KEY = 'atlas-theme:shadcn';
+      function applyTheme(theme) {
+        root.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
+        $$('[data-theme-toggle]').forEach(function (btn) {
+          btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+        });
+      }
       function toggleTheme() {
-        var next = root.classList.contains('dark') ? 'light' : 'dark';
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         applyTheme(next);
         try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
         return next;
       }
-      try { applyTheme(localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'); } catch (e) { applyTheme('light'); }
+      var storedTheme = null;
+      try { storedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
+      if (storedTheme !== 'light' && storedTheme !== 'dark') {
+        storedTheme = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      }
+      applyTheme(storedTheme);
 
       /* ---------- toast ---------- */
       var toastTimer;

@@ -1,8 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="violet" data-mode="light">
+<html lang="en" data-theme="light" data-seed="violet">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var t = null;
+      try { t = window.localStorage.getItem('atlas-theme:material3'); } catch (err) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
   <meta name="color-scheme" content="light dark">
   <title>Morrow — notes in your color</title>
   <meta name="description" content="Morrow is a Material 3 / Material You notes app: HCT dynamic color, tonal surfaces, pill buttons, large radii and expressive motion.">
@@ -61,6 +71,9 @@
         </div>
 
         <div class="topbar-actions">
+          <button class="icon-btn theme-toggle" type="button" id="themeToggle" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="false" title="Switch theme">
+            <md-icon id="themeToggleIcon">dark_mode</md-icon>
+          </button>
           <button class="icon-btn" type="button" id="appearanceBtn" aria-label="Appearance" aria-expanded="false" aria-controls="appearancePanel">
             <md-icon>palette</md-icon>
           </button>
@@ -68,10 +81,10 @@
           <div class="appearance" id="appearancePanel" role="dialog" aria-label="Appearance">
             <span class="appearance-title">Dynamic color</span>
             <div class="swatches" role="radiogroup" aria-label="Dynamic color source">
-              <button class="swatch" type="button" role="radio" aria-checked="true" aria-label="Violet theme" data-theme="violet" style="--sw:#6750A4"><md-icon>check</md-icon></button>
-              <button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Ocean theme" data-theme="ocean" style="--sw:#0B57D0"><md-icon>check</md-icon></button>
-              <button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Garden theme" data-theme="garden" style="--sw:#146C2E"><md-icon>check</md-icon></button>
-              <button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Sunset theme" data-theme="sunset" style="--sw:#8F4C38"><md-icon>check</md-icon></button>
+              <button class="swatch" type="button" role="radio" aria-checked="true" aria-label="Violet theme" data-seed="violet" style="--sw:#6750A4"><md-icon>check</md-icon></button>
+              <button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Ocean theme" data-seed="ocean" style="--sw:#0B57D0"><md-icon>check</md-icon></button>
+              <button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Garden theme" data-seed="garden" style="--sw:#146C2E"><md-icon>check</md-icon></button>
+              <button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Sunset theme" data-seed="sunset" style="--sw:#8F4C38"><md-icon>check</md-icon></button>
             </div>
             <label class="mode-row">
               <span>Dark</span>

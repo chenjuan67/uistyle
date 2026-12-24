@@ -1,6 +1,7 @@
 # cyberpunk — NIGHTLINE city airspace HUD
 
 ## References checked (not from memory)
+Evidence screenshots: `refs/ref-cyberpunk-net.png`, `refs/ref-augmented-ui.png` (captured 2026-12-24).
 - https://www.cyberpunk.net/us/en/ — fetched HTML + 1440×900 Chromium headless screenshot. Observed:
   fluorescent-yellow/near-black key art, angled/cut-corner nav and buy button, dark modal panel with
   1px yellow border, cyan-outlined news cards, monospace micro-labels such as `/// NEWS.MODULE_HIGHLIGHT`
@@ -54,3 +55,8 @@ toggle (accent → magenta, warning banner, jitter on readout, glitch flash, rev
   off → clean, readout restored; scan disabled state restored.
 - Note: in `--virtual-time-budget` screenshots rAF does not advance, so the boot frame of both canvases
   is drawn synchronously; in a normal browser rAF animates sweep/waveform/parallax.
+
+## Theme
+
+Single-polarity by design: neon HUD on a near-black canvas has no light variant, so the page ships
+dark only and offers no light/dark toggle. Screenshots: `preview.png` and `preview-390.png` (dark).

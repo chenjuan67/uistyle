@@ -250,6 +250,8 @@ button:focus-visible {
   transition: background-color .2s var(--ease-emphasized);
 }
 .icon-btn:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+/* Theme toggle stays visible at every width: html[data-theme] is the single source of truth. */
+.icon-btn.theme-toggle { display: grid; }
 
 .appearance {
   display: flex;

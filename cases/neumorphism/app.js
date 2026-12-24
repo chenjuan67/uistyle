@@ -8,6 +8,49 @@
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
   /* ------------------------------------------------------------------ *
+   * Theme — html[data-theme] is the single source of truth
+   * ------------------------------------------------------------------ */
+  const THEME_KEY = 'atlas-theme:neumorphism';
+  const themeToggle = $('[data-theme-toggle]');
+
+  function renderTheme(theme) {
+    const dark = theme === 'dark';
+    if (themeToggle) {
+      themeToggle.classList.toggle('active', dark);
+      themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+  }
+
+  function setTheme(theme, persist) {
+    document.documentElement.setAttribute('data-theme', theme);
+    renderTheme(theme);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    }
+  }
+
+  renderTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      setTheme(next, true);
+    });
+  }
+
+  if (window.matchMedia) {
+    const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (event) => {
+      let stored = null;
+      try { stored = localStorage.getItem(THEME_KEY); } catch (e) {}
+      if (stored === 'light' || stored === 'dark') return;
+      setTheme(event.matches ? 'dark' : 'light', false);
+    };
+    if (scheme.addEventListener) scheme.addEventListener('change', onChange);
+    else if (scheme.addListener) scheme.addListener(onChange);
+  }
+
+  /* ------------------------------------------------------------------ *
    * Climate — 270° dial, slider, stepper buttons and mode control
    * ------------------------------------------------------------------ */
   const MIN = 16;

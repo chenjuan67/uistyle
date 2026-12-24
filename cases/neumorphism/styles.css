@@ -21,7 +21,7 @@
   --lamp-opacity: 0.62;
 }
 
-[data-theme="dark"] {
+html[data-theme="dark"] {
   --sui-bg: #282C34;
   --sui-bg-light: #30353E;
   --sui-bg-dark: #20242B;

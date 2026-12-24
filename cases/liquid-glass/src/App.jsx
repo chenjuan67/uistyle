@@ -250,6 +250,11 @@ function App() {
   const [toggles, setToggles] = useState({ wifi: true, focus: false, airplay: true });
   const [brightness, setBrightness] = useState(64);
   const [volume, setVolume] = useState(72);
+  const [theme, setTheme] = useState(() =>
+    typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "dark"
+      ? "dark"
+      : "light"
+  );
 
   const coverRef = useRef(null);
   const ccRef = useRef(null);
@@ -268,6 +273,19 @@ function App() {
   );
 
   const playPause = useCallback(() => setPlaying((p) => !p), []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem("atlas-theme:liquid-glass", next);
+      } catch (err) {
+        /* storage unavailable on some file:// contexts */
+      }
+      return next;
+    });
+  }, []);
 
   const nextTrack = useCallback((auto = false) => {
     setTrackIndex((i) => (i + 1) % TRACKS.length);
@@ -417,6 +435,20 @@ function App() {
               onClick={() => (ccOpen ? closeControlCentre() : setCcOpen(true))}
             >
               <SlidersHorizontal size={18} />
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              data-theme-toggle=""
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              onClick={toggleTheme}
+            >
+              {theme === "dark" ? (
+                <Sun size={18} strokeWidth={1.9} />
+              ) : (
+                <MoonStar size={18} strokeWidth={1.9} />
+              )}
             </button>
             <span className="avatar" aria-hidden="true">
               MV

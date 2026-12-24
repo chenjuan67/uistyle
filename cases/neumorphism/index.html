@@ -6,6 +6,15 @@
   <meta name="color-scheme" content="light dark">
   <title>Halo — Home comfort dashboard</title>
   <meta name="description" content="Halo home comfort dashboard: a tactile neumorphic controller for climate, air, lighting and sound.">
+  <script>
+    (function () {
+      var key = 'atlas-theme:neumorphism', root = document.documentElement, stored = null;
+      try { stored = localStorage.getItem(key); } catch (e) {}
+      var theme = stored === 'light' || stored === 'dark' ? stored
+        : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      root.setAttribute('data-theme', theme);
+    })();
+  </script>
   <link rel="stylesheet" href="vendor/inter/inter.css">
   <link rel="stylesheet" href="vendor/phosphor/regular/style.css">
   <link rel="stylesheet" href="vendor/softui/softui.min.css">
@@ -58,9 +67,7 @@
             <span>Outdoor <strong>4°</strong></span>
             <small>Clear</small>
           </div>
-          <button class="sui-theme-toggle" type="button" data-sui-theme-toggle
-                  data-sui-label-dark="Switch to light mode" data-sui-label-light="Switch to dark mode"
-                  aria-label="Switch to dark mode">
+          <button class="sui-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode">
             <i class="ph ph-sun sui-theme-toggle-sun" aria-hidden="true"></i>
             <i class="ph ph-moon sui-theme-toggle-moon" aria-hidden="true"></i>
           </button>

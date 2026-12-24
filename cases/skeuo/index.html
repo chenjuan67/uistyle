@@ -3,6 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function(){
+      var KEY = 'atlas-theme:skeuo', root = document.documentElement, t = null;
+      try { t = localStorage.getItem(KEY); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      root.setAttribute('data-theme', t);
+    })();
+  </script>
   <meta name="description" content="Aurelia Hi-Fi — The Listening Desk. A skeuomorphic retro desktop interface built with 98.css, Phosphor icons and self-hosted fonts.">
   <title>Aurelia Hi-Fi — The Listening Desk</title>
   <link rel="icon" href="data:,">
@@ -66,6 +76,9 @@
       </nav>
 
       <div class="menubar-status">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark desk" aria-pressed="false" title="Switch desk finish">
+          <i id="themeIcon" class="ph-fill ph-moon" aria-hidden="true"></i>
+        </button>
         <span class="power-dot" id="power-dot" title="Standby"></span>
         <span class="icons" aria-hidden="true"><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-full"></i></span>
         <span class="clock"><span id="clock-time">--:--</span> <span class="clock-date" id="clock-date"></span></span>
@@ -265,5 +278,26 @@ Track two was a rehearsal take. The tape hiss stayed in because nobody wanted to
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
+  <script>
+    (function () {
+      var KEY = 'atlas-theme:skeuo', root = document.documentElement;
+      var btn = document.querySelector('[data-theme-toggle]'), icon = document.getElementById('themeIcon');
+      if (!btn) return;
+      function paint() {
+        var dark = root.getAttribute('data-theme') === 'dark';
+        btn.setAttribute('aria-label', dark ? 'Switch to light desk' : 'Switch to dark desk');
+        btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+        if (icon) icon.className = dark ? 'ph-fill ph-sun' : 'ph-fill ph-moon';
+      }
+      btn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem(KEY, next); } catch (e) {}
+        paint();
+      });
+      paint();
+    })();
+  </script>
+
 </body>
 </html>

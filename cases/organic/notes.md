@@ -22,6 +22,34 @@ No brand logos, copy, imagery or fonts were copied; only the style language was 
 - **Type**: `Fraunces Variable` for display/headings and italic accents with `SOFT 100 / WONK 1 / opsz 120` variation settings (e.g. hero italic "soil"), `Inter Variable` for body/UI. Verified fonts loaded via `document.fonts.check()`.
 - **Icons**: Phosphor Icons webfont (regular + fill weights); no hand-written UI SVG icons. Hand-drawn SVG is used only for decorative illustration (botanical sprigs, product vessels, badge).
 
+## Themes (light + dark)
+
+The page ships both polarities through the shared atlas contract:
+
+- `<html data-theme="light|dark">` is the single source of truth; the dark palette is selected with `html[data-theme="dark"]` only (no bare `prefers-color-scheme` rule).
+- An inline script in `<head>` resolves the theme before first paint: stored value first, then `matchMedia('(prefers-color-scheme: dark)')`, and writes the result to `data-theme`.
+- The choice is stored in `localStorage` under `atlas-theme:organic`.
+- One visible toggle button, `#themeToggle` (`data-theme-toggle`, `aria-label="Switch to dark theme"` / `"Switch to light theme"`, `aria-pressed`), sits in the sticky header chrome next to the bag button; it swaps the Phosphor moon/sun glyph and updates `meta[name="theme-color"]`.
+
+One semantic variable set, two value blocks: `--cream`, `--surface`, `--ink`, `--muted`, `--clay`, `--sage`, `--moss`, `--sand`, `--line` plus RGB triples (`--ink-rgb`, `--surface-rgb`, `--clay-rgb`, `--sage-rgb`, `--cream-rgb`, `--clay-soft-rgb`, `--muted-rgb`) for the alpha tints, and role tokens that never change polarity (`--on-dark`, `--on-dark-rgb`, `--band`, `--band-deep`, `--glow`, `--on-clay`, `--on-strong`, `--clay-soft`). Component rules reference only these variables — the alpha tints use `rgb(var(--ink-rgb) / .78)` so the same rule works in both themes.
+
+Dark palette and how it was derived:
+
+| Role | Light | Dark | Why |
+|---|---|---|---|
+| Background `--cream` | `#F1EBDD` | `#0E1B14` | deep foliage shade, the darkest earth tone of the light palette |
+| Surface `--surface` | `#FAF6EC` | `#17281E` | one step up from the foliage ground, same relation as cream → paper |
+| Ink `--ink` | `#233D2C` | `#EEE5D0` | the cream canvas reused as text (earth-toned, never pure white) |
+| Muted `--muted` | `#7A6B4F` | `#B3A583` | warm umber lifted for contrast on dark |
+| Terracotta `--clay` | `#C96F4A` | `#DD8B60` | same earth accent, raised in luminance so it reads on dark |
+| Sage / moss | `#8FA37E` / `#4F6B54` | `#93A98A` / `#8FAA8E` | foliage lights up, moss brightens to stay legible |
+| Sand `--sand` | `#E3D3B6` | `#33453A` | decorative sand becomes a shadowed leaf tone |
+| Band / footer | `#233D2C` / `#1F3627` | `#1A3024` / `#0A1610` | the impact band and footer keep their own darker-than-page role |
+
+Dark keeps every identifying trait: asymmetric pebble radii, the soft forest-tinted shadows, the noise grain (switched to `overlay` blend at lower opacity), the serif/sans pairing and the illustrated product artwork, which keeps its own cream/sage/amber palette in both themes. Text on the deep band, on terracotta buttons and on the newsletter card stays light in both themes via the `--on-dark` / `--on-clay` / `--on-strong` role tokens.
+
+Reference sites checked for the dark theme: none of the references captured for this case served a dark mode (`headspace.com` and `bamford.co.uk` were both light-only on 2026-12-24; `calm.com` / `aesop.com` were unreachable with 403). The dark palette was therefore derived from the case's own material palette (the recorded atlas tokens and the soil-band/footer greens) rather than copied from a dark reference, and cross-checked for contrast against the light observations in `refs/ref-headspace-1440.png` and `refs/ref-bamford-1440.png`.
+
 ## Libraries (all vendored locally — page runs from `file://` with no network)
 
 | Library | Version | Local path | Source URL (HTTP 200 on fetch) |
@@ -73,8 +101,16 @@ Tailwind is used for layout/typography utilities and a small semantic color conf
 ## Files
 
 - `index.html` — the whole site (inline CSS + JS; references `vendor/`).
-- `preview.png` — 1440×900 landing screenshot.
-- `preview-390.png` — 390×844 landing screenshot.
+- `preview.png` — 1440×900 landing screenshot in the primary (light) theme.
+- `preview-light.png` — 1440×900, light theme.
+- `preview-dark.png` — 1440×900, dark theme.
+- `preview-390.png` — 390×844 landing screenshot (light).
 - `notes.md` — this file.
 - `refs/ref-headspace-1440.png`, `refs/ref-bamford-1440.png` — captured reference screenshots.
 - `vendor/` — Tailwind, GSAP, ScrollTrigger, Phosphor (CSS + woff2), Fraunces + Inter woff2.
+
+## Theme verification (2026-12-24)
+
+- `node /tmp/atlas-tools/verify.mjs organic` → `ok   organic` (no horizontal overflow at 1440/1280/1024/768/390/360, zero console errors, `prefers-color-scheme` light/dark resolved to the matching `data-theme`, toggle flips the attribute, reload keeps the stored choice).
+- Light and dark first screens were inspected (1440×900) together with scrolled dark captures of the shelf, botanical index, ritual, soil band, testimonials, FAQ, newsletter and footer.
+- The hero intro timeline was shortened so a first screen captured right after load already shows the whole composition (the text/illustration used to sit at opacity 0 for ~2 s).

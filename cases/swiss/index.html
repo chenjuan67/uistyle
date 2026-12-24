@@ -5,8 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Büro Raster — Independent graphic design practice, Zürich</title>
   <meta name="description" content="Büro Raster is a graphic design studio in Zürich working on identity systems, editorial design, exhibition graphics and wayfinding.">
-  <meta name="theme-color" content="#F3F1EA">
+  <meta name="theme-color" id="theme-color" content="#F3F1EA">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Crect x='17' y='17' width='11' height='11' fill='%23E13B23'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var stored;
+      try { stored = localStorage.getItem('atlas-theme:swiss'); } catch (e) {}
+      if (stored !== 'light' && stored !== 'dark') {
+        stored = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', stored);
+    })();
+  </script>
   <link rel="stylesheet" href="vendor/phosphor.css">
   <script src="vendor/tailwindcss.js"></script>
   <script>
@@ -14,11 +24,11 @@
       theme: {
         extend: {
           colors: {
-            paper: '#F3F1EA',
-            ink: '#111111',
-            muted: '#6E6B64',
-            accent: '#E13B23',
-            line: 'rgba(17,17,17,0.15)'
+            paper: 'rgb(var(--paper-rgb) / <alpha-value>)',
+            ink: 'rgb(var(--ink-rgb) / <alpha-value>)',
+            muted: 'rgb(var(--muted-rgb) / <alpha-value>)',
+            accent: 'rgb(var(--accent-rgb) / <alpha-value>)',
+            line: 'rgb(var(--ink-rgb) / 0.15)'
           },
           fontFamily: {
             sans: ['Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'sans-serif'],
@@ -45,19 +55,35 @@
       font-display: swap;
     }
     :root {
-      --paper: #F3F1EA;
-      --ink: #111111;
-      --muted: #6E6B64;
-      --accent: #E13B23;
-      --line: rgba(17, 17, 17, .15);
+      --paper-rgb: 243 241 234;
+      --ink-rgb: 17 17 17;
+      --muted-rgb: 110 107 100;
+      --accent-rgb: 225 59 35;
+      --scrim-rgb: 17 17 17;
+      --scrim-alpha: .55;
+      --paper: rgb(var(--paper-rgb));
+      --ink: rgb(var(--ink-rgb));
+      --muted: rgb(var(--muted-rgb));
+      --accent: rgb(var(--accent-rgb));
+      --line: rgb(var(--ink-rgb) / .15);
+      color-scheme: light;
+    }
+    html[data-theme="dark"] {
+      --paper-rgb: 20 19 18;
+      --ink-rgb: 242 240 233;
+      --muted-rgb: 156 151 141;
+      --accent-rgb: 255 92 61;
+      --scrim-rgb: 0 0 0;
+      --scrim-alpha: .7;
+      color-scheme: dark;
     }
     html { scroll-behavior: smooth; }
     body { overflow-x: clip; }
     ::selection { background: var(--accent); color: var(--paper); }
     a, button { -webkit-tap-highlight-color: transparent; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    .grid-guide { border-left: 1px solid rgba(17, 17, 17, .09); }
-    .grid-guide:last-child { border-right: 1px solid rgba(17, 17, 17, .09); }
+    .grid-guide { border-left: 1px solid rgb(var(--ink-rgb) / .09); }
+    .grid-guide:last-child { border-right: 1px solid rgb(var(--ink-rgb) / .09); }
     .filter-btn {
       display: inline-flex;
       align-items: center;
@@ -99,10 +125,10 @@
     #projects.is-list .project:last-child .proj-trigger { border-bottom: 1px solid var(--line); }
     #projects.is-list .proj-trigger:hover { background: var(--ink); color: var(--paper); }
     #projects.is-list .proj-trigger:hover .proj-title { color: var(--paper); }
-    #projects.is-list .proj-trigger:hover .proj-year { color: rgba(243, 241, 234, .65); }
+    #projects.is-list .proj-trigger:hover .proj-year { color: rgb(var(--paper-rgb) / .65); }
     #projects.is-list .proj-meta { flex: 1; margin-top: 0; border-top: 0; padding-top: 0; }
     #projects.is-list .sub { display: none; }
-    dialog::backdrop { background: rgba(17, 17, 17, .55); }
+    dialog::backdrop { background: rgb(var(--scrim-rgb) / var(--scrim-alpha)); }
     dialog[open] { animation: sheet .18s ease-out; }
     @keyframes sheet { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) {
@@ -136,6 +162,9 @@
         <a href="#contact" class="transition-colors hover:text-accent">Contact</a>
       </nav>
       <div class="flex items-center gap-2">
+        <button id="theme-toggle" type="button" class="inline-flex size-10 items-center justify-center border border-line transition-colors hover:border-ink" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="false">
+          <i class="ph ph-moon text-base" aria-hidden="true"></i>
+        </button>
         <a href="#contact" class="hidden h-10 items-center gap-2 bg-ink px-4 text-[10px] uppercase tracking-[0.16em] text-paper transition-colors hover:bg-accent md:inline-flex">
           Start a project <i class="ph ph-arrow-up-right text-sm" aria-hidden="true"></i>
         </a>
@@ -256,7 +285,7 @@
             <button type="button" class="proj-trigger js-open block w-full text-left" data-project="01">
               <div class="poster relative aspect-[4/3] overflow-hidden bg-ink text-paper" aria-hidden="true">
                 <div class="absolute inset-0 grid grid-cols-4">
-                  <span class="border-r border-white/10"></span><span class="border-r border-white/10"></span><span class="border-r border-white/10"></span><span class="border-r border-white/10"></span>
+                  <span class="border-r border-paper/10"></span><span class="border-r border-paper/10"></span><span class="border-r border-paper/10"></span><span class="border-r border-paper/10"></span>
                 </div>
                 <span class="absolute left-4 top-4 text-[10px] uppercase tracking-[0.2em] text-paper/60">Archive 1900—1980</span>
                 <span class="absolute right-4 top-4 size-3 bg-accent"></span>
@@ -567,6 +596,25 @@
 
   <script>
     (function () {
+      /* Theme toggle */
+      var root = document.documentElement;
+      var themeBtn = document.getElementById('theme-toggle');
+      var themeMeta = document.getElementById('theme-color');
+      function paintTheme() {
+        var dark = root.getAttribute('data-theme') === 'dark';
+        themeBtn.innerHTML = '<i class="ph ph-' + (dark ? 'sun' : 'moon') + ' text-base" aria-hidden="true"></i>';
+        themeBtn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+        themeBtn.setAttribute('aria-pressed', String(dark));
+        if (themeMeta) themeMeta.setAttribute('content', dark ? '#141312' : '#F3F1EA');
+      }
+      themeBtn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('atlas-theme:swiss', next); } catch (e) {}
+        paintTheme();
+      });
+      paintTheme();
+
       var PROJECTS = {
         '01': {
           title: 'Helvetia Archive', cat: 'Identity', client: 'Helvetia Foundation', year: '2025',

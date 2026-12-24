@@ -12,6 +12,8 @@ A single static product page that demonstrates the **AI-Native UI** style (chat-
 | Vercel AI SDK — https://ai-sdk.dev/ | headless screenshot | Inline chat demo: rounded user bubble vs bordered white assistant bubble, pill controls |
 | Cursor — https://cursor.com/ | `curl` HTML (200) | Used as contrast only (warm-neutral dark marketing), not as the chat language |
 
+Evidence screenshots: `refs/ref-ai-sdk.png`, `refs/ref-ai-elements.png` (1440×900 captures, 2026-12-24).
+
 Notes: Claude (https://claude.ai/) and Perplexity (https://www.perplexity.ai/) returned HTTP 403 / Cloudflare challenges from this host, so they were not used as primary evidence. No brand logo, name, or copy was reused; the product ("Aster") and all conversation content are fictional.
 
 ## Style mapping
@@ -66,6 +68,18 @@ All icons come from Lucide (`data-lucide` + `lucide.createIcons()`); the only ha
 ## Files
 
 - `index.html` — full page (markup, Tailwind config, custom CSS, JS).
-- `preview.png`, `preview-390.png` — acceptance screenshots.
+- `preview.png` — 1440×900 light (primary theme, the atlas card thumbnail); `preview-light.png`, `preview-dark.png` — the same first screen in each theme; `preview-390.png` — 390×844 light mobile first screen; `refs/state-light.png`, `refs/state-dark.png` — 1440×900 captures of both theme states.
 - `vendor/` — tailwind.min.js, lucide.min.js, typed.umd.js, fonts/inter-latin-wght-normal.woff2, fonts/inter-latin-ext-wght-normal.woff2.
 - `notes.md` — this file.
+
+## Both themes (light + dark)
+
+- `html[data-theme="light|dark"]` is the single source of truth; the dark palette is one `html[data-theme="dark"]` token block, not a bare `prefers-color-scheme` query. An inline script in `<head>` sets the attribute before first paint from `localStorage['atlas-theme:ai-native']`, else `matchMedia('(prefers-color-scheme: dark)')`.
+- One visible toggle button carries `data-theme-toggle` with an accessible label ("Switch to dark theme" / "Switch to light theme") and a lucide `moon`/`sun` icon, in the topbar between Share and the account avatar. It flips `data-theme`, persists `atlas-theme:ai-native`, and swaps its icon. It stays visible at 390px.
+- Both themes share one structure and one role-based token set. The Tailwind config now points `ink`, `muted`, `line`, `surface` and `accent` at CSS variables; the custom CSS uses `--bg`, `--surface`, `--card`, `--hover`, `--line`, `--ink`, `--ink-2`, `--muted`, `--muted-2`, `--faint`, `--accent`, `--accent-solid`, `--accent-soft`, `--accent-border`, `--accent-strong`, the tile/avatar gradients, scrollbar tones and code-block tones. A short dark block remaps the literal Tailwind utilities still used in markup (`bg-white`, `bg-white/60`, `bg-white/85`, `hover:bg-white`, the `#A1A1AA`/`#52525B`/`#71717A` text classes, `border-indigo-200`, `bg-accent`). The code block, user bubble and tile gradient keep their dark-forced look in both themes; the toast and skip link use `var(--bg)` so their text stays legible after the ink/white flip.
+- Dark palette derivation — checked against **ChatGPT** (`https://chatgpt.com/`, fetched 2026-12-24 with a desktop UA, 200, ~930 KB): its served dark-theme tokens include `--app-color-background-card:#212121`, `--app-color-background-elevated-secondary:#303030`, `--color-background-primary-solid-hover:#2f2f2f`, `--app-color-text-secondary:#cdcdcd`, `--color-border-button-outline:rgb(255 255 255 / 15%)`. Applied here: canvas `#212121` (ChatGPT dark card/background), sidebar `#171717`, raised cards/chips/composer `#2F2F2F`, hairline `#3D3D3D` (≈15% white over `#212121`), ink `#ECECEC` (lightened from `#cdcdcd` for prose), secondary/muted `#B4B4B4`, faint `#8E8E8E`. The indigo accent stays the single accent but is lightened for dark text/icons (`#818CF8`, strong `#A5B4FC`, soft `#242246`, border `#4F46E5`), while filled surfaces (user bubble, send button, tile) use a deeper `#5B60E8` so white text still passes. The neutral chat-canvas convention matches DeepSeek and Vercel AI Elements shape; Claude/Perplexity remain unreachable from this host (403/Cloudflare) as noted above.
+- Light remains the primary/default theme and is visually unchanged apart from the new toggle button.
+
+## Verification (shared tools, 2026-12-24)
+
+`node /tmp/atlas-tools/verify.mjs ai-native` → `ok` : no horizontal overflow at 1440/1280/1024/768/390/360, zero console errors at every width, `prefers-color-scheme` selects the matching theme, the toggle flips it and the choice survives a reload, the four screenshots exist. `shot.mjs` reported `errors: none` for both schemes.

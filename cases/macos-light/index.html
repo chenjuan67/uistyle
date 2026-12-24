@@ -1,10 +1,21 @@
 <!DOCTYPE html>
 <!-- UI style atlas case: macos-light (macOS Grouped Light). Fictional product "Kestrel"; style study of Apple HIG and Things 3, not their branding. -->
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light only">
+<meta name="color-scheme" content="light dark">
+<script>
+  (function () {
+    var key = 'atlas-theme:macos-light';
+    var theme = null;
+    try { theme = localStorage.getItem(key); } catch (e) {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
 <meta name="theme-color" content="#F5F5F7">
 <title>Kestrel — Sync</title>
 <meta name="description" content="Kestrel keeps your folders in sync across every device.">
@@ -17,12 +28,7 @@
           sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Helvetica Neue"', 'Arial', 'sans-serif']
         }
       }
-    },
-    safelist: [
-      'bg-[#E9F2FF]', 'text-[#007AFF]', 'bg-[#EEEEFF]', 'text-[#5856D6]',
-      'bg-[#E6F6F2]', 'text-[#0A8F7C]', 'bg-[#FFF3E0]', 'text-[#B4690E]',
-      'bg-[#F2F2F4]', 'text-[#6E6E73]'
-    ]
+    }
   };
 </script>
 <style>
@@ -31,24 +37,144 @@
   @font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('vendor/fonts/inter-latin-600-normal.woff2') format('woff2'); }
   @font-face { font-family: 'Inter'; font-style: normal; font-weight: 700; font-display: swap; src: url('vendor/fonts/inter-latin-700-normal.woff2') format('woff2'); }
 
+  /* Light palette (macOS light appearance). Dark values below are the macOS
+     dark appearance equivalents; both blocks define the same semantic roles. */
+  :root {
+    color-scheme: light;
+    --bg: #F5F5F7;
+    --header-bg: rgba(245,245,247,.85);
+    --surface: #FFFFFF;
+    --surface-hover: #F7F7F9;
+    --text: #1D1D1F;
+    --nav-text: #3A3A3C;
+    --muted: #86868B;
+    --fill: #F2F2F4;
+    --fill-fg: #6E6E73;
+    --border: rgba(0,0,0,.06);
+    --border-strong: rgba(0,0,0,.10);
+    --accent: #007AFF;
+    --accent-hover: #0071E3;
+    --accent-soft: rgba(0,122,255,.10);
+    --accent-contrast: #FFFFFF;
+    --focus-ring: rgba(0,122,255,.30);
+    --focus-ring-strong: rgba(0,122,255,.55);
+    --selection: rgba(0,122,255,.18);
+    --track: #EDEDF0;
+    --avatar-bg: #E9E9EC;
+    --avatar-fg: #48484A;
+    --success-dot: #34C759;
+    --success-bg: #E8F7EE;
+    --success-fg: #1E9E4A;
+    --danger: #D70015;
+    --dot-off: #C7C7CC;
+    --switch-off: #E3E3E8;
+    --switch-thumb: #FFFFFF;
+    --seg-bg: #F2F2F4;
+    --seg-active: #FFFFFF;
+    --brand-from: #3B9CFF;
+    --brand-to: #0071E3;
+    --scrim: rgba(0,0,0,.25);
+    --hover-1: rgba(0,0,0,.045);
+    --hover-2: rgba(0,0,0,.05);
+    --shadow-card: 0 0 0 1px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-control: 0 1px 2px rgba(0,0,0,.04);
+    --shadow-modal: 0 24px 60px rgba(0,0,0,.22), 0 0 0 1px rgba(0,0,0,.06);
+    --shadow-thumb: 0 1px 3px rgba(0,0,0,.22), 0 0 0 .5px rgba(0,0,0,.05);
+    --shadow-primary: 0 1px 2px rgba(0,122,255,.3), inset 0 1px 0 rgba(255,255,255,.18);
+    --tint-blue-bg: #E9F2FF; --tint-blue-fg: #007AFF;
+    --tint-indigo-bg: #EEEEFF; --tint-indigo-fg: #5856D6;
+    --tint-teal-bg: #E6F6F2; --tint-teal-fg: #0A8F7C;
+    --tint-amber-bg: #FFF3E0; --tint-amber-fg: #B4690E;
+    --tint-gray-bg: #F2F2F4; --tint-gray-fg: #6E6E73;
+    --tint-green-bg: #E8F7EE; --tint-green-fg: #1E9E4A;
+  }
+  /* macOS dark appearance: grouped canvas #1C1C1E, card #2C2C2E, tertiary
+     fill #3A3A3C, labels #F5F5F7 / #98989D, accent #0A84FF. */
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #1C1C1E;
+    --header-bg: rgba(28,28,30,.85);
+    --surface: #2C2C2E;
+    --surface-hover: #3A3A3C;
+    --text: #F5F5F7;
+    --nav-text: #E5E5EA;
+    --muted: #98989D;
+    --fill: #3A3A3C;
+    --fill-fg: #AEAEB2;
+    --border: rgba(255,255,255,.10);
+    --border-strong: rgba(255,255,255,.16);
+    --accent: #0A84FF;
+    --accent-hover: #409CFF;
+    --accent-soft: rgba(10,132,255,.18);
+    --accent-contrast: #FFFFFF;
+    --focus-ring: rgba(10,132,255,.40);
+    --focus-ring-strong: rgba(10,132,255,.75);
+    --selection: rgba(10,132,255,.32);
+    --track: #3A3A3C;
+    --avatar-bg: #48484A;
+    --avatar-fg: #E5E5EA;
+    --success-dot: #30D158;
+    --success-bg: rgba(48,209,88,.18);
+    --success-fg: #30D158;
+    --danger: #FF453A;
+    --dot-off: #636366;
+    --switch-off: #48484A;
+    --switch-thumb: #FFFFFF;
+    --seg-bg: #3A3A3C;
+    --seg-active: #636366;
+    --brand-from: #3B9CFF;
+    --brand-to: #0071E3;
+    --scrim: rgba(0,0,0,.55);
+    --hover-1: rgba(255,255,255,.06);
+    --hover-2: rgba(255,255,255,.08);
+    --shadow-card: 0 0 0 1px rgba(255,255,255,.08), 0 1px 2px rgba(0,0,0,.35);
+    --shadow-control: 0 1px 2px rgba(0,0,0,.35);
+    --shadow-modal: 0 24px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.10);
+    --shadow-thumb: 0 1px 3px rgba(0,0,0,.5), 0 0 0 .5px rgba(0,0,0,.2);
+    --shadow-primary: 0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.18);
+    --tint-blue-bg: rgba(10,132,255,.20); --tint-blue-fg: #409CFF;
+    --tint-indigo-bg: rgba(94,92,230,.24); --tint-indigo-fg: #9E9BFF;
+    --tint-teal-bg: rgba(64,200,224,.18); --tint-teal-fg: #64D2FF;
+    --tint-amber-bg: rgba(255,159,10,.20); --tint-amber-fg: #FFB340;
+    --tint-gray-bg: rgba(142,142,147,.22); --tint-gray-fg: #AEAEB2;
+    --tint-green-bg: rgba(48,209,88,.18); --tint-green-fg: #30D158;
+  }
+
   html { -webkit-text-size-adjust: 100%; }
   body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
-  ::selection { background: rgba(0,122,255,.18); }
+  ::selection { background: var(--selection); }
 
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   input[type="search"]::-webkit-search-cancel-button,
   input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
 
-  .card { background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04); }
-  .group-label { margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #86868B; }
+  .card { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow-card); }
+  .group-label { margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .app-header { background: var(--header-bg); border-bottom: 1px solid var(--border); }
+  .modal-backdrop { background: var(--scrim); }
+  .brand-mark { background: linear-gradient(180deg, var(--brand-from), var(--brand-to)); color: var(--accent-contrast); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 1px 2px rgba(0,0,0,.18); }
+
+  .tint-blue { background: var(--tint-blue-bg); color: var(--tint-blue-fg); }
+  .tint-indigo { background: var(--tint-indigo-bg); color: var(--tint-indigo-fg); }
+  .tint-teal { background: var(--tint-teal-bg); color: var(--tint-teal-fg); }
+  .tint-amber { background: var(--tint-amber-bg); color: var(--tint-amber-fg); }
+  .tint-gray { background: var(--tint-gray-bg); color: var(--tint-gray-fg); }
+  .tint-green { background: var(--tint-green-bg); color: var(--tint-green-fg); }
+
+  .theme-toggle { display: inline-flex; flex: none; align-items: center; justify-content: center; height: 32px; width: 32px; border-radius: 999px; background: var(--surface); color: var(--nav-text); box-shadow: var(--shadow-card); transition: background-color .15s; }
+  .theme-toggle:hover { background: var(--surface-hover); }
+  .theme-toggle svg { height: 16px; width: 16px; }
+  .theme-toggle .icon-sun { display: none; }
+  html[data-theme="dark"] .theme-toggle .icon-sun { display: inline; }
+  html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 
   .tile { display: inline-flex; flex: none; align-items: center; justify-content: center; height: 36px; width: 36px; border-radius: 10px; }
   .tile svg { height: 18px; width: 18px; }
 
-  .nav-item { display: flex; align-items: center; gap: 8px; border-radius: 8px; padding: 7px 10px; font-size: 14px; font-weight: 500; color: #3A3A3C; white-space: nowrap; transition: background-color .15s, color .15s; }
-  .nav-item:hover { background: rgba(0,0,0,.045); }
-  .nav-item.is-active { background: rgba(0,122,255,.10); color: #007AFF; }
+  .nav-item { display: flex; align-items: center; gap: 8px; border-radius: 8px; padding: 7px 10px; font-size: 14px; font-weight: 500; color: var(--nav-text); white-space: nowrap; transition: background-color .15s, color .15s; }
+  .nav-item:hover { background: var(--hover-1); }
+  .nav-item.is-active { background: var(--accent-soft); color: var(--accent); }
   .nav-item svg { height: 17px; width: 17px; flex: none; }
   @media (max-width: 767px) {
     .nav-item { padding: 6px 10px; font-size: 13px; gap: 6px; }
@@ -58,25 +184,25 @@
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; padding: 8px 14px; font-size: 13.5px; font-weight: 500; line-height: 1.2; white-space: nowrap; transition: background-color .15s, box-shadow .15s, transform .15s, opacity .15s; }
   .btn:active { transform: scale(.985); }
   .btn svg { height: 15px; width: 15px; flex: none; }
-  .btn-primary { background: #007AFF; color: #fff; box-shadow: 0 1px 2px rgba(0,122,255,.3), inset 0 1px 0 rgba(255,255,255,.18); }
-  .btn-primary:hover { background: #0071E3; }
-  .btn-secondary { background: #fff; color: #1D1D1F; box-shadow: 0 0 0 1px rgba(0,0,0,.10), 0 1px 2px rgba(0,0,0,.05); }
-  .btn-secondary:hover { background: #F7F7F9; }
+  .btn-primary { background: var(--accent); color: var(--accent-contrast); box-shadow: var(--shadow-primary); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--border-strong), var(--shadow-control); }
+  .btn-secondary:hover { background: var(--surface-hover); }
   .btn:disabled { opacity: .6; cursor: default; }
   .btn:disabled:active { transform: none; }
-  .link { border-radius: 5px; font-size: 13px; font-weight: 500; color: #007AFF; padding: 2px 4px; }
+  .link { border-radius: 5px; font-size: 13px; font-weight: 500; color: var(--accent); padding: 2px 4px; }
   .link:hover { text-decoration: underline; }
 
-  button:focus-visible, a:focus-visible { outline: 2px solid rgba(0,122,255,.55); outline-offset: 2px; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--focus-ring-strong); outline-offset: 2px; }
 
-  .switch { position: relative; flex: none; width: 42px; height: 25px; border-radius: 999px; background: #E3E3E8; box-shadow: inset 0 0 0 1px rgba(0,0,0,.03); transition: background-color .2s; }
-  .switch[aria-checked="true"] { background: #007AFF; }
-  .switch-thumb { position: absolute; left: 2px; top: 2px; height: 21px; width: 21px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.22), 0 0 0 .5px rgba(0,0,0,.05); transition: transform .2s cubic-bezier(.4,0,.2,1); }
+  .switch { position: relative; flex: none; width: 42px; height: 25px; border-radius: 999px; background: var(--switch-off); box-shadow: inset 0 0 0 1px var(--border); transition: background-color .2s; }
+  .switch[aria-checked="true"] { background: var(--accent); }
+  .switch-thumb { position: absolute; left: 2px; top: 2px; height: 21px; width: 21px; border-radius: 50%; background: var(--switch-thumb); box-shadow: var(--shadow-thumb); transition: transform .2s cubic-bezier(.4,0,.2,1); }
   .switch[aria-checked="true"] .switch-thumb { transform: translateX(17px); }
 
-  .seg { display: inline-flex; border-radius: 9px; background: #F2F2F4; padding: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.04); }
-  .seg-item { border-radius: 7px; padding: 5px 14px; font-size: 13px; font-weight: 500; color: #6E6E73; transition: background-color .15s, color .15s, box-shadow .15s; }
-  .seg-item[aria-checked="true"] { background: #fff; color: #1D1D1F; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.06); }
+  .seg { display: inline-flex; border-radius: 9px; background: var(--seg-bg); padding: 2px; box-shadow: inset 0 0 0 1px var(--border); }
+  .seg-item { border-radius: 7px; padding: 5px 14px; font-size: 13px; font-weight: 500; color: var(--muted); transition: background-color .15s, color .15s, box-shadow .15s; }
+  .seg-item[aria-checked="true"] { background: var(--seg-active); color: var(--text); box-shadow: var(--shadow-control); }
 
   .is-spinning svg { animation: kestrel-spin 1s linear infinite; }
   @keyframes kestrel-spin { to { transform: rotate(360deg); } }
@@ -86,22 +212,26 @@
   }
 </style>
 </head>
-<body class="min-h-screen bg-[#F5F5F7] font-sans text-[#1D1D1F] antialiased">
+<body class="min-h-screen bg-[color:var(--bg)] font-sans text-[color:var(--text)] antialiased">
 
-<header class="sticky top-0 z-30 border-b border-black/[0.06] bg-[#F5F5F7]/85 backdrop-blur-xl">
+<header class="app-header sticky top-0 z-30 backdrop-blur-xl">
   <div class="mx-auto flex h-14 max-w-[1160px] items-center gap-3 px-4 md:px-8">
     <div class="flex items-center gap-2.5">
-      <span class="flex h-8 w-8 items-center justify-center rounded-[9px] bg-gradient-to-b from-[#3B9CFF] to-[#0071E3] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.25),0_1px_2px_rgba(0,0,0,.18)]" aria-hidden="true">
+      <span class="brand-mark flex h-8 w-8 items-center justify-center rounded-[9px]" aria-hidden="true">
         <i data-lucide="bird" class="h-[18px] w-[18px]"></i>
       </span>
       <span class="text-[15px] font-semibold tracking-[-0.01em]">Kestrel</span>
-      <span class="hidden text-[13px] text-[#86868B] sm:inline">/ Library</span>
+      <span class="hidden text-[13px] text-[color:var(--muted)] sm:inline">/ Library</span>
     </div>
     <div class="ml-auto flex items-center gap-3">
-      <span class="hidden items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-medium text-[#3A3A3C] shadow-[0_0_0_1px_rgba(0,0,0,.06),0_1px_2px_rgba(0,0,0,.04)] sm:inline-flex">
-        <span class="h-1.5 w-1.5 rounded-full bg-[#34C759]"></span>All changes saved
+      <span class="hidden items-center gap-1.5 rounded-full bg-[color:var(--surface)] px-3 py-1.5 text-[12px] font-medium text-[color:var(--nav-text)] shadow-[var(--shadow-card)] sm:inline-flex">
+        <span class="h-1.5 w-1.5 rounded-full bg-[color:var(--success-dot)]"></span>All changes saved
       </span>
-      <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#E9E9EC] text-[11px] font-semibold text-[#48484A]" aria-hidden="true">AL</span>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark appearance">
+        <i data-lucide="moon" class="icon-moon" aria-hidden="true"></i>
+        <i data-lucide="sun" class="icon-sun" aria-hidden="true"></i>
+      </button>
+      <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[color:var(--avatar-bg)] text-[11px] font-semibold text-[color:var(--avatar-fg)]" aria-hidden="true">AL</span>
     </div>
   </div>
 </header>
@@ -109,13 +239,13 @@
 <div class="mx-auto flex w-full max-w-[1160px] flex-1 flex-col gap-4 px-4 pb-12 pt-4 md:flex-row md:gap-8 md:px-8 md:pt-6">
   <aside class="md:sticky md:top-[76px] md:w-[224px] md:shrink-0 md:self-start">
     <nav aria-label="Sections" class="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-col md:overflow-visible md:px-0 md:pb-0">
-      <p class="hidden px-2.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B] md:block">Library</p>
+      <p class="hidden px-2.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[color:var(--muted)] md:block">Library</p>
       <button type="button" class="nav-item" data-view-target="overview"><i data-lucide="layout-grid"></i><span>Overview</span></button>
       <button type="button" class="nav-item" data-view-target="folders"><i data-lucide="folder"></i><span>Folders</span></button>
       <button type="button" class="nav-item" data-view-target="devices"><i data-lucide="laptop"></i><span>Devices</span></button>
       <button type="button" class="nav-item" data-view-target="activity"><i data-lucide="activity"></i><span>Activity</span></button>
-      <div class="mx-1 hidden h-px shrink-0 bg-black/[0.06] md:my-1.5 md:block"></div>
-      <p class="hidden px-2.5 pb-1.5 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B] md:block">Preferences</p>
+      <div class="mx-1 hidden h-px shrink-0 bg-[color:var(--border)] md:my-1.5 md:block"></div>
+      <p class="hidden px-2.5 pb-1.5 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[color:var(--muted)] md:block">Preferences</p>
       <button type="button" class="nav-item" data-view-target="general"><i data-lucide="settings-2"></i><span>General</span></button>
     </nav>
   </aside>
@@ -127,7 +257,7 @@
       <section class="view" data-view="overview" id="view-overview">
         <div class="mb-6">
           <h1 class="text-[28px] font-semibold tracking-[-0.02em] md:text-[32px]">Overview</h1>
-          <p class="mt-1 text-[14px] text-[#86868B] md:text-[15px]">Keep every device on the same page.</p>
+          <p class="mt-1 text-[14px] text-[color:var(--muted)] md:text-[15px]">Keep every device on the same page.</p>
         </div>
 
         <div class="space-y-7">
@@ -136,12 +266,12 @@
             <div class="card">
               <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
                 <div class="flex min-w-0 flex-1 items-center gap-3.5">
-                  <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E8F7EE] text-[#1E9E4A]" aria-hidden="true">
+                  <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full tint-green" aria-hidden="true">
                     <i data-lucide="cloud-check" class="h-5 w-5"></i>
                   </span>
                   <div class="min-w-0">
                     <p id="overviewStatus" class="text-[15px] font-medium" aria-live="polite">All 5 folders are up to date</p>
-                    <p id="overviewMeta" class="mt-0.5 text-[13px] text-[#86868B]">Last sync today at 09:42 · 4 devices</p>
+                    <p id="overviewMeta" class="mt-0.5 text-[13px] text-[color:var(--muted)]">Last sync today at 09:42 · 4 devices</p>
                   </div>
                 </div>
                 <button type="button" id="syncBtn" class="btn btn-primary w-full sm:w-auto">
@@ -155,45 +285,45 @@
             <h2 class="group-label">Storage</h2>
             <div class="card p-5">
               <div class="flex items-baseline justify-between gap-3">
-                <p class="text-[15px] font-medium">64.2 GB <span class="font-normal text-[#86868B]">of 200 GB used</span></p>
-                <span class="text-[13px] tabular-nums text-[#86868B]">32%</span>
+                <p class="text-[15px] font-medium">64.2 GB <span class="font-normal text-[color:var(--muted)]">of 200 GB used</span></p>
+                <span class="text-[13px] tabular-nums text-[color:var(--muted)]">32%</span>
               </div>
-              <div class="mt-3 h-2 overflow-hidden rounded-full bg-[#EDEDF0]" role="progressbar" aria-label="Storage used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="32">
-                <div class="h-full w-[32%] rounded-full bg-[#007AFF]"></div>
+              <div class="mt-3 h-2 overflow-hidden rounded-full bg-[color:var(--track)]" role="progressbar" aria-label="Storage used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="32">
+                <div class="h-full w-[32%] rounded-full bg-[color:var(--accent)]"></div>
               </div>
-              <p class="mt-3 text-[13px] text-[#86868B]">Versions are kept for 30 days. Older copies are removed automatically.</p>
+              <p class="mt-3 text-[13px] text-[color:var(--muted)]">Versions are kept for 30 days. Older copies are removed automatically.</p>
             </div>
           </div>
 
           <div>
             <div class="mb-2 flex items-center justify-between px-1">
-              <h2 class="text-[13px] font-medium text-[#86868B]">Recent activity</h2>
+              <h2 class="text-[13px] font-medium text-[color:var(--muted)]">Recent activity</h2>
               <button type="button" class="link" data-goto-view="activity">View all</button>
             </div>
-            <div class="card divide-y divide-black/[0.06]">
+            <div class="card divide-y divide-[color:var(--border)]">
               <div class="flex items-center gap-3 px-4 py-3">
-                <span class="tile bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="refresh-cw"></i></span>
+                <span class="tile tint-gray"><i data-lucide="refresh-cw"></i></span>
                 <div class="min-w-0 flex-1">
                   <p class="truncate text-[14px] font-medium">Field Notes synced</p>
-                  <p class="truncate text-[12.5px] text-[#86868B]">216 items across 4 devices</p>
+                  <p class="truncate text-[12.5px] text-[color:var(--muted)]">216 items across 4 devices</p>
                 </div>
-                <span class="shrink-0 text-[12.5px] text-[#86868B]">2 min ago</span>
+                <span class="shrink-0 text-[12.5px] text-[color:var(--muted)]">2 min ago</span>
               </div>
               <div class="flex items-center gap-3 px-4 py-3">
-                <span class="tile bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="smartphone"></i></span>
+                <span class="tile tint-gray"><i data-lucide="smartphone"></i></span>
                 <div class="min-w-0 flex-1">
                   <p class="truncate text-[14px] font-medium">iPhone 17 joined the library</p>
-                  <p class="truncate text-[12.5px] text-[#86868B]">2 of 5 folders selected</p>
+                  <p class="truncate text-[12.5px] text-[color:var(--muted)]">2 of 5 folders selected</p>
                 </div>
-                <span class="shrink-0 text-[12.5px] text-[#86868B]">1 hr ago</span>
+                <span class="shrink-0 text-[12.5px] text-[color:var(--muted)]">1 hr ago</span>
               </div>
               <div class="flex items-center gap-3 px-4 py-3">
-                <span class="tile bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="pause"></i></span>
+                <span class="tile tint-gray"><i data-lucide="pause"></i></span>
                 <div class="min-w-0 flex-1">
                   <p class="truncate text-[14px] font-medium">Screenshots paused</p>
-                  <p class="truncate text-[12.5px] text-[#86868B]">Paused by you</p>
+                  <p class="truncate text-[12.5px] text-[color:var(--muted)]">Paused by you</p>
                 </div>
-                <span class="shrink-0 text-[12.5px] text-[#86868B]">Yesterday</span>
+                <span class="shrink-0 text-[12.5px] text-[color:var(--muted)]">Yesterday</span>
               </div>
             </div>
           </div>
@@ -205,27 +335,27 @@
         <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 class="text-[28px] font-semibold tracking-[-0.02em] md:text-[32px]">Folders</h1>
-            <p class="mt-1 text-[14px] text-[#86868B] md:text-[15px]">Choose which folders stay in sync.</p>
+            <p class="mt-1 text-[14px] text-[color:var(--muted)] md:text-[15px]">Choose which folders stay in sync.</p>
           </div>
           <button type="button" class="btn btn-primary js-open-modal"><i data-lucide="plus"></i><span>Add Folder</span></button>
         </div>
 
         <div class="relative">
           <span class="sr-only">Search folders</span>
-          <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86868B]" aria-hidden="true"></i>
+          <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[color:var(--muted)]" aria-hidden="true"></i>
           <input id="folderSearch" type="search" placeholder="Search folders" autocomplete="off"
-                 class="h-9 w-full rounded-[10px] border border-black/[0.08] bg-white pl-9 pr-9 text-[14px] text-[#1D1D1F] shadow-[0_1px_2px_rgba(0,0,0,.04)] placeholder:text-[#86868B] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/30">
-          <button type="button" id="clearSearch" class="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-md p-1 text-[#86868B] hover:bg-black/[0.05]" aria-label="Clear search">
+                 class="h-9 w-full rounded-[10px] border border-[color:var(--border-strong)] bg-[color:var(--surface)] pl-9 pr-9 text-[14px] text-[color:var(--text)] shadow-[var(--shadow-control)] placeholder:text-[color:var(--muted)] focus:border-[color:var(--accent)] focus:outline-none focus:ring-2 focus:ring-[color:var(--focus-ring)]">
+          <button type="button" id="clearSearch" class="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-md p-1 text-[color:var(--muted)] hover:bg-[color:var(--hover-2)]" aria-label="Clear search">
             <i data-lucide="x" class="h-3.5 w-3.5"></i>
           </button>
         </div>
 
-        <p id="folderSummary" class="mb-2 mt-4 px-1 text-[13px] text-[#86868B]" aria-live="polite">5 folders · 4 syncing</p>
-        <div id="folderList" class="card divide-y divide-black/[0.06]"></div>
+        <p id="folderSummary" class="mb-2 mt-4 px-1 text-[13px] text-[color:var(--muted)]" aria-live="polite">5 folders · 4 syncing</p>
+        <div id="folderList" class="card divide-y divide-[color:var(--border)]"></div>
         <div id="folderEmpty" class="card hidden p-10 text-center">
-          <span class="tile mx-auto bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="search"></i></span>
+          <span class="tile mx-auto tint-gray"><i data-lucide="search"></i></span>
           <p class="mt-3 text-[15px] font-medium">No folders match</p>
-          <p class="mt-1 text-[13px] text-[#86868B]">Try a different name, or add a new folder.</p>
+          <p class="mt-1 text-[13px] text-[color:var(--muted)]">Try a different name, or add a new folder.</p>
           <button type="button" class="btn btn-secondary js-open-modal mt-4"><i data-lucide="plus"></i><span>Add Folder</span></button>
         </div>
       </section>
@@ -234,56 +364,56 @@
       <section class="view hidden" data-view="devices" id="view-devices">
         <div class="mb-6">
           <h1 class="text-[28px] font-semibold tracking-[-0.02em] md:text-[32px]">Devices</h1>
-          <p class="mt-1 text-[14px] text-[#86868B] md:text-[15px]">The Macs, phones and servers that hold your library.</p>
+          <p class="mt-1 text-[14px] text-[color:var(--muted)] md:text-[15px]">The Macs, phones and servers that hold your library.</p>
         </div>
 
         <div class="space-y-7">
           <div>
             <h2 class="group-label">Your devices</h2>
-            <div class="card divide-y divide-black/[0.06]">
+            <div class="card divide-y divide-[color:var(--border)]">
               <div class="flex items-center gap-3 px-4 py-3.5">
-                <span class="tile bg-[#E9F2FF] text-[#007AFF]"><i data-lucide="laptop"></i></span>
+                <span class="tile tint-blue"><i data-lucide="laptop"></i></span>
                 <div class="min-w-0 flex-1">
                   <p class="flex items-center gap-2 text-[14px] font-medium">
                     <span class="truncate">MacBook Pro</span>
-                    <span class="shrink-0 rounded-full bg-[#F2F2F4] px-2 py-0.5 text-[11px] font-medium text-[#6E6E73]">This Mac</span>
+                    <span class="shrink-0 rounded-full bg-[color:var(--fill)] px-2 py-0.5 text-[11px] font-medium text-[color:var(--fill-fg)]">This Mac</span>
                   </p>
-                  <p class="truncate text-[12.5px] text-[#86868B]">macOS · Last sync 2 minutes ago</p>
+                  <p class="truncate text-[12.5px] text-[color:var(--muted)]">macOS · Last sync 2 minutes ago</p>
                 </div>
-                <i data-lucide="circle-check" class="h-[18px] w-[18px] shrink-0 text-[#34C759]" aria-label="Synced"></i>
+                <i data-lucide="circle-check" class="h-[18px] w-[18px] shrink-0 text-[color:var(--success-dot)]" aria-label="Synced"></i>
               </div>
 
               <div class="flex items-center gap-3 px-4 py-3.5">
-                <span class="tile bg-[#EEEEFF] text-[#5856D6]"><i data-lucide="smartphone"></i></span>
+                <span class="tile tint-indigo"><i data-lucide="smartphone"></i></span>
                 <div class="min-w-0 flex-1">
                   <p class="truncate text-[14px] font-medium">iPhone 17</p>
-                  <p class="truncate text-[12.5px] text-[#86868B]">iOS · Last sync 18 minutes ago</p>
+                  <p class="truncate text-[12.5px] text-[color:var(--muted)]">iOS · Last sync 18 minutes ago</p>
                 </div>
-                <span id="device-iphone-state" class="hidden shrink-0 text-[12.5px] text-[#86868B] sm:inline">Included</span>
+                <span id="device-iphone-state" class="hidden shrink-0 text-[12.5px] text-[color:var(--muted)] sm:inline">Included</span>
                 <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Sync with iPhone 17" data-switch data-state-label="device-iphone-state" data-on-text="Included" data-off-text="Not included" data-also-overview="iphone">
                   <span class="switch-thumb"></span>
                 </button>
               </div>
 
               <div class="flex items-center gap-3 px-4 py-3.5">
-                <span class="tile bg-[#E6F6F2] text-[#0A8F7C]"><i data-lucide="server"></i></span>
+                <span class="tile tint-teal"><i data-lucide="server"></i></span>
                 <div class="min-w-0 flex-1">
                   <p class="truncate text-[14px] font-medium">Studio</p>
-                  <p class="truncate text-[12.5px] text-[#86868B]">Kestrel Server · Online</p>
+                  <p class="truncate text-[12.5px] text-[color:var(--muted)]">Kestrel Server · Online</p>
                 </div>
-                <span id="device-studio-state" class="hidden shrink-0 text-[12.5px] text-[#86868B] sm:inline">Included</span>
+                <span id="device-studio-state" class="hidden shrink-0 text-[12.5px] text-[color:var(--muted)] sm:inline">Included</span>
                 <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Sync with Studio" data-switch data-state-label="device-studio-state" data-on-text="Included" data-off-text="Not included" data-also-overview="studio">
                   <span class="switch-thumb"></span>
                 </button>
               </div>
 
               <div class="flex items-center gap-3 px-4 py-3.5">
-                <span class="tile bg-[#FFF3E0] text-[#B4690E]"><i data-lucide="tablet"></i></span>
+                <span class="tile tint-amber"><i data-lucide="tablet"></i></span>
                 <div class="min-w-0 flex-1">
                   <p class="truncate text-[14px] font-medium">iPad mini</p>
-                  <p class="truncate text-[12.5px] text-[#86868B]">iPadOS · Last sync 3 days ago</p>
+                  <p class="truncate text-[12.5px] text-[color:var(--muted)]">iPadOS · Last sync 3 days ago</p>
                 </div>
-                <span id="device-ipad-state" class="hidden shrink-0 text-[12.5px] text-[#86868B] sm:inline">Not included</span>
+                <span id="device-ipad-state" class="hidden shrink-0 text-[12.5px] text-[color:var(--muted)] sm:inline">Not included</span>
                 <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Sync with iPad mini" data-switch data-state-label="device-ipad-state" data-on-text="Included" data-off-text="Not included" data-also-overview="ipad">
                   <span class="switch-thumb"></span>
                 </button>
@@ -293,18 +423,18 @@
 
           <div>
             <h2 class="group-label">Device options</h2>
-            <div class="card divide-y divide-black/[0.06]">
+            <div class="card divide-y divide-[color:var(--border)]">
               <div class="flex items-center justify-between gap-4 px-4 py-3.5">
                 <div class="min-w-0">
                   <p class="text-[14px] font-medium">Show offline devices</p>
-                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Keep devices listed when they have not synced recently.</p>
+                  <p class="mt-0.5 text-[12.5px] text-[color:var(--muted)]">Keep devices listed when they have not synced recently.</p>
                 </div>
                 <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Show offline devices" data-switch><span class="switch-thumb"></span></button>
               </div>
               <div class="flex items-center justify-between gap-4 px-4 py-3.5">
                 <div class="min-w-0">
                   <p class="text-[14px] font-medium">Add new devices automatically</p>
-                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Devices on this network join without approval.</p>
+                  <p class="mt-0.5 text-[12.5px] text-[color:var(--muted)]">Devices on this network join without approval.</p>
                 </div>
                 <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Add new devices automatically" data-switch><span class="switch-thumb"></span></button>
               </div>
@@ -317,66 +447,66 @@
       <section class="view hidden" data-view="activity" id="view-activity">
         <div class="mb-6">
           <h1 class="text-[28px] font-semibold tracking-[-0.02em] md:text-[32px]">Activity</h1>
-          <p class="mt-1 text-[14px] text-[#86868B] md:text-[15px]">What changed across your library.</p>
+          <p class="mt-1 text-[14px] text-[color:var(--muted)] md:text-[15px]">What changed across your library.</p>
         </div>
 
         <div class="space-y-7">
           <div>
             <h2 class="group-label">Today</h2>
-            <div class="card divide-y divide-black/[0.06]">
+            <div class="card divide-y divide-[color:var(--border)]">
               <div class="flex items-start gap-3 px-4 py-3.5">
-                <span class="tile mt-0.5 bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="refresh-cw"></i></span>
+                <span class="tile mt-0.5 tint-gray"><i data-lucide="refresh-cw"></i></span>
                 <div class="min-w-0 flex-1">
                   <p class="text-[14px] font-medium">Design Assets synced</p>
-                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">128 items updated across 4 devices</p>
+                  <p class="mt-0.5 text-[12.5px] text-[color:var(--muted)]">128 items updated across 4 devices</p>
                 </div>
-                <span class="shrink-0 pt-0.5 text-[12.5px] text-[#86868B]">09:42</span>
+                <span class="shrink-0 pt-0.5 text-[12.5px] text-[color:var(--muted)]">09:42</span>
               </div>
               <div class="flex items-start gap-3 px-4 py-3.5">
-                <span class="tile mt-0.5 bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="pause"></i></span>
+                <span class="tile mt-0.5 tint-gray"><i data-lucide="pause"></i></span>
                 <div class="min-w-0 flex-1">
                   <p class="text-[14px] font-medium">Screenshots paused</p>
-                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Paused by you · 1,204 items kept locally</p>
+                  <p class="mt-0.5 text-[12.5px] text-[color:var(--muted)]">Paused by you · 1,204 items kept locally</p>
                 </div>
-                <span class="shrink-0 pt-0.5 text-[12.5px] text-[#86868B]">08:15</span>
+                <span class="shrink-0 pt-0.5 text-[12.5px] text-[color:var(--muted)]">08:15</span>
               </div>
               <div class="flex items-start gap-3 px-4 py-3.5">
-                <span class="tile mt-0.5 bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="smartphone"></i></span>
+                <span class="tile mt-0.5 tint-gray"><i data-lucide="smartphone"></i></span>
                 <div class="min-w-0 flex-1">
                   <p class="text-[14px] font-medium">iPhone 17 joined the library</p>
-                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">2 of 5 folders selected</p>
+                  <p class="mt-0.5 text-[12.5px] text-[color:var(--muted)]">2 of 5 folders selected</p>
                 </div>
-                <span class="shrink-0 pt-0.5 text-[12.5px] text-[#86868B]">07:58</span>
+                <span class="shrink-0 pt-0.5 text-[12.5px] text-[color:var(--muted)]">07:58</span>
               </div>
             </div>
           </div>
 
           <div>
             <h2 class="group-label">Yesterday</h2>
-            <div class="card divide-y divide-black/[0.06]">
+            <div class="card divide-y divide-[color:var(--border)]">
               <div class="flex items-start gap-3 px-4 py-3.5">
-                <span class="tile mt-0.5 bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="git-merge"></i></span>
+                <span class="tile mt-0.5 tint-gray"><i data-lucide="git-merge"></i></span>
                 <div class="min-w-0 flex-1">
                   <p class="text-[14px] font-medium">Product Specs conflict resolved</p>
-                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Kept the newer file · 2 versions kept</p>
+                  <p class="mt-0.5 text-[12.5px] text-[color:var(--muted)]">Kept the newer file · 2 versions kept</p>
                 </div>
-                <span class="shrink-0 pt-0.5 text-[12.5px] text-[#86868B]">17:24</span>
+                <span class="shrink-0 pt-0.5 text-[12.5px] text-[color:var(--muted)]">17:24</span>
               </div>
               <div class="flex items-start gap-3 px-4 py-3.5">
-                <span class="tile mt-0.5 bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="receipt"></i></span>
+                <span class="tile mt-0.5 tint-gray"><i data-lucide="receipt"></i></span>
                 <div class="min-w-0 flex-1">
                   <p class="text-[14px] font-medium">Invoices 2026 shared</p>
-                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Added 2 collaborators</p>
+                  <p class="mt-0.5 text-[12.5px] text-[color:var(--muted)]">Added 2 collaborators</p>
                 </div>
-                <span class="shrink-0 pt-0.5 text-[12.5px] text-[#86868B]">11:06</span>
+                <span class="shrink-0 pt-0.5 text-[12.5px] text-[color:var(--muted)]">11:06</span>
               </div>
               <div class="flex items-start gap-3 px-4 py-3.5">
-                <span class="tile mt-0.5 bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="download"></i></span>
+                <span class="tile mt-0.5 tint-gray"><i data-lucide="download"></i></span>
                 <div class="min-w-0 flex-1">
                   <p class="text-[14px] font-medium">Kestrel updated</p>
-                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Version 2.4.1 installed on MacBook Pro</p>
+                  <p class="mt-0.5 text-[12.5px] text-[color:var(--muted)]">Version 2.4.1 installed on MacBook Pro</p>
                 </div>
-                <span class="shrink-0 pt-0.5 text-[12.5px] text-[#86868B]">09:20</span>
+                <span class="shrink-0 pt-0.5 text-[12.5px] text-[color:var(--muted)]">09:20</span>
               </div>
             </div>
           </div>
@@ -387,31 +517,31 @@
       <section class="view hidden" data-view="general" id="view-general">
         <div class="mb-6">
           <h1 class="text-[28px] font-semibold tracking-[-0.02em] md:text-[32px]">General</h1>
-          <p class="mt-1 text-[14px] text-[#86868B] md:text-[15px]">How Kestrel behaves on this Mac.</p>
+          <p class="mt-1 text-[14px] text-[color:var(--muted)] md:text-[15px]">How Kestrel behaves on this Mac.</p>
         </div>
 
         <div class="space-y-7">
           <div>
             <h2 class="group-label">Sync</h2>
-            <div class="card divide-y divide-black/[0.06]">
+            <div class="card divide-y divide-[color:var(--border)]">
               <div class="flex items-center justify-between gap-4 px-4 py-3.5">
                 <div class="min-w-0">
                   <p class="text-[14px] font-medium">Open Kestrel at login</p>
-                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Start syncing as soon as you sign in.</p>
+                  <p class="mt-0.5 text-[12.5px] text-[color:var(--muted)]">Start syncing as soon as you sign in.</p>
                 </div>
                 <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Open Kestrel at login" data-switch><span class="switch-thumb"></span></button>
               </div>
               <div class="flex items-center justify-between gap-4 px-4 py-3.5">
                 <div class="min-w-0">
                   <p class="text-[14px] font-medium">Sync over Wi-Fi only</p>
-                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Wait for Wi-Fi instead of using cellular data.</p>
+                  <p class="mt-0.5 text-[12.5px] text-[color:var(--muted)]">Wait for Wi-Fi instead of using cellular data.</p>
                 </div>
                 <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Sync over Wi-Fi only" data-switch><span class="switch-thumb"></span></button>
               </div>
               <div class="flex items-center justify-between gap-4 px-4 py-3.5">
                 <div class="min-w-0">
                   <p class="text-[14px] font-medium">Pause when battery is low</p>
-                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Hold sync below 20% battery.</p>
+                  <p class="mt-0.5 text-[12.5px] text-[color:var(--muted)]">Hold sync below 20% battery.</p>
                 </div>
                 <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Pause when battery is low" data-switch><span class="switch-thumb"></span></button>
               </div>
@@ -424,12 +554,12 @@
               <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
                 <div class="min-w-0">
                   <p class="text-[14px] font-medium">Theme</p>
-                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Kestrel follows the light appearance of this window.</p>
+                  <p id="themeDesc" class="mt-0.5 text-[12.5px] text-[color:var(--muted)]">Kestrel follows this device’s appearance.</p>
                 </div>
                 <div class="seg" role="radiogroup" aria-label="Theme">
-                  <button type="button" class="seg-item" role="radio" aria-checked="true" data-seg-group="theme">Light</button>
-                  <button type="button" class="seg-item" role="radio" aria-checked="false" data-seg-group="theme">Dark</button>
-                  <button type="button" class="seg-item" role="radio" aria-checked="false" data-seg-group="theme">Auto</button>
+                  <button type="button" class="seg-item" role="radio" aria-checked="false" data-seg-group="theme" data-theme-value="light">Light</button>
+                  <button type="button" class="seg-item" role="radio" aria-checked="false" data-seg-group="theme" data-theme-value="dark">Dark</button>
+                  <button type="button" class="seg-item" role="radio" aria-checked="true" data-seg-group="theme" data-theme-value="auto">Auto</button>
                 </div>
               </div>
             </div>
@@ -441,12 +571,12 @@
               <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
                 <label for="conflictSelect" class="text-[14px] font-medium">Resolve conflicts by</label>
                 <div class="relative">
-                  <select id="conflictSelect" class="h-8 w-[170px] appearance-none rounded-[8px] border border-black/10 bg-white pl-3 pr-8 text-[13px] text-[#1D1D1F] shadow-[0_1px_2px_rgba(0,0,0,.04)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/30">
+                  <select id="conflictSelect" class="h-8 w-[170px] appearance-none rounded-[8px] border border-[color:var(--border-strong)] bg-[color:var(--surface)] pl-3 pr-8 text-[13px] text-[color:var(--text)] shadow-[var(--shadow-control)] focus:border-[color:var(--accent)] focus:outline-none focus:ring-2 focus:ring-[color:var(--focus-ring)]">
                     <option>Keep the newer file</option>
                     <option>Keep the larger file</option>
                     <option>Ask me each time</option>
                   </select>
-                  <i data-lucide="chevron-down" class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86868B]" aria-hidden="true"></i>
+                  <i data-lucide="chevron-down" class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[color:var(--muted)]" aria-hidden="true"></i>
                 </div>
               </div>
             </div>
@@ -458,14 +588,14 @@
               <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
                 <div class="min-w-0">
                   <p class="text-[14px] font-medium">Version 2.4.1</p>
-                  <p id="updateInfo" class="mt-0.5 text-[12.5px] text-[#86868B]">Released 12 Nov 2026 · 84 MB</p>
+                  <p id="updateInfo" class="mt-0.5 text-[12.5px] text-[color:var(--muted)]">Released 12 Nov 2026 · 84 MB</p>
                 </div>
                 <button type="button" id="checkUpdatesBtn" class="btn btn-secondary">Check for Updates</button>
               </div>
             </div>
           </div>
 
-          <p class="px-1 text-[12.5px] text-[#86868B]">Kestrel keeps a version history on Studio for 30 days. Nothing is uploaded without a folder you have selected.</p>
+          <p class="px-1 text-[12.5px] text-[color:var(--muted)]">Kestrel keeps a version history on Studio for 30 days. Nothing is uploaded without a folder you have selected.</p>
         </div>
       </section>
 
@@ -475,27 +605,27 @@
 
 <!-- Add folder modal -->
 <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
-  <div class="absolute inset-0 bg-black/25 backdrop-blur-[2px]" data-close-modal></div>
-  <div role="dialog" aria-modal="true" aria-labelledby="addModalTitle" class="relative max-h-[calc(100vh-2rem)] w-full max-w-[420px] overflow-y-auto rounded-2xl bg-white p-5 shadow-[0_24px_60px_rgba(0,0,0,.22),0_0_0_1px_rgba(0,0,0,.06)]">
+  <div class="modal-backdrop absolute inset-0 backdrop-blur-[2px]" data-close-modal></div>
+  <div role="dialog" aria-modal="true" aria-labelledby="addModalTitle" class="relative max-h-[calc(100vh-2rem)] w-full max-w-[420px] overflow-y-auto rounded-2xl bg-[color:var(--surface)] p-5 shadow-[var(--shadow-modal)]">
     <div class="flex items-start gap-3">
-      <span class="tile bg-[#E9F2FF] text-[#007AFF]"><i data-lucide="folder-plus"></i></span>
+      <span class="tile tint-blue"><i data-lucide="folder-plus"></i></span>
       <div class="min-w-0">
         <h2 id="addModalTitle" class="text-[16px] font-semibold tracking-[-0.01em]">Add a folder</h2>
-        <p class="mt-0.5 text-[13px] leading-relaxed text-[#86868B]">Kestrel keeps a synced copy on every device you include.</p>
+        <p class="mt-0.5 text-[13px] leading-relaxed text-[color:var(--muted)]">Kestrel keeps a synced copy on every device you include.</p>
       </div>
     </div>
     <form id="addFolderForm" class="mt-5 space-y-4" novalidate>
       <div>
         <label for="newFolderName" class="mb-1.5 block text-[13px] font-medium">Name</label>
         <input id="newFolderName" type="text" placeholder="e.g. Client Proposals" maxlength="60" autocomplete="off"
-               class="h-9 w-full rounded-[10px] border border-black/[0.1] bg-white px-3 text-[14px] text-[#1D1D1F] shadow-[0_1px_2px_rgba(0,0,0,.04)] placeholder:text-[#86868B] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/30">
+               class="h-9 w-full rounded-[10px] border border-[color:var(--border-strong)] bg-[color:var(--surface)] px-3 text-[14px] text-[color:var(--text)] shadow-[var(--shadow-control)] placeholder:text-[color:var(--muted)] focus:border-[color:var(--accent)] focus:outline-none focus:ring-2 focus:ring-[color:var(--focus-ring)]">
       </div>
       <div>
         <label for="newFolderLocation" class="mb-1.5 block text-[13px] font-medium">Location</label>
         <input id="newFolderLocation" type="text" value="~/Documents" autocomplete="off"
-               class="h-9 w-full rounded-[10px] border border-black/[0.1] bg-white px-3 text-[14px] text-[#1D1D1F] shadow-[0_1px_2px_rgba(0,0,0,.04)] placeholder:text-[#86868B] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/30">
+               class="h-9 w-full rounded-[10px] border border-[color:var(--border-strong)] bg-[color:var(--surface)] px-3 text-[14px] text-[color:var(--text)] shadow-[var(--shadow-control)] placeholder:text-[color:var(--muted)] focus:border-[color:var(--accent)] focus:outline-none focus:ring-2 focus:ring-[color:var(--focus-ring)]">
       </div>
-      <p id="formError" class="hidden text-[12.5px] text-[#D70015]">Enter a folder name to continue.</p>
+      <p id="formError" class="hidden text-[12.5px] text-[color:var(--danger)]">Enter a folder name to continue.</p>
       <div class="flex justify-end gap-2 pt-1">
         <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
         <button type="submit" class="btn btn-primary">Add Folder</button>
@@ -527,11 +657,11 @@
   ];
   var nextId = 6;
   var tintClass = {
-    blue: 'bg-[#E9F2FF] text-[#007AFF]',
-    indigo: 'bg-[#EEEEFF] text-[#5856D6]',
-    teal: 'bg-[#E6F6F2] text-[#0A8F7C]',
-    amber: 'bg-[#FFF3E0] text-[#B4690E]',
-    gray: 'bg-[#F2F2F4] text-[#6E6E73]'
+    blue: 'tint-blue',
+    indigo: 'tint-indigo',
+    teal: 'tint-teal',
+    amber: 'tint-amber',
+    gray: 'tint-gray'
   };
 
   var esc = function (s) {
@@ -559,6 +689,49 @@
   var checkUpdatesBtn = document.getElementById('checkUpdatesBtn');
   var updateInfo = document.getElementById('updateInfo');
   var lastFocus = null;
+
+  /* Theme -------------------------------------------------------------
+     data-theme on <html> is resolved before paint by the head script. The
+     toggle stores an explicit light/dark choice; Auto clears the stored key
+     and follows prefers-color-scheme, matching the contract. */
+  var THEME_KEY = 'atlas-theme:macos-light';
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  var themeToggle = document.querySelector('[data-theme-toggle]');
+  var themeDesc = document.getElementById('themeDesc');
+
+  function applyTheme(mode, persist) {
+    var resolved = (mode === 'light' || mode === 'dark') ? mode
+      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', resolved);
+    if (themeToggle) {
+      themeToggle.setAttribute('aria-label', resolved === 'dark' ? 'Switch to light appearance' : 'Switch to dark appearance');
+    }
+    if (themeMeta) themeMeta.setAttribute('content', resolved === 'dark' ? '#1C1C1E' : '#F5F5F7');
+    if (themeDesc) {
+      themeDesc.textContent = mode === 'auto'
+        ? 'Kestrel follows this device’s appearance.'
+        : (resolved === 'dark' ? 'Kestrel follows the dark appearance of this window.' : 'Kestrel follows the light appearance of this window.');
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.seg-item[data-seg-group="theme"]'), function (b) {
+      b.setAttribute('aria-checked', String(b.dataset.themeValue === (mode || 'auto')));
+    });
+    if (persist) {
+      try {
+        if (mode === 'auto') localStorage.removeItem(THEME_KEY);
+        else localStorage.setItem(THEME_KEY, mode);
+      } catch (e) { /* storage unavailable */ }
+    }
+  }
+
+  var storedTheme = null;
+  try { storedTheme = localStorage.getItem(THEME_KEY); } catch (e) { /* storage unavailable */ }
+  applyTheme((storedTheme === 'light' || storedTheme === 'dark') ? storedTheme : 'auto', false);
+
+  if (themeToggle) {
+    themeToggle.addEventListener('click', function () {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+    });
+  }
 
   /* Views */
   function switchView(name) {
@@ -592,10 +765,10 @@
           '<span class="tile ' + tintClass[f.tint] + '"><i data-lucide="' + f.icon + '"></i></span>' +
           '<div class="min-w-0 flex-1">' +
             '<p class="truncate text-[14px] font-medium">' + esc(f.name) + '</p>' +
-            '<p class="truncate text-[12.5px] text-[#86868B]">' + esc(f.path) + ' · ' + esc(f.meta) + '</p>' +
+            '<p class="truncate text-[12.5px] text-[color:var(--muted)]">' + esc(f.path) + ' · ' + esc(f.meta) + '</p>' +
           '</div>' +
-          '<span class="hidden shrink-0 items-center gap-1.5 text-[12.5px] text-[#86868B] sm:flex">' +
-            '<span class="h-1.5 w-1.5 rounded-full ' + (on ? 'bg-[#34C759]' : 'bg-[#C7C7CC]') + '"></span>' + (on ? 'Synced' : 'Paused') +
+          '<span class="hidden shrink-0 items-center gap-1.5 text-[12.5px] text-[color:var(--muted)] sm:flex">' +
+            '<span class="h-1.5 w-1.5 rounded-full ' + (on ? 'bg-[color:var(--success-dot)]' : 'bg-[color:var(--dot-off)]') + '"></span>' + (on ? 'Synced' : 'Paused') +
           '</span>' +
           '<button type="button" class="switch" role="switch" aria-checked="' + on + '" aria-label="Sync ' + esc(f.name) + '" data-folder-toggle="' + f.id + '"><span class="switch-thumb"></span></button>' +
         '</div>';
@@ -656,6 +829,10 @@
     var segBtn = e.target.closest('.seg-item');
     if (!segBtn) return;
     var group = segBtn.dataset.segGroup;
+    if (group === 'theme' && segBtn.dataset.themeValue) {
+      applyTheme(segBtn.dataset.themeValue, true);
+      return;
+    }
     Array.prototype.forEach.call(document.querySelectorAll('.seg-item[data-seg-group="' + group + '"]'), function (b) {
       b.setAttribute('aria-checked', String(b === segBtn));
     });

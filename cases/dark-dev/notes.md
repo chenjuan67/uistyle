@@ -8,8 +8,8 @@ text `#EDEDEF`, muted `#8B8B94`, accent `#34D399`, 10px card radius, Inter + Jet
 
 | Reference | Evidence | Observed style traits |
 |---|---|---|
-| https://linear.app/ | `shots/ref-linear.png` (headless Chromium, 1440×1000); fetched HTML | Near-black canvas (#08090A appears 193× in the page HTML), near-black app frame with 1px borders and ~10px radii, tight-tracked sans headline, dense left sidebar (icon nav + tiny uppercase group labels), list-first issue pane, compact pill tabs, dark floating command/composer panel, white primary button, muted gray text hierarchy. No gradients. |
-| https://www.raycast.com/ | `shots/ref-raycast.png` (1440×1000) | Pure-black canvas, large centered headline, white primary button, pill nav in a 1px-bordered container, monospace "Install via Homebrew" technical line, accent used sparingly. |
+| https://linear.app/ | `refs/ref-linear.png` (headless Chromium, 1440×1000); fetched HTML | Near-black canvas (#08090A appears 193× in the page HTML), near-black app frame with 1px borders and ~10px radii, tight-tracked sans headline, dense left sidebar (icon nav + tiny uppercase group labels), list-first issue pane, compact pill tabs, dark floating command/composer panel, white primary button, muted gray text hierarchy. No gradients. |
+| https://www.raycast.com/ | `refs/ref-raycast.png` (1440×1000) | Pure-black canvas, large centered headline, white primary button, pill nav in a 1px-bordered container, monospace "Install via Homebrew" technical line, accent used sparingly. |
 
 Brand assets/copy were not copied; only the visual language (near-black panels, hairline borders,
 compact density, mono technical values, restrained status color) was reused.
@@ -45,8 +45,8 @@ compact density, mono technical values, restrained status color) was reused.
 
 ## Verification
 
-- `preview.png` — 1440×900, file://, balanced two-pane layout; `shots/mobile-390.png` — 390×844.
-- `shots/palette-open.png`, `shots/drawer-390.png` — overlay states.
+- `preview.png` — 1440×900, file://, balanced two-pane layout; `refs/state-390.png` — 390×844.
+- `refs/palette-open.png`, `refs/drawer-390.png` — overlay states.
 - Headless interaction harness (temporary, removed) reported:
   `rows=10 | failedRows=2 | buildingRows=1 | searchRows=1 | emptyState=yes | afterClearRows=10 |
   selected=#4818/checks=4/badge=Failed | newDeploy=#4822/status=Building/rows=11 |
@@ -54,3 +54,8 @@ compact density, mono technical values, restrained status color) was reused.
   deployReady=Ready/dur=4 checks | mobileScrollW=382/clientW=382/overflow=false | wideEls=0`.
 - Console: only Tailwind Play CDN's expected "not for production" advisory; no 404s, no uncaught errors.
 - All assets are local; no network needed to open the page.
+
+## Theme
+
+Single-polarity by design: a dark developer tool has no light variant, so the page ships dark only
+and offers no theme toggle. Screenshots: `preview.png` and `preview-390.png` (dark).

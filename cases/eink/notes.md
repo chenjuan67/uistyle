@@ -1,6 +1,7 @@
 # eink — E-Ink / Paper case study
 
 ## Reference checked (not from memory)
+Evidence screenshots: `refs/ref-tufte-css.png`, `refs/ref-latex-now.png` (captured 2026-12-24).
 - https://edwardtufte.github.io/tufte-css/ — fetched the page and `tufte.css`
   (`https://edwardtufte.github.io/tufte-css/tufte.css`), captured a 1440×900 Chromium
   headless screenshot. Observed: warm off-white ground (`#fffff8`), `#111` text, ET Book
@@ -104,3 +105,8 @@ no shadows, 0px radius, only 120–180ms colour/transform transitions and no dec
   per browser profile, and archive cards expand in place instead of linking to other issues.
 - Below 980px margin notes are collapsed by default (Tufte's own toggle pattern), so they
   need a tap on the superscript to be read.
+
+## Theme
+
+Single-polarity by design: the paper-and-ink metaphor has no dark variant, so the page ships light
+only and offers no light/dark toggle. Screenshots: `preview.png` and `preview-390.png` (light).

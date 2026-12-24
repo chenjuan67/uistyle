@@ -41,3 +41,9 @@ All downloads returned HTTP 200; both JS files passed a Node syntax parse; the i
 - **1440×900** (CDP, `preview.png`): `innerWidth 1440`, `scrollWidth 1440` (no horizontal overflow), 0 elements overflowing the viewport, 18 xterm rows, 0 console messages/exceptions, every resource HTTP 200. Fresh-load screenshot saved.
 - **390×844** (CDP `Emulation.setDeviceMetricsOverride`, `preview-390.png`): `innerWidth 390`, `scrollWidth 390`, 0 overflowing elements; xterm screen 324px wide (45 cols × 15 rows); commands table renders as stacked cards; tall-page inspection of all sections done.
 - **Interaction run** (CDP, real key/mouse events): keyboard-typed `fleet` printed the fleet table with block bars; `help` chip printed the command list; `deploy api-gateway` ended `✓ api-gateway v2.4.1 is live (2.4s)`; logs pane + pause (`○ paused`) worked; theme toggle switched `data-theme` to `amber`; install simulator reached `✓ binnacle 2.4.0 installed in 1.8s`; real mouse click on copy reported `copied ✓` (a scripted `element.click()` has no user gesture in headless Chromium, so the clipboard check uses `Input.dispatchMouseEvent`).
+
+## Theme
+
+Single-polarity by design: the CRT phosphor screen has no light variant, so the page ships dark only.
+The built-in `[ theme: green ]` control cycles phosphor hues (green / amber / cyan), not polarity.
+Screenshots: `preview.png` and `preview-390.png` (dark).

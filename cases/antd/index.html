@@ -4,37 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>审批中心 · 云枢工作台</title>
+<script>
+(function () {
+  var KEY = 'atlas-theme:antd';
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) { /* storage blocked */ }
+  var mode = stored === 'light' || stored === 'dark' ? stored
+    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', mode);
+})();
+</script>
 <link rel="stylesheet" href="./vendor/reset.css">
 <style>
+  /* ---------- theme tokens (antd light / antd dark algorithm) ---------- */
+  :root {
+    --bg: #F0F2F5;
+    --surface: #FFFFFF;
+    --surface-2: #FAFAFA;
+    --ink: #1F1F1F;
+    --ink-2: #595959;
+    --muted: #8C8C8C;
+    --line: #F0F0F0;
+    --line-strong: #D9D9D9;
+    --brand: #1677FF;
+    --brand-soft: #E6F4FF;
+    --success: #52C41A;
+    --success-soft: #F6FFED;
+    --danger: #FF4D4F;
+    --danger-soft: #FFF2F0;
+    --warning: #FAAD14;
+    --warning-soft: #FFFBE6;
+    --sider: #001529;
+  }
+  html[data-theme="dark"] {
+    --bg: #000000;
+    --surface: #141414;
+    --surface-2: #1D1D1D;
+    --ink: rgba(255, 255, 255, 0.85);
+    --ink-2: rgba(255, 255, 255, 0.65);
+    --muted: rgba(255, 255, 255, 0.45);
+    --line: #303030;
+    --line-strong: #424242;
+    --brand: #1668DC;
+    --brand-soft: #111A2C;
+    --success: #49AA19;
+    --success-soft: #162312;
+    --danger: #DC4446;
+    --danger-soft: #2C1618;
+    --warning: #D89614;
+    --warning-soft: #2B2111;
+    --sider: #001529;
+  }
+
   html, body, #root { min-height: 100%; }
-  body { background: #F0F2F5; }
+  body { background: var(--bg); }
   .app-layout { min-height: 100vh; }
   .app-layout > .ant-layout { min-width: 0; }
   .app-sider { position: sticky !important; top: 0; height: 100vh; overflow: hidden; }
   .app-sider .ant-layout-sider-children { position: relative; }
   .brand { height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 20px; color: #fff; font-size: 16px; font-weight: 600; white-space: nowrap; }
-  .brand-mark { width: 28px; height: 28px; border-radius: 6px; background: #1677FF; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; color: #fff; flex: none; }
+  .brand-mark { width: 28px; height: 28px; border-radius: 6px; background: var(--brand); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; color: #fff; flex: none; }
   .sider-foot { position: absolute; left: 20px; bottom: 18px; font-size: 12px; color: rgba(255,255,255,.35); white-space: nowrap; }
-  .app-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; line-height: normal; padding: 0 20px; background: #fff; border-bottom: 1px solid #F0F0F0; position: sticky; top: 0; z-index: 20; }
+  .app-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; line-height: normal; padding: 0 20px; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
   .header-side { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .header-title { font-size: 16px; font-weight: 600; color: #1F1F1F; }
+  .header-title { font-size: 16px; font-weight: 600; color: var(--ink); }
   .header-search { width: 220px; }
   .user-chip { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
   .page-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
-  .page-title { font-size: 20px; font-weight: 600; color: #1F1F1F; line-height: 28px; margin: 0; }
-  .page-desc { font-size: 14px; color: #8C8C8C; margin: 4px 0 0; }
+  .page-title { font-size: 20px; font-weight: 600; color: var(--ink); line-height: 28px; margin: 0; }
+  .page-desc { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
   .page-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .stat-card .ant-card-body { padding: 20px 24px; }
   .stat-flex { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .stat-icon { width: 44px; height: 44px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; flex: none; }
-  .stat-trend { margin-top: 4px; font-size: 12px; color: #8C8C8C; }
-  .table-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #F0F0F0; }
-  .table-title { font-size: 16px; font-weight: 600; color: #1F1F1F; }
+  .stat-trend { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .table-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .table-title { font-size: 16px; font-weight: 600; color: var(--ink); }
   .id-link { font-variant-numeric: tabular-nums; }
   .approval-table .ant-table-thead > tr > th { font-weight: 500; }
   .detail-body { padding: 20px 24px; }
-  .detail-title { margin: 0 0 6px; font-size: 18px; font-weight: 600; color: #1F1F1F; }
-  .detail-meta { font-size: 13px; color: #8C8C8C; }
+  .detail-title { margin: 0 0 6px; font-size: 18px; font-weight: 600; color: var(--ink); }
+  .detail-meta { font-size: 13px; color: var(--muted); }
   @media (max-width: 991px) {
     .header-search { display: none; }
   }
@@ -73,7 +123,8 @@
     AppstoreOutlined, AuditOutlined, ShoppingCartOutlined, TeamOutlined, BarChartOutlined,
     SettingOutlined, MenuFoldOutlined, MenuUnfoldOutlined, MenuOutlined, SearchOutlined,
     BellOutlined, PlusOutlined, DownloadOutlined, ClockCircleOutlined, CheckCircleOutlined,
-    CloseCircleOutlined, HourglassOutlined, ReloadOutlined, DownOutlined, ThunderboltFilled
+    CloseCircleOutlined, HourglassOutlined, ReloadOutlined, DownOutlined, ThunderboltFilled,
+    SunOutlined, MoonOutlined
   } = I;
   const { Sider, Header, Content } = Layout;
   const html = htm.bind(React.createElement);
@@ -81,7 +132,7 @@
   const PAGE_SIZE = 5;
   const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif";
 
-  const theme = {
+  const lightTheme = {
     token: {
       colorPrimary: '#1677FF',
       colorInfo: '#1677FF',
@@ -112,6 +163,42 @@
       Card: { colorBorderSecondary: '#F0F0F0' },
       Table: { headerBg: '#FAFAFA', headerColor: '#1F1F1F', cellPaddingBlockMD: 12 }
     }
+  };
+
+  // Ant Design 5 dark algorithm derives the dark palette (bg #000/#141414/#1F1F1F,
+  // primary #1668DC, success #49AA19, warning #D89614, error #DC4446) from the same seed.
+  const darkTheme = {
+    algorithm: antd.theme.darkAlgorithm,
+    token: {
+      colorPrimary: '#1677FF',
+      colorInfo: '#1677FF',
+      colorSuccess: '#52C41A',
+      colorWarning: '#FAAD14',
+      colorError: '#FF4D4F',
+      borderRadius: 6,
+      borderRadiusLG: 6,
+      fontSize: 14,
+      fontFamily: FONT
+    },
+    components: {
+      Layout: { siderBg: '#001529', headerBg: '#141414', bodyBg: '#000000' },
+      Menu: {
+        darkItemBg: '#001529',
+        darkPopupBg: '#001529',
+        darkSubMenuItemBg: '#000C17',
+        darkItemSelectedBg: '#1668DC',
+        darkItemSelectedColor: '#FFFFFF',
+        darkItemHoverBg: 'rgba(255,255,255,0.08)',
+        itemBorderRadius: 6,
+        itemMarginInline: 8
+      },
+      Table: { cellPaddingBlockMD: 12 }
+    }
+  };
+
+  const THEME_KEY = 'atlas-theme:antd';
+  const readMode = function () {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   };
 
   const zhCN = {
@@ -181,7 +268,9 @@
     { key: 'settings', icon: html`<${SettingOutlined} />`, label: '系统设置' }
   ];
 
-  function Shell() {
+  function Shell(props) {
+    const mode = props.mode;
+    const onToggleTheme = props.onToggleTheme;
     const { message } = AntApp.useApp();
     const screens = Grid.useBreakpoint();
     const isMobile = !screens.md;
@@ -332,10 +421,10 @@
         render: function (name, r) {
           return html`
             <div style=${{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <${Avatar} size=${26} style=${{ background: '#E6F4FF', color: '#1677FF', fontSize: 12, flex: 'none' }}>${name.slice(0, 1)}<//>
+              <${Avatar} size=${26} style=${{ background: 'var(--brand-soft)', color: 'var(--brand)', fontSize: 12, flex: 'none' }}>${name.slice(0, 1)}<//>
               <div style=${{ lineHeight: '18px', minWidth: 0 }}>
                 <div>${name}</div>
-                <div style=${{ fontSize: 12, color: '#8C8C8C' }}>${r.dept}<//>
+                <div style=${{ fontSize: 12, color: 'var(--muted)' }}>${r.dept}<//>
               <//>
             <//>`;
         }
@@ -353,7 +442,7 @@
       },
       {
         title: '提交时间', dataIndex: 'time', key: 'time', width: 146,
-        render: function (t) { return html`<span style=${{ color: '#595959', fontVariantNumeric: 'tabular-nums' }}>${t}</span>`; }
+        render: function (t) { return html`<span style=${{ color: 'var(--ink-2)', fontVariantNumeric: 'tabular-nums' }}>${t}</span>`; }
       },
       {
         title: '操作', key: 'actions', width: 156,
@@ -374,17 +463,17 @@
                 okText="删除" cancelText="取消"
                 okButtonProps=${{ danger: true }}
                 onConfirm=${function () { remove(r.id); }}
-              ><a style=${{ color: '#FF4D4F' }}>删除</a><//>
+              ><a style=${{ color: 'var(--danger)' }}>删除</a><//>
             <//>`;
         }
       }
     ];
 
     const stats = [
-      { title: '待我审批', value: pendingCount, suffix: '单', icon: html`<${ClockCircleOutlined} />`, color: '#1677FF', bg: '#E6F4FF', trend: '较昨日 +3' },
-      { title: '本月已通过', value: approvedCount, suffix: '单', icon: html`<${CheckCircleOutlined} />`, color: '#52C41A', bg: '#F6FFED', trend: '通过率 82%' },
-      { title: '已驳回', value: rejectedCount, suffix: '单', icon: html`<${CloseCircleOutlined} />`, color: '#FF4D4F', bg: '#FFF2F0', trend: '较上周 -1' },
-      { title: '平均处理时长', value: '2.4', suffix: '小时', icon: html`<${HourglassOutlined} />`, color: '#FAAD14', bg: '#FFFBE6', trend: '目标 ≤ 4 小时' }
+      { title: '待我审批', value: pendingCount, suffix: '单', icon: html`<${ClockCircleOutlined} />`, color: 'var(--brand)', bg: 'var(--brand-soft)', trend: '较昨日 +3' },
+      { title: '本月已通过', value: approvedCount, suffix: '单', icon: html`<${CheckCircleOutlined} />`, color: 'var(--success)', bg: 'var(--success-soft)', trend: '通过率 82%' },
+      { title: '已驳回', value: rejectedCount, suffix: '单', icon: html`<${CloseCircleOutlined} />`, color: 'var(--danger)', bg: 'var(--danger-soft)', trend: '较上周 -1' },
+      { title: '平均处理时长', value: '2.4', suffix: '小时', icon: html`<${HourglassOutlined} />`, color: 'var(--warning)', bg: 'var(--warning-soft)', trend: '目标 ≤ 4 小时' }
     ];
 
     return html`
@@ -423,15 +512,24 @@
               <${Badge} count=${3} size="small">
                 <${Button} type="text" shape="circle" aria-label="消息通知" icon=${html`<${BellOutlined} />`} onClick=${function () { message.info('你有 3 条待读消息'); }} />
               <//>
+              <${Button}
+                type="text"
+                shape="circle"
+                data-theme-toggle=""
+                aria-label=${mode === 'dark' ? '切换到浅色主题' : '切换到深色主题'}
+                title=${mode === 'dark' ? '切换到浅色主题' : '切换到深色主题'}
+                icon=${mode === 'dark' ? html`<${SunOutlined} />` : html`<${MoonOutlined} />`}
+                onClick=${onToggleTheme}
+              />
               <div className="user-chip">
-                <${Avatar} size=${28} style=${{ background: '#1677FF' }}>林<//>
+                <${Avatar} size=${28} style=${{ background: 'var(--brand)' }}>林<//>
                 <span className="user-name">林知远</span>
-                <${DownOutlined} style=${{ fontSize: 10, color: '#8C8C8C' }} />
+                <${DownOutlined} style=${{ fontSize: 10, color: 'var(--muted)' }} />
               </div>
             </div>
           <//>
 
-          <${Content} style=${{ padding: isMobile ? 12 : 24, background: '#F0F2F5', minWidth: 0 }}>
+          <${Content} style=${{ padding: isMobile ? 12 : 24, background: 'var(--bg)', minWidth: 0 }}>
             <div className="page-head">
               <div>
                 <h1 className="page-title">审批中心</h1>
@@ -460,7 +558,7 @@
                           title=${s.title}
                           value=${s.value}
                           suffix=${s.suffix}
-                          valueStyle=${{ fontSize: 24, fontWeight: 600, color: '#1F1F1F' }}
+                          valueStyle=${{ fontSize: 24, fontWeight: 600, color: 'var(--ink)' }}
                         />
                         <span className="stat-icon" style=${{ background: s.bg, color: s.color }}>${s.icon}<//>
                       </div>
@@ -569,7 +667,7 @@
         placement="left"
         width=${232}
         closable=${false}
-        styles=${{ body: { padding: 0, background: '#001529' }, header: { display: 'none' } }}
+        styles=${{ body: { padding: 0, background: 'var(--sider)' }, header: { display: 'none' } }}
       >
         <div className="brand">
           <span className="brand-mark"><${ThunderboltFilled} /></span>
@@ -633,7 +731,7 @@
             <${Descriptions}
               column=${1}
               size="small"
-              labelStyle=${{ color: '#8C8C8C', width: 96 }}
+              labelStyle=${{ color: 'var(--muted)', width: 96 }}
               items=${[
                 { key: 'submitter', label: '提交人', children: active.submitter + '（' + active.dept + '）' },
                 { key: 'amount', label: '申请金额', children: money(active.amount) },
@@ -647,15 +745,15 @@
               items=${[
                 {
                   color: 'green',
-                  children: html`<div><b>提交申请</b><div style=${{ fontSize: 12, color: '#8C8C8C' }}>${active.submitter} · ${active.time}</div></div>`
+                  children: html`<div><b>提交申请</b><div style=${{ fontSize: 12, color: 'var(--muted)' }}>${active.submitter} · ${active.time}</div></div>`
                 },
                 {
                   color: active.status === 'pending' ? 'blue' : active.status === 'approved' ? 'green' : 'red',
-                  children: html`<div><b>部门负责人审批</b><div style=${{ fontSize: 12, color: '#8C8C8C' }}>${active.status === 'pending' ? '待处理' : active.status === 'approved' ? '已通过' : '已驳回'}</div></div>`
+                  children: html`<div><b>部门负责人审批</b><div style=${{ fontSize: 12, color: 'var(--muted)' }}>${active.status === 'pending' ? '待处理' : active.status === 'approved' ? '已通过' : '已驳回'}</div></div>`
                 },
                 {
                   color: active.status === 'approved' ? 'green' : active.status === 'rejected' ? 'red' : 'gray',
-                  children: html`<div><b>财务复核</b><div style=${{ fontSize: 12, color: '#8C8C8C' }}>${active.status === 'approved' ? '已通过' : active.status === 'rejected' ? '已驳回' : '等待前序节点'}</div></div>`
+                  children: html`<div><b>财务复核</b><div style=${{ fontSize: 12, color: 'var(--muted)' }}>${active.status === 'approved' ? '已通过' : active.status === 'rejected' ? '已驳回' : '等待前序节点'}</div></div>`
                 }
               ]}
             />
@@ -670,10 +768,18 @@
   }
 
   function Root() {
+    const [mode, setMode] = useState(readMode);
+    useEffect(function () {
+      document.documentElement.setAttribute('data-theme', mode);
+      try { localStorage.setItem(THEME_KEY, mode); } catch (e) { /* storage blocked */ }
+    }, [mode]);
+
+    const toggleMode = function () { setMode(mode === 'dark' ? 'light' : 'dark'); };
+
     return html`
-      <${ConfigProvider} locale=${zhCN} theme=${theme}>
+      <${ConfigProvider} locale=${zhCN} theme=${mode === 'dark' ? darkTheme : lightTheme}>
         <${AntApp}>
-          <${Shell} />
+          <${Shell} mode=${mode} onToggleTheme=${toggleMode} />
         <//>
       <//>`;
   }

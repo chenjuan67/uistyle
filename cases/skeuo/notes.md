@@ -1,6 +1,6 @@
 # skeuo — case notes
 
-Style id: `skeuo` (Skeuomorphism / 拟物化). Mode: light. Group: legacy.
+Style id: `skeuo` (Skeuomorphism / 拟物化). Mode: both. Group: legacy.
 Original product: **Aurelia Hi-Fi — The Listening Desk**, a fictional 1974 hi-fi console presented as a retro desktop.
 All names, record titles, liner notes and the labelless rubber stamp are original; no brand logo, artwork, audio or copy from any real product is used.
 
@@ -29,6 +29,30 @@ Fonts were not judged from the references; the style tokens (wood gradient, leat
 - **Gloss + depth**: every round button has a top specular pseudo-element, inset highlight, inner bottom shade and a soft drop shadow; pressing translates 1 px and inverts to an inset shadow; the green play button uses the `#4FBF5A` accent with a glow.
 - **Typography**: 98.css pixel face limited to window chrome, status bars and calculator keys; Georgia for track titles and notes headings; Bebas Neue for engraved panel labels, serials and taskbar; Courier Prime for times, word count, paper meta and the LCD.
 - **98.css chrome**: untouched `.window`, `.title-bar`, `.title-bar-controls`, `.status-bar`, `.status-bar-field` and button/range mechanics; only the range thumb, status-bar colours and panel skins are restyled.
+
+## Themes (light + dark)
+
+The page ships both polarities through the shared atlas contract:
+
+- `<html data-theme="light|dark">` is the single source of truth; the dark palette is selected with `html[data-theme="dark"]` only.
+- An inline script in `<head>` resolves the theme before first paint (stored value first, else `matchMedia('(prefers-color-scheme: dark)')`) and sets `data-theme`.
+- The choice is stored in `localStorage` under `atlas-theme:skeuo` (separate from the liner-notes key).
+- One visible toggle button, `.theme-toggle` (`data-theme-toggle`, `aria-label` "Switch to dark desk"/"Switch to light desk", `aria-pressed`), sits in the menubar-status group of the header chrome, styled as a small beveled menubar key; it swaps the Phosphor moon/sun glyph. It stays visible at every breakpoint (the menubar only hides the optional menus, the icon cluster and the date, never the toggle).
+
+One semantic variable set, two hardware finishes. The stylesheet now expresses the desk, leather, paper, menu, taskbar, about sheet and 98.css chrome as material tokens (`--mat-desk`, `--mat-leather`, `--mat-menubar`, `--mat-menu`, `--mat-tracklist`, `--mat-paper`, `--mat-about`, `--mat-about-inner`, `--mat-taskbar`, `--mat-taskbtn`, `--mat-statusfield`, `--mat-toast`, plus their bevels `--bevel-paper`, `--bevel-menu`, `--bevel-taskbtn`, `--bevel-toast`, `--bevel-statusfield` and the inks `--paper-*`, `--menubar-*`, `--task-*`, `--about-*`). The two palettes are two value blocks of the same variables; no rule is duplicated. Brass, vinyl, the volume knob, the LED meter, the gloss transport buttons and the gunmetal calculator case are material hardware shared by both themes and keep their single declarations.
+
+Dark finish and how it was derived — the same bevel geometry and lighting angles, built from brushed metal and black leather instead of walnut and brown leather:
+
+| Material | Light | Dark | Why |
+|---|---|---|---|
+| Desk | walnut grain, `#4d2f18 → #33200f → #1c1008`, warm key light | brushed graphite, `#2c3035 → #1d2025 → #0e1013`, cool key light `rgba(186,202,226,.10)` | the same layered gradient technique (noise tile, repeating grain, key light, vignette) with the grain colours swapped to graphite |
+| Leather panels / menubar / taskbar | tooled brown `#4b2c18 → #271609` | black leather `#2c3036 → #14161a`, menubar `#34383e → #15171b` | keeps the stitched edge, inner top highlight and bottom shade |
+| Paper (tracklist, liner notes) | kraft cream `#f7eeda → #e2d2b2`, ink `#3a2a18` | smoke paper `#262a32 → #171a20`, ink `#e4e7ec`, same red ledger rule | the ruled page metaphor survives; it becomes a smoked readout sheet |
+| About sheet / toast / menus | cream paper `#f8f0dd → #eaddc3` | `#24272d → #191c21` | same layered card, dark stock |
+| 98.css chrome | silver `#c0c0c0`, navy→`#1084d0` title bar, bevels `#0a0a0a / #dfdfdf / #808080 / #fff` | gunmetal `#3a3f47`, `#1d2a44 → #3a5580` title bar, bevels `#0a0c0f / #6f7783 / #2a2e34 / #565d68` | exact same four-inset box-shadow bevel, re-tinted to dark metal |
+| Brass, vinyl, green LED, accent `#4FBF5A` | unchanged | unchanged | hardware identity is the style; only the desk finish changes |
+
+Reference sites checked for the dark theme: `jdan.github.io/98.css/` (its bevel geometry and title-bar gradient are the structure reused for the gunmetal chrome — the library itself is light-only), `khang-nd.github.io/7.css/` (its glossy dark frame shows how a dark skeuomorphic chrome keeps an inner highlight and a darker bottom bevel) and `teenage.engineering` (dark industrial surfaces lit from above). No dark capture was taken for this case beyond the shipped `preview-dark.png`; the dark values were derived from those observed bevel/lighting rules plus the case's own material tokens.
 
 ## Libraries (all vendored; every URL returned HTTP 200)
 
@@ -76,7 +100,7 @@ Verification harness (temporary copy of the page, then removed) reported at 1440
 | Check | Result |
 |---|---|
 | `preview.png` | 1440×900, taken from `file://` with `--virtual-time-budget=6000`; inspected: wood desk, leather panels with stitching, vinyl/sleeve, gloss transport, brass knob + LED meter, ruled paper notes, ruled track list with stamp, 98.css windows/status bars/calculator keys, text legible, windows balanced to the taskbar. |
-| 390 width, real viewport | Driven through CDP `Emulation.setDeviceMetricsOverride` (plain headless `--window-size=390` clamps the layout viewport to 500): `innerWidth 390`, `clientWidth 390`, `scrollWidth 390`, `scrollHeight 1901`; `preview-mobile.png` 390×844, `preview-mobile-full.png` 390×1901, `preview-mobile-bottom.png` 390×844. No horizontal overflow; title-bar controls fit; notes/calculator fit; mobile calc `9×9=81`; its window rect measured `left 10 → right 380` in a 390 viewport. |
+| 390 width, real viewport | Driven through CDP `Emulation.setDeviceMetricsOverride` (plain headless `--window-size=390` clamps the layout viewport to 500): `innerWidth 390`, `clientWidth 390`, `scrollWidth 390`, `scrollHeight 1901`. No horizontal overflow; title-bar controls fit; notes/calculator fit; mobile calc `9×9=81`; its window rect measured `left 10 → right 380` in a 390 viewport. Screenshots are now the fixed atlas names: `preview-390.png` 390×844. |
 | Fonts | `document.fonts.check` returned true for Bebas Neue, Courier Prime, Pixelated MS Sans Serif (98.css) and Phosphor-Fill at 1440 and 390. |
 | Local references | Every `src`/`href`/font URL resolves to an existing file; `EXTERNAL_REFS []`; JS `node --check app.js` OK; CSS braces 229/229; no duplicate IDs. |
 | JS runtime | No page errors / failed resource messages in headless stderr; harness `errors: []`. |
@@ -88,7 +112,7 @@ Repro:
 chromium --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=1440,900 \
   --virtual-time-budget=6000 --allow-file-access-from-files --screenshot=preview.png "file://$PWD/index.html"
 # mobile: enforce 390 through CDP (headless-new clamps --window-size to a 500px minimum)
-python3 /tmp/skeuo_cdp.py   # Emulation.setDeviceMetricsOverride(390×844) → preview-mobile*.png
+node /tmp/atlas-tools/shot.mjs skeuo cases/skeuo/preview-390.png --width=390 --height=844 --scheme=light
 ```
 
 ## Modern usability / performance notes
@@ -100,3 +124,9 @@ python3 /tmp/skeuo_cdp.py   # Emulation.setDeviceMetricsOverride(390×844) → p
 - **File:// caveats**: `localStorage` can be unavailable or per-file-origin in some browsers; save errors are caught and shown instead of failing silently. Fonts load from relative files (no CORS/CDN dependency). No network at all.
 - **Simulated audio**: the player has no audio files; play state, meter and progress are honest UI simulation, and the About dialog says so. Real playback would need a `<audio>` element and a visible source/licensing line.
 - **Skeuomorphism trade-off**: texture + gloss layers are stylistic debt — hard to theme, verbose to maintain, and they compete with data density. Here the material treatment is contained to the player deck, paper sheets and chrome; functional labels and ledger structure keep it legible. It's a showcase piece, not a template for dense product UI.
+
+## Theme verification and screenshot set (2026-12-24)
+
+- `node /tmp/atlas-tools/verify.mjs skeuo` → `ok   skeuo` (no horizontal overflow at 1440/1280/1024/768/390/360, zero console errors, `prefers-color-scheme` → `data-theme`, toggle flips and survives reload).
+- Screenshot set standardised to the atlas names: `preview.png` (1440×900 light, primary), `preview-light.png` (1440×900), `preview-dark.png` (1440×900), `preview-390.png` (390×844). The three old mobile variants (`preview-mobile.png`, `preview-mobile-bottom.png`, `preview-mobile-full.png`) were removed.
+- Light and dark 1440×900 first screens were inspected after the change: light keeps the walnut/leather/kraft finish unchanged; dark shows the brushed-graphite desk, black leather panels, smoke tracklist and notes paper, gunmetal 98.css windows (same bevels), and the unchanged brass knob, vinyl and green LED.

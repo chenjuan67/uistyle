@@ -1,10 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LOUDMOUTH — A monthly risograph zine, podcast &amp; print club</title>
   <meta name="description" content="LOUDMOUTH is a print club: a monthly 48-page risograph zine, a podcast about making things, and hands-on workshops. Printed in Lisbon, read everywhere.">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      var key = 'atlas-theme:neubrutalism';
+      var stored = null;
+      try { stored = localStorage.getItem(key); } catch (err) {}
+      var theme = stored === 'dark' || stored === 'light'
+        ? stored
+        : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
   <meta name="theme-color" content="#FFF3C4">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FFF3C4'/%3E%3Crect x='4' y='4' width='24' height='24' fill='%23FF90E8' stroke='%23000' stroke-width='3'/%3E%3Crect x='16' y='16' width='12' height='12' fill='%23FFD43B' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="vendor/phosphor/regular.css">
@@ -15,28 +27,30 @@
       theme: {
         extend: {
           colors: {
-            paper: 'var(--paper)',
-            surface: 'var(--surface)',
-            accent: 'var(--accent)',
-            hi: 'var(--hi)',
-            ink: '#111111',
-            muted: '#3F3A2E',
-            pink: '#FF90E8',
-            yellow: '#FFD43B',
-            coral: '#FF6B6B',
-            blue: '#8AD8FF',
-            lime: '#C7F464',
-            cream: '#FFF3C4'
+            paper: 'rgb(var(--paper-rgb) / <alpha-value>)',
+            surface: 'rgb(var(--surface-rgb) / <alpha-value>)',
+            accent: 'rgb(var(--accent-rgb) / <alpha-value>)',
+            hi: 'rgb(var(--hi-rgb) / <alpha-value>)',
+            ink: 'rgb(var(--ink-rgb) / <alpha-value>)',
+            muted: 'rgb(var(--muted-rgb) / <alpha-value>)',
+            white: 'rgb(var(--panel-rgb) / <alpha-value>)',
+            black: 'rgb(var(--edge-rgb) / <alpha-value>)',
+            pink: 'rgb(var(--pink-rgb) / <alpha-value>)',
+            yellow: 'rgb(var(--yellow-rgb) / <alpha-value>)',
+            coral: 'rgb(var(--coral-rgb) / <alpha-value>)',
+            blue: 'rgb(var(--blue-rgb) / <alpha-value>)',
+            lime: 'rgb(var(--lime-rgb) / <alpha-value>)',
+            cream: 'rgb(var(--cream-rgb) / <alpha-value>)'
           },
           fontFamily: {
             display: ['"Archivo Black"', '"Arial Black"', 'Arial', 'sans-serif'],
             sans: ['"Space Grotesk"', 'ui-sans-serif', 'system-ui', 'Arial', 'sans-serif']
           },
           boxShadow: {
-            nb: '5px 5px 0 #000',
-            'nb-sm': '3px 3px 0 #000',
-            'nb-md': '4px 4px 0 #000',
-            'nb-lg': '9px 9px 0 #000'
+            nb: '5px 5px 0 var(--edge)',
+            'nb-sm': '3px 3px 0 var(--edge)',
+            'nb-md': '4px 4px 0 var(--edge)',
+            'nb-lg': '9px 9px 0 var(--edge)'
           },
           borderRadius: { none: '0' }
         }
@@ -60,87 +74,138 @@
     }
 
     /* Tokens: pale yellow paper (style-data), pink surface, coral accent, 0 radius,
-       3px black borders and hard offset shadows (cf. neobrutalism.com theme). */
+       3px black borders and hard offset shadows (cf. neobrutalism.com theme).
+       Light is the default; html[data-theme="dark"] flips paper/ink and the edge
+       (border + shadow) colour while keeping the thick outlines and hard offsets.
+       body[data-palette] holds the four colourways, which are independent of the
+       light/dark theme. */
     :root {
-      --paper: #FFF3C4;
-      --surface: #FF90E8;
-      --accent: #FF6B6B;
-      --hi: #FFD43B;
-      --ink: #111111;
-      --muted: #3F3A2E;
+      --paper-rgb: 255 243 196;
+      --surface-rgb: 255 144 232;
+      --accent-rgb: 255 107 107;
+      --hi-rgb: 255 212 59;
+      --ink-rgb: 17 17 17;
+      --muted-rgb: 63 58 46;
+      --panel-rgb: 255 255 255;
+      --edge-rgb: 0 0 0;
+      --pink-rgb: 255 144 232;
+      --yellow-rgb: 255 212 59;
+      --coral-rgb: 255 107 107;
+      --blue-rgb: 138 216 255;
+      --lime-rgb: 199 244 100;
+      --cream-rgb: 255 243 196;
+      --paper: rgb(var(--paper-rgb));
+      --surface: rgb(var(--surface-rgb));
+      --accent: rgb(var(--accent-rgb));
+      --hi: rgb(var(--hi-rgb));
+      --ink: rgb(var(--ink-rgb));
+      --muted: rgb(var(--muted-rgb));
+      --panel: rgb(var(--panel-rgb));
+      --edge: rgb(var(--edge-rgb));
+      --danger: #B00020;
+      --scrim: rgba(17, 17, 17, .55);
+      --swatch-cream: #FFF3C4;
+      --swatch-bubblegum: #FFD6F2;
+      --swatch-ice: #BFE9FF;
+      --swatch-lime: #D9F99D;
     }
-    body[data-theme="bubblegum"] { --paper: #FFD6F2; --surface: #8AD8FF; --hi: #FFD43B; --accent: #FF6B6B; }
-    body[data-theme="ice"]       { --paper: #BFE9FF; --surface: #FFD43B; --hi: #FFF3C4; --accent: #FF90E8; }
-    body[data-theme="lime"]      { --paper: #D9F99D; --surface: #FF90E8; --hi: #8AD8FF; --accent: #FFD43B; }
+    html[data-theme="dark"] {
+      --paper-rgb: 20 18 14;
+      --surface-rgb: 110 46 99;
+      --accent-rgb: 126 58 50;
+      --hi-rgb: 94 74 13;
+      --ink-rgb: 244 238 221;
+      --muted-rgb: 207 198 178;
+      --panel-rgb: 33 29 23;
+      --edge-rgb: 244 238 221;
+      --pink-rgb: 110 46 99;
+      --yellow-rgb: 94 74 13;
+      --coral-rgb: 126 58 50;
+      --blue-rgb: 31 78 99;
+      --lime-rgb: 58 90 29;
+      --cream-rgb: 58 51 36;
+      --danger: #F08A8A;
+      --scrim: rgba(0, 0, 0, .68);
+    }
+    body[data-palette="bubblegum"] { --paper-rgb: 255 214 242; --surface-rgb: 138 216 255; --hi-rgb: 255 212 59; --accent-rgb: 255 107 107; }
+    body[data-palette="ice"]       { --paper-rgb: 191 233 255; --surface-rgb: 255 212 59; --hi-rgb: 255 243 196; --accent-rgb: 255 144 232; }
+    body[data-palette="lime"]      { --paper-rgb: 217 249 157; --surface-rgb: 255 144 232; --hi-rgb: 138 216 255; --accent-rgb: 255 212 59; }
+    html[data-theme="dark"] body[data-palette="bubblegum"] { --paper-rgb: 22 16 24; --surface-rgb: 31 78 99; --hi-rgb: 94 74 13; --accent-rgb: 126 58 50; }
+    html[data-theme="dark"] body[data-palette="ice"]       { --paper-rgb: 15 20 23; --surface-rgb: 94 74 13; --hi-rgb: 58 51 36; --accent-rgb: 110 46 99; }
+    html[data-theme="dark"] body[data-palette="lime"]      { --paper-rgb: 16 20 13; --surface-rgb: 110 46 99; --hi-rgb: 31 78 99; --accent-rgb: 94 74 13; }
 
     html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-    body { background: var(--paper); color: #111; font-family: 'Space Grotesk', ui-sans-serif, system-ui, Arial, sans-serif; }
+    body { background: var(--paper); color: var(--ink); font-family: 'Space Grotesk', ui-sans-serif, system-ui, Arial, sans-serif; }
     h1, h2, h3, .font-display { font-family: 'Archivo Black', 'Arial Black', Arial, sans-serif; }
-    ::selection { background: #FFD43B; color: #111; }
+    ::selection { background: var(--hi); color: var(--ink); }
     [hidden] { display: none !important; }
     .scroll-target { scroll-margin-top: 5.25rem; }
 
     /* Hard-outline + hard-shadow kit */
-    .nb { border: 3px solid #000; border-radius: 0; box-shadow: 5px 5px 0 #000; }
-    .nb-sm { border: 3px solid #000; border-radius: 0; box-shadow: 3px 3px 0 #000; }
-    .nb-lg { border: 3px solid #000; border-radius: 0; box-shadow: 9px 9px 0 #000; }
+    .nb { border: 3px solid var(--edge); border-radius: 0; box-shadow: 5px 5px 0 var(--edge); }
+    .nb-sm { border: 3px solid var(--edge); border-radius: 0; box-shadow: 3px 3px 0 var(--edge); }
+    .nb-lg { border: 3px solid var(--edge); border-radius: 0; box-shadow: 9px 9px 0 var(--edge); }
     .nb-hover { transition: transform .14s ease, box-shadow .14s ease; }
-    .nb-hover:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0 #000; }
+    .nb-hover:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0 var(--edge); }
 
     .nb-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
-      border: 3px solid #000; border-radius: 0; padding: .8rem 1.2rem; background: #fff; color: #111;
+      border: 3px solid var(--edge); border-radius: 0; padding: .8rem 1.2rem; background: var(--panel); color: var(--ink);
       font-weight: 700; font-size: .9rem; line-height: 1; text-transform: uppercase; letter-spacing: .03em;
-      box-shadow: 5px 5px 0 #000; cursor: pointer; text-decoration: none;
+      box-shadow: 5px 5px 0 var(--edge); cursor: pointer; text-decoration: none;
       transition: transform .12s ease, box-shadow .12s ease, background-color .18s ease;
     }
-    .nb-btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #000; }
-    .nb-btn:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 #000; }
+    .nb-btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--edge); }
+    .nb-btn:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--edge); }
 
     .nb-input {
-      display: block; width: 100%; border: 3px solid #000; border-radius: 0; background: #fff; color: #111;
-      padding: .8rem 1rem; font-weight: 600; font-size: .95rem; box-shadow: 3px 3px 0 #000;
+      display: block; width: 100%; border: 3px solid var(--edge); border-radius: 0; background: var(--panel); color: var(--ink);
+      padding: .8rem 1rem; font-weight: 600; font-size: .95rem; box-shadow: 3px 3px 0 var(--edge);
     }
-    .nb-input::placeholder { color: #6b6555; font-weight: 500; }
+    .nb-input::placeholder { color: var(--muted); font-weight: 500; opacity: .75; }
 
     .eyebrow {
-      display: inline-flex; align-items: center; gap: .4rem; border: 3px solid #000; background: #fff;
+      display: inline-flex; align-items: center; gap: .4rem; border: 3px solid var(--edge); background: var(--panel);
       padding: .3rem .6rem; font-size: .65rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: .16em; box-shadow: 3px 3px 0 #000;
+      letter-spacing: .16em; box-shadow: 3px 3px 0 var(--edge);
     }
 
     a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
-      outline: 3px solid #000; outline-offset: 3px;
+      outline: 3px solid var(--edge); outline-offset: 3px;
     }
 
     .nav-link {
       padding: .5rem .7rem; font-weight: 700; font-size: .82rem; text-transform: uppercase;
       letter-spacing: .04em; border: 2px solid transparent; text-decoration: none;
     }
-    .nav-link:hover { border-color: #000; background: var(--hi); box-shadow: 3px 3px 0 #000; }
+    .nav-link:hover { border-color: var(--edge); background: var(--hi); box-shadow: 3px 3px 0 var(--edge); }
 
     .tab {
-      display: inline-flex; align-items: center; gap: .45rem; border: 3px solid #000; background: #fff;
+      display: inline-flex; align-items: center; gap: .45rem; border: 3px solid var(--edge); background: var(--panel);
       padding: .65rem 1rem; font-weight: 700; text-transform: uppercase; font-size: .78rem;
-      letter-spacing: .04em; box-shadow: 4px 4px 0 #000; cursor: pointer;
+      letter-spacing: .04em; box-shadow: 4px 4px 0 var(--edge); cursor: pointer;
       transition: transform .12s ease, box-shadow .12s ease, background-color .15s ease;
     }
-    .tab:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #000; }
-    .tab[aria-selected="true"] { background: #111; color: var(--paper); }
+    .tab:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--edge); }
+    .tab[aria-selected="true"] { background: var(--ink); color: var(--paper); }
 
     .seg {
       border: 2px solid transparent; padding: .45rem .8rem; font-weight: 700; font-size: .72rem;
-      text-transform: uppercase; letter-spacing: .05em; cursor: pointer; background: transparent; color: #111;
+      text-transform: uppercase; letter-spacing: .05em; cursor: pointer; background: transparent; color: var(--ink);
     }
-    .seg[aria-pressed="true"] { background: #111; color: var(--paper); }
-    .seg:hover { border-color: #000; }
+    .seg[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+    .seg:hover { border-color: var(--edge); }
 
     .swatch {
-      width: 26px; height: 26px; border: 3px solid #000; border-radius: 0; box-shadow: 2px 2px 0 #000;
+      width: 26px; height: 26px; border: 3px solid var(--edge); border-radius: 0; box-shadow: 2px 2px 0 var(--edge);
       cursor: pointer; transition: transform .12s ease, box-shadow .12s ease;
     }
-    .swatch:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #000; }
-    .swatch[aria-pressed="true"] { outline: 2px solid #000; outline-offset: 3px; }
+    .swatch:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--edge); }
+    .swatch[aria-pressed="true"] { outline: 2px solid var(--edge); outline-offset: 3px; }
+    .swatch[data-palette-btn="cream"] { background: var(--swatch-cream); }
+    .swatch[data-palette-btn="bubblegum"] { background: var(--swatch-bubblegum); }
+    .swatch[data-palette-btn="ice"] { background: var(--swatch-ice); }
+    .swatch[data-palette-btn="lime"] { background: var(--swatch-lime); }
 
     .faq { transition: background-color .18s ease; }
     .faq summary { list-style: none; cursor: pointer; }
@@ -151,8 +216,8 @@
 
     .link-arrow {
       display: inline-flex; align-items: center; gap: .5rem; align-self: flex-start; border: 0;
-      border-bottom: 3px solid #000; background: transparent; padding: 0 0 .15rem; cursor: pointer;
-      font-weight: 700; font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; color: #111;
+      border-bottom: 3px solid var(--edge); background: transparent; padding: 0 0 .15rem; cursor: pointer;
+      font-weight: 700; font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ink);
     }
     .link-arrow:hover { background: var(--hi); }
 
@@ -178,16 +243,16 @@
     /* Join dialog */
     dialog#join-dialog {
       width: min(92vw, 30rem); max-height: 90vh; overflow: auto; padding: 0;
-      border: 3px solid #000; border-radius: 0; box-shadow: 9px 9px 0 #000;
-      background: var(--paper); color: #111;
+      border: 3px solid var(--edge); border-radius: 0; box-shadow: 9px 9px 0 var(--edge);
+      background: var(--paper); color: var(--ink);
     }
-    dialog#join-dialog::backdrop { background: rgba(17, 17, 17, .55); }
+    dialog#join-dialog::backdrop { background: var(--scrim); }
     dialog#join-dialog[open] { animation: pop .18s ease-out; }
     @keyframes pop { from { transform: translateY(10px); opacity: .5; } to { transform: none; opacity: 1; } }
     body:has(dialog[open]) { overflow: hidden; }
 
     .barcode { display: flex; align-items: stretch; gap: 3px; height: 2rem; }
-    .barcode span { display: block; background: #111; }
+    .barcode span { display: block; background: var(--ink); }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -236,11 +301,14 @@
       </nav>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <div class="flex items-center gap-1.5" role="group" aria-label="Theme colour">
-          <button type="button" class="swatch" style="background:#FFF3C4" data-theme-btn="cream" aria-pressed="true" aria-label="Cream theme" title="Cream"></button>
-          <button type="button" class="swatch" style="background:#FFD6F2" data-theme-btn="bubblegum" aria-pressed="false" aria-label="Bubblegum theme" title="Bubblegum"></button>
-          <button type="button" class="swatch" style="background:#BFE9FF" data-theme-btn="ice" aria-pressed="false" aria-label="Ice theme" title="Ice"></button>
-          <button type="button" class="swatch" style="background:#D9F99D" data-theme-btn="lime" aria-pressed="false" aria-label="Lime theme" title="Lime"></button>
+        <button type="button" class="nb-btn bg-white px-2.5 py-2" data-theme-toggle aria-label="Switch to dark theme" title="Switch light / dark theme">
+          <i class="ph ph-moon-stars text-base" aria-hidden="true"></i>
+        </button>
+        <div class="hidden items-center gap-1.5 sm:flex" role="group" aria-label="Colourway">
+          <button type="button" class="swatch" data-palette-btn="cream" aria-pressed="true" aria-label="Cream colourway" title="Cream"></button>
+          <button type="button" class="swatch" data-palette-btn="bubblegum" aria-pressed="false" aria-label="Bubblegum colourway" title="Bubblegum"></button>
+          <button type="button" class="swatch" data-palette-btn="ice" aria-pressed="false" aria-label="Ice colourway" title="Ice"></button>
+          <button type="button" class="swatch" data-palette-btn="lime" aria-pressed="false" aria-label="Lime colourway" title="Lime"></button>
         </div>
         <button type="button" class="nb-btn hidden bg-yellow md:inline-flex" data-open-join>
           Join the club <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
@@ -258,6 +326,13 @@
         <a class="block border-b-2 border-black/15 py-3 font-bold uppercase tracking-wide" href="#pricing">Membership</a>
         <a class="block border-b-2 border-black/15 py-3 font-bold uppercase tracking-wide" href="#faq">FAQ</a>
       </nav>
+      <div class="mt-4 flex items-center gap-2 sm:hidden" role="group" aria-label="Colourway">
+        <span class="text-[11px] font-extrabold uppercase tracking-[0.12em]">Paper</span>
+        <button type="button" class="swatch" data-palette-btn="cream" aria-pressed="true" aria-label="Cream colourway" title="Cream"></button>
+        <button type="button" class="swatch" data-palette-btn="bubblegum" aria-pressed="false" aria-label="Bubblegum colourway" title="Bubblegum"></button>
+        <button type="button" class="swatch" data-palette-btn="ice" aria-pressed="false" aria-label="Ice colourway" title="Ice"></button>
+        <button type="button" class="swatch" data-palette-btn="lime" aria-pressed="false" aria-label="Lime colourway" title="Lime"></button>
+      </div>
       <button type="button" class="nb-btn mt-4 w-full bg-yellow" data-open-join>
         Join the club <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
       </button>
@@ -277,7 +352,7 @@
 
             <h1 class="mt-6 font-display text-[clamp(2.9rem,9.2vw,5.4rem)] uppercase leading-[0.9] tracking-[-0.02em]">
               Print loud.<br>
-              <span class="mt-3 inline-block border-[3px] border-black bg-hi px-3 pb-1.5 pt-1 shadow-[6px_6px_0_#000]">Ship weird.</span>
+              <span class="mt-3 inline-block border-[3px] border-black bg-hi px-3 pb-1.5 pt-1 shadow-[6px_6px_0_var(--edge)]">Ship weird.</span>
             </h1>
 
             <p class="mt-6 max-w-xl text-base font-medium leading-relaxed text-muted sm:text-lg">
@@ -815,10 +890,10 @@
           <input class="nb-input" id="join-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
         </div>
         <label class="flex items-start gap-3 text-sm font-medium leading-snug" for="join-ok">
-          <input class="mt-0.5 h-5 w-5 shrink-0 accent-[#111]" id="join-ok" name="ok" type="checkbox" required>
+          <input class="mt-0.5 h-5 w-5 shrink-0 accent-[var(--ink)]" id="join-ok" name="ok" type="checkbox" required>
           <span>Send me the monthly zine and the occasional studio letter. No spam, no drip campaign.</span>
         </label>
-        <p id="join-error" class="hidden text-sm font-bold text-[#B00020]" role="alert">Add a valid email and tick the box first.</p>
+        <p id="join-error" class="hidden text-sm font-bold text-[var(--danger)]" role="alert">Add a valid email and tick the box first.</p>
         <button type="submit" class="nb-btn w-full bg-yellow">Start my membership <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
       </form>
 
@@ -832,22 +907,41 @@
 
   <script>
     (function () {
-      /* Theme colour */
-      var themeButtons = Array.prototype.slice.call(document.querySelectorAll('[data-theme-btn]'));
-      function setTheme(name) {
-        if (name === 'cream') document.body.removeAttribute('data-theme');
-        else document.body.setAttribute('data-theme', name);
-        themeButtons.forEach(function (b) {
-          b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-btn') === name));
-        });
-        try { localStorage.setItem('loudmouth-theme', name); } catch (e) {}
+      /* Light / dark theme (atlas-theme:<case-id>) */
+      var rootEl = document.documentElement;
+      var themeToggle = document.querySelector('[data-theme-toggle]');
+      var themeIcon = themeToggle ? themeToggle.querySelector('i') : null;
+      function applyTheme(theme) {
+        rootEl.setAttribute('data-theme', theme);
+        if (!themeToggle) return;
+        themeToggle.setAttribute('aria-label', 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' theme');
+        if (themeIcon) themeIcon.className = 'ph ' + (theme === 'dark' ? 'ph-sun' : 'ph-moon-stars') + ' text-base';
       }
-      themeButtons.forEach(function (b) {
-        b.addEventListener('click', function () { setTheme(b.getAttribute('data-theme-btn')); });
+      applyTheme(rootEl.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+      if (themeToggle) {
+        themeToggle.addEventListener('click', function () {
+          var next = rootEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          applyTheme(next);
+          try { localStorage.setItem('atlas-theme:neubrutalism', next); } catch (e) {}
+        });
+      }
+
+      /* Colourway (paper palette, independent of light / dark) */
+      var paletteButtons = Array.prototype.slice.call(document.querySelectorAll('[data-palette-btn]'));
+      function setPalette(name) {
+        if (name === 'cream') document.body.removeAttribute('data-palette');
+        else document.body.setAttribute('data-palette', name);
+        paletteButtons.forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-palette-btn') === name));
+        });
+        try { localStorage.setItem('loudmouth-palette', name); } catch (e) {}
+      }
+      paletteButtons.forEach(function (b) {
+        b.addEventListener('click', function () { setPalette(b.getAttribute('data-palette-btn')); });
       });
       try {
-        var saved = localStorage.getItem('loudmouth-theme');
-        if (saved && themeButtons.some(function (b) { return b.getAttribute('data-theme-btn') === saved; })) setTheme(saved);
+        var saved = localStorage.getItem('loudmouth-palette') || localStorage.getItem('loudmouth-theme');
+        if (saved && paletteButtons.some(function (b) { return b.getAttribute('data-palette-btn') === saved; })) setPalette(saved);
       } catch (e) {}
 
       /* Mobile menu */

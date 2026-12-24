@@ -1,11 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Long Margin — The Archive Issue, Winter 2026</title>
   <meta name="description" content="The Long Margin is a quarterly of essays, reportage and criticism. The Archive Issue: a reading room for unfinished manuscripts, plus new writing on estates, bandstands and meadows.">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      var key = 'atlas-theme:editorial';
+      var stored = null;
+      try { stored = localStorage.getItem(key); } catch (err) {}
+      var theme = stored === 'dark' || stored === 'light'
+        ? stored
+        : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23191510'/%3E%3Crect x='5' y='7' width='22' height='1.6' fill='%23F7F3E8'/%3E%3Crect x='5' y='12' width='16' height='1.6' fill='%23F7F3E8'/%3E%3Crect x='5' y='17' width='20' height='1.6' fill='%23F7F3E8'/%3E%3Crect x='5' y='23' width='9' height='1.6' fill='%239A2C1C'/%3E%3C/svg%3E">
 
   <script src="vendor/tailwindcss.js"></script>
@@ -14,11 +25,11 @@
       theme: {
         extend: {
           colors: {
-            paper: '#F7F3E8',
-            ink: '#191510',
-            muted: '#6B6254',
-            accent: '#9A2C1C',
-            line: 'rgba(25,21,16,0.22)'
+            paper: 'rgb(var(--paper-rgb) / <alpha-value>)',
+            ink: 'rgb(var(--ink-rgb) / <alpha-value>)',
+            muted: 'rgb(var(--muted-rgb) / <alpha-value>)',
+            accent: 'rgb(var(--accent-rgb) / <alpha-value>)',
+            line: 'var(--line)'
           },
           fontFamily: {
             display: ['"Playfair Display"', 'Georgia', '"Times New Roman"', 'serif'],
@@ -75,18 +86,43 @@
       font-display: swap;
     }
 
+    /* One token set per role; light is the default polarity, dark flips the
+       paper/ink relationship while keeping the serif hierarchy and hairlines. */
     :root {
-      --paper: #F7F3E8;
-      --ink: #191510;
-      --muted: #6B6254;
-      --accent: #9A2C1C;
+      --paper-rgb: 247 243 232;
+      --ink-rgb: 25 21 16;
+      --muted-rgb: 107 98 84;
+      --accent-rgb: 154 44 28;
+      --paper: rgb(var(--paper-rgb));
+      --ink: rgb(var(--ink-rgb));
+      --muted: rgb(var(--muted-rgb));
+      --accent: rgb(var(--accent-rgb));
       --line: rgba(25, 21, 16, 0.22);
+      --paper-glow: rgba(255, 253, 246, 0.65);
+      --paper-glow-end: rgba(247, 243, 232, 0);
+      --image-mat: #ddd7ca;
+      --image-filter: grayscale(1) contrast(1.04);
+      --scrim: rgba(25, 21, 16, 0.58);
+      --band-placeholder: rgba(247, 243, 232, 0.38);
+    }
+    html[data-theme="dark"] {
+      --paper-rgb: 20 17 12;
+      --ink-rgb: 238 230 214;
+      --muted-rgb: 171 160 141;
+      --accent-rgb: 224 121 92;
+      --line: rgba(238, 230, 214, 0.24);
+      --paper-glow: rgba(255, 244, 224, 0.07);
+      --paper-glow-end: rgba(20, 17, 12, 0);
+      --image-mat: #2a241c;
+      --image-filter: grayscale(1) contrast(1.04) brightness(0.8);
+      --scrim: rgba(0, 0, 0, 0.66);
+      --band-placeholder: rgba(20, 17, 12, 0.42);
     }
 
     html { scroll-behavior: smooth; }
     body {
       background-color: var(--paper);
-      background-image: radial-gradient(120% 90% at 50% 0%, rgba(255, 253, 246, 0.65), rgba(247, 243, 232, 0) 62%);
+      background-image: radial-gradient(120% 90% at 50% 0%, var(--paper-glow), var(--paper-glow-end) 62%);
       background-attachment: fixed;
       color: var(--ink);
       font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
@@ -106,6 +142,7 @@
       font-size: 0.67rem;
       line-height: 1.6;
       font-weight: 400;
+      overflow-wrap: anywhere;
     }
     .display { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; }
 
@@ -116,8 +153,8 @@
     }
 
     .img-editorial {
-      filter: grayscale(1) contrast(1.04);
-      background-color: #ddd7ca;
+      filter: var(--image-filter);
+      background-color: var(--image-mat);
     }
 
     /* ---------- Feature reading controls ---------- */
@@ -315,11 +352,11 @@
       color: var(--ink);
       margin: auto;
     }
-    dialog.share-dialog::backdrop { background: rgba(25, 21, 16, 0.58); }
+    dialog.share-dialog::backdrop { background: var(--scrim); }
 
     /* ---------- Newsletter band ---------- */
     .news-band { background-color: var(--ink); }
-    .news-band input::placeholder { color: rgba(247, 243, 232, 0.38); }
+    .news-band input::placeholder { color: var(--band-placeholder); }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -371,6 +408,10 @@
         </div>
 
         <div class="flex items-center gap-5">
+          <button type="button" class="smallcaps inline-flex items-center gap-2 text-muted transition-colors hover:text-ink" data-theme-toggle aria-label="Switch to dark theme">
+            <i data-lucide="sun-moon" aria-hidden="true" class="h-4 w-4"></i>
+            <span id="theme-label">Dark</span>
+          </button>
           <a id="saved-link" href="#from-issue" class="smallcaps inline-flex items-center gap-2 text-muted transition-colors hover:text-ink" title="Saved articles">
             <i data-lucide="bookmark" aria-hidden="true" class="h-4 w-4"></i>
             <span class="hidden sm:inline">Saved</span>
@@ -703,7 +744,7 @@
         <p class="smallcaps max-w-xs text-muted">Three pieces from eleven years of the magazine, chosen by the editors.</p>
       </div>
 
-      <div class="grid gap-x-8 gap-y-8 pt-7 md:grid-cols-3">
+      <div class="grid gap-x-8 gap-y-8 pt-7 md:grid-cols-2 lg:grid-cols-3">
         <article class="archive-item group flex min-w-0 gap-4">
           <div class="card-media h-24 w-24 shrink-0 overflow-hidden border border-ink/10">
             <img src="assets/portrait.jpg" width="400" height="500" alt="Pale flowers in close-up" class="img-editorial h-full w-full object-cover">
@@ -749,7 +790,7 @@
           <label for="newsletter-email" class="smallcaps text-paper/60">Email address</label>
           <div class="mt-2 flex items-center border-b border-paper/50 focus-within:border-paper">
             <input id="newsletter-email" name="email" type="email" required autocomplete="email" placeholder="reader@example.com" class="min-w-0 w-full bg-transparent py-3 font-serif text-lg text-paper focus:outline-none">
-            <button type="submit" class="smallcaps inline-flex shrink-0 items-center gap-2 px-3 py-3 text-paper transition-colors hover:text-[#E7C3B5]">
+            <button type="submit" class="smallcaps inline-flex shrink-0 items-center gap-2 px-3 py-3 text-paper transition-colors hover:text-paper/70">
               Subscribe <i data-lucide="arrow-right" aria-hidden="true" class="h-3.5 w-3.5"></i>
             </button>
           </div>
@@ -841,6 +882,25 @@
       document.addEventListener('DOMContentLoaded', function () {
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
           window.lucide.createIcons();
+        }
+
+        /* ---------- Theme (light / dark) ---------- */
+        var THEME_KEY = 'atlas-theme:editorial';
+        var rootEl = document.documentElement;
+        var themeToggle = document.querySelector('[data-theme-toggle]');
+        var themeLabel = document.querySelector('#theme-label');
+        function applyTheme(theme) {
+          rootEl.setAttribute('data-theme', theme);
+          if (themeToggle) themeToggle.setAttribute('aria-label', 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' theme');
+          if (themeLabel) themeLabel.textContent = theme === 'dark' ? 'Light' : 'Dark';
+        }
+        applyTheme(rootEl.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+        if (themeToggle) {
+          themeToggle.addEventListener('click', function () {
+            var next = rootEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            try { window.localStorage.setItem(THEME_KEY, next); } catch (err) {}
+          });
         }
 
         var $ = function (sel, root) { return (root || document).querySelector(sel); };

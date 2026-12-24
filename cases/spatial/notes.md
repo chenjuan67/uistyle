@@ -5,7 +5,7 @@ depth-tilted side panels, pointer parallax and gaze-style hover lift. Self-conta
 
 ## Reference research (actually opened and inspected)
 
-1. **Apple — visionOS** <https://developer.apple.com/visionos/> (fetched 200, 1440×900 screenshot reviewed)
+1. **Apple — visionOS** <https://developer.apple.com/visionos/> (fetched 200, 1440×900 screenshot reviewed, evidence: `refs/ref-apple-visionos.png`)
    - Real-room environment (living room) with app tiles floating at several depths; strong sense of parallax.
    - Oversized centered white headline with SF-style type; frosted translucent tile surfaces; soft light bloom; small page dots.
 2. **100 CSS Designs — Spatial UI live demo** <https://mmrahmanbappi.github.io/100-css-designs/08-3d-depth/078-spatial-ui/demo.html> (fetched 200, screenshot + CSS reviewed)
@@ -26,6 +26,26 @@ The page reuses only the style language (frosted glass, specular rim, depth plan
 - Pointer parallax: Three.js camera drifts with the pointer, star layers shift, `.space` rotates up to ±4.5° / ±3°.
 - Environment themes (Aurora / Deep Space / Dusk) swap shader colours, body gradient and accent via `html[data-env]`.
 - Typography: `SF Pro Display` first in the stack with local Inter Variable fallback.
+
+## Themes
+
+- **Dark is the primary look** (`preview.png`, `preview-dark.png`): the aurora sky, dark glass windows and pale ink
+  labels come from the two references above (Apple's visionOS page shows app tiles over a dim room; the 100 CSS
+  Designs spatial demo shows dark frosted glass with white hairline borders).
+- **Light** (`preview-light.png`) keeps the same component structure and token set, only the roles flip. It is the
+  visionOS light-room presentation from reference 1: a pale pastel sky behind white frosted glass, dark ink labels
+  (`--ink: #111838`), darker hairline borders (`--stroke: rgba(17,24,56,.16)`), dark-tinted control fills and
+  softer blue shadows (`--shadow-rgb: 44,64,120`). The three environments get lighter body gradients and
+  light-adjusted accent values (`#0e9fb8` / `#2563eb` / `#c8486a`) so active states stay legible on glass.
+- One shared token set drives both: `--ink` / `--ink-rgb` (all text and control tints that were hard-coded white),
+  `--stroke` / `--stroke-hi`, `--muted`, `--shadow-rgb`, `--vignette`, `--bg-base` and `--accent*`. Glass surface
+  gradients and specular highlights stay white in both themes (that is the material itself).
+- The Three.js shader takes a `uLight` uniform: the dark additive aurora is replaced in light mode by a pale sky
+  base that mixes toward the ribbon colours, and the star/bokeh colours switch to dark blue. The verifier's
+  `prefers-color-scheme` check and the toggle+reload test pass for both schemes.
+- Theme contract: `<html data-theme="light|dark">`, headline script resolving stored `atlas-theme:spatial` first
+  then `prefers-color-scheme` (dark primary fallback), `html[data-theme="dark"]` for the dark palette and a visible
+  sun/moon button (`data-theme-toggle`) in the top-right status pill.
 
 ## Libraries (vendored locally; all returned HTTP 200 when fetched)
 
@@ -66,11 +86,14 @@ The page reuses only the style language (frosted glass, specular rim, depth plan
 
 ## Acceptance
 
-- `preview.png` — 1440×900 via
+- `preview.png` — 1440×900 dark (primary) via
   `/usr/bin/chromium --headless=new --no-sandbox --hide-scrollbars --allow-file-access-from-files --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=1440,900 --virtual-time-budget=10000 --screenshot=preview.png file://…/index.html` (reviewed with `read_image`).
   Plain headless without SwiftShader flags has no WebGL context (environment limitation), so the flags above were used.
-- `mobile.png` — 390×844 true 390 viewport (Chromium via browser MCP; real 390 because CLI `--window-size=390` reports a 500px layout width).
-- Overflow: `scrollWidth/innerWidth` = `1440/1440` on desktop, `390/390` at 390 (no horizontal overflow); mobile scroll height 1740px with all five windows stacked, dock fixed at the bottom.
+- `preview-light.png` / `preview-dark.png` — 1440×900 in each theme; `preview-390.png` — 390×844 light (all
+  regenerated with `/tmp/atlas-tools/shot.mjs`; reviewed with `read_image`).
+- Overflow: `node /tmp/atlas-tools/verify.mjs spatial` passes at 1440/1280/1024/768/390/360 (no horizontal
+  overflow, zero console errors); mobile stacks all five windows with the dock fixed at the bottom.
+- Theme: light and dark computed backgrounds differ, toggle flips `data-theme`, stored value survives a reload.
 - Interaction smoke test (real browser, `evaluate_script`): play=true → next "Glass Horizon" → env=dusk → close controls (`is-closed=true`, dock `is-off=true`) → reopen (`opacity=1`, focused) → library "Neon Rain · 08:30 · volumetric clip" → toggle label "Offline" → brightness "120% / brightness(1.2)" → seek works → `webgl2: true`.
 - Network: 7/7 requests 200 (index.html, tailwind.css, three.min.js, gsap.min.js, lucide.min.js, inline SVG noise data URI, InterVariable.woff2); no 404s. No page console errors (only the browser-level SwiftShader deprecation warning in the MCP run).
 - Not verified: Firefox/Safari rendering, physical touch gestures, real device performance.
@@ -78,4 +101,5 @@ The page reuses only the style language (frosted glass, specular rim, depth plan
 ## Files
 
 `index.html`, `tailwind.css`, `tailwind.input.css`, `vendor/three.min.js`, `vendor/gsap.min.js`, `vendor/lucide.min.js`,
-`fonts/InterVariable.woff2`, `preview.png` (1440×900), `mobile.png` (390×844), `notes.md`.
+`fonts/InterVariable.woff2`, `preview.png` (1440×900 dark), `preview-light.png`, `preview-dark.png`,
+`preview-390.png` (390×844), `notes.md`.

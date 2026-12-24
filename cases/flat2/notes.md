@@ -4,6 +4,8 @@ A fictional collaborative-whiteboard product (name, copy, customers, quotes and 
 
 ## References (fetched and screenshotted 2026-12-24)
 
+Evidence screenshots: `refs/ref-google-workspace.png` (1440×900, 2026-12-24); trello.com and open.spotify.com refused the automated capture on the re-check and are recorded above from the original pass.
+
 - https://workspace.google.com/ — HTTP 200, HTML fetched (1.5 MB) and screenshotted at 1440×900 with headless Chromium.
   Observed: white canvas with a large solid blue announcement bar; heavy near-black headline; one solid blue CTA button with 4–6 px corners; flat solid colour circles as illustration; generous whitespace, no card shadows or gradients anywhere in the hero.
 - https://trello.com/ — HTTP 200, HTML fetched and screenshotted at 1440×900.
@@ -20,6 +22,35 @@ No brand logos, copy, or assets were copied; only the style language (flat block
 - Geometric hero illustration: solid circle, rotated square, triangle, and a three-column "board" mock built from colour blocks — an inline SVG carries the abstract shapes (decoration only); every UI icon comes from Bootstrap Icons.
 - Bold Inter (800/900) tight-tracked display headlines; kicker labels in uppercase with letter-spacing; solid buttons (blue / navy / yellow / white) with 4 px corners.
 - High-contrast bright colour blocks: blue stat band, blue CTA band with solid yellow accent shapes, yellow highlight on the hero headline word, yellow sticky note.
+
+## Themes (light + dark)
+
+The page ships both polarities through the shared atlas contract:
+
+- `<html data-theme="light|dark">` is the single source of truth; the dark palette is selected with `html[data-theme="dark"]` only.
+- An inline script in `<head>` resolves the theme before first paint (stored value, else `matchMedia('(prefers-color-scheme: dark)')`) and sets `data-theme`.
+- The choice is stored in `localStorage` under `atlas-theme:flat2`.
+- One visible toggle button, `.theme-toggle` (`data-theme-toggle`, `aria-label` "Switch to dark theme"/"Switch to light theme", `aria-pressed`), lives in the sticky navbar chrome — in a `.nav-end` group beside the hamburger, so it stays visible above and below the 992 px collapse breakpoint. It swaps the Bootstrap Icons moon/sun glyph.
+
+One semantic variable set, two value blocks: `--ink`, `--muted`, `--blue`, `--blue-deep`, `--orange`, `--yellow`, `--green`, `--surface`, `--line`, plus role tokens for the flat planes (`--page`, `--card`, `--card-hover`, `--inverse-surface`, `--inverse-ink`, `--on-blue`, `--on-ink`, `--on-accent`, `--on-yellow`, `--chip-*-bg/fg`, `--grid-dot`, `--bar`, `--note-sub`, `--feat-muted`, `--cta-shape-1/2`) and the Bootstrap theme hooks (`--bs-body-bg`, `--bs-body-color`, `--bs-accordion-*`, `--bs-modal-bg`, `--bs-focus-ring-color`) so the vendored Bootstrap components follow the theme without a second stylesheet.
+
+Dark palette and how it was derived:
+
+| Role | Light | Dark | Why |
+|---|---|---|---|
+| Page `--page` | `#FFFFFF` | `#0B1220` | the atlas ink `#0B1B3A` walked down to a flat night canvas |
+| Card `--card` | `#FFFFFF` | `#16213A` | one solid plane above the page (no shadow, no border tint) |
+| Surface `--surface` | `#F5F7FB` | `#101A2C` | the same recessed plane, inverted |
+| Text `--ink` | `#0B1B3A` | `#EAF1FB` | near-white with a blue cast, the light canvas hue |
+| Muted `--muted` | `#44506A` | `#A6B3CB` | same cool grey, lifted |
+| Blue `--blue` | `#0066FF` | `#3D84FF` | brand blue brightened so it clears the dark planes |
+| Orange / Yellow / Green | `#FF5A1F` / `#FFD23F` / `#00A878` | `#FF7A45` / `#FFD23F` / `#22C08F` | solid accents stay saturated; yellow is unchanged because it is already a bright block |
+| Line `--line` | `#E6ECF5` | `#27334D` | the 2 px flat rules, toned to the night plane |
+| On-accent text | `#FFFFFF` | `#0B1220` | orange and green blocks take dark ink in dark so the flat fills keep contrast |
+
+Flatness is preserved in both themes: still zero `box-shadow` on surfaces (only keyboard focus rings), zero gradients outside the canvas dot grid, 4 px corners, 2 px solid rules, and the same geometric illustration (the illustration is kept in its bright solid palette in both themes). The "Most popular" pricing card inverts (light card on the dark page) the same way it inverts to dark navy on the light page, so the emphasis role is unchanged.
+
+Reference sites checked for the dark theme: the references captured for this case (`workspace.google.com`, `trello.com`, `open.spotify.com`) were viewed in their light theme on 2026-12-24 and no dark captures were saved for this case; the dark palette was derived from the atlas flat2 tokens (`#0B1B3A` ink → night canvas, `#0066FF` accent → lifted blue) and kept the observed flat traits (solid fills, no elevation, 4 px corners) rather than copying a reference dark mode.
 
 ## Libraries (all vendored locally; page runs from `file://` with no network)
 
@@ -75,7 +106,14 @@ Used for: grid/container utilities, navbar + collapse (mobile menu), pill tabs (
 ```
 index.html            single-file page (Bootstrap classes + custom CSS + inline JS)
 vendor/               bootstrap.min.css, bootstrap.bundle.min.js, bootstrap-icons.css, fonts/ (bootstrap-icons.woff2/.woff, inter-var-latin.woff2)
-preview.png           1440×900 hero screenshot
-preview-390.png       390×844 hero screenshot
+preview.png           1440×900 hero screenshot (light, the primary theme)
+preview-light.png     1440×900 hero screenshot, light
+preview-dark.png      1440×900 hero screenshot, dark
+preview-390.png       390×844 hero screenshot (light)
 notes.md              this file
 ```
+
+## Theme verification (2026-12-24)
+
+- `node /tmp/atlas-tools/verify.mjs flat2` → `ok   flat2` (no horizontal overflow at 1440/1280/1024/768/390/360, zero console errors, scheme → `data-theme`, toggle flips and survives reload).
+- Light and dark first screens plus scrolled dark captures of the how-it-works tabs, feature grid, pricing, testimonials, FAQ, CTA band and footer were inspected; Bootstrap components (navbar collapse, accordion, modal, form controls) pick up the dark palette through the `--bs-*` token overrides.

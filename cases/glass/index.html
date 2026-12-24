@@ -1,9 +1,19 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
+<script>
+  (function () {
+    var t = null;
+    try { t = window.localStorage.getItem('atlas-theme:glass'); } catch (err) {}
+    if (t !== 'light' && t !== 'dark') {
+      t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
 <meta name="description" content="Prism — lossless music streaming with spatial mixes, adaptive playlists and studio-grade sound.">
 <title>Prism — Sound, refracted.</title>
 <style>
@@ -23,10 +33,79 @@
    Tokens — palette is switched with body[data-palette]
 ------------------------------------------------------------------- */
 :root{
+  /* Light surface: dark ink on white glass over a bright pastel stage */
   --c1:#ffb347; --c2:#ff3d81; --c3:#8b5cf6; --c4:#2f6bff; --c5:#22d3ee;
-  --glass-fill:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.06));
-  --glass-stroke:rgba(255,255,255,.30);
+  --ink-rgb:23,27,51;
+  --fill-rgb:255,255,255;
+  --fill-k:3.2;
+  --fill-solid:#ffffff;
+  --line-rgb:23,27,51;
+  --line-k:.55;
+  --glow-rgb:60,70,120;
+  --glow-k:.5;
+  --shade-rgb:80,90,140;
+  --shade-k:.35;
+  --inv-bg:#171b33;
+  --inv-fg:#ffffff;
+  --avatar-fg:#101426;
+  --glass-fill:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.34));
+  --glass-strong:linear-gradient(135deg,rgba(255,255,255,.78),rgba(255,255,255,.50));
+  --glass-stroke:rgba(var(--line-rgb),.18);
   --glass-blur:24px;
+  --stage-base:#eef1ff;
+  --stage-glow-1:#e3d2ff;
+  --stage-glow-2:#cfe2ff;
+  --stage-1:#f8f3ff;
+  --stage-2:#eaf0ff;
+  --stage-3:#fdf4ea;
+  --mesh:rgba(23,27,51,.06);
+  --blob-k:.5;
+  --grad-1:#171b33; --grad-2:#b03a1a; --grad-3:#b21d6b; --grad-4:#1d4ed8;
+  --trend-up-fg:#046c4e; --trend-up-bg:rgba(5,150,105,.12); --trend-up-line:rgba(5,150,105,.3);
+  --trend-down-fg:#9f1239; --trend-down-bg:rgba(225,29,72,.1); --trend-down-line:rgba(225,29,72,.28);
+  --modal-scrim:rgba(70,80,130,.42);
+  --cancel-filter:none;
+  --selection:rgba(23,27,51,.18);
+  --paused-dot:#8a8fa8;
+  --live:#10b981;
+  --live-ring:rgba(16,185,129,.18);
+}
+html[data-theme="dark"]{
+  /* Dark surface: white ink on white-tinted glass over the saturated night stage */
+  --ink-rgb:255,255,255;
+  --fill-rgb:255,255,255;
+  --fill-k:1;
+  --fill-solid:#ffffff;
+  --line-rgb:255,255,255;
+  --line-k:1;
+  --glow-rgb:255,255,255;
+  --glow-k:1;
+  --shade-rgb:4,7,22;
+  --shade-k:1;
+  --inv-bg:#ffffff;
+  --inv-fg:#12152a;
+  --avatar-fg:#101426;
+  --glass-fill:linear-gradient(135deg,rgba(255,255,255,.17),rgba(255,255,255,.06));
+  --glass-strong:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.11));
+  --glass-stroke:rgba(255,255,255,.30);
+  --glow-k:1;
+  --stage-base:#0b0e1c;
+  --stage-glow-1:#36215f;
+  --stage-glow-2:#12336e;
+  --stage-1:#111428;
+  --stage-2:#0c0f1e;
+  --stage-3:#0a0c18;
+  --mesh:rgba(255,255,255,.055);
+  --blob-k:1;
+  --grad-1:#fff; --grad-2:#ffd9c2; --grad-3:#ff9ec4; --grad-4:#9fc2ff;
+  --trend-up-fg:#c7f9dc; --trend-up-bg:rgba(52,211,153,.14); --trend-up-line:rgba(110,231,183,.28);
+  --trend-down-fg:#ffd5d9; --trend-down-bg:rgba(251,113,133,.12); --trend-down-line:rgba(253,164,175,.26);
+  --modal-scrim:rgba(6,9,22,.58);
+  --cancel-filter:invert(1);
+  --selection:rgba(255,255,255,.3);
+  --paused-dot:#c8cde0;
+  --live:#7ef0b6;
+  --live-ring:rgba(126,240,182,.16);
 }
 body[data-palette="tidal"]{--c1:#22d3ee; --c2:#3b82f6; --c3:#6366f1; --c4:#8b5cf6; --c5:#14b8a6}
 body[data-palette="bloom"]{--c1:#fbbf24; --c2:#fb7185; --c3:#e879f9; --c4:#f43f5e; --c5:#a855f7}
@@ -34,17 +113,17 @@ body[data-palette="bloom"]{--c1:#fbbf24; --c2:#fb7185; --c3:#e879f9; --c4:#f43f5
 
 html,body{max-width:100%;overflow-x:clip}
 body{
-  margin:0; min-height:100vh; color:#fff; background:#0b0e1c;
+  margin:0; min-height:100vh; color:rgb(var(--ink-rgb)); background:var(--stage-base);
   font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   letter-spacing:-.01em; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
   font-feature-settings:"cv11","ss01";
 }
 button{font-family:inherit}
-::selection{background:rgba(255,255,255,.3)}
+::selection{background:var(--selection)}
 ::-webkit-scrollbar{width:10px}
-::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px}
+::-webkit-scrollbar-thumb{background:rgba(var(--line-rgb),calc(.18 * var(--line-k)));border-radius:99px}
 ::-webkit-scrollbar-track{background:transparent}
-:focus-visible{outline:2px solid rgba(255,255,255,.9);outline-offset:2px;border-radius:10px}
+:focus-visible{outline:2px solid rgba(var(--line-rgb),calc(.9 * var(--line-k)));outline-offset:2px;border-radius:10px}
 .lucide{flex:none}
 
 /* ------------------------------------------------------------------
@@ -53,38 +132,38 @@ button{font-family:inherit}
 .bg-scene{
   position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
   background:
-    radial-gradient(120% 90% at 12% 0%, #36215f 0%, transparent 56%),
-    radial-gradient(100% 80% at 100% 10%, #12336e 0%, transparent 56%),
-    linear-gradient(180deg,#111428 0%,#0c0f1e 55%,#0a0c18 100%);
+    radial-gradient(120% 90% at 12% 0%, var(--stage-glow-1) 0%, transparent 56%),
+    radial-gradient(100% 80% at 100% 10%, var(--stage-glow-2) 0%, transparent 56%),
+    linear-gradient(180deg,var(--stage-1) 0%,var(--stage-2) 55%,var(--stage-3) 100%);
   transition:background .6s ease;
 }
-.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.82;will-change:transform}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:calc(.82 * var(--blob-k));will-change:transform}
 .blob-a{width:58vw;height:58vw;max-width:780px;max-height:780px;left:-16vw;top:-24vw;background:radial-gradient(circle at 42% 42%,var(--c2),transparent 68%);animation:drift-a 22s ease-in-out infinite alternate}
 .blob-b{width:54vw;height:54vw;max-width:740px;max-height:740px;right:-18vw;top:2vw;background:radial-gradient(circle at 50% 50%,var(--c4),transparent 66%);animation:drift-b 26s ease-in-out infinite alternate}
 .blob-c{width:56vw;height:56vw;max-width:780px;max-height:780px;left:20vw;bottom:-32vw;background:radial-gradient(circle at 50% 50%,var(--c3),transparent 66%);animation:drift-c 30s ease-in-out infinite alternate}
-.blob-d{width:38vw;height:38vw;max-width:520px;max-height:520px;left:33vw;top:-8vw;background:radial-gradient(circle at 50% 50%,var(--c1),transparent 62%);opacity:.8;animation:drift-d 24s ease-in-out infinite alternate}
-.blob-e{width:32vw;height:32vw;max-width:440px;max-height:440px;left:2vw;top:44vh;background:radial-gradient(circle at 50% 50%,var(--c5),transparent 62%);opacity:.56;animation:drift-b 28s ease-in-out infinite alternate-reverse}
+.blob-d{width:38vw;height:38vw;max-width:520px;max-height:520px;left:33vw;top:-8vw;background:radial-gradient(circle at 50% 50%,var(--c1),transparent 62%);opacity:calc(.8 * var(--blob-k));animation:drift-d 24s ease-in-out infinite alternate}
+.blob-e{width:32vw;height:32vw;max-width:440px;max-height:440px;left:2vw;top:44vh;background:radial-gradient(circle at 50% 50%,var(--c5),transparent 62%);opacity:calc(.56 * var(--blob-k));animation:drift-b 28s ease-in-out infinite alternate-reverse}
 @keyframes drift-a{to{transform:translate3d(9vw,7vh,0) scale(1.08)}}
 @keyframes drift-b{to{transform:translate3d(-8vw,10vh,0) scale(1.12)}}
 @keyframes drift-c{to{transform:translate3d(6vw,-8vh,0) scale(.94)}}
 @keyframes drift-d{to{transform:translate3d(-10vw,5vh,0) scale(1.06)}}
 .mesh{
   position:absolute; inset:0;
-  background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+  background-image:linear-gradient(var(--mesh) 1px,transparent 1px),linear-gradient(90deg,var(--mesh) 1px,transparent 1px);
   background-size:72px 72px;
   -webkit-mask-image:radial-gradient(85% 65% at 50% 28%,#000 8%,transparent 78%);
   mask-image:radial-gradient(85% 65% at 50% 28%,#000 8%,transparent 78%);
 }
-.ring{position:absolute;border:1px solid rgba(255,255,255,.24);border-radius:50%}
+.ring{position:absolute;border:1px solid rgba(var(--line-rgb),calc(.24 * var(--line-k)));border-radius:50%}
 .ring-1{width:42vw;height:42vw;right:-10vw;top:6vh;opacity:.4}
 .ring-2{width:26vw;height:26vw;left:-7vw;bottom:10vh;opacity:.32}
 .shard{
   position:absolute; right:5vw; bottom:13vh; width:clamp(120px,17vw,240px); aspect-ratio:1;
   border-radius:40px; transform:rotate(24deg);
-  background:linear-gradient(135deg,rgba(255,255,255,.32),rgba(255,255,255,.04));
-  border:1px solid rgba(255,255,255,.38);
+  background:linear-gradient(135deg,rgba(var(--fill-rgb),calc(.32 * var(--fill-k))),rgba(var(--fill-rgb),calc(.04 * var(--fill-k))));
+  border:1px solid rgba(var(--line-rgb),calc(.38 * var(--line-k)));
   -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
-  box-shadow:0 34px 90px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.5);
+  box-shadow:0 34px 90px rgba(0,0,0,.28), inset 0 1px 0 rgba(var(--glow-rgb),calc(.5 * var(--glow-k)));
   opacity:.7; animation:float 12s ease-in-out infinite alternate;
 }
 @keyframes float{to{transform:rotate(30deg) translateY(-22px)}}
@@ -103,48 +182,48 @@ button{font-family:inherit}
   border:1px solid var(--glass-stroke);
   -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(170%);
   backdrop-filter:blur(var(--glass-blur)) saturate(170%);
-  box-shadow:0 24px 60px -22px rgba(4,7,22,.65), inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(255,255,255,.05);
+  box-shadow:0 24px 60px -22px rgba(var(--shade-rgb),calc(.65 * var(--shade-k))), inset 0 1px 0 rgba(var(--glow-rgb),calc(.38 * var(--glow-k))), inset 0 -1px 0 rgba(var(--glow-rgb),calc(.05 * var(--glow-k)));
   transition:background .5s ease, border-color .3s ease, box-shadow .3s ease;
 }
 .glass::before{
   content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none;
   background:
-    radial-gradient(120% 100% at 0% 0%, rgba(255,255,255,.30), transparent 46%),
-    radial-gradient(90% 80% at 100% 100%, rgba(255,255,255,.08), transparent 50%);
+    radial-gradient(120% 100% at 0% 0%, rgba(var(--fill-rgb),calc(.30 * var(--fill-k))), transparent 46%),
+    radial-gradient(90% 80% at 100% 100%, rgba(var(--fill-rgb),calc(.08 * var(--fill-k))), transparent 50%);
 }
-.glass-strong{background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.11))}
+.glass-strong{background:var(--glass-strong)}
 
 /* ------------------------------------------------------------------
    Small parts
 ------------------------------------------------------------------- */
 .chip{
   display:inline-flex; align-items:center; gap:8px; padding:7px 13px; border-radius:999px;
-  font-size:.78rem; font-weight:500; line-height:1.2; color:rgba(255,255,255,.92);
-  background:rgba(255,255,255,.11); border:1px solid rgba(255,255,255,.25);
+  font-size:.78rem; font-weight:500; line-height:1.2; color:rgba(var(--ink-rgb),.92);
+  background:rgba(var(--fill-rgb),calc(.11 * var(--fill-k))); border:1px solid rgba(var(--line-rgb),calc(.25 * var(--line-k)));
   -webkit-backdrop-filter:blur(12px) saturate(160%); backdrop-filter:blur(12px) saturate(160%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+  box-shadow:inset 0 1px 0 rgba(var(--glow-rgb),calc(.3 * var(--glow-k)));
 }
-.eyebrow{font-size:.7rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.62);margin:0}
+.eyebrow{font-size:.7rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(var(--ink-rgb),.62);margin:0}
 .grad-text{
-  background:linear-gradient(96deg,#fff 8%,#ffd9c2 36%,#ff9ec4 62%,#9fc2ff 94%);
+  background:linear-gradient(96deg,var(--grad-1) 8%,var(--grad-2) 36%,var(--grad-3) 62%,var(--grad-4) 94%);
   -webkit-background-clip:text; background-clip:text; color:transparent;
 }
 .logo-mark{
   position:relative; display:inline-block; width:30px; height:30px; border-radius:10px; overflow:hidden; flex:none;
   background:linear-gradient(135deg,#ffb347,#ff3d81 45%,#8b5cf6 78%,#2f6bff);
-  box-shadow:0 6px 18px -4px rgba(255,61,129,.6), inset 0 1px 0 rgba(255,255,255,.6);
+  box-shadow:0 6px 18px -4px rgba(255,61,129,.6), inset 0 1px 0 rgba(var(--glow-rgb),calc(.6 * var(--glow-k)));
 }
 .logo-mark::after{
   content:""; position:absolute; left:50%; top:-20%; width:46%; height:140%;
   transform:translateX(-50%) skewX(-14deg);
-  background:linear-gradient(rgba(255,255,255,.68),rgba(255,255,255,.12)); opacity:.7;
+  background:linear-gradient(rgba(var(--fill-rgb),calc(.68 * var(--fill-k))),rgba(var(--fill-rgb),calc(.12 * var(--fill-k)))); opacity:.7;
 }
 .avatar{
   display:grid; place-items:center; width:34px; height:34px; border-radius:50%;
-  font-size:.64rem; font-weight:700; color:#101426; border:1.5px solid rgba(255,255,255,.65);
+  font-size:.64rem; font-weight:700; color:var(--avatar-fg); border:1.5px solid rgba(var(--line-rgb),calc(.65 * var(--line-k)));
   box-shadow:0 6px 16px rgba(0,0,0,.25);
 }
-.live-dot{width:7px;height:7px;border-radius:50%;background:#7ef0b6;box-shadow:0 0 0 4px rgba(126,240,182,.16);animation:pulse 2.4s ease-in-out infinite}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 0 4px var(--live-ring);animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(126,240,182,.04)}}
 
 /* ------------------------------------------------------------------
@@ -158,34 +237,34 @@ button{font-family:inherit}
 .btn:active{transform:translateY(1px) scale(.99)}
 .btn-sm{padding:10px 16px; font-size:.82rem}
 .btn-primary{
-  background:#fff; color:#12152a;
-  box-shadow:0 14px 34px -10px rgba(255,255,255,.45), inset 0 -2px 0 rgba(0,0,0,.08);
+  background:var(--inv-bg); color:var(--inv-fg);
+  box-shadow:0 14px 34px -10px rgba(var(--glow-rgb),calc(.45 * var(--glow-k))), inset 0 -2px 0 rgba(0,0,0,.08);
 }
-.btn-primary:hover{transform:translateY(-2px); box-shadow:0 20px 40px -10px rgba(255,255,255,.55)}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 20px 40px -10px rgba(var(--glow-rgb),calc(.55 * var(--glow-k)))}
 .btn-glass{
-  color:#fff; background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.34);
+  color:rgb(var(--ink-rgb)); background:rgba(var(--fill-rgb),calc(.12 * var(--fill-k))); border-color:rgba(var(--line-rgb),calc(.34 * var(--line-k)));
   -webkit-backdrop-filter:blur(14px) saturate(160%); backdrop-filter:blur(14px) saturate(160%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  box-shadow:inset 0 1px 0 rgba(var(--glow-rgb),calc(.35 * var(--glow-k)));
 }
-.btn-glass:hover{background:rgba(255,255,255,.2); transform:translateY(-2px)}
+.btn-glass:hover{background:rgba(var(--fill-rgb),calc(.2 * var(--fill-k))); transform:translateY(-2px)}
 .icon-btn{
   display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; flex:none;
-  border-radius:12px; color:#fff; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.24);
+  border-radius:12px; color:rgb(var(--ink-rgb)); background:rgba(var(--fill-rgb),calc(.10 * var(--fill-k))); border:1px solid rgba(var(--line-rgb),calc(.24 * var(--line-k)));
   cursor:pointer; transition:background .2s ease, transform .2s ease;
   -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
 }
-.icon-btn:hover{background:rgba(255,255,255,.2)}
+.icon-btn:hover{background:rgba(var(--fill-rgb),calc(.2 * var(--fill-k)))}
 .nav-link{
-  padding:9px 13px; border-radius:999px; font-size:.875rem; color:rgba(255,255,255,.78);
+  padding:9px 13px; border-radius:999px; font-size:.875rem; color:rgba(var(--ink-rgb),.78);
   text-decoration:none; transition:background .2s ease, color .2s ease;
 }
-.nav-link:hover{background:rgba(255,255,255,.10); color:#fff}
+.nav-link:hover{background:rgba(var(--fill-rgb),calc(.10 * var(--fill-k))); color:rgb(var(--ink-rgb))}
 .swatch{
-  width:22px; height:22px; padding:0; border-radius:50%; cursor:pointer; border:2px solid rgba(255,255,255,.35);
+  width:22px; height:22px; padding:0; border-radius:50%; cursor:pointer; border:2px solid rgba(var(--line-rgb),calc(.35 * var(--line-k)));
   transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 .swatch:hover{transform:scale(1.12)}
-.swatch[aria-pressed="true"]{border-color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.28)}
+.swatch[aria-pressed="true"]{border-color:rgb(var(--line-rgb)); box-shadow:0 0 0 2px rgba(var(--glow-rgb),calc(.28 * var(--glow-k)))}
 .sw-ember{background:conic-gradient(from 30deg,#ffb347,#ff3d81,#8b5cf6,#2f6bff,#ffb347)}
 .sw-tidal{background:conic-gradient(from 30deg,#22d3ee,#3b82f6,#6366f1,#8b5cf6,#22d3ee)}
 .sw-bloom{background:conic-gradient(from 30deg,#fbbf24,#fb7185,#e879f9,#f43f5e,#fbbf24)}
@@ -197,14 +276,14 @@ button{font-family:inherit}
 @media(min-width:1024px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .stat{position:relative; padding:20px 20px}
 @media(min-width:640px){.stat{padding:24px 26px}}
-.stat:not(:first-child)::before{content:""; position:absolute; left:0; top:20%; bottom:20%; width:1px; background:rgba(255,255,255,.14)}
+.stat:not(:first-child)::before{content:""; position:absolute; left:0; top:20%; bottom:20%; width:1px; background:rgba(var(--fill-rgb),calc(.14 * var(--fill-k)))}
 @media(max-width:1023px){
   .stat:nth-child(odd)::before{display:none}
-  .stat:nth-child(n+3){border-top:1px solid rgba(255,255,255,.12)}
+  .stat:nth-child(n+3){border-top:1px solid rgba(var(--line-rgb),calc(.12 * var(--line-k)))}
 }
 .stat-num{font-size:1.85rem; font-weight:600; letter-spacing:-.035em; line-height:1; margin:0}
-.stat-sub{font-size:.95rem; font-weight:400; color:rgba(255,255,255,.55); margin-left:.15em; letter-spacing:0}
-.stat-label{margin:.45rem 0 0; font-size:.78rem; color:rgba(255,255,255,.6)}
+.stat-sub{font-size:.95rem; font-weight:400; color:rgba(var(--ink-rgb),.55); margin-left:.15em; letter-spacing:0}
+.stat-label{margin:.45rem 0 0; font-size:.78rem; color:rgba(var(--ink-rgb),.6)}
 
 /* ------------------------------------------------------------------
    Cover art (pure CSS gradients)
@@ -212,7 +291,7 @@ button{font-family:inherit}
 .art{position:relative; overflow:hidden; isolation:isolate; background-size:cover; background-position:center}
 .art::after{
   content:""; position:absolute; inset:0; pointer-events:none;
-  background:radial-gradient(90% 70% at 18% 12%, rgba(255,255,255,.4), transparent 52%), radial-gradient(70% 70% at 92% 100%, rgba(4,6,20,.45), transparent 62%);
+  background:radial-gradient(90% 70% at 18% 12%, rgba(var(--fill-rgb),calc(.4 * var(--fill-k))), transparent 52%), radial-gradient(70% 70% at 92% 100%, rgba(4,6,20,.45), transparent 62%);
   mix-blend-mode:soft-light;
 }
 .art-ember{background:radial-gradient(110% 110% at 16% 10%,#ffd08a 0%,rgba(255,208,138,0) 46%),conic-gradient(from 210deg at 66% 62%,#ff7a18,#ff2e7e 32%,#7c3aed 62%,#2f6bff 82%,#ff7a18)}
@@ -254,46 +333,46 @@ button{font-family:inherit}
 .wave{display:flex; align-items:center; gap:3px; height:46px}
 .wave span{
   display:block; flex:1 1 0; min-width:2px; max-width:5px; border-radius:99px;
-  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.4));
+  background:linear-gradient(180deg,rgba(var(--ink-rgb),.95),rgba(var(--ink-rgb),.4));
   transform-origin:center; animation:bar 1s ease-in-out infinite alternate;
 }
 @keyframes bar{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
 .paused .wave span{animation-play-state:paused}
 .paused .vinyl{animation-play-state:paused}
-.paused .live-dot{animation-play-state:paused; background:#c8cde0; box-shadow:none}
+.paused .live-dot{animation-play-state:paused; background:var(--paused-dot); box-shadow:none}
 .progress{display:block; width:100%; padding:9px 0; border:0; background:transparent; cursor:pointer; border-radius:99px}
-.progress-track{display:block; height:6px; border-radius:99px; background:rgba(255,255,255,.16); overflow:hidden; box-shadow:inset 0 1px 1px rgba(0,0,0,.2); transition:background .2s}
-.progress:hover .progress-track{background:rgba(255,255,255,.24)}
-.progress-track i{display:block; height:100%; width:31%; border-radius:inherit; background:linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,.7)); transition:width .9s linear}
+.progress-track{display:block; height:6px; border-radius:99px; background:rgba(var(--fill-rgb),calc(.16 * var(--fill-k))); overflow:hidden; box-shadow:inset 0 1px 1px rgba(0,0,0,.2); transition:background .2s}
+.progress:hover .progress-track{background:rgba(var(--fill-rgb),calc(.24 * var(--fill-k)))}
+.progress-track i{display:block; height:100%; width:31%; border-radius:inherit; background:linear-gradient(90deg,rgba(var(--ink-rgb),.96),rgba(var(--ink-rgb),.7)); transition:width .9s linear}
 .ctrl{
   display:grid; place-items:center; width:42px; height:42px; border-radius:50%; border:0; cursor:pointer;
-  color:rgba(255,255,255,.86); background:transparent; transition:background .2s ease, color .2s ease, transform .2s ease;
+  color:rgba(var(--ink-rgb),.86); background:transparent; transition:background .2s ease, color .2s ease, transform .2s ease;
 }
-.ctrl:hover{background:rgba(255,255,255,.14); color:#fff}
+.ctrl:hover{background:rgba(var(--fill-rgb),calc(.14 * var(--fill-k))); color:rgb(var(--ink-rgb))}
 .ctrl:active{transform:scale(.94)}
-.ctrl[aria-pressed="true"]{background:rgba(255,255,255,.2); color:#fff; box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.ctrl[aria-pressed="true"]{background:rgba(var(--fill-rgb),calc(.2 * var(--fill-k))); color:rgb(var(--ink-rgb)); box-shadow:inset 0 0 0 1px rgba(var(--glow-rgb),calc(.28 * var(--glow-k)))}
 .play-big{
   display:grid; place-items:center; width:56px; height:56px; border-radius:50%; border:0; cursor:pointer;
-  background:#fff; color:#101426;
-  box-shadow:0 14px 30px -10px rgba(255,255,255,.5), inset 0 -2px 0 rgba(0,0,0,.1);
+  background:var(--inv-bg); color:var(--inv-fg);
+  box-shadow:0 14px 30px -10px rgba(var(--glow-rgb),calc(.5 * var(--glow-k))), inset 0 -2px 0 rgba(0,0,0,.1);
   transition:transform .2s ease, box-shadow .2s ease;
 }
-.play-big:hover{transform:scale(1.06); box-shadow:0 18px 36px -10px rgba(255,255,255,.6), inset 0 -2px 0 rgba(0,0,0,.1)}
+.play-big:hover{transform:scale(1.06); box-shadow:0 18px 36px -10px rgba(var(--glow-rgb),calc(.6 * var(--glow-k))), inset 0 -2px 0 rgba(0,0,0,.1)}
 .play-big:active{transform:scale(.98)}
-.vol{width:74px; accent-color:#fff; cursor:pointer; height:4px}
+.vol{width:74px; accent-color:rgb(var(--ink-rgb)); cursor:pointer; height:4px}
 
 /* ------------------------------------------------------------------
    Playlist cards
 ------------------------------------------------------------------- */
 .playlist{
-  display:flex; flex-direction:column; gap:14px; cursor:pointer; color:#fff; text-align:left;
+  display:flex; flex-direction:column; gap:14px; cursor:pointer; color:rgb(var(--ink-rgb)); text-align:left;
   transition:box-shadow .3s ease;
 }
-.playlist:hover{box-shadow:0 34px 70px -26px rgba(3,6,20,.85), inset 0 1px 0 rgba(255,255,255,.42)}
+.playlist:hover{box-shadow:0 34px 70px -26px rgba(var(--shade-rgb),calc(.85 * var(--shade-k))), inset 0 1px 0 rgba(var(--glow-rgb),calc(.42 * var(--glow-k)))}
 .card-play{
   position:absolute; right:12px; bottom:12px; z-index:2; width:44px; height:44px; border-radius:50%;
-  display:grid; place-items:center; background:rgba(255,255,255,.92); color:#14182c;
-  border:1px solid rgba(255,255,255,.8); box-shadow:0 10px 24px -8px rgba(0,0,0,.5);
+  display:grid; place-items:center; background:var(--inv-bg); color:var(--inv-fg);
+  border:1px solid rgba(var(--line-rgb),calc(.8 * var(--line-k))); box-shadow:0 10px 24px -8px rgba(0,0,0,.5);
   opacity:0; transform:translateY(6px); transition:opacity .25s ease, transform .25s ease; pointer-events:none;
 }
 .playlist:hover .card-play, .playlist:focus-visible .card-play{opacity:1; transform:translateY(0)}
@@ -304,50 +383,50 @@ button{font-family:inherit}
 ------------------------------------------------------------------- */
 .tabbar{
   display:inline-flex; align-items:center; padding:4px; border-radius:999px;
-  background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+  background:rgba(var(--fill-rgb),calc(.08 * var(--fill-k))); border:1px solid rgba(var(--line-rgb),calc(.16 * var(--line-k)));
+  box-shadow:inset 0 1px 0 rgba(var(--glow-rgb),calc(.18 * var(--glow-k)));
   -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
   max-width:100%; overflow-x:auto; scrollbar-width:none;
 }
 .tabbar::-webkit-scrollbar{display:none}
 .tab{
   padding:8px 15px; border-radius:999px; border:0; background:transparent; cursor:pointer; white-space:nowrap;
-  font-size:.82rem; font-weight:500; color:rgba(255,255,255,.72); transition:background .2s ease, color .2s ease;
+  font-size:.82rem; font-weight:500; color:rgba(var(--ink-rgb),.72); transition:background .2s ease, color .2s ease;
 }
-.tab:hover{color:#fff; background:rgba(255,255,255,.1)}
-.tab[aria-selected="true"]{background:rgba(255,255,255,.93); color:#12162a; font-weight:600; box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
+.tab:hover{color:rgb(var(--ink-rgb)); background:rgba(var(--fill-rgb),calc(.1 * var(--fill-k)))}
+.tab[aria-selected="true"]{background:var(--inv-bg); color:var(--inv-fg); font-weight:600; box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
 .search-pill{
   display:flex; align-items:center; gap:10px; width:100%; padding:11px 14px; border-radius:14px;
-  background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+  background:rgba(var(--fill-rgb),calc(.08 * var(--fill-k))); border:1px solid rgba(var(--line-rgb),calc(.22 * var(--line-k)));
+  box-shadow:inset 0 1px 0 rgba(var(--glow-rgb),calc(.18 * var(--glow-k)));
   -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
   transition:border-color .2s ease, background .2s ease;
 }
-.search-pill:focus-within{border-color:rgba(255,255,255,.55); background:rgba(255,255,255,.13)}
-.search-pill input{flex:1; min-width:0; background:transparent; border:0; outline:0; color:#fff; font:inherit; font-size:.875rem}
-.search-pill input::placeholder{color:rgba(255,255,255,.5)}
-.search-pill input::-webkit-search-cancel-button{filter:invert(1); opacity:.6}
+.search-pill:focus-within{border-color:rgba(var(--line-rgb),calc(.55 * var(--line-k))); background:rgba(var(--fill-rgb),calc(.13 * var(--fill-k)))}
+.search-pill input{flex:1; min-width:0; background:transparent; border:0; outline:0; color:rgb(var(--ink-rgb)); font:inherit; font-size:.875rem}
+.search-pill input::placeholder{color:rgba(var(--ink-rgb),.5)}
+.search-pill input::-webkit-search-cancel-button{filter:var(--cancel-filter); opacity:.6}
 @media(min-width:640px){.search-pill{width:268px}}
 .track-list{display:flex; flex-direction:column; gap:2px}
 .track{
   display:grid; grid-template-columns:40px minmax(0,1fr) auto 44px; align-items:center; gap:10px;
   width:100%; padding:9px 10px; border-radius:14px; border:1px solid transparent; background:transparent;
-  color:#fff; text-align:left; cursor:pointer; transition:background .2s ease, border-color .2s ease;
+  color:rgb(var(--ink-rgb)); text-align:left; cursor:pointer; transition:background .2s ease, border-color .2s ease;
 }
-.track:hover, .track:focus-visible{background:rgba(255,255,255,.10); border-color:rgba(255,255,255,.20)}
-.track-rank{display:none; font-size:.78rem; font-variant-numeric:tabular-nums; color:rgba(255,255,255,.55); text-align:center}
+.track:hover, .track:focus-visible{background:rgba(var(--fill-rgb),calc(.10 * var(--fill-k))); border-color:rgba(var(--line-rgb),calc(.20 * var(--line-k)))}
+.track-rank{display:none; font-size:.78rem; font-variant-numeric:tabular-nums; color:rgba(var(--ink-rgb),.55); text-align:center}
 .thumb.track-art{width:40px;height:40px}
 .track-main{display:flex; flex-direction:column; min-width:0}
 .track-title{font-size:.92rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.track-artist{margin-top:2px; font-size:.78rem; color:rgba(255,255,255,.62); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.track-plays{display:none; font-size:.8rem; color:rgba(255,255,255,.66); font-variant-numeric:tabular-nums; text-align:right}
+.track-artist{margin-top:2px; font-size:.78rem; color:rgba(var(--ink-rgb),.62); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.track-plays{display:none; font-size:.8rem; color:rgba(var(--ink-rgb),.66); font-variant-numeric:tabular-nums; text-align:right}
 .trend{
   display:inline-flex; align-items:center; gap:4px; justify-self:end; white-space:nowrap;
   padding:4px 8px; border-radius:999px; font-size:.74rem; font-weight:600; font-variant-numeric:tabular-nums;
 }
-.trend.up{color:#c7f9dc; background:rgba(52,211,153,.14); border:1px solid rgba(110,231,183,.28)}
-.trend.down{color:#ffd5d9; background:rgba(251,113,133,.12); border:1px solid rgba(253,164,175,.26)}
-.track-dur{font-size:.78rem; color:rgba(255,255,255,.55); text-align:right; font-variant-numeric:tabular-nums}
+.trend.up{color:var(--trend-up-fg); background:var(--trend-up-bg); border:1px solid var(--trend-up-line)}
+.trend.down{color:var(--trend-down-fg); background:var(--trend-down-bg); border:1px solid var(--trend-down-line)}
+.track-dur{font-size:.78rem; color:rgba(var(--ink-rgb),.55); text-align:right; font-variant-numeric:tabular-nums}
 .track-head{display:none}
 @media(min-width:480px){
   .track{grid-template-columns:26px 40px minmax(0,1fr) auto 48px}
@@ -359,7 +438,7 @@ button{font-family:inherit}
   .track-head{
     display:grid; grid-template-columns:32px 42px minmax(0,1fr) 92px 84px 50px; gap:14px;
     padding:0 14px 8px; font-size:.66rem; letter-spacing:.16em; text-transform:uppercase;
-    font-weight:600; color:rgba(255,255,255,.45);
+    font-weight:600; color:rgba(var(--ink-rgb),.45);
   }
   .track-head .th-right{text-align:right}
 }
@@ -372,16 +451,16 @@ button{font-family:inherit}
   opacity:0; visibility:hidden; transition:opacity .25s ease, visibility .25s ease;
 }
 .modal.open{opacity:1; visibility:visible}
-.modal-backdrop{position:absolute; inset:0; background:rgba(6,9,22,.58); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
+.modal-backdrop{position:absolute; inset:0; background:var(--modal-scrim); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
 .modal-panel{position:relative; transform:translateY(14px) scale(.97); transition:transform .3s cubic-bezier(.2,.9,.2,1)}
 .modal.open .modal-panel{transform:translateY(0) scale(1)}
 .field{
-  width:100%; padding:12px 14px; border-radius:12px; color:#fff; font:inherit; font-size:.95rem; outline:none;
-  background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.24);
+  width:100%; padding:12px 14px; border-radius:12px; color:rgb(var(--ink-rgb)); font:inherit; font-size:.95rem; outline:none;
+  background:rgba(var(--fill-rgb),calc(.10 * var(--fill-k))); border:1px solid rgba(var(--line-rgb),calc(.24 * var(--line-k)));
   transition:border-color .2s ease, background .2s ease, box-shadow .2s ease;
 }
-.field::placeholder{color:rgba(255,255,255,.45)}
-.field:focus{border-color:rgba(255,255,255,.7); background:rgba(255,255,255,.16); box-shadow:0 0 0 4px rgba(255,255,255,.08)}
+.field::placeholder{color:rgba(var(--ink-rgb),.45)}
+.field:focus{border-color:rgba(var(--line-rgb),calc(.7 * var(--line-k))); background:rgba(var(--fill-rgb),calc(.16 * var(--fill-k))); box-shadow:0 0 0 4px rgba(var(--glow-rgb),calc(.08 * var(--glow-k)))}
 .toast{
   position:fixed; left:50%; bottom:24px; z-index:70; max-width:calc(100vw - 32px);
   transform:translate(-50%,16px); opacity:0; pointer-events:none;
@@ -393,13 +472,18 @@ button{font-family:inherit}
   *,*::before,*::after{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important}
   html{scroll-behavior:auto}
 }
-</style>
+</style></style>
 <script src="vendor/tailwindcss.js"></script>
 <script>
   tailwind.config = {
     theme: {
       extend: {
-        fontFamily: { sans: ['Inter','ui-sans-serif','system-ui','sans-serif'] }
+        fontFamily: { sans: ['Inter','ui-sans-serif','system-ui','sans-serif'] },
+        colors: {
+          ink: 'rgb(var(--ink-rgb) / <alpha-value>)',
+          fill: 'rgb(var(--fill-rgb) / <alpha-value>)',
+          line: 'rgb(var(--line-rgb) / <alpha-value>)'
+        }
       }
     }
   };
@@ -428,7 +512,7 @@ button{font-family:inherit}
   <nav class="glass mx-auto flex h-16 max-w-[1240px] items-center gap-2 rounded-2xl px-3 sm:px-5" aria-label="Primary">
     <a href="#top" class="flex items-center gap-2.5 rounded-xl px-1 py-1 no-underline" aria-label="Prism — home">
       <span class="logo-mark" aria-hidden="true"></span>
-      <span class="text-[1.15rem] font-semibold tracking-tight text-white">Prism</span>
+      <span class="text-[1.15rem] font-semibold tracking-tight text-ink">Prism</span>
     </a>
     <div class="ml-4 hidden items-center gap-0.5 lg:flex">
       <a class="nav-link" href="#discover">Discover</a>
@@ -441,7 +525,10 @@ button{font-family:inherit}
         <button type="button" class="swatch sw-tidal" data-palette="tidal" aria-pressed="false" title="Tidal backdrop" aria-label="Tidal backdrop"></button>
         <button type="button" class="swatch sw-bloom" data-palette="bloom" aria-pressed="false" title="Bloom backdrop" aria-label="Bloom backdrop"></button>
       </div>
-      <span class="mx-1 hidden h-6 w-px bg-white/15 sm:block" aria-hidden="true"></span>
+      <span class="mx-1 hidden h-6 w-px bg-line/20 sm:block" aria-hidden="true"></span>
+      <button type="button" class="icon-btn" id="themeToggle" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="false" title="Switch theme">
+        <i data-lucide="moon" class="h-5 w-5"></i>
+      </button>
       <button type="button" class="btn btn-primary btn-sm hidden sm:inline-flex" data-open-trial>Start free trial</button>
       <button type="button" class="icon-btn lg:hidden" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
         <i data-lucide="menu" class="h-5 w-5"></i>
@@ -455,12 +542,12 @@ button{font-family:inherit}
       <a class="nav-link !text-base" href="#charts">Charts</a>
       <a class="nav-link !text-base" href="#lossless">Lossless</a>
     </div>
-    <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line/10 pt-3">
       <div class="flex items-center gap-2" role="group" aria-label="Backdrop color (menu)">
         <button type="button" class="swatch sw-ember" data-palette="ember" aria-pressed="true" aria-label="Ember backdrop"></button>
         <button type="button" class="swatch sw-tidal" data-palette="tidal" aria-pressed="false" aria-label="Tidal backdrop"></button>
         <button type="button" class="swatch sw-bloom" data-palette="bloom" aria-pressed="false" aria-label="Bloom backdrop"></button>
-        <span class="ml-1 text-xs text-white/55">Backdrop</span>
+        <span class="ml-1 text-xs text-ink/55">Backdrop</span>
       </div>
       <button type="button" class="btn btn-primary btn-sm" data-open-trial>Start free trial</button>
     </div>
@@ -481,7 +568,7 @@ button{font-family:inherit}
       <h1 id="heroTitle" class="mt-6 text-[clamp(2.7rem,6.4vw,4.5rem)] font-bold leading-[.95] tracking-[-.045em]">
         Sound,<br><span class="grad-text">refracted.</span>
       </h1>
-      <p class="mt-6 max-w-[34rem] text-base leading-relaxed text-white/75 sm:text-lg">
+      <p class="mt-6 max-w-[34rem] text-base leading-relaxed text-ink/75 sm:text-lg">
         Prism is a music player that bends with your room. Lossless streams, adaptive mixes and a library that learns what you replay.
       </p>
       <div class="mt-8 flex flex-wrap items-center gap-3">
@@ -501,8 +588,8 @@ button{font-family:inherit}
           <span class="avatar" style="background:#c9a2ff">AR</span>
           <span class="avatar" style="background:#ff9cc8">TS</span>
         </div>
-        <p class="text-sm leading-snug text-white/65">
-          <span class="font-medium text-white">4.2M listeners</span> in 180 countries · lossless on every plan
+        <p class="text-sm leading-snug text-ink/65">
+          <span class="font-medium text-ink">4.2M listeners</span> in 180 countries · lossless on every plan
         </p>
       </div>
     </div>
@@ -511,7 +598,7 @@ button{font-family:inherit}
     <article id="playerCard" class="glass relative mx-auto w-full max-w-[460px] rounded-[28px] p-5 sm:p-6"
              data-tilt data-tilt-max="5" data-tilt-speed="600" data-tilt-perspective="1200" data-tilt-scale="1.005"
              data-tilt-glare data-tilt-max-glare="0.1" aria-label="Now playing preview">
-      <div class="flex items-center justify-between gap-3 text-xs text-white/65">
+      <div class="flex items-center justify-between gap-3 text-xs text-ink/65">
         <span class="inline-flex items-center gap-2 font-medium tracking-wide"><span class="live-dot" aria-hidden="true"></span> Now playing</span>
         <span class="chip !px-2.5 !py-1 !text-[0.66rem]"><i data-lucide="audio-lines" class="h-3.5 w-3.5"></i> Lossless · 24/192</span>
       </div>
@@ -523,7 +610,7 @@ button{font-family:inherit}
 
       <div class="mt-5 min-w-0">
         <h2 id="npTitle" class="m-0 truncate text-[1.35rem] font-semibold tracking-tight">Violet Static</h2>
-        <p id="npArtist" class="m-0 mt-1 truncate text-sm text-white/65">Mira Sol · Afterglow Atlas</p>
+        <p id="npArtist" class="m-0 mt-1 truncate text-sm text-ink/65">Mira Sol · Afterglow Atlas</p>
       </div>
 
       <div class="wave mt-5" id="wave" aria-hidden="true"></div>
@@ -532,7 +619,7 @@ button{font-family:inherit}
         <button type="button" class="progress" id="progress" aria-label="Seek within the current track">
           <span class="progress-track"><i id="progressFill"></i></span>
         </button>
-        <div class="mt-1 flex items-center justify-between text-[.72rem] tabular-nums text-white/55">
+        <div class="mt-1 flex items-center justify-between text-[.72rem] tabular-nums text-ink/55">
           <span id="elapsed">1:12</span>
           <span id="total">3:48</span>
         </div>
@@ -548,7 +635,7 @@ button{font-family:inherit}
         <button type="button" class="ctrl" id="nextBtn" aria-label="Next track"><i data-lucide="skip-forward" class="h-5 w-5"></i></button>
         <button type="button" class="ctrl" id="repeatBtn" aria-label="Repeat" aria-pressed="false"><i data-lucide="repeat" class="h-[18px] w-[18px]"></i></button>
         <div class="ml-1 hidden items-center gap-2 sm:flex">
-          <i data-lucide="volume-2" class="h-4 w-4 text-white/70"></i>
+          <i data-lucide="volume-2" class="h-4 w-4 text-ink/70"></i>
           <input type="range" min="0" max="100" value="72" class="vol" aria-label="Volume">
         </div>
       </div>
@@ -582,7 +669,7 @@ button{font-family:inherit}
         <p class="eyebrow">Made for you</p>
         <h2 id="discoverTitle" class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Picked at the speed of your week.</h2>
       </div>
-      <p class="max-w-[22rem] text-sm leading-relaxed text-white/60">
+      <p class="max-w-[22rem] text-sm leading-relaxed text-ink/60">
         Four mixes refresh every Monday morning, tuned to what you replay, skip and save.
       </p>
     </div>
@@ -598,8 +685,8 @@ button{font-family:inherit}
         </span>
         <span class="block px-0.5 pb-0.5 pt-1">
           <span class="block text-[1.05rem] font-semibold tracking-tight">Afterglow Radio</span>
-          <span class="mt-0.5 block text-xs text-white/60">Dream pop · 42 tracks</span>
-          <span class="mt-2 block text-[.82rem] leading-relaxed text-white/70">Warm synths and slow-burn hooks for the ride home.</span>
+          <span class="mt-0.5 block text-xs text-ink/60">Dream pop · 42 tracks</span>
+          <span class="mt-2 block text-[.82rem] leading-relaxed text-ink/70">Warm synths and slow-burn hooks for the ride home.</span>
         </span>
       </button>
 
@@ -613,8 +700,8 @@ button{font-family:inherit}
         </span>
         <span class="block px-0.5 pb-0.5 pt-1">
           <span class="block text-[1.05rem] font-semibold tracking-tight">Neon Cartography</span>
-          <span class="mt-0.5 block text-xs text-white/60">Electronic · 28 tracks</span>
-          <span class="mt-2 block text-[.82rem] leading-relaxed text-white/70">Wide-screen arpeggios that feel like city lights.</span>
+          <span class="mt-0.5 block text-xs text-ink/60">Electronic · 28 tracks</span>
+          <span class="mt-2 block text-[.82rem] leading-relaxed text-ink/70">Wide-screen arpeggios that feel like city lights.</span>
         </span>
       </button>
 
@@ -628,8 +715,8 @@ button{font-family:inherit}
         </span>
         <span class="block px-0.5 pb-0.5 pt-1">
           <span class="block text-[1.05rem] font-semibold tracking-tight">Slow Tides</span>
-          <span class="mt-0.5 block text-xs text-white/60">Ambient · 36 tracks</span>
-          <span class="mt-2 block text-[.82rem] leading-relaxed text-white/70">Weightless pads and field recordings for deep work.</span>
+          <span class="mt-0.5 block text-xs text-ink/60">Ambient · 36 tracks</span>
+          <span class="mt-2 block text-[.82rem] leading-relaxed text-ink/70">Weightless pads and field recordings for deep work.</span>
         </span>
       </button>
 
@@ -643,8 +730,8 @@ button{font-family:inherit}
         </span>
         <span class="block px-0.5 pb-0.5 pt-1">
           <span class="block text-[1.05rem] font-semibold tracking-tight">Golden Static</span>
-          <span class="mt-0.5 block text-xs text-white/60">Indie rock · 51 tracks</span>
-          <span class="mt-2 block text-[.82rem] leading-relaxed text-white/70">Fuzzy guitars with a soft spot for golden hour.</span>
+          <span class="mt-0.5 block text-xs text-ink/60">Indie rock · 51 tracks</span>
+          <span class="mt-2 block text-[.82rem] leading-relaxed text-ink/70">Fuzzy guitars with a soft spot for golden hour.</span>
         </span>
       </button>
     </div>
@@ -666,7 +753,7 @@ button{font-family:inherit}
           </div>
         </div>
         <label class="search-pill">
-          <i data-lucide="search" class="h-4 w-4 shrink-0 text-white/60"></i>
+          <i data-lucide="search" class="h-4 w-4 shrink-0 text-ink/60"></i>
           <input id="chartSearch" type="search" placeholder="Search tracks or artists" autocomplete="off" aria-label="Search chart tracks">
         </label>
       </div>
@@ -677,13 +764,13 @@ button{font-family:inherit}
           <span class="th-right">Plays</span><span class="th-right">7-day</span><span class="th-right">Time</span>
         </div>
         <div id="trackList" class="track-list" role="tabpanel" aria-labelledby="tab-global"></div>
-        <p id="emptyState" class="hidden py-10 text-center text-sm text-white/60">
+        <p id="emptyState" class="hidden py-10 text-center text-sm text-ink/60">
           No tracks match “<span id="emptyQuery"></span>”. Try another title or artist.
         </p>
       </div>
 
-      <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-        <p class="m-0 text-xs text-white/50">Top 200 refreshed every Monday, 06:00 UTC · lossless everywhere</p>
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line/10 pt-4">
+        <p class="m-0 text-xs text-ink/50">Top 200 refreshed every Monday, 06:00 UTC · lossless everywhere</p>
         <button type="button" id="playTop" class="btn btn-glass btn-sm">
           <i data-lucide="play" class="h-3.5 w-3.5"></i> Play top track
         </button>
@@ -698,21 +785,21 @@ button{font-family:inherit}
         <div>
           <p class="eyebrow">Prism Lossless</p>
           <h2 id="losslessTitle" class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Hear the air between the notes.</h2>
-          <p class="mt-4 max-w-[36rem] text-base leading-relaxed text-white/70">
+          <p class="mt-4 max-w-[36rem] text-base leading-relaxed text-ink/70">
             Every track streams as 24-bit/192 kHz FLAC, then adapts to your headphones in real time. No “high quality” toggle to hunt for — it is simply the default.
           </p>
-          <ul class="mt-6 m-0 list-none space-y-3 p-0 text-sm text-white/85">
+          <ul class="mt-6 m-0 list-none space-y-3 p-0 text-sm text-ink/85">
             <li class="flex items-start gap-3">
-              <i data-lucide="check-circle-2" class="mt-0.5 h-5 w-5 text-white/85"></i>
-              <span><span class="font-medium text-white">Studio masters on every track</span> — up to 24-bit/192 kHz FLAC, never transcoded.</span>
+              <i data-lucide="check-circle-2" class="mt-0.5 h-5 w-5 text-ink/85"></i>
+              <span><span class="font-medium text-ink">Studio masters on every track</span> — up to 24-bit/192 kHz FLAC, never transcoded.</span>
             </li>
             <li class="flex items-start gap-3">
-              <i data-lucide="check-circle-2" class="mt-0.5 h-5 w-5 text-white/85"></i>
-              <span><span class="font-medium text-white">Spatial mixes for any headphones</span> — tuned to your model, not a fixed room.</span>
+              <i data-lucide="check-circle-2" class="mt-0.5 h-5 w-5 text-ink/85"></i>
+              <span><span class="font-medium text-ink">Spatial mixes for any headphones</span> — tuned to your model, not a fixed room.</span>
             </li>
             <li class="flex items-start gap-3">
-              <i data-lucide="check-circle-2" class="mt-0.5 h-5 w-5 text-white/85"></i>
-              <span><span class="font-medium text-white">Offline stays lossless</span> — downloads keep full resolution on phone and laptop.</span>
+              <i data-lucide="check-circle-2" class="mt-0.5 h-5 w-5 text-ink/85"></i>
+              <span><span class="font-medium text-ink">Offline stays lossless</span> — downloads keep full resolution on phone and laptop.</span>
             </li>
           </ul>
         </div>
@@ -721,20 +808,20 @@ button{font-family:inherit}
              data-tilt data-tilt-max="5" data-tilt-speed="600" data-tilt-perspective="1100" data-tilt-scale="1.01">
           <div class="flex items-center justify-between gap-3">
             <span class="chip">Prism One</span>
-            <span class="text-xs text-white/60">Billed monthly</span>
+            <span class="text-xs text-ink/60">Billed monthly</span>
           </div>
           <div class="mt-5 flex items-end gap-1.5">
             <span class="text-[2.6rem] font-semibold leading-none tracking-tight">$11</span>
-            <span class="mb-1 text-sm text-white/60">/ month</span>
+            <span class="mb-1 text-sm text-ink/60">/ month</span>
           </div>
-          <p class="mt-1.5 text-sm text-white/65">Family plan $17 · cancel anytime</p>
-          <ul class="mt-5 m-0 list-none space-y-2.5 p-0 text-sm text-white/80">
+          <p class="mt-1.5 text-sm text-ink/65">Family plan $17 · cancel anytime</p>
+          <ul class="mt-5 m-0 list-none space-y-2.5 p-0 text-sm text-ink/80">
             <li class="flex items-center gap-2.5"><i data-lucide="check" class="h-4 w-4"></i> Unlimited lossless streaming</li>
             <li class="flex items-center gap-2.5"><i data-lucide="check" class="h-4 w-4"></i> Spatial mixes and 10-band EQ</li>
             <li class="flex items-center gap-2.5"><i data-lucide="check" class="h-4 w-4"></i> Offline downloads at full resolution</li>
           </ul>
           <button type="button" class="btn btn-primary mt-6 w-full" data-open-trial>Start 30-day free trial</button>
-          <p class="mt-3 text-center text-xs text-white/50">No card required for the first 7 days</p>
+          <p class="mt-3 text-center text-xs text-ink/50">No card required for the first 7 days</p>
         </div>
       </div>
     </div>
@@ -747,7 +834,7 @@ button{font-family:inherit}
   <div class="glass mx-auto flex max-w-[1240px] flex-col items-center justify-between gap-4 rounded-2xl px-5 py-6 text-center md:flex-row md:text-left sm:px-8">
     <div class="flex items-center gap-2.5">
       <span class="logo-mark !h-6 !w-6 !rounded-lg" aria-hidden="true"></span>
-      <span class="text-sm text-white/65">© 2026 Prism Audio Labs · All mixes are fictional demo content</span>
+      <span class="text-sm text-ink/65">© 2026 Prism Audio Labs · All mixes are fictional demo content</span>
     </div>
     <nav class="flex flex-wrap items-center justify-center gap-x-1 gap-y-1" aria-label="Footer">
       <a class="nav-link !text-[.8rem]" href="#discover">Discover</a>
@@ -770,21 +857,21 @@ button{font-family:inherit}
     <div id="trialFormWrap">
       <span class="chip">30 days free</span>
       <h3 id="trialTitle" class="mt-4 text-2xl font-semibold tracking-tight">Start listening in lossless.</h3>
-      <p class="mt-2 text-sm leading-relaxed text-white/65">We’ll send a link to your email. No card needed for the first 7 days.</p>
+      <p class="mt-2 text-sm leading-relaxed text-ink/65">We’ll send a link to your email. No card needed for the first 7 days.</p>
       <form id="trialForm" class="mt-5" novalidate>
-        <label class="mb-1.5 block text-xs text-white/65" for="trialEmail">Email address</label>
+        <label class="mb-1.5 block text-xs text-ink/65" for="trialEmail">Email address</label>
         <input id="trialEmail" name="email" type="email" required placeholder="you@example.com" autocomplete="email" class="field">
         <button type="submit" class="btn btn-primary mt-3.5 w-full">
           Send my invite <i data-lucide="arrow-right" class="h-4 w-4"></i>
         </button>
       </form>
-      <p class="mt-3 text-xs text-white/45">Demo only — nothing leaves your browser.</p>
+      <p class="mt-3 text-xs text-ink/45">Demo only — nothing leaves your browser.</p>
     </div>
 
     <div id="trialDone" class="hidden py-4 text-center">
-      <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-white/15"><i data-lucide="check" class="h-6 w-6"></i></div>
+      <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-fill/45"><i data-lucide="check" class="h-6 w-6"></i></div>
       <h3 class="mt-4 text-2xl font-semibold tracking-tight">Check your inbox.</h3>
-      <p class="mt-2 text-sm leading-relaxed text-white/65">We sent a magic link to <span id="trialEmailEcho" class="text-white"></span>.</p>
+      <p class="mt-2 text-sm leading-relaxed text-ink/65">We sent a magic link to <span id="trialEmailEcho" class="text-ink"></span>.</p>
       <button type="button" class="btn btn-glass mt-5" data-close-modal>Back to Prism</button>
     </div>
   </div>
@@ -792,7 +879,7 @@ button{font-family:inherit}
 
 <!-- ============================ toast ============================ -->
 <div id="toast" class="toast glass glass-strong flex items-center gap-2.5 rounded-2xl px-4 py-3" role="status" aria-live="polite">
-  <span class="grid h-7 w-7 place-items-center rounded-full bg-white/20"><i data-lucide="audio-lines" class="h-4 w-4"></i></span>
+  <span class="grid h-7 w-7 place-items-center rounded-full bg-fill/55"><i data-lucide="audio-lines" class="h-4 w-4"></i></span>
   <span id="toastText" class="text-sm font-medium"></span>
 </div>
 
@@ -1108,6 +1195,33 @@ button{font-family:inherit}
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------------------------- theme ---------------------------- */
+  var themeKey = 'atlas-theme:glass';
+  var themeToggle = $('[data-theme-toggle]');
+  function paintThemeIcon(dark) {
+    if (!themeToggle) return;
+    themeToggle.innerHTML = '<i data-lucide="' + (dark ? 'sun' : 'moon') + '" class="h-5 w-5"></i>';
+    renderIcons();
+  }
+  function applyTheme(theme) {
+    var dark = theme === 'dark';
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    if (themeToggle) {
+      themeToggle.setAttribute('aria-pressed', String(dark));
+      themeToggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+      themeToggle.title = dark ? 'Switch to light theme' : 'Switch to dark theme';
+    }
+    paintThemeIcon(dark);
+  }
+  applyTheme(document.documentElement.getAttribute('data-theme'));
+  if (themeToggle) {
+    themeToggle.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { window.localStorage.setItem(themeKey, next); } catch (err) {}
+    });
   }
 
   /* ---------------------------- boot ---------------------------- */

@@ -1,10 +1,29 @@
 # pixel — PIXEL QUEST arcade site
 
 ## Reference checked (not from memory)
-- https://nostalgic-css.github.io/NES.css/ — NES.css official demo. Fetched HTML + 1440×900 Chromium headless screenshot (`refs/nescss-demo.png`). Observed: Press Start 2P everywhere; zero border-radius; 4px hard borders and cut-corner panel outlines; boxes whose title sits in the top border ("Texts", "Buttons"); chunky pixel buttons in primary/success/warning/error colors; NES pixel icons (coin, heart, trophy, star); a pixel speech balloon; no gradients, no anti-aliasing, no soft shadows.
+- https://nostalgic-css.github.io/NES.css/ — NES.css official demo. Fetched HTML + 1440×900 Chromium headless screenshot (`refs/ref-nes-css.png`). Observed: Press Start 2P everywhere; zero border-radius; 4px hard borders and cut-corner panel outlines; boxes whose title sits in the top border ("Texts", "Buttons"); chunky pixel buttons in primary/success/warning/error colors; NES pixel icons (coin, heart, trophy, star); a pixel speech balloon; no gradients, no anti-aliasing, no soft shadows.
 - https://fonts.google.com/specimen/Press+Start+2P (listed in the style data) — the pixel typeface; the local woff2 was verified loaded with `document.fonts.check`.
 
 Style language reused (no logos or copy taken): the style tokens plus nearest Sweetie-16 colors — bg `#1A1C2C`, surface `#29366F`, text `#F4F4F4`, muted `#94B0C2`, accent `#EF7D57`, plus gold `#FFCD75`, green `#38B764`, blue `#41A6F6`. 0 px radius, 4 px solid borders, hard offset shadows, 8 px checkerboard dither page background, CRT scanline overlay, blocky sprites/scenes drawn on integer pixel grids with smoothing off, HUD labels and PRESS START/INSERT COIN copy.
+
+## Themes
+
+- **Dark is the primary look** (`preview.png`, `preview-dark.png`): the Sweetie-16 dark tokens listed above.
+- **Light** (`preview-light.png`) is a second palette over the same variables, in the same limited-color NES
+  style: warm paper backgrounds (`#F3EEDF` / `#E6DFCC`), cream panels (`#FFFDF5`), beige checkerboard dither,
+  dark ink text (`#1A1C2C`), desaturated purple-gray lines (`#6B667F`), darker accent/status inks so labels keep
+  contrast on light surfaces (`#C24A22`, `#8A5A00`, `#1E7A4B`, `#0B6480`), and hard beige offset shadows
+  (`#BDB29B`) so no radius, border weight or shadow shape changes. NES.css `is-dark` containers/tables/dialogs
+  are remapped to the active palette via the same variables instead of NES.css's fixed `#212529`. Canvas game
+  scenes and CRT screens stay dark in both themes (the game art is fixed), so HUD-on-screen text uses separate
+  `--on-scrim` / `--gold-scrim` constants.
+- Checked against the NES.css demo reference above (flat Sweetie-like palette, 4px borders, hard shadows; the
+  demo page itself is light, which is why the light palette reads as the "normal" NES.css surface) and the
+  Press Start 2P specimen. No new external reference was fetched for the light palette; it is derived from
+  the existing tokens by role, keeping the limited palette.
+- Theme contract: `<html data-theme="light|dark">`, inline head script resolving `atlas-theme:pixel` first and
+  then `prefers-color-scheme` (dark primary fallback), `html[data-theme="light"]` token block, and a visible
+  `DARK`/`LIGHT` NES button (`data-theme-toggle`) in the HUD header.
 
 ## Libraries (all vendored, page has no runtime network refs)
 | Library | Version | Source (HTTP 200 checked at download via curl) | Local path |
@@ -29,7 +48,10 @@ Single static `index.html` (inline CSS + JS):
 - `window.__pixel.state()` is a read-only probe used by the acceptance script.
 
 ## Verification (Chromium headless, `file://`)
-- `preview.png` 1440×900 and `preview-390.png` 390×844 (`--virtual-time-budget=6000`); reviewed visually at both widths plus full-page captures.
+- `preview.png` 1440×900 dark (primary), `preview-light.png` / `preview-dark.png` 1440×900 and `preview-390.png`
+  390×844 light, all regenerated with `/tmp/atlas-tools/shot.mjs` and reviewed visually.
+- `node /tmp/atlas-tools/verify.mjs pixel`: no overflow at 1440/1280/1024/768/390/360, zero console errors,
+  light/dark backgrounds differ, toggle flips `data-theme` and the stored `atlas-theme:pixel` value survives reload.
 - CDP layout check: `scrollWidth == innerWidth` at 1440 (1440/1440) and 390 (390/390); at 390 no element extends past either viewport edge; document height 3926 (desktop) / 5461 (mobile).
 - Fonts: `document.fonts.check('12px "Press Start 2P"')` and `"Fusion Pixel"` both true; h1 computed stack resolves to Press Start 2P.
 - Network: no `loadingFailed`, no HTTP ≥ 400, no console/log errors across scripted interactions.

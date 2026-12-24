@@ -6,7 +6,8 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-  const THEMES = { violet: 'Violet', ocean: 'Ocean', garden: 'Garden', sunset: 'Sunset' };
+  const SEEDS = { violet: 'Violet', ocean: 'Ocean', garden: 'Garden', sunset: 'Sunset' };
+  const THEME_KEY = 'atlas-theme:material3';
   const LABEL_ICONS = { Work: 'work', Ideas: 'lightbulb', Personal: 'person', Travel: 'flight' };
   const LABEL_TONES = { Work: 'primary', Ideas: 'secondary', Personal: 'tertiary', Travel: 'tertiary' };
   const VIEWS = {
@@ -64,7 +65,7 @@
   let dialogLabel = 'Ideas';
   let snackbarTimer = 0;
 
-  const state = { view: 'home', label: 'All', query: '', theme: 'violet', mode: 'light' };
+  const state = { view: 'home', label: 'All', query: '', seed: 'violet', mode: 'light' };
 
   const el = {
     grid: $('#noteGrid'),
@@ -82,6 +83,7 @@
     cancelNote: $('#cancelNote'),
     saveNote: $('#saveNote'),
     modeSwitch: $('#modeSwitch'),
+    themeToggle: $('#themeToggle'),
     appearancePanel: $('#appearancePanel'),
     appearanceBtn: $('#appearanceBtn'),
     snackbar: $('#snackbar'),
@@ -212,42 +214,53 @@
   /* ---------- appearance ---------- */
 
   function applyTheme() {
-    html.dataset.theme = state.theme;
-    html.dataset.mode = state.mode;
+    html.dataset.theme = state.mode;
+    html.dataset.seed = state.seed;
     $$('.swatch').forEach((btn) => {
-      btn.setAttribute('aria-checked', String(btn.dataset.theme === state.theme));
+      btn.setAttribute('aria-checked', String(btn.dataset.seed === state.seed));
     });
     if (el.modeSwitch.selected !== (state.mode === 'dark')) {
       el.modeSwitch.selected = state.mode === 'dark';
     }
+    if (el.themeToggle) {
+      const dark = state.mode === 'dark';
+      el.themeToggle.setAttribute('aria-pressed', String(dark));
+      el.themeToggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+      const icon = $('#themeToggleIcon');
+      if (icon) icon.textContent = dark ? 'light_mode' : 'dark_mode';
+    }
   }
 
-  function setTheme(name, announce = true) {
-    if (!THEMES[name] || name === state.theme) {
+  function setSeed(name, announce = true) {
+    if (!SEEDS[name] || name === state.seed) {
       closeAppearance();
       return;
     }
-    state.theme = name;
+    state.seed = name;
     applyTheme();
-    storeSet('morrow.theme', name);
+    storeSet('morrow.seed', name);
     if (announce) {
-      showSnackbar(`Dynamic color: ${THEMES[name]}`, { action: 'Surprise me', onAction: () => surprise() });
+      showSnackbar(`Dynamic color: ${SEEDS[name]}`, { action: 'Surprise me', onAction: () => surprise() });
     }
     closeAppearance();
   }
 
   function surprise() {
-    const names = Object.keys(THEMES).filter((name) => name !== state.theme);
-    setTheme(names[Math.floor(Math.random() * names.length)], true);
+    const names = Object.keys(SEEDS).filter((name) => name !== state.seed);
+    setSeed(names[Math.floor(Math.random() * names.length)], true);
   }
 
-  function syncMode() {
-    const next = el.modeSwitch.selected ? 'dark' : 'light';
+  function setMode(next, announce = true) {
+    if (next !== 'dark' && next !== 'light') return;
     if (next === state.mode) return;
     state.mode = next;
     applyTheme();
-    storeSet('morrow.mode', next);
-    showSnackbar(next === 'dark' ? 'Dark theme on' : 'Light theme on');
+    storeSet(THEME_KEY, next);
+    if (announce) showSnackbar(next === 'dark' ? 'Dark theme on' : 'Light theme on');
+  }
+
+  function syncMode() {
+    setMode(el.modeSwitch.selected ? 'dark' : 'light');
   }
 
   function openAppearance() {
@@ -404,7 +417,11 @@
 
   $$('[data-view]').forEach((btn) => btn.addEventListener('click', () => setView(btn.dataset.view)));
 
-  $$('.swatch').forEach((btn) => btn.addEventListener('click', () => setTheme(btn.dataset.theme)));
+  $$('.swatch').forEach((btn) => btn.addEventListener('click', () => setSeed(btn.dataset.seed)));
+
+  if (el.themeToggle) {
+    el.themeToggle.addEventListener('click', () => setMode(state.mode === 'dark' ? 'light' : 'dark'));
+  }
 
   $$('[data-action="surprise"]').forEach((btn) => btn.addEventListener('click', () => surprise()));
   $('#heroSurprise').addEventListener('click', () => surprise());
@@ -448,10 +465,10 @@
 
   /* ---------- boot ---------- */
 
-  const storedTheme = storeGet('morrow.theme');
-  const storedMode = storeGet('morrow.mode');
-  state.theme = THEMES[storedTheme] ? storedTheme : 'violet';
-  state.mode = storedMode === 'dark' ? 'dark' : 'light';
+  const storedSeed = storeGet('morrow.seed') || storeGet('morrow.theme');
+  // The inline <head> script already resolved the polarity before first paint.
+  state.seed = SEEDS[storedSeed] ? storedSeed : 'violet';
+  state.mode = html.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   el.dueCount.textContent = String(
     notes.filter((n) => n.checklist && !n.archived && !n.trashed && n.checklist.done < n.checklist.total).length
   );

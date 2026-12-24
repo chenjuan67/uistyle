@@ -1,10 +1,23 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
 <title>PIXEL QUEST · 像素远征 — 8-BIT 街机官网</title>
 <meta name="description" content="PIXEL QUEST 像素远征：一款 8-bit 像素风单屏街机动作游戏。四个世界、在线试玩 COIN RUSH、排行榜、补给站与像素简报订阅。">
+<script>
+  (function () {
+    var theme = 'dark';
+    try {
+      var stored = localStorage.getItem('atlas-theme:pixel');
+      if (stored === 'light' || stored === 'dark') theme = stored;
+      else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+      else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
+    } catch (e) {}
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
 <link rel="stylesheet" href="vendor/nes.min.css">
 <link rel="stylesheet" href="vendor/fonts.css">
 <style>
@@ -15,16 +28,39 @@
   --accent:#EF7D57; --gold:#FFCD75; --green:#38B764; --lime:#A7F070;
   --blue:#3B5DC9; --cyan:#41A6F6; --sky:#73EFF7; --red:#B13E53; --purple:#5D275D;
   --shadow:#0B0C16;
+  --bg-checker:#171A29; --shadow-active:#4A3612; --row-you:#262338;
+  --screen:#0B0C16; --scrim:rgba(11,12,22,.68); --scrim-strong:rgba(11,12,22,.82);
+  --scrim-bar:rgba(11,12,22,.78);
+  --on-accent:#1A1C2C; --on-green:#10200F;
+  --on-scrim:#F4F4F4; --muted-scrim:#94B0C2; --gold-scrim:#FFCD75;
   --font:'Press Start 2P','Fusion Pixel',ui-monospace,'Courier New',monospace;
+  color-scheme:dark;
+}
+html[data-theme="light"]{
+  --bg:#F3EEDF; --bg-2:#E6DFCC; --panel:#FFFDF5; --surface:#D5CCB8; --line:#6B667F;
+  --text:#1A1C2C; --muted:#4B4F6B; --dim:#6A6680;
+  --accent:#C24A22; --gold:#8A5A00; --green:#1E7A4B; --lime:#3C8A39;
+  --blue:#2F4BB8; --cyan:#0B6E99; --sky:#0B6480; --red:#A82D45; --purple:#5D275D;
+  --shadow:#BDB29B;
+  --bg-checker:#EBE4D2; --shadow-active:#D8C08E; --row-you:#E9DDB8;
+  --on-accent:#FFFDF5; --on-green:#F4F4F4;
+  color-scheme:light;
 }
 
 /* ============ base ============ */
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:150px}
+/* NES.css .is-dark surfaces follow the active palette instead of a fixed dark */
+.nes-container.is-dark{color:var(--text);background-color:var(--panel);border-color:var(--text)}
+.nes-container.is-dark::after{background-color:var(--panel)}
+.nes-container.is-dark.with-title>.title{color:var(--gold);background-color:var(--bg)}
+.nes-dialog.is-dark{color:var(--text);background-color:var(--panel);border-color:var(--text)}
+.nes-dialog.is-dark:not(.is-rounded)::before{border-color:var(--panel)}
+.nes-table.is-dark{color:var(--text);background-color:var(--bg)}
 body{
   margin:0;overflow-x:clip;
   background-color:var(--bg);
-  background-image:repeating-conic-gradient(#1A1C2C 0 25%,#171A29 0 50%);
+  background-image:repeating-conic-gradient(var(--bg) 0 25%,var(--bg-checker) 0 50%);
   background-size:8px 8px;
   color:var(--text);font-family:var(--font);font-size:15px;line-height:1.9;
   -webkit-font-smoothing:none;
@@ -37,7 +73,7 @@ button{font-family:inherit}
 .section{padding:64px 0}
 .section + .section{padding-top:0}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.skip{position:absolute;left:-9999px;top:0;z-index:200;background:var(--gold);color:#1A1C2C;padding:10px 14px}
+.skip{position:absolute;left:-9999px;top:0;z-index:200;background:var(--gold);color:var(--on-accent);padding:10px 14px}
 .skip:focus{left:12px;top:12px}
 [hidden]{display:none !important}
 
@@ -78,13 +114,13 @@ button{font-family:inherit}
 .specs{list-style:none;display:flex;flex-wrap:wrap;gap:10px 22px;padding:0;margin:28px 0 0;font-size:8.5px;color:var(--muted);letter-spacing:.5px}
 .specs li{display:flex;align-items:center}
 .specs .nes-icon{margin:0 8px 0 0}
-.crt{position:relative;border:4px solid var(--text);background:#0B0C16;box-shadow:8px 8px 0 var(--shadow)}
+.crt{position:relative;border:4px solid var(--text);background:var(--screen);box-shadow:8px 8px 0 var(--shadow)}
 .crt>canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
 .crt-hud,.crt-bottom{position:absolute;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;font-size:8.5px;letter-spacing:.5px}
 .crt-hud{top:12px}
 .crt-bottom{bottom:12px}
-.crt-hud span,.crt-bottom>span{background:rgba(11,12,22,.78);padding:4px 6px;line-height:1.4}
-.crt-bottom .heart-row{display:inline-flex;align-items:center;background:rgba(11,12,22,.78);padding:4px 8px 4px 6px;gap:4px}
+.crt-hud span,.crt-bottom>span{background:var(--scrim-bar);color:var(--on-scrim);padding:4px 6px;line-height:1.4}
+.crt-bottom .heart-row{display:inline-flex;align-items:center;background:var(--scrim-bar);padding:4px 8px 4px 6px;gap:4px}
 .heart-row .nes-icon{margin:0 2px 0 0}
 .scanlines{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.24) 2px 3px)}
 .screen-cap{font-size:9px;color:var(--muted);text-align:center;margin-top:16px;letter-spacing:.5px}
@@ -108,11 +144,11 @@ button{font-family:inherit}
 .game-stat span{font-size:13px;color:var(--gold)}
 .game-stat.lives span{display:inline-flex;align-items:center;min-height:16px}
 .game-stat .nes-icon{margin:0 2px 0 0}
-.game-screen{position:relative;border:4px solid var(--line);background:#0B0C16}
+.game-screen{position:relative;border:4px solid var(--line);background:var(--screen)}
 .game-screen>canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
-.game-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:rgba(11,12,22,.68);text-align:center}
-.game-overlay strong{font-size:16px;color:var(--gold);letter-spacing:1px}
-.game-overlay span{font-size:10px;line-height:1.9;color:var(--muted);max-width:44ch}
+.game-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:var(--scrim);text-align:center;color:var(--on-scrim)}
+.game-overlay strong{font-size:16px;color:var(--gold-scrim);letter-spacing:1px}
+.game-overlay span{font-size:10px;line-height:1.9;color:var(--muted-scrim);max-width:44ch}
 .game-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .game-controls .nes-btn{margin:0;font-size:11px;padding:10px 12px;line-height:1.5}
 .game-side h3{font-size:12px;color:var(--accent);letter-spacing:1px;margin-bottom:16px}
@@ -135,10 +171,10 @@ button{font-family:inherit}
 .level-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;padding:12px;text-align:left;cursor:pointer;
   background:var(--panel);border:4px solid var(--line);box-shadow:6px 6px 0 var(--shadow);color:var(--text)}
 .level-card:hover{border-color:var(--muted);box-shadow:8px 8px 0 var(--shadow);transform:translate(-2px,-2px)}
-.level-card.is-active{border-color:var(--gold);box-shadow:8px 8px 0 #4A3612}
+.level-card.is-active{border-color:var(--gold);box-shadow:8px 8px 0 var(--shadow-active)}
 .level-card .thumb{display:block;width:100%;height:auto;aspect-ratio:16/9;border:2px solid var(--line)}
 .lvl-tag{font-size:8px;letter-spacing:1px;color:var(--sky);background:var(--surface);padding:3px 6px;line-height:1.5}
-.level-card.is-active .lvl-tag{background:var(--gold);color:#1A1C2C}
+.level-card.is-active .lvl-tag{background:var(--gold);color:var(--on-accent)}
 .level-card strong{font-weight:400;font-size:15px;line-height:1.6}
 .lvl-diff{font-size:11px;color:var(--gold);letter-spacing:3px;line-height:1.4}
 .lvl-desc{font-size:11px;line-height:1.8;color:var(--muted)}
@@ -155,7 +191,7 @@ button{font-family:inherit}
 .board-table th:nth-child(3),.board-table td:nth-child(3){width:74px}
 .board-table th:nth-child(4),.board-table td:nth-child(4){width:104px;text-align:right}
 .board-table td.rank{color:var(--dim)}
-.board-table tr.is-you td{color:var(--gold);background:#262338}
+.board-table tr.is-you td{color:var(--gold);background:var(--row-you)}
 .board-table tr.is-you td.rank{color:var(--gold)}
 .you-chip{font-size:8px;color:var(--accent)}
 .board-foot{font-size:10px;color:var(--dim);line-height:1.9;margin-top:14px}
@@ -170,7 +206,7 @@ button{font-family:inherit}
 .price{display:flex;align-items:center;font-size:12px;color:var(--gold)}
 .price .nes-icon{margin:0 6px 0 0}
 .shop-card .add-btn{margin:0;font-size:10px;padding:10px 12px;line-height:1.5}
-.shop-card .add-btn.is-added{background-color:var(--green);color:#10200F}
+.shop-card .add-btn.is-added{background-color:var(--green);color:var(--on-green)}
 .cart-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 20px}
 .cart-bar p{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;line-height:1.9;color:var(--muted)}
 .cart-bar p strong{color:var(--gold);font-weight:400}
@@ -211,14 +247,14 @@ button{font-family:inherit}
 
 /* ============ dialog + toast ============ */
 dialog.nes-dialog{width:min(480px,calc(100vw - 28px));max-height:calc(100vh - 32px);overflow:auto;padding:26px 24px 22px;background:var(--panel);border-color:var(--text);color:var(--text)}
-dialog.nes-dialog::backdrop{background:rgba(11,12,22,.82)}
+dialog.nes-dialog::backdrop{background:var(--scrim-strong)}
 .dialog-title{font-size:13px;color:var(--gold);letter-spacing:1px;margin-bottom:12px}
 .dialog-code{font-size:12px;color:var(--sky);border:2px dashed var(--line);padding:10px 8px;text-align:center;margin-bottom:16px;line-height:1.8}
 dialog .rule-list{font-size:11.5px;color:var(--muted)}
 .dialog-menu{display:flex;justify-content:flex-end;padding:0;margin:18px 0 0}
 .dialog-menu .nes-btn{margin:0;font-size:10px;padding:10px 12px}
 .toast{position:fixed;left:50%;bottom:24px;z-index:150;transform:translate(-50%,16px);max-width:calc(100vw - 32px);
-  background:var(--gold);color:#1A1C2C;border:4px solid var(--shadow);box-shadow:6px 6px 0 var(--shadow);
+  background:var(--gold);color:var(--on-accent);border:4px solid var(--shadow);box-shadow:6px 6px 0 var(--shadow);
   padding:10px 14px;font-size:11px;line-height:1.7;opacity:0;pointer-events:none;transition:opacity .12s steps(2),transform .12s steps(2)}
 .toast.is-show{opacity:1;transform:translate(-50%,0)}
 
@@ -292,6 +328,7 @@ dialog .rule-list{font-size:11.5px;color:var(--muted)}
       <div class="stat"><b>COINS</b><span id="hudCoins">×00</span></div>
       <div class="stat lives"><b>LIFE</b><span id="hudLives"></span></div>
       <button class="nes-btn is-warning sfx" id="sfxBtn" type="button" aria-pressed="true">SFX ON</button>
+      <button class="nes-btn is-primary sfx" id="themeBtn" type="button" data-theme-toggle aria-pressed="true" aria-label="切换到浅色主题">DARK</button>
     </div>
   </div>
   <nav class="nav" aria-label="主导航">
@@ -1164,6 +1201,25 @@ dialog .rule-list{font-size:11.5px;color:var(--muted)}
     b.classList.toggle('is-warning', sfxOn);
     if (sfxOn) blip();
   });
+
+  /* ---------------- theme ---------------- */
+  var THEME_KEY = 'atlas-theme:pixel';
+  var themeBtn = $('#themeBtn');
+  function applyTheme(theme, persist) {
+    document.documentElement.setAttribute('data-theme', theme);
+    if (persist) { try { localStorage.setItem(THEME_KEY, theme); } catch (e) {} }
+    if (themeBtn) {
+      themeBtn.textContent = theme === 'dark' ? 'DARK' : 'LIGHT';
+      themeBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      themeBtn.setAttribute('aria-label', theme === 'dark' ? '切换到浅色主题' : '切换到深色主题');
+    }
+  }
+  themeBtn.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next, true);
+    if (sfxOn) blip();
+  });
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark', false);
 
   /* ---------------- boot ---------------- */
   setLivesUI();
