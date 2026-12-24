@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Halo — Home comfort dashboard</title>
+  <meta name="description" content="Halo home comfort dashboard: a tactile neumorphic controller for climate, air, lighting and sound.">
+  <link rel="stylesheet" href="vendor/inter/inter.css">
+  <link rel="stylesheet" href="vendor/phosphor/regular/style.css">
+  <link rel="stylesheet" href="vendor/softui/softui.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to dashboard</a>
+
+  <div class="app">
+    <aside class="sidebar" aria-label="Halo navigation">
+      <a class="brand" href="#main" aria-label="Halo home comfort — dashboard">
+        <span class="brand-mark" aria-hidden="true"><i class="ph ph-house-line"></i></span>
+        <span class="brand-text"><strong>Halo</strong><small>Home comfort</small></span>
+      </a>
+
+      <p class="side-label">Menu</p>
+      <nav class="side-nav" aria-label="Primary">
+        <button class="side-link is-active" type="button" aria-current="page"><i class="ph ph-squares-four" aria-hidden="true"></i>Overview</button>
+        <button class="side-link" type="button"><i class="ph ph-thermometer" aria-hidden="true"></i>Climate</button>
+        <button class="side-link" type="button"><i class="ph ph-lightbulb" aria-hidden="true"></i>Lighting</button>
+        <button class="side-link" type="button"><i class="ph ph-music-notes" aria-hidden="true"></i>Sound</button>
+        <button class="side-link" type="button"><i class="ph ph-sparkle" aria-hidden="true"></i>Scenes</button>
+      </nav>
+
+      <div class="side-spacer"></div>
+
+      <div class="energy-mini" aria-label="Energy used today">
+        <div class="mini-head"><span>Energy today</span><i class="ph ph-lightning" aria-hidden="true"></i></div>
+        <div class="energy-mini-value">4.2 <span>kWh</span></div>
+        <div class="sui-progress" role="presentation"><div class="sui-progress-bar sui-progress-success" style="width:62%"></div></div>
+        <p class="hint">12% below yesterday</p>
+      </div>
+
+      <div class="profile">
+        <div class="sui-avatar" aria-hidden="true">M</div>
+        <div class="profile-info"><strong>Mia Larsen</strong><small>Home owner</small></div>
+        <button class="icon-btn" type="button" aria-label="Settings"><i class="ph ph-gear-six" aria-hidden="true"></i></button>
+      </div>
+    </aside>
+
+    <main class="main" id="main">
+      <header class="topbar">
+        <div>
+          <p class="date">Thursday, 24 December</p>
+          <h1 class="page-title">Good evening, Mia</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="weather" role="group" aria-label="Outdoor weather">
+            <i class="ph ph-cloud-sun" aria-hidden="true"></i>
+            <span>Outdoor <strong>4°</strong></span>
+            <small>Clear</small>
+          </div>
+          <button class="sui-theme-toggle" type="button" data-sui-theme-toggle
+                  data-sui-label-dark="Switch to light mode" data-sui-label-light="Switch to dark mode"
+                  aria-label="Switch to dark mode">
+            <i class="ph ph-sun sui-theme-toggle-sun" aria-hidden="true"></i>
+            <i class="ph ph-moon sui-theme-toggle-moon" aria-hidden="true"></i>
+          </button>
+          <div class="sui-avatar topbar-avatar" aria-hidden="true">M</div>
+        </div>
+      </header>
+
+      <section class="hero" aria-label="Climate and air">
+        <article class="card sui-card climate" id="climate" data-mode="heat" aria-labelledby="climateTitle">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Thermostat</p>
+              <h2 class="card-title" id="climateTitle">Living room</h2>
+            </div>
+            <span class="pill pill-mode"><span class="dot" aria-hidden="true"></span><i class="ph ph-thermometer-hot" id="modeIcon" aria-hidden="true"></i><span id="modeChipText">Heating</span></span>
+          </div>
+
+          <div class="dial-wrap">
+            <div class="dial" id="dial" role="slider" tabindex="0"
+                 aria-label="Target temperature"
+                 aria-valuemin="16" aria-valuemax="28" aria-valuenow="22" aria-valuetext="22.0 degrees Celsius">
+              <div class="sui-radial dial-radial" aria-hidden="true">
+                <svg viewBox="0 0 100 100">
+                  <circle class="sui-radial-track" cx="50" cy="50" r="40"/>
+                  <circle class="sui-radial-fill" cx="50" cy="50" r="40"/>
+                </svg>
+              </div>
+              <span class="dial-knob" id="dialKnob" aria-hidden="true"></span>
+              <span class="dial-center" aria-hidden="true">
+                <span class="dial-value" id="targetReadout">22.0°</span>
+                <span class="dial-label">Target</span>
+                <span class="dial-indoor"><i class="ph ph-house-line"></i>Indoor 21.5°</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="climate-controls">
+            <button class="ctl-btn" id="tempMinus" type="button" aria-label="Lower target temperature"><i class="ph ph-minus" aria-hidden="true"></i></button>
+            <label class="sr-only" for="tempRange">Target temperature</label>
+            <input class="sui-range" id="tempRange" type="range" min="16" max="28" step="0.5" value="22">
+            <button class="ctl-btn" id="tempPlus" type="button" aria-label="Raise target temperature"><i class="ph ph-plus" aria-hidden="true"></i></button>
+          </div>
+
+          <div class="mode-row">
+            <div class="sui-segmented segmented-climate" role="radiogroup" aria-label="Climate mode">
+              <div class="sui-segmented-indicator"></div>
+              <input type="radio" name="climate-mode" id="mode-heat" value="heat" checked>
+              <label for="mode-heat">Heat</label>
+              <input type="radio" name="climate-mode" id="mode-cool" value="cool">
+              <label for="mode-cool">Cool</label>
+              <input type="radio" name="climate-mode" id="mode-auto" value="auto">
+              <label for="mode-auto">Auto</label>
+              <input type="radio" name="climate-mode" id="mode-fan" value="fan">
+              <label for="mode-fan">Fan</label>
+            </div>
+            <p class="statusline" aria-live="polite" aria-atomic="true">
+              <i class="ph ph-thermometer" aria-hidden="true"></i>
+              <span id="climateStatus">Heating to 22.0°</span>
+              <span class="sep" aria-hidden="true">·</span>
+              <span class="eta" id="climateEta">~34 min</span>
+            </p>
+          </div>
+        </article>
+
+        <article class="card sui-card air" aria-labelledby="airTitle">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Air &amp; comfort</p>
+              <h2 class="card-title" id="airTitle">Breathe easy</h2>
+            </div>
+            <span class="pill"><span class="dot" aria-hidden="true"></span>Good</span>
+          </div>
+
+          <div class="air-gauges">
+            <div class="gauge">
+              <div class="sui-radial gauge-ring gauge-humidity" data-value="46" role="img" aria-label="Humidity 46 percent">
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <circle class="sui-radial-track" cx="50" cy="50" r="40"/>
+                  <circle class="sui-radial-fill" cx="50" cy="50" r="40"/>
+                </svg>
+                <span class="gauge-center" aria-hidden="true"><strong>46<small>%</small></strong></span>
+              </div>
+              <span class="gauge-name">Humidity</span>
+            </div>
+            <div class="gauge">
+              <div class="sui-radial gauge-ring gauge-air" data-value="82" role="img" aria-label="Air quality score 82 out of 100">
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <circle class="sui-radial-track" cx="50" cy="50" r="40"/>
+                  <circle class="sui-radial-fill" cx="50" cy="50" r="40"/>
+                </svg>
+                <span class="gauge-center" aria-hidden="true"><strong>82<small>/100</small></strong></span>
+              </div>
+              <span class="gauge-name">Air quality</span>
+            </div>
+          </div>
+
+          <ul class="metrics">
+            <li class="metric"><span class="metric-label"><i class="ph ph-wind" aria-hidden="true"></i>PM2.5</span><span class="metric-value">8 <small>µg/m³</small></span></li>
+            <li class="metric"><span class="metric-label"><i class="ph ph-cloud" aria-hidden="true"></i>CO₂</span><span class="metric-value">612 <small>ppm</small></span></li>
+            <li class="metric"><span class="metric-label"><i class="ph ph-leaf" aria-hidden="true"></i>VOCs</span><span class="metric-value">0.21 <small>mg/m³</small></span></li>
+          </ul>
+
+          <p class="air-note"><i class="ph ph-sparkle" aria-hidden="true"></i>Air stayed fresh all evening — CO₂ stayed under 700 ppm.</p>
+
+          <div class="vent-row">
+            <div><strong>Ventilation</strong><small id="ventHint">Auto · 32% fan speed</small></div>
+            <label class="sui-toggle sui-toggle-primary">
+              <input type="checkbox" id="ventToggle" checked aria-label="Ventilation">
+              <span class="sui-toggle-slider"></span>
+            </label>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel-row" aria-label="Home controls">
+        <article class="card sui-card lighting" id="lightCard" aria-labelledby="lightTitle">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Lighting</p>
+              <h2 class="card-title" id="lightTitle">Living room</h2>
+            </div>
+            <label class="sui-toggle sui-toggle-primary">
+              <input type="checkbox" id="lightToggle" checked aria-label="Living room lights">
+              <span class="sui-toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="light-body">
+            <div class="lamp" id="lamp" aria-hidden="true"><i class="ph ph-lightbulb"></i></div>
+            <div class="light-controls">
+              <div class="control-head"><span>Brightness</span><strong id="brightnessValue">62%</strong></div>
+              <label class="sr-only" for="brightnessRange">Light brightness</label>
+              <input class="sui-range" id="brightnessRange" type="range" min="0" max="100" step="1" value="62">
+              <div class="swatches" role="group" aria-label="Lighting presets">
+                <button class="swatch is-active" type="button" data-name="Warm" data-brightness="62" data-color="#FFC98A" aria-pressed="true" aria-label="Warm preset"><span style="--sw:#FFC98A"></span></button>
+                <button class="swatch" type="button" data-name="Focus" data-brightness="90" data-color="#CFE0FF" aria-pressed="false" aria-label="Focus preset"><span style="--sw:#CFE0FF"></span></button>
+                <button class="swatch" type="button" data-name="Movie" data-brightness="35" data-color="#FF9C8A" aria-pressed="false" aria-label="Movie preset"><span style="--sw:#FF9C8A"></span></button>
+                <button class="swatch" type="button" data-name="Sleep" data-brightness="20" data-color="#B7A8FF" aria-pressed="false" aria-label="Sleep preset"><span style="--sw:#B7A8FF"></span></button>
+              </div>
+              <p class="hint" id="lightHint">Warm · 62%</p>
+            </div>
+          </div>
+
+          <p class="light-foot"><i class="ph ph-moon-stars" aria-hidden="true"></i>Fades out at 23:00</p>
+        </article>
+
+        <article class="card sui-card energy" aria-labelledby="energyTitle">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Energy</p>
+              <h2 class="card-title" id="energyTitle">Today's use</h2>
+            </div>
+            <span class="trend"><i class="ph ph-arrow-down-right" aria-hidden="true"></i>12%</span>
+          </div>
+
+          <div class="energy-figure"><strong>4.2</strong><span>kWh</span><small>7-day average 4.8 kWh</small></div>
+
+          <div class="sui-chart">
+            <div class="sui-chart-bars" style="height:104px" role="img"
+                 aria-label="Energy use over the last seven days: Monday 0.45, Tuesday 0.58, Wednesday 0.52, Thursday 0.70, Friday 0.62, Saturday 0.80 and Sunday 0.53 kilowatt hours.">
+              <div class="sui-chart-bar-col"><div class="sui-chart-bar-track"><div class="sui-chart-bar-fill sui-chart-bar-primary" data-value="0.45" data-max="0.9" title="Monday: 0.45 kWh"></div></div><span class="sui-chart-bar-label">Mon</span></div>
+              <div class="sui-chart-bar-col"><div class="sui-chart-bar-track"><div class="sui-chart-bar-fill sui-chart-bar-primary" data-value="0.58" data-max="0.9" title="Tuesday: 0.58 kWh"></div></div><span class="sui-chart-bar-label">Tue</span></div>
+              <div class="sui-chart-bar-col"><div class="sui-chart-bar-track"><div class="sui-chart-bar-fill sui-chart-bar-primary" data-value="0.52" data-max="0.9" title="Wednesday: 0.52 kWh"></div></div><span class="sui-chart-bar-label">Wed</span></div>
+              <div class="sui-chart-bar-col"><div class="sui-chart-bar-track"><div class="sui-chart-bar-fill sui-chart-bar-primary" data-value="0.70" data-max="0.9" title="Thursday: 0.70 kWh"></div></div><span class="sui-chart-bar-label">Thu</span></div>
+              <div class="sui-chart-bar-col"><div class="sui-chart-bar-track"><div class="sui-chart-bar-fill sui-chart-bar-primary" data-value="0.62" data-max="0.9" title="Friday: 0.62 kWh"></div></div><span class="sui-chart-bar-label">Fri</span></div>
+              <div class="sui-chart-bar-col"><div class="sui-chart-bar-track"><div class="sui-chart-bar-fill sui-chart-bar-warning" data-value="0.80" data-max="0.9" title="Saturday: 0.80 kWh"></div></div><span class="sui-chart-bar-label">Sat</span></div>
+              <div class="sui-chart-bar-col"><div class="sui-chart-bar-track"><div class="sui-chart-bar-fill sui-chart-bar-primary" data-value="0.53" data-max="0.9" title="Sunday: 0.53 kWh"></div></div><span class="sui-chart-bar-label">Sun</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card sui-card music" aria-labelledby="musicTitle">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Now playing</p>
+              <h2 class="card-title" id="musicTitle">Evening mix</h2>
+            </div>
+            <span class="pill"><i class="ph ph-speaker-high" aria-hidden="true"></i><span id="volumePill">Vol 45</span></span>
+          </div>
+
+          <div class="track">
+            <div class="cover" id="cover" aria-hidden="true"><i class="ph ph-music-notes"></i></div>
+            <div class="track-info">
+              <strong id="trackTitle">Tidal Drift</strong>
+              <span id="trackArtist">Lumen Field</span>
+              <div class="wave" id="wave" aria-hidden="true">
+                <span style="--h:6;--d:0s"></span><span style="--h:12;--d:.12s"></span><span style="--h:9;--d:.3s"></span><span style="--h:15;--d:.18s"></span><span style="--h:7;--d:.42s"></span><span style="--h:11;--d:.06s"></span><span style="--h:14;--d:.34s"></span><span style="--h:8;--d:.24s"></span><span style="--h:13;--d:.48s"></span><span style="--h:6;--d:.1s"></span><span style="--h:10;--d:.28s"></span><span style="--h:15;--d:.2s"></span><span style="--h:9;--d:.4s"></span><span style="--h:12;--d:0s"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="player">
+            <button class="ctl-btn" id="prevBtn" type="button" aria-label="Previous track"><i class="ph ph-skip-back" aria-hidden="true"></i></button>
+            <button class="play-btn" id="playBtn" type="button" aria-label="Play" aria-pressed="false"><i class="ph ph-play" id="playIcon" aria-hidden="true"></i></button>
+            <button class="ctl-btn" id="nextBtn" type="button" aria-label="Next track"><i class="ph ph-skip-forward" aria-hidden="true"></i></button>
+            <div class="volume">
+              <i class="ph ph-speaker-high" id="volumeIcon" aria-hidden="true"></i>
+              <label class="sr-only" for="volumeRange">Volume</label>
+              <input class="sui-range" id="volumeRange" type="range" min="0" max="100" step="1" value="45">
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="app-foot">
+        <span class="foot-status"><span class="dot" aria-hidden="true"></span>3 devices online · All systems normal</span>
+        <span>Last sync 1 min ago</span>
+      </footer>
+
+      <noscript><p class="noscript">Enable JavaScript to adjust the thermostat, lights and music.</p></noscript>
+    </main>
+  </div>
+
+  <script src="vendor/softui/softui.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

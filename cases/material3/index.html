@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="violet" data-mode="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Morrow — notes in your color</title>
+  <meta name="description" content="Morrow is a Material 3 / Material You notes app: HCT dynamic color, tonal surfaces, pill buttons, large radii and expressive motion.">
+  <link rel="stylesheet" href="vendor/fonts.css">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/material-web.bundle.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="app">
+    <!-- Navigation rail (tablet / desktop) -->
+    <aside class="rail" aria-label="Morrow">
+      <span class="brand-mark" aria-hidden="true"><md-icon>auto_awesome</md-icon></span>
+      <nav class="rail-nav" aria-label="Views">
+        <button class="rail-item is-active" type="button" data-view="home" aria-current="page">
+          <span class="indicator"><md-icon>home</md-icon></span>
+          <span class="rail-label">Home</span>
+        </button>
+        <button class="rail-item" type="button" data-view="starred">
+          <span class="indicator"><md-icon>star</md-icon></span>
+          <span class="rail-label">Starred</span>
+        </button>
+        <button class="rail-item" type="button" data-view="archive">
+          <span class="indicator"><md-icon>archive</md-icon></span>
+          <span class="rail-label">Archive</span>
+        </button>
+        <button class="rail-item" type="button" data-view="trash">
+          <span class="indicator"><md-icon>delete</md-icon></span>
+          <span class="rail-label">Trash</span>
+        </button>
+      </nav>
+      <div class="rail-foot">
+        <button class="rail-item rail-item--icon" type="button" data-action="surprise" title="Surprise me with a new dynamic color" aria-label="Surprise me with a new dynamic color">
+          <span class="indicator"><md-icon>auto_awesome</md-icon></span>
+        </button>
+        <span class="avatar" aria-hidden="true">AO</span>
+      </div>
+    </aside>
+
+    <div class="frame">
+      <!-- Top app bar -->
+      <header class="topbar">
+        <span class="topbar-brand">
+          <span class="brand-mark" aria-hidden="true"><md-icon>auto_awesome</md-icon></span>
+          <span class="wordmark">Morrow</span>
+        </span>
+
+        <div class="search-wrap">
+          <md-outlined-text-field id="search" placeholder="Search notes" aria-label="Search notes" type="search">
+            <md-icon slot="leading-icon">search</md-icon>
+            <md-icon slot="trailing-icon" id="searchClear" hidden>close</md-icon>
+          </md-outlined-text-field>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="icon-btn" type="button" id="appearanceBtn" aria-label="Appearance" aria-expanded="false" aria-controls="appearancePanel">
+            <md-icon>palette</md-icon>
+          </button>
+
+          <div class="appearance" id="appearancePanel" role="dialog" aria-label="Appearance">
+            <span class="appearance-title">Dynamic color</span>
+            <div class="swatches" role="radiogroup" aria-label="Dynamic color source">
+              <button class="swatch" type="button" role="radio" aria-checked="true" aria-label="Violet theme" data-theme="violet" style="--sw:#6750A4"><md-icon>check</md-icon></button>
+              <button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Ocean theme" data-theme="ocean" style="--sw:#0B57D0"><md-icon>check</md-icon></button>
+              <button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Garden theme" data-theme="garden" style="--sw:#146C2E"><md-icon>check</md-icon></button>
+              <button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Sunset theme" data-theme="sunset" style="--sw:#8F4C38"><md-icon>check</md-icon></button>
+            </div>
+            <label class="mode-row">
+              <span>Dark</span>
+              <md-switch id="modeSwitch" aria-label="Dark theme"></md-switch>
+            </label>
+          </div>
+
+          <span class="avatar" aria-hidden="true">AO</span>
+        </div>
+      </header>
+
+      <main class="canvas" id="main">
+        <!-- Hero -->
+        <section class="hero" aria-labelledby="heroTitle">
+          <div class="hero-copy">
+            <p class="eyebrow"><md-icon>calendar_today</md-icon>Tuesday, 24 December</p>
+            <h1 id="heroTitle">Good afternoon, Ava.</h1>
+            <p class="hero-sub">You have <strong id="dueCount">2</strong> checklists in progress and one idea waiting for its first draft.</p>
+            <div class="hero-actions">
+              <md-filled-button id="heroNew"><md-icon slot="icon">edit</md-icon>Write a note</md-filled-button>
+              <md-filled-tonal-button id="heroSurprise"><md-icon slot="icon">auto_awesome</md-icon>Surprise me</md-filled-tonal-button>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <span class="blob blob-a"></span>
+            <span class="blob blob-b"></span>
+            <span class="blob blob-c"></span>
+            <div class="mini-stack">
+              <div class="mini-note mini-note--a">
+                <span class="mini-head"><span class="mini-dot"></span><span class="mini-line short"></span></span>
+                <span class="mini-line"></span>
+                <span class="mini-line"></span>
+              </div>
+              <div class="mini-note mini-note--b">
+                <span class="mini-head"><span class="mini-dot mini-dot--b"></span><span class="mini-line short"></span></span>
+                <span class="mini-line"></span>
+              </div>
+              <div class="mini-note mini-note--c">
+                <span class="mini-head"><span class="mini-dot mini-dot--c"></span><span class="mini-line short"></span></span>
+                <span class="mini-line"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Label chips -->
+        <section class="chips-row" aria-label="Filter notes by label">
+          <md-chip-set id="labelChips" class="label-chips">
+            <md-filter-chip label="All" data-label="All" selected></md-filter-chip>
+            <md-filter-chip label="Work" data-label="Work"></md-filter-chip>
+            <md-filter-chip label="Ideas" data-label="Ideas"></md-filter-chip>
+            <md-filter-chip label="Personal" data-label="Personal"></md-filter-chip>
+            <md-filter-chip label="Travel" data-label="Travel"></md-filter-chip>
+          </md-chip-set>
+          <md-assist-chip id="manageLabels" label="Manage labels"><md-icon slot="icon">tune</md-icon></md-assist-chip>
+        </section>
+
+        <!-- Notes -->
+        <section class="notes" aria-labelledby="sectionTitle">
+          <div class="section-head">
+            <div>
+              <h2 id="sectionTitle">All notes</h2>
+              <p class="section-meta" id="sectionMeta">6 notes</p>
+            </div>
+            <md-text-button id="clearFilters" hidden><md-icon slot="icon">close</md-icon>Clear filters</md-text-button>
+          </div>
+
+          <div class="note-grid" id="noteGrid"></div>
+
+          <div class="empty-state" id="emptyState" hidden>
+            <span class="empty-icon" aria-hidden="true"><md-icon>inbox</md-icon></span>
+            <h3>Nothing matches yet</h3>
+            <p>Try another label, or clear the search and start again.</p>
+            <md-filled-tonal-button id="emptyReset"><md-icon slot="icon">refresh</md-icon>Reset filters</md-filled-tonal-button>
+          </div>
+        </section>
+
+        <!-- Activity -->
+        <section class="activity" aria-labelledby="activityTitle">
+          <div class="section-head">
+            <div>
+              <h2 id="activityTitle">Recent activity</h2>
+              <p class="section-meta">From you and the people you share with</p>
+            </div>
+          </div>
+          <md-list class="activity-list">
+            <md-list-item>
+              <span slot="start" class="activity-icon" aria-hidden="true"><md-icon>star</md-icon></span>
+              <div slot="headline">Starred “Lisbon, slowly”</div>
+              <div slot="supporting-text">Moved to the top of your travel notes</div>
+              <div slot="trailing-supporting-text">14:02</div>
+            </md-list-item>
+            <md-list-item>
+              <span slot="start" class="activity-icon activity-icon--secondary" aria-hidden="true"><md-icon>archive</md-icon></span>
+              <div slot="headline">Archived “Old grocery list”</div>
+              <div slot="supporting-text">It still lives in Archive if you need it</div>
+              <div slot="trailing-supporting-text">Mon</div>
+            </md-list-item>
+            <md-list-item>
+              <span slot="start" class="activity-icon activity-icon--tertiary" aria-hidden="true"><md-icon>edit_note</md-icon></span>
+              <div slot="headline">Edited “Weekly review — week 42”</div>
+              <div slot="supporting-text">3 of 5 checklist items complete</div>
+              <div slot="trailing-supporting-text">09:15</div>
+            </md-list-item>
+          </md-list>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- FABs -->
+  <div class="fab-dock">
+    <md-fab id="fabExtended" label="New note"><md-icon slot="icon">add</md-icon></md-fab>
+    <md-fab id="fabMobile" aria-label="New note"><md-icon slot="icon">add</md-icon></md-fab>
+  </div>
+
+  <!-- Bottom navigation (mobile) -->
+  <nav class="bottom-nav" aria-label="Views">
+    <button class="bottom-item is-active" type="button" data-view="home" aria-current="page">
+      <span class="indicator"><md-icon>home</md-icon></span>
+      <span>Home</span>
+    </button>
+    <button class="bottom-item" type="button" data-view="starred">
+      <span class="indicator"><md-icon>star</md-icon></span>
+      <span>Starred</span>
+    </button>
+    <button class="bottom-item" type="button" data-view="archive">
+      <span class="indicator"><md-icon>archive</md-icon></span>
+      <span>Archive</span>
+    </button>
+    <button class="bottom-item" type="button" data-view="trash">
+      <span class="indicator"><md-icon>delete</md-icon></span>
+      <span>Trash</span>
+    </button>
+  </nav>
+
+  <!-- Snackbar -->
+  <div class="snackbar" id="snackbar" role="status" aria-live="polite">
+    <span class="snackbar-text" id="snackbarText"></span>
+    <button class="snackbar-action" type="button" id="snackbarAction" hidden></button>
+  </div>
+
+  <!-- New note dialog (dialog-layer keeps the scrim above the app chrome) -->
+  <div class="dialog-layer">
+  <md-dialog id="noteDialog" aria-label="New note">
+    <md-icon slot="icon">edit_note</md-icon>
+    <div slot="headline">New note</div>
+    <div slot="content" class="dialog-content">
+      <md-outlined-text-field id="noteTitle" label="Title" placeholder="Give it a name"></md-outlined-text-field>
+      <md-outlined-text-field id="noteBody" label="Note" type="textarea" rows="4" placeholder="What's on your mind?"></md-outlined-text-field>
+      <div class="dialog-labels" role="group" aria-label="Label">
+        <span class="dialog-label-title">Label</span>
+        <md-chip-set id="dialogChips">
+          <md-filter-chip label="Work" data-label="Work"></md-filter-chip>
+          <md-filter-chip label="Ideas" data-label="Ideas" selected></md-filter-chip>
+          <md-filter-chip label="Personal" data-label="Personal"></md-filter-chip>
+          <md-filter-chip label="Travel" data-label="Travel"></md-filter-chip>
+        </md-chip-set>
+      </div>
+    </div>
+    <div slot="actions">
+      <md-text-button id="cancelNote">Cancel</md-text-button>
+      <md-filled-button id="saveNote"><md-icon slot="icon">check</md-icon>Save note</md-filled-button>
+    </div>
+  </md-dialog>
+  </div>
+</body>
+</html>

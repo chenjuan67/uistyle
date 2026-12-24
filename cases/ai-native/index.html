@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aster — AI research workspace</title>
+  <meta name="description" content="Aster is a calm AI research workspace: ask questions, draft with sources, and stay in flow.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236366F1'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='19' font-weight='700' text-anchor='middle' fill='white'%3EA%3C/text%3E%3C/svg%3E">
+  <script src="vendor/tailwind.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#18181B',
+            muted: '#71717A',
+            line: '#ECECEF',
+            surface: '#F6F6F7',
+            accent: { DEFAULT: '#6366F1', soft: '#EEF2FF', hover: '#5457E8' }
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'Liberation Mono', 'monospace']
+          },
+          boxShadow: {
+            composer: '0 12px 40px -14px rgba(99,102,241,0.28), 0 2px 8px rgba(24,24,27,0.04)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url('vendor/fonts/inter-latin-wght-normal.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url('vendor/fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+      background: #fff;
+      color: #18181B;
+    }
+    ::selection { background: rgba(99,102,241,.2); }
+
+    /* ---------- shell layout ---------- */
+    #sidebar { transition: transform .22s cubic-bezier(.2,.7,.2,1); transform: translateX(-100%); }
+    body.sidebar-open #sidebar { transform: translateX(0); }
+    #overlay { opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+    body.sidebar-open #overlay { opacity: 1; pointer-events: auto; }
+    main { margin-left: 0; transition: margin-left .22s cubic-bezier(.2,.7,.2,1); }
+    @media (min-width: 1024px) {
+      #sidebar { transform: translateX(0); }
+      main { margin-left: 272px; }
+      body.sidebar-collapsed #sidebar { transform: translateX(-100%); }
+      body.sidebar-collapsed main { margin-left: 0; }
+      #overlay { display: none; }
+    }
+
+    .tile-gradient { background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%); color: #fff; }
+    .icon-btn { display: grid; place-items: center; border-radius: 10px; color: #52525B; transition: background-color .15s ease, color .15s ease; }
+    .icon-btn:hover { background: #F6F6F7; color: #18181B; }
+    .icon-btn svg { width: 18px; height: 18px; }
+
+    /* ---------- scrolling column ---------- */
+    #messages { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scroll-behavior: smooth; }
+    #messagesInner { width: 100%; max-width: 768px; margin: 0 auto; padding: 26px 16px 20px; }
+    @media (min-width: 640px) { #messagesInner { padding: 36px 24px 24px; } }
+    #messagesInner.empty { min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
+
+    #messages::-webkit-scrollbar, #threadList::-webkit-scrollbar { width: 6px; }
+    #messages::-webkit-scrollbar-thumb, #threadList::-webkit-scrollbar-thumb { background: #E4E4E7; border-radius: 999px; }
+    #messages::-webkit-scrollbar-thumb:hover { background: #D4D4D8; }
+
+    /* ---------- message bubbles & prose ---------- */
+    .prose-aster > * + * { margin-top: 12px; }
+    .prose-aster p { font-size: 15px; line-height: 1.75; color: #18181B; }
+    .prose-aster h4 { margin-top: 20px; font-size: 14.5px; font-weight: 600; color: #18181B; letter-spacing: -0.005em; }
+    .prose-aster strong { font-weight: 600; color: #18181B; }
+    .prose-aster em { font-style: italic; color: #3F3F46; }
+    .prose-aster ul { display: flex; flex-direction: column; gap: 7px; padding: 0; margin: 0; list-style: none; }
+    .prose-aster ul li { position: relative; padding-left: 19px; font-size: 14.5px; line-height: 1.7; color: #3F3F46; }
+    .prose-aster ul li::before { content: ''; position: absolute; left: 5px; top: 9px; width: 5px; height: 5px; border-radius: 9999px; background: #6366F1; }
+    .prose-aster ol { counter-reset: aster-step; display: flex; flex-direction: column; gap: 10px; padding: 0; margin: 0; list-style: none; }
+    .prose-aster ol li { counter-increment: aster-step; position: relative; padding-left: 31px; font-size: 14.5px; line-height: 1.7; color: #3F3F46; }
+    .prose-aster ol li::before {
+      content: counter(aster-step);
+      position: absolute; left: 0; top: 1px;
+      width: 21px; height: 21px; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      background: #EEF2FF; color: #4F46E5; font-size: 11px; font-weight: 600;
+    }
+    .prose-aster blockquote {
+      border-left: 2px solid #6366F1; background: #F6F6F7;
+      border-radius: 0 14px 14px 0; padding: 12px 16px;
+      font-size: 14.5px; line-height: 1.65; color: #3F3F46;
+    }
+    .prose-aster blockquote span { display: block; margin-top: 6px; font-size: 12px; color: #71717A; }
+    .inline-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; background: #F6F6F7; border: 1px solid #ECECEF;
+      border-radius: 6px; padding: 1px 6px; color: #3F3F46;
+    }
+
+    .code-card { background: #0F0F12; border: 1px solid #1F1F25; border-radius: 16px; overflow: hidden; }
+    .code-card .code-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px 8px 14px; border-bottom: 1px solid #1F1F25;
+      background: #141418; color: #A1A1AA; font-size: 12px;
+    }
+    .code-card .code-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #6366F1; }
+    .code-card pre {
+      margin: 0; padding: 14px 16px; overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.7; color: #E4E4E7; tab-size: 2;
+    }
+
+    .source-chip, .followup-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid #ECECEF; background: #fff; color: #52525B;
+      transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+    }
+    .source-chip { border-radius: 999px; padding: 5px 11px; font-size: 12px; }
+    .followup-chip { border-radius: 12px; padding: 7px 12px; font-size: 13px; }
+    .source-chip:hover, .followup-chip:hover { border-color: #C7D2FE; background: #EEF2FF; color: #4338CA; }
+
+    .action-btn { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; transition: background-color .15s ease, color .15s ease; }
+    .action-btn:hover { background: #F6F6F7; color: #52525B; }
+    .action-btn.is-active { background: #EEF2FF; color: #6366F1; }
+
+    .suggest-chip {
+      display: flex; align-items: center; gap: 11px; text-align: left;
+      border: 1px solid #ECECEF; background: #fff; border-radius: 16px;
+      padding: 12px 14px; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+    }
+    .suggest-chip:hover { border-color: #C7D2FE; box-shadow: 0 8px 24px -14px rgba(99,102,241,.45); transform: translateY(-1px); }
+    .suggest-icon { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; background: #EEF2FF; color: #6366F1; }
+
+    /* ---------- streaming & typing ---------- */
+    .typing { display: inline-flex; align-items: center; gap: 4px; height: 24px; }
+    .typing span { width: 6px; height: 6px; border-radius: 50%; background: #A1A1AA; animation: aster-blink 1.15s infinite ease-in-out both; }
+    .typing span:nth-child(2) { animation-delay: .16s; }
+    .typing span:nth-child(3) { animation-delay: .32s; }
+    @keyframes aster-blink {
+      0%, 80%, 100% { opacity: .25; transform: translateY(0); }
+      40% { opacity: 1; transform: translateY(-2.5px); }
+    }
+    .stream-text { white-space: pre-wrap; font-size: 15px; line-height: 1.75; color: #18181B; }
+    .typed-cursor { color: #6366F1; font-weight: 300; }
+
+    /* ---------- composer ---------- */
+    .composer-shell { background: linear-gradient(to top, #fff 55%, rgba(255,255,255,.92) 80%, rgba(255,255,255,0)); }
+    #input::placeholder { color: #A1A1AA; }
+    #webToggle[aria-pressed="true"] { border-color: #C7D2FE; background: #EEF2FF; color: #4F46E5; }
+
+    /* ---------- toast ---------- */
+    #toast { opacity: 0; transform: translate(-50%, 8px); pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- model menu ---------- */
+    #modelMenu { transform-origin: top right; }
+    @keyframes aster-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    #modelMenu:not(.hidden) { animation: aster-pop .14s ease-out; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      #messages { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body class="overflow-hidden bg-white">
+  <a href="#input" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:text-white">Skip to message input</a>
+
+  <!-- mobile overlay -->
+  <div id="overlay" class="fixed inset-0 z-30 bg-[#18181B]/30 backdrop-blur-[2px] lg:hidden" aria-hidden="true"></div>
+
+  <!-- sidebar -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-[272px] flex-col border-r border-line bg-surface" aria-label="Conversations">
+    <div class="flex items-center gap-2.5 px-4 pb-3 pt-4">
+      <div class="tile-gradient grid h-8 w-8 place-items-center rounded-[10px] shadow-[0_6px_16px_-6px_rgba(99,102,241,.65)]">
+        <i data-lucide="sparkles" class="h-[17px] w-[17px]"></i>
+      </div>
+      <span class="text-[17px] font-semibold tracking-[-0.02em] text-ink">Aster</span>
+      <span class="mt-px rounded-full border border-line bg-white px-2 py-0.5 text-[10px] font-medium text-muted">2.0</span>
+      <button id="closeSidebar" type="button" class="icon-btn ml-auto h-8 w-8" aria-label="Collapse sidebar">
+        <i data-lucide="panel-left-close"></i>
+      </button>
+    </div>
+
+    <div class="space-y-2 px-3">
+      <button id="newThread" type="button" class="flex w-full items-center gap-2 rounded-xl border border-line bg-white px-3 py-2.5 text-[13.5px] font-medium text-ink shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50/40">
+        <i data-lucide="plus" class="h-4 w-4 text-accent"></i>
+        New thread
+        <kbd class="ml-auto rounded-md border border-line bg-surface px-1.5 py-0.5 font-sans text-[10px] font-normal text-muted">⌘K</kbd>
+      </button>
+      <label class="relative block">
+        <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A1A1AA]"></i>
+        <input id="search" type="search" placeholder="Search threads" aria-label="Search threads" class="w-full rounded-xl border border-transparent bg-white/60 py-2 pl-9 pr-3 text-[13px] text-ink outline-none transition placeholder:text-[#A1A1AA] focus:border-indigo-200 focus:bg-white">
+      </label>
+    </div>
+
+    <nav id="threadList" class="mt-1 flex-1 overflow-y-auto px-2 pb-4" aria-label="Thread history"></nav>
+
+    <div class="border-t border-line p-3">
+      <div class="flex items-center gap-2.5 rounded-xl px-2 py-2 transition hover:bg-white/70">
+        <div class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-xs font-semibold text-white">N</div>
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-[13px] font-medium text-ink">Nina Alvarez</p>
+          <p class="text-[11px] text-muted">Pro workspace</p>
+        </div>
+        <button type="button" class="icon-btn h-8 w-8" aria-label="Workspace settings">
+          <i data-lucide="settings"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- main column -->
+  <main class="flex h-dvh flex-col bg-white">
+    <header class="z-20 flex h-14 shrink-0 items-center gap-1.5 border-b border-line/70 bg-white/85 px-2.5 backdrop-blur-md sm:gap-2 sm:px-5">
+      <button id="menuBtn" type="button" class="icon-btn h-9 w-9 shrink-0" aria-label="Toggle sidebar">
+        <i data-lucide="panel-left"></i>
+      </button>
+      <h1 id="threadTitle" class="min-w-0 flex-1 truncate text-[13.5px] font-medium text-ink">Explain vector databases simply</h1>
+
+      <div class="relative shrink-0">
+        <button id="modelBtn" type="button" class="flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-1.5 text-[12.5px] font-medium text-ink transition hover:bg-surface sm:gap-2 sm:px-3" aria-haspopup="listbox" aria-expanded="false">
+          <i data-lucide="sparkles" class="h-3.5 w-3.5 text-accent"></i>
+          <span id="modelLabel">Aster Pro</span>
+          <i data-lucide="chevron-down" class="h-3.5 w-3.5 text-muted"></i>
+        </button>
+        <div id="modelMenu" class="absolute right-0 top-[calc(100%+8px)] z-30 hidden w-[264px] rounded-2xl border border-line bg-white p-1.5 shadow-xl shadow-[#18181B]/10 sm:w-[290px]" role="listbox" aria-label="Choose a model"></div>
+      </div>
+
+      <button type="button" id="shareBtn" class="icon-btn hidden h-9 w-9 shrink-0 sm:grid" aria-label="Share conversation">
+        <i data-lucide="share-2"></i>
+      </button>
+      <button type="button" class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-indigo-100 to-violet-100 text-[12px] font-semibold text-indigo-700 ring-1 ring-indigo-100" aria-label="Account: Nina Alvarez">N</button>
+    </header>
+
+    <div id="messages" tabindex="-1">
+      <div id="messagesInner"></div>
+    </div>
+
+    <div class="composer-shell shrink-0 px-3 pb-3 pt-2 sm:px-6 sm:pb-4">
+      <form id="composer" class="mx-auto w-full max-w-3xl">
+        <div class="flex flex-col rounded-[24px] border border-line bg-white p-2 shadow-composer transition-colors duration-200 focus-within:border-indigo-300 sm:rounded-[28px]">
+          <textarea id="input" rows="1" placeholder="Message Aster…" aria-label="Message Aster" autocomplete="off" class="max-h-40 w-full resize-none bg-transparent px-3.5 pb-2 pt-2.5 text-[15px] leading-relaxed text-ink outline-none sm:pt-3"></textarea>
+          <div class="flex items-center justify-between gap-2 px-1 pb-0.5 pt-1">
+            <div class="flex items-center gap-1">
+              <button type="button" id="attachBtn" class="icon-btn h-9 w-9" aria-label="Attach a file">
+                <i data-lucide="paperclip"></i>
+              </button>
+              <input id="fileInput" type="file" class="hidden" aria-hidden="true" tabindex="-1">
+              <button type="button" id="webToggle" aria-pressed="false" class="flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1.5 text-xs font-medium text-[#52525B] transition hover:bg-surface">
+                <i data-lucide="globe" class="h-3.5 w-3.5"></i>
+                Search
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="composerModel" class="hidden items-center gap-1.5 rounded-full bg-surface px-2.5 py-1.5 text-xs text-[#52525B] sm:inline-flex">
+                <i data-lucide="sparkles" class="h-3 w-3 text-accent"></i>Aster Pro
+              </span>
+              <button type="button" id="micBtn" class="icon-btn h-9 w-9" aria-label="Dictate a message">
+                <i data-lucide="mic"></i>
+              </button>
+              <button type="submit" id="sendBtn" aria-label="Send message" disabled class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-white shadow-md shadow-indigo-500/30 transition hover:bg-accent-hover disabled:bg-line disabled:text-[#A1A1AA] disabled:shadow-none">
+                <i data-lucide="arrow-up" class="h-[18px] w-[18px]"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="mt-2.5 text-center text-[11.5px] text-muted">Aster can make mistakes. Double-check important details.</p>
+      </form>
+    </div>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-7 left-1/2 z-50 flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[13px] text-white shadow-xl shadow-black/20">
+    <i data-lucide="check" class="h-4 w-4 text-indigo-300"></i>
+    <span id="toastText">Copied</span>
+  </div>
+
+  <script src="vendor/lucide.min.js"></script>
+  <script src="vendor/typed.umd.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var $ = function (sel, root) { return (root || document).querySelector(sel); };
+    var esc = function (s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    };
+    var nowTime = function () {
+      return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    };
+
+    /* ---------------- models ---------------- */
+    var MODELS = [
+      { id: 'pro', name: 'Aster Pro', desc: 'Best for reasoning and analysis', icon: 'sparkles' },
+      { id: 'flash', name: 'Aster Flash', desc: 'Fast answers for quick questions', icon: 'zap' },
+      { id: 'reason', name: 'Aster Reason', desc: 'Deep, step-by-step problem solving', icon: 'brain' }
+    ];
+    var state = { model: 'pro', activeThread: 't2', streaming: false, search: '' };
+
+    function modelName() {
+      for (var i = 0; i < MODELS.length; i++) if (MODELS[i].id === state.model) return MODELS[i].name;
+      return 'Aster Pro';
+    }
+
+    /* ---------------- reply library ---------------- */
+    function launchReply() {
+      var plain = "Here's a first pass that stays warm and grounded. I kept the strongest details from your notes and left the pricing change for a separate email — it deserves its own moment.\n\nI've drafted a subject line, the full email, and a short list of what I changed.";
+      return {
+        preview: plain,
+        plain: plain,
+        followups: ['Make it 30% shorter', 'Write a LinkedIn version', 'A/B test two subject lines'],
+        html: [
+          "<p>Here's a first pass that stays warm and grounded. I kept the strongest details from your notes and left the pricing change for a separate email — it deserves its own moment.</p>",
+          '<div data-block class="overflow-hidden rounded-2xl border border-line bg-white">',
+          '<div class="flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2.5">',
+          '<span class="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Subject line</span>',
+          '<button type="button" data-copy-block class="rounded-md p-1 text-muted transition hover:bg-white hover:text-ink" aria-label="Copy subject line"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>',
+          '</div>',
+          '<p data-copy-value class="px-4 py-3.5 text-[15px] font-medium text-ink">A calmer way to run your research has arrived</p>',
+          '</div>',
+          '<div data-block class="code-card">',
+          '<div class="code-head"><span class="flex items-center gap-2"><span class="code-dot"></span>launch-email.txt<span class="text-[11px] text-[#71717A]">· 148 words</span></span>',
+          '<button type="button" data-copy-block class="rounded-md p-1 text-[#A1A1AA] transition hover:bg-white/10 hover:text-white" aria-label="Copy email draft"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button></div>',
+          "<pre>Hi there,\n\nFor the past few months we've been rebuilding Aster around one idea:\nyour research should feel lighter, not busier.\n\nAster 2.0 brings:\n  • One place for notes, sources and drafts\n  • Answers that show where they came from\n  • A calmer, quieter workspace\n\nNothing you've saved is going anywhere — it's all waiting for you.\n\nThanks for building with us,\nThe Aster team</pre>",
+          '</div>',
+          '<h4>What I changed</h4>',
+          '<ul>',
+          '<li>Sharpened the opening so the promise lands in the first sentence.</li>',
+          '<li>Cut two feature bullets that overlapped with the pricing note.</li>',
+          '<li>Ended with a low-pressure call to action instead of a countdown.</li>',
+          '</ul>',
+          '<div class="flex flex-wrap gap-2 pt-1">',
+          '<button type="button" class="source-chip"><i data-lucide="file-text" class="h-3.5 w-3.5 text-accent"></i>Launch notes</button>',
+          '<button type="button" class="source-chip"><i data-lucide="file-text" class="h-3.5 w-3.5 text-accent"></i>Voice &amp; tone guide</button>',
+          '<button type="button" class="source-chip"><i data-lucide="message-square" class="h-3.5 w-3.5 text-accent"></i>3 customer interviews</button>',
+          '</div>',
+          '<p class="text-sm text-muted">Want this tightened to 120 words, or trimmed down for LinkedIn?</p>'
+        ].join('')
+      };
+    }
+
+    function vectorReply() {
+      var plain = "Think of a vector database as a library that shelves books by meaning instead of title. It stores text, images and audio as embeddings — long lists of numbers — and finds the closest matches in milliseconds.\n\n1. Embed — a model turns each chunk of content into a vector.\n2. Index — vectors are organized (HNSW, IVF) so search stays fast as the library grows.\n3. Query — your question is embedded too, and the index returns the nearest neighbors.\n4. Ground — those matches are handed to the model as context for a grounded answer.\n\nThat's the backbone of retrieval-augmented generation: the database finds relevant facts, the model explains them.";
+      return {
+        preview: plain,
+        plain: plain.replace(/^\d\. /gm, ''),
+        followups: ['Show a minimal RAG pipeline', 'Compare pgvector and Pinecone'],
+        html: [
+          '<p>Think of a vector database as a library that shelves books by <strong>meaning</strong> instead of title. It stores text, images and audio as embeddings — long lists of numbers — and finds the closest matches in milliseconds.</p>',
+          '<ol>',
+          '<li><strong>Embed</strong> — a model turns each chunk of content into a vector.</li>',
+          '<li><strong>Index</strong> — vectors are organized (HNSW, IVF) so search stays fast as the library grows.</li>',
+          '<li><strong>Query</strong> — your question is embedded too, and the index returns the nearest neighbors.</li>',
+          '<li><strong>Ground</strong> — those matches are handed to the model as context for a grounded answer.</li>',
+          '</ol>',
+          "<p>That's the backbone of retrieval-augmented generation: the database finds relevant facts, the model explains them.</p>",
+          '<ul>',
+          '<li><strong>Pick one when</strong> answers must cite your own content.</li>',
+          '<li><strong>Skip it when</strong> a plain keyword filter already does the job.</li>',
+          '</ul>'
+        ].join('')
+      };
+    }
+
+    function interviewReply() {
+      var plain = "Across the 12 customer interviews, three patterns came up again and again:\n\n1. First-run friction (9 of 12). People weren't sure what to type first; they wanted an example they could edit, not a blank box.\n2. Visibility beats polish (8 of 12). Interviewees trusted answers far more once they could open the sources behind them.\n3. Small sessions won (7 of 12). Most opened Aster between meetings for two- or three-minute tasks, not hour-long drafting.\n\nThe takeaway: lead with example prompts, show sources by default, and design every flow to survive interruption.";
+      return {
+        preview: plain,
+        plain: plain,
+        followups: ['Draft 5 interview follow-up questions', 'Turn this into a one-slide summary'],
+        html: [
+          '<p>Across the 12 customer interviews, three patterns came up again and again:</p>',
+          '<ol>',
+          "<li><strong>First-run friction (9 of 12).</strong> People weren't sure what to type first; they wanted an example they could edit, not a blank box.</li>",
+          '<li><strong>Visibility beats polish (8 of 12).</strong> Interviewees trusted answers far more once they could open the sources behind them.</li>',
+          '<li><strong>Small sessions won (7 of 12).</strong> Most opened Aster between meetings for two- or three-minute tasks, not hour-long drafting.</li>',
+          '</ol>',
+          '<blockquote>"I don\'t need it to be perfect. I need to see where the answer came from."<span>— Interview 7, design lead</span></blockquote>',
+          '<p><strong>The takeaway:</strong> lead with example prompts, show sources by default, and design every flow to survive interruption.</p>'
+        ].join('')
+      };
+    }
+
+    function debugReply() {
+      var plain = "I can only see the message, not the surrounding file — TS2322 usually means the value you're assigning doesn't match the type you declared. Here's the pattern I'd use:\n\ntype ApiUser = { id: string; name: string | null; role?: string };\n\nconst raw: ApiUser = await res.json();\nconst user: User = {\n  id: raw.id,\n  name: raw.name ?? \"Anonymous\",\n  role: raw.role ?? \"member\",\n};\n\nWhy this works: annotate the response so raw isn't unknown at the call site; narrow nulls with ?? instead of non-null assertions; validate at the edge with a schema so bad payloads fail early.";
+      return {
+        preview: plain,
+        plain: plain,
+        followups: ['Add a Zod schema for this', 'Write a test for the parser'],
+        html: [
+          "<p>I can only see the message, not the surrounding file — <code class=\"inline-code\">TS2322</code> usually means the value you're assigning doesn't match the type you declared. Here's the pattern I'd use:</p>",
+          '<div data-block class="code-card">',
+          '<div class="code-head"><span class="flex items-center gap-2"><span class="code-dot"></span>user.ts</span>',
+          '<button type="button" data-copy-block class="rounded-md p-1 text-[#A1A1AA] transition hover:bg-white/10 hover:text-white" aria-label="Copy code"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button></div>',
+          '<pre>type ApiUser = { id: string; name: string | null; role?: string };\n\nconst raw: ApiUser = await res.json();\nconst user: User = {\n  id: raw.id,\n  name: raw.name ?? "Anonymous",\n  role: raw.role ?? "member",\n};</pre>',
+          '</div>',
+          '<h4>Why this works</h4>',
+          '<ul>',
+          '<li><strong>Annotate the response</strong> so <code class="inline-code">raw</code> isn\'t <code class="inline-code">unknown</code> at the call site.</li>',
+          '<li><strong>Narrow nulls</strong> with <code class="inline-code">??</code> instead of non-null assertions.</li>',
+          '<li><strong>Validate at the edge</strong> — if the API is yours, add a Zod schema so bad payloads fail early.</li>',
+          '</ul>',
+          '<p>If you paste the exact line and the <code class="inline-code">User</code> type, I can give you the specific fix instead of the general pattern.</p>'
+        ].join('')
+      };
+    }
+
+    function churnReply() {
+      var plain = "From the 214 closed accounts in the Q3 export, three drivers explain roughly 68% of logo churn:\n\n1. Slow first value — 31%. Accounts that hadn't published a first thread within 72 hours were 2.4× more likely to leave. Fix: a guided first run with a ready-made template.\n2. Quiet seats — 22%. Most churned workspaces had one active member and three dormant invites. Fix: invite nudges tied to real activity, not sign-up.\n3. Billing confusion — 15%. Annual renewal surprise was the top phrase in exit notes. Fix: a 14-day renewal reminder with a usage summary.\n\nWhere I'd start: the 72-hour activation fix — it's the largest bucket and the cheapest to test.";
+      return {
+        preview: plain,
+        plain: plain,
+        followups: ['Model the retention lift', 'Draft the invite nudge email'],
+        html: [
+          '<p>From the 214 closed accounts in the Q3 export, three drivers explain roughly <strong>68% of logo churn</strong>:</p>',
+          '<ol>',
+          "<li><strong>Slow first value — 31%.</strong> Accounts that hadn't published a first thread within 72 hours were 2.4× more likely to leave. <em>Fix:</em> a guided first run with a ready-made template.</li>",
+          '<li><strong>Quiet seats — 22%.</strong> Most churned workspaces had one active member and three dormant invites. <em>Fix:</em> invite nudges tied to real activity, not sign-up.</li>',
+          '<li><strong>Billing confusion — 15%.</strong> Annual renewal surprise was the top phrase in exit notes. <em>Fix:</em> a 14-day renewal reminder with a usage summary.</li>',
+          '</ol>',
+          "<p><strong>Where I'd start:</strong> the 72-hour activation fix — it's the largest bucket and the cheapest to test. Want me to size the expected retention lift from the current cohort curve?</p>"
+        ].join('')
+      };
+    }
+
+    function tripReply() {
+      var plain = "Late September is a great window: the summer crowds are thinning, the coast is still mild, and the onsen feel best after a cool ride. Here's a relaxed 5-day route with no serious climbs:\n\n1. Day 1 — Otaru. Canal stroll, sushi dinner, easy warm-up ride along the harbor.\n2. Day 2 — Yoichi loop. 38 km of flat coastline, fruit stands and a distillery stop.\n3. Day 3 — Niseko foothills. Gentle rolling roads, then an onsen town evening.\n4. Day 4 — Lake Toya. 45 km around the lake with a mid-day break at the lakeside park.\n5. Day 5 — Rest and return. Morning onsen, lunch in Sapporo, evening flight home.\n\nPack for 12–18°C with a rain shell and arm warmers.";
+      return {
+        preview: plain,
+        plain: plain,
+        followups: ['Turn it into a packing list', 'Add restaurant ideas for each stop'],
+        html: [
+          "<p>Late September is a great window: the summer crowds are thinning, the coast is still mild, and the onsen feel best after a cool ride. Here's a relaxed 5-day route with no serious climbs:</p>",
+          '<ol>',
+          '<li><strong>Day 1 — Otaru.</strong> Canal stroll, sushi dinner, easy warm-up ride along the harbor.</li>',
+          '<li><strong>Day 2 — Yoichi loop.</strong> 38 km of flat coastline, fruit stands and a distillery stop.</li>',
+          '<li><strong>Day 3 — Niseko foothills.</strong> Gentle rolling roads, then an onsen town evening.</li>',
+          '<li><strong>Day 4 — Lake Toya.</strong> 45 km around the lake with a mid-day break at the lakeside park.</li>',
+          '<li><strong>Day 5 — Rest and return.</strong> Morning onsen, lunch in Sapporo, evening flight home.</li>',
+          '</ol>',
+          '<p><strong>Pack for 12–18°C</strong> with a rain shell and arm warmers — late September mornings on the coast run cool. Want me to turn this into a day-by-day packing list or map out the stops?</p>'
+        ].join('')
+      };
+    }
+
+    function genericReply(text) {
+      var clean = String(text).replace(/[<>&]/g, ' ').replace(/\s+/g, ' ').trim();
+      var short = clean.length > 88 ? clean.slice(0, 88).trimEnd() + '…' : clean;
+      var preview = 'Here\'s my first pass on that.\n\nI broke "' + short + '" into the goal, the constraints, and a concrete next step. To make this a finished draft rather than a sketch, I\'d want a little more context: who it\'s for, the deadline, and any file you already have.\n\nWhat I\'d do first:\n  • Restate the outcome in one sentence so we can tell when it\'s done.\n  • List the two or three constraints that matter most.\n  • Draft the smallest version that can be reviewed today.\n\nSend those details along and I\'ll turn this into something you can use as-is.';
+      return {
+        preview: preview,
+        plain: preview.replace(/\n  • /g, '\n- '),
+        followups: ['Give me a template for this', 'Ask me clarifying questions'],
+        html: [
+          '<p>Here\'s my first pass on <strong>"' + esc(short) + '"</strong>. I broke it into the goal, the constraints, and a concrete next step. To turn this into a finished draft rather than a sketch, I\'d want a little more context: who it\'s for, the deadline, and any file you already have.</p>',
+          "<h4>What I'd do first</h4>",
+          '<ul>',
+          '<li><strong>Restate the outcome</strong> in one sentence so we can tell when it\'s done.</li>',
+          '<li><strong>List the two or three constraints</strong> that matter most.</li>',
+          '<li><strong>Draft the smallest version</strong> that can be reviewed today.</li>',
+          '</ul>',
+          "<p>Send those details along and I'll turn this into something you can use as-is.</p>"
+        ].join('')
+      };
+    }
+
+    function replyFor(text) {
+      var q = String(text).toLowerCase();
+      if (/email|launch|announcement|newsletter/.test(q)) return launchReply();
+      if (/vector|database|rag|embedding/.test(q)) return vectorReply();
+      if (/interview|summar|findings|research/.test(q)) return interviewReply();
+      if (/typescript|debug|error|ts2322|bug/.test(q)) return debugReply();
+      if (/churn|retention|analysis|q3|cohort/.test(q)) return churnReply();
+      if (/trip|travel|hokkaido|bike|itinerary/.test(q)) return tripReply();
+      return genericReply(text);
+    }
+
+    /* ---------------- seed conversations ---------------- */
+    var threads = (function () {
+      var l = launchReply(), v = vectorReply(), iv = interviewReply(), d = debugReply(), c = churnReply(), tr = tripReply();
+      return [
+        {
+          id: 't1', title: 'Launch email for Aster 2.0', group: 'Today',
+          messages: [
+            { role: 'user', plain: "We're launching Aster 2.0 next Tuesday. Turn these rough notes into a short announcement email — warm, not hypey — and give me one subject line option.", time: '9:41 AM' },
+            { role: 'assistant', plain: l.plain, html: l.html, model: 'Aster Pro', time: '9:41 AM' }
+          ],
+          followups: l.followups
+        },
+        {
+          id: 't2', title: 'Explain vector databases simply', group: 'Today',
+          messages: [
+            { role: 'user', plain: 'Explain vector databases like I have ten minutes before a stand-up.', time: '4:12 PM' },
+            { role: 'assistant', plain: v.plain, html: v.html, model: 'Aster Pro', time: '4:12 PM' }
+          ],
+          followups: v.followups
+        },
+        {
+          id: 't3', title: 'Q3 churn analysis', group: 'Yesterday',
+          messages: [
+            { role: 'user', plain: 'Pull out the three biggest churn drivers from the Q3 export and suggest one fix for each.', time: '11:06 AM' },
+            { role: 'assistant', plain: c.plain, html: c.html, model: 'Aster Reason', time: '11:06 AM' }
+          ],
+          followups: c.followups
+        },
+        {
+          id: 't4', title: 'Relaxed Hokkaido bike trip', group: 'Previous 7 days',
+          messages: [
+            { role: 'user', plain: 'Plan a relaxed 5-day bike trip through Hokkaido for late September — coast, food and onsen, no big climbs.', time: 'Mon' },
+            { role: 'assistant', plain: tr.plain, html: tr.html, model: 'Aster Pro', time: 'Mon' }
+          ],
+          followups: tr.followups
+        },
+        {
+          id: 't5', title: 'Research summaries from interviews', group: 'Previous 7 days',
+          messages: [
+            { role: 'user', plain: 'Summarize the key findings from our customer interviews.', time: 'Sun' },
+            { role: 'assistant', plain: iv.plain, html: iv.html, model: 'Aster Pro', time: 'Sun' }
+          ],
+          followups: iv.followups
+        },
+        {
+          id: 't6', title: 'TypeScript error in User parser', group: 'Previous 7 days',
+          messages: [
+            { role: 'user', plain: 'Help me debug a TypeScript error: TS2322 when assigning res.json() to a typed user.', time: 'Sat' },
+            { role: 'assistant', plain: d.plain, html: d.html, model: 'Aster Flash', time: 'Sat' }
+          ],
+          followups: d.followups
+        }
+      ];
+    })();
+
+    var messagesEl = $('#messages');
+    var messagesInner = $('#messagesInner');
+    var inputEl = $('#input');
+    var sendBtn = $('#sendBtn');
+    var toastTimer = null;
+
+    function currentThread() {
+      for (var i = 0; i < threads.length; i++) if (threads[i].id === state.activeThread) return threads[i];
+      return threads[0];
+    }
+
+    function scrollBottom() {
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    /* ---------------- toast & clipboard ---------------- */
+    function showToast(msg) {
+      var t = $('#toast');
+      $('#toastText').textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1900);
+    }
+
+    function copyText(text, msg) {
+      var done = function () { showToast(msg || 'Copied to clipboard'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else {
+        fallback();
+      }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+        ta.remove();
+        done();
+      }
+    }
+
+    function flashCheck(btn) {
+      if (!btn || btn.dataset.busy === '1') return;
+      btn.dataset.busy = '1';
+      var original = btn.innerHTML;
+      btn.innerHTML = '<i data-lucide="check" class="h-3.5 w-3.5 text-emerald-400"></i>';
+      if (window.lucide) lucide.createIcons();
+      setTimeout(function () {
+        btn.innerHTML = original;
+        btn.dataset.busy = '';
+        if (window.lucide) lucide.createIcons();
+      }, 1300);
+    }
+
+    /* ---------------- rendering ---------------- */
+    function emptyStateHtml() {
+      var chips = [
+        { icon: 'mail', title: 'Draft a launch email', sub: 'Warm tone, subject options', prompt: 'Draft a launch announcement for Aster 2.0' },
+        { icon: 'message-square-text', title: 'Summarize interviews', sub: 'Pull out the key findings', prompt: 'Summarize the key findings from our customer interviews' },
+        { icon: 'database', title: 'Explain vector databases', sub: 'In plain words, in ten minutes', prompt: 'Explain vector databases simply' },
+        { icon: 'bug', title: 'Debug a TypeScript error', sub: 'TS2322 on a typed response', prompt: 'Help me debug a TypeScript error: TS2322 when assigning res.json() to a typed user' }
+      ];
+      return [
+        '<div class="mx-auto flex min-h-full w-full max-w-2xl flex-1 flex-col items-center justify-center py-8 text-center">',
+        '<div class="tile-gradient mb-5 grid h-12 w-12 place-items-center rounded-2xl shadow-[0_12px_30px_-10px_rgba(99,102,241,0.65)]"><i data-lucide="sparkles" class="h-6 w-6"></i></div>',
+        '<h2 class="text-[26px] font-semibold tracking-[-0.025em] text-ink sm:text-[32px]">Good afternoon, Nina</h2>',
+        '<p class="mt-2 max-w-md text-[14.5px] leading-relaxed text-muted">Ask a question, drop in a file, or start from a suggestion below.</p>',
+        '<div class="mt-8 grid w-full grid-cols-1 gap-2.5 text-left sm:grid-cols-2">'
+      ].concat(chips.map(function (c) {
+        return '<button type="button" data-prompt="' + esc(c.prompt) + '" class="suggest-chip">' +
+          '<span class="suggest-icon"><i data-lucide="' + c.icon + '" class="h-4 w-4"></i></span>' +
+          '<span class="min-w-0"><span class="block text-[13.5px] font-medium text-ink">' + c.title + '</span>' +
+          '<span class="mt-0.5 block truncate text-[12px] text-muted">' + c.sub + '</span></span>' +
+          '</button>';
+      })).concat(['</div>', '</div>']).join('');
+    }
+
+    function userHtml(m) {
+      return '<div class="mb-7 flex justify-end">' +
+        '<div class="max-w-[88%] rounded-[18px] rounded-br-md bg-accent px-4 py-3 text-[15px] leading-[1.65] text-white shadow-[0_8px_22px_-10px_rgba(99,102,241,0.7)] sm:max-w-[80%]">' +
+        esc(m.plain) + '</div></div>';
+    }
+
+    function assistantHtml(m, i) {
+      return '<article class="mb-8 flex gap-3 sm:gap-3.5" data-msg-index="' + i + '">' +
+        '<div class="tile-gradient mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-[10px] shadow-[0_6px_14px_-6px_rgba(99,102,241,0.55)]"><i data-lucide="sparkles" class="h-4 w-4"></i></div>' +
+        '<div class="min-w-0 flex-1">' +
+        '<div class="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">' +
+        '<span class="text-[13.5px] font-semibold text-ink">Aster</span>' +
+        '<span class="rounded-full border border-line bg-surface px-2 py-0.5 text-[10.5px] font-medium text-[#52525B]">' + esc(m.model || 'Aster Pro') + '</span>' +
+        '<span class="text-[11.5px] text-[#A1A1AA]">' + esc(m.time || '') + '</span>' +
+        '</div>' +
+        '<div class="prose-aster">' + m.html + '</div>' +
+        '<div class="mt-3 flex items-center gap-0.5 text-[#A1A1AA]">' +
+        '<button type="button" data-action="copy" aria-label="Copy answer" class="action-btn"><i data-lucide="copy" class="h-[15px] w-[15px]"></i></button>' +
+        '<button type="button" data-action="regenerate" aria-label="Regenerate answer" class="action-btn"><i data-lucide="rotate-ccw" class="h-[15px] w-[15px]"></i></button>' +
+        '<span class="mx-1 h-3.5 w-px bg-line"></span>' +
+        '<button type="button" data-action="up" aria-label="Good answer" class="action-btn"><i data-lucide="thumbs-up" class="h-[15px] w-[15px]"></i></button>' +
+        '<button type="button" data-action="down" aria-label="Bad answer" class="action-btn"><i data-lucide="thumbs-down" class="h-[15px] w-[15px]"></i></button>' +
+        '<button type="button" data-action="share" aria-label="Share answer" class="action-btn"><i data-lucide="share-2" class="h-[15px] w-[15px]"></i></button>' +
+        '</div></div></article>';
+    }
+
+    function followupsHtml(t) {
+      if (!t.followups || !t.followups.length) return '';
+      return '<div class="flex flex-wrap gap-2 pb-2 pt-0.5">' +
+        t.followups.map(function (f) {
+          return '<button type="button" data-prompt="' + esc(f) + '" class="followup-chip">' + esc(f) + '</button>';
+        }).join('') + '</div>';
+    }
+
+    function renderThread() {
+      var t = currentThread();
+      $('#threadTitle').textContent = t.title;
+      if (!t.messages.length) {
+        messagesInner.classList.add('empty');
+        messagesInner.innerHTML = emptyStateHtml();
+      } else {
+        messagesInner.classList.remove('empty');
+        var html = '';
+        for (var i = 0; i < t.messages.length; i++) {
+          var m = t.messages[i];
+          html += m.role === 'user' ? userHtml(m) : assistantHtml(m, i);
+        }
+        messagesInner.innerHTML = html + followupsHtml(t);
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderSidebar() {
+      var nav = $('#threadList');
+      var q = state.search;
+      var groups = ['Today', 'Yesterday', 'Previous 7 days'];
+      var html = '';
+      var any = false;
+      groups.forEach(function (g) {
+        var list = threads.filter(function (t) {
+          return t.group === g && (!q || t.title.toLowerCase().indexOf(q) !== -1);
+        });
+        if (!list.length) return;
+        any = true;
+        html += '<p class="px-3 pb-1.5 pt-4 text-[11px] font-medium uppercase tracking-[0.08em] text-[#A1A1AA]">' + g + '</p>';
+        list.forEach(function (t) {
+          var active = t.id === state.activeThread;
+          html += '<button type="button" data-thread="' + t.id + '" class="group mb-0.5 flex w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-[13px] transition ' +
+            (active
+              ? 'border-line bg-white font-medium text-ink shadow-sm'
+              : 'border-transparent text-[#52525B] hover:bg-white/70 hover:text-ink') + '">' +
+            '<i data-lucide="message-circle" class="h-4 w-4 shrink-0 ' + (active ? 'text-accent' : 'text-[#A1A1AA]') + '"></i>' +
+            '<span class="min-w-0 flex-1 truncate">' + esc(t.title) + '</span>' +
+            (active
+              ? '<span class="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span>'
+              : '<i data-lucide="more-horizontal" class="h-4 w-4 shrink-0 text-[#A1A1AA] opacity-0 transition group-hover:opacity-100"></i>') +
+            '</button>';
+        });
+      });
+      if (!any) {
+        html = '<div class="flex flex-col items-center gap-2 px-4 pt-10 text-center text-[13px] text-muted">' +
+          '<i data-lucide="search-x" class="h-5 w-5 text-[#A1A1AA]"></i>' +
+          'No threads match “' + esc(q) + '”</div>';
+      }
+      nav.innerHTML = html;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* ---------------- composer state ---------------- */
+    function autoGrow(ta) {
+      ta.style.height = 'auto';
+      ta.style.height = Math.min(ta.scrollHeight, 160) + 'px';
+    }
+
+    function updateSendState() {
+      var busy = state.streaming;
+      var empty = !inputEl.value.trim();
+      sendBtn.disabled = busy || empty;
+      var icon = busy ? 'square' : 'arrow-up';
+      sendBtn.setAttribute('aria-label', busy ? 'Generating answer' : 'Send message');
+      if (sendBtn.dataset.icon !== icon) {
+        sendBtn.dataset.icon = icon;
+        sendBtn.innerHTML = '<i data-lucide="' + icon + '" class="h-[16px] w-[16px]"></i>';
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    /* ---------------- sidebar & menu ---------------- */
+    function isDesktop() {
+      return window.matchMedia('(min-width: 1024px)').matches;
+    }
+
+    function toggleSidebar() {
+      if (isDesktop()) {
+        document.body.classList.toggle('sidebar-collapsed');
+      } else {
+        document.body.classList.toggle('sidebar-open');
+      }
+    }
+
+    function closeSidebarMobile() {
+      if (!isDesktop()) document.body.classList.remove('sidebar-open');
+    }
+
+    function newThread() {
+      if (state.streaming) { showToast('Let the current answer finish first'); return; }
+      var id = 't' + Date.now();
+      threads.unshift({ id: id, title: 'New thread', group: 'Today', messages: [], followups: [] });
+      state.activeThread = id;
+      renderSidebar();
+      renderThread();
+      closeSidebarMobile();
+      inputEl.focus();
+    }
+
+    function selectThread(id) {
+      if (state.streaming) { showToast('Let the current answer finish first'); return; }
+      state.activeThread = id;
+      renderSidebar();
+      renderThread();
+      messagesEl.scrollTop = 0;
+      closeSidebarMobile();
+    }
+
+    function updateModelUI() {
+      var name = modelName();
+      $('#modelLabel').textContent = name;
+      var chip = $('#composerModel');
+      chip.innerHTML = '<i data-lucide="sparkles" class="h-3 w-3 text-accent"></i>' + esc(name);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderModelMenu() {
+      var menu = $('#modelMenu');
+      menu.innerHTML = MODELS.map(function (m) {
+        var selected = m.id === state.model;
+        return '<button type="button" role="option" aria-selected="' + selected + '" data-model="' + m.id + '" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-surface">' +
+          '<span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent"><i data-lucide="' + m.icon + '" class="h-4 w-4"></i></span>' +
+          '<span class="min-w-0 flex-1"><span class="block text-[13.5px] font-medium text-ink">' + m.name + '</span>' +
+          '<span class="block truncate text-[12px] text-muted">' + m.desc + '</span></span>' +
+          '<span class="' + (selected ? 'text-accent' : 'invisible') + '"><i data-lucide="check" class="h-4 w-4"></i></span>' +
+          '</button>';
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setModelMenu(open) {
+      var menu = $('#modelMenu');
+      var btn = $('#modelBtn');
+      if (open) renderModelMenu();
+      menu.classList.toggle('hidden', !open);
+      btn.setAttribute('aria-expanded', String(!!open));
+    }
+
+    /* ---------------- streaming ---------------- */
+    function titleFrom(text) {
+      var clean = String(text).replace(/\s+/g, ' ').trim();
+      return clean.length > 38 ? clean.slice(0, 38).trimEnd() + '…' : clean;
+    }
+
+    function runAssistantReply(t, reply) {
+      state.streaming = true;
+      updateSendState();
+
+      var modelAtStart = modelName();
+      var wrap = document.createElement('article');
+      wrap.className = 'mb-8 flex gap-3 sm:gap-3.5';
+      wrap.innerHTML =
+        '<div class="tile-gradient mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-[10px] shadow-[0_6px_14px_-6px_rgba(99,102,241,0.55)]"><i data-lucide="sparkles" class="h-4 w-4"></i></div>' +
+        '<div class="min-w-0 flex-1">' +
+        '<div class="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">' +
+        '<span class="text-[13.5px] font-semibold text-ink">Aster</span>' +
+        '<span class="rounded-full border border-line bg-surface px-2 py-0.5 text-[10.5px] font-medium text-[#52525B]">' + esc(modelAtStart) + '</span>' +
+        '<span class="text-[11.5px] text-[#A1A1AA]">now</span>' +
+        '</div>' +
+        '<div class="prose-aster" data-stream-body><div class="typing" aria-label="Aster is typing"><span></span><span></span><span></span></div></div>' +
+        '</div>';
+      messagesInner.appendChild(wrap);
+      if (window.lucide) lucide.createIcons();
+      scrollBottom();
+
+      var body = wrap.querySelector('[data-stream-body]');
+
+      setTimeout(function () {
+        body.innerHTML = '';
+        var target = document.createElement('div');
+        target.className = 'stream-text';
+        body.appendChild(target);
+
+        new Typed(target, {
+          strings: [reply.preview],
+          typeSpeed: 5,
+          startDelay: 30,
+          backSpeed: 0,
+          smartBackspace: false,
+          showCursor: true,
+          cursorChar: '▍',
+          contentType: 'text',
+          onComplete: function () {
+            state.streaming = false;
+            t.messages.push({
+              role: 'assistant',
+              plain: reply.plain || reply.preview,
+              html: reply.html,
+              model: modelAtStart,
+              time: nowTime()
+            });
+            t.followups = reply.followups || [];
+            if (currentThread() === t) {
+              renderThread();
+              scrollBottom();
+            }
+            updateSendState();
+          }
+        });
+      }, 700);
+    }
+
+    function sendMessage(text) {
+      text = String(text || '').trim();
+      if (!text || state.streaming) return;
+      var t = currentThread();
+      if (!t.messages.length) t.title = titleFrom(text);
+      t.messages.push({ role: 'user', plain: text, time: nowTime() });
+      t.followups = [];
+      inputEl.value = '';
+      autoGrow(inputEl);
+      updateSendState();
+      renderSidebar();
+      renderThread();
+      scrollBottom();
+      runAssistantReply(t, replyFor(text));
+    }
+
+    function regenerate() {
+      if (state.streaming) return;
+      var t = currentThread();
+      var lastUser = null;
+      for (var i = t.messages.length - 1; i >= 0; i--) {
+        if (t.messages[i].role === 'user') { lastUser = t.messages[i]; break; }
+      }
+      if (!lastUser) return;
+      while (t.messages.length && t.messages[t.messages.length - 1].role === 'assistant') t.messages.pop();
+      renderThread();
+      scrollBottom();
+      runAssistantReply(t, replyFor(lastUser.plain));
+    }
+
+    /* ---------------- events ---------------- */
+    messagesEl.addEventListener('click', function (e) {
+      var copyBlock = e.target.closest('[data-copy-block]');
+      if (copyBlock) {
+        var block = copyBlock.closest('[data-block]');
+        var valueEl = block && block.querySelector('[data-copy-value], pre');
+        if (valueEl) {
+          copyText(valueEl.innerText, 'Copied to clipboard');
+          flashCheck(copyBlock);
+        }
+        return;
+      }
+
+      var promptBtn = e.target.closest('[data-prompt]');
+      if (promptBtn) { sendMessage(promptBtn.getAttribute('data-prompt')); return; }
+
+      var actionBtn = e.target.closest('[data-action]');
+      if (!actionBtn) return;
+      var art = actionBtn.closest('[data-msg-index]');
+      var idx = art ? Number(art.getAttribute('data-msg-index')) : -1;
+      var act = actionBtn.getAttribute('data-action');
+
+      if (act === 'copy') {
+        var m = currentThread().messages[idx];
+        if (m) { copyText(m.plain || '', 'Answer copied'); flashCheck(actionBtn); }
+      } else if (act === 'regenerate') {
+        regenerate();
+      } else if (act === 'up' || act === 'down') {
+        var row = actionBtn.parentElement;
+        row.querySelectorAll('[data-action="up"], [data-action="down"]').forEach(function (b) {
+          b.classList.remove('is-active');
+        });
+        actionBtn.classList.add('is-active');
+        showToast(act === 'up' ? 'Thanks — noted.' : 'Thanks for the signal.');
+      } else if (act === 'share') {
+        copyText(location.href, 'Link copied to clipboard');
+      }
+    });
+
+    $('#threadList').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-thread]');
+      if (btn) selectThread(btn.getAttribute('data-thread'));
+    });
+
+    $('#composer').addEventListener('submit', function (e) {
+      e.preventDefault();
+      sendMessage(inputEl.value);
+    });
+
+    inputEl.addEventListener('input', function () {
+      autoGrow(inputEl);
+      updateSendState();
+    });
+
+    inputEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        sendMessage(inputEl.value);
+      }
+    });
+
+    $('#newThread').addEventListener('click', newThread);
+    $('#menuBtn').addEventListener('click', toggleSidebar);
+    $('#closeSidebar').addEventListener('click', function () {
+      if (isDesktop()) document.body.classList.add('sidebar-collapsed');
+      else document.body.classList.remove('sidebar-open');
+    });
+    $('#overlay').addEventListener('click', function () {
+      document.body.classList.remove('sidebar-open');
+    });
+
+    $('#search').addEventListener('input', function (e) {
+      state.search = e.target.value.trim().toLowerCase();
+      renderSidebar();
+    });
+
+    $('#modelBtn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      setModelMenu($('#modelMenu').classList.contains('hidden'));
+    });
+
+    $('#modelMenu').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-model]');
+      if (!btn) return;
+      state.model = btn.getAttribute('data-model');
+      updateModelUI();
+      setModelMenu(false);
+      showToast('Switched to ' + modelName());
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('#modelMenu') && !e.target.closest('#modelBtn')) setModelMenu(false);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        setModelMenu(false);
+        document.body.classList.remove('sidebar-open');
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        newThread();
+      }
+    });
+
+    $('#shareBtn').addEventListener('click', function () {
+      copyText(location.href, 'Link copied to clipboard');
+    });
+
+    $('#webToggle').addEventListener('click', function () {
+      var on = this.getAttribute('aria-pressed') !== 'true';
+      this.setAttribute('aria-pressed', String(on));
+      showToast(on ? 'Web search on for this message' : 'Web search off');
+    });
+
+    $('#attachBtn').addEventListener('click', function () {
+      $('#fileInput').click();
+    });
+
+    $('#fileInput').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (f) showToast('Added “' + f.name + '” to this message');
+      e.target.value = '';
+    });
+
+    $('#micBtn').addEventListener('click', function () {
+      showToast('Voice input is not available in this preview');
+    });
+
+    /* ---------------- boot ---------------- */
+    renderSidebar();
+    renderThread();
+    messagesEl.scrollTop = 0;
+    updateSendState();
+  })();
+  </script>
+</body>
+</html>

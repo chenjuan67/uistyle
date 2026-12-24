@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Pippin turns morning routines into tiny, squishy quests for kids aged 4–9. Tap, pop, done — with a weekly digest for grown-ups.">
+<title>Pippin — small steps, big giggles</title>
+<link rel="stylesheet" href="vendor/clay.css">
+<link rel="stylesheet" href="vendor/phosphor/regular_style.css">
+<link rel="stylesheet" href="vendor/phosphor/fill_style.css">
+<style>
+@font-face{
+  font-family:"Nunito";
+  src:url("vendor/fonts/nunito-latin-wght-normal.woff2") format("woff2");
+  font-weight:200 1000;
+  font-style:normal;
+  font-display:swap;
+}
+:root{
+  --ink:#432B5C;
+  --ink-strong:#33204A;
+  --muted:#7C6A93;
+  --pink:#FFB6D9;
+  --pink-deep:#FF6FB8;
+  --pink-ink:#C23C86;
+  --lilac:#C6C3FF;
+  --indigo:#6366F1;
+  --sky:#BFE3FF;
+  --mint:#B8F1D8;
+  --butter:#FFE7A3;
+  --peach:#FFC9B0;
+  --white:#FFF9FD;
+  --radius:28px;
+  --radius-lg:36px;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Nunito","ui-rounded","Arial Rounded MT Bold",system-ui,sans-serif;
+  font-weight:600;
+  line-height:1.55;
+  color:var(--ink);
+  background:
+    radial-gradient(1100px 640px at 6% -8%, #FFE3F1 0%, rgba(255,227,241,0) 62%),
+    radial-gradient(1000px 720px at 100% 0%, #E7F0FF 0%, rgba(231,240,255,0) 64%),
+    radial-gradient(900px 640px at 50% 108%, #FFF0FA 0%, rgba(255,240,250,0) 70%),
+    #FBF4FF;
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+img,svg{max-width:100%}
+button{font-family:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--indigo);outline-offset:3px;border-radius:12px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+section{scroll-margin-top:96px}
+
+/* ---------- clay library overrides (clay.css) ---------- */
+.clay-tint{
+  --clay-border-radius:32px;
+  --clay-shadow-outset:0 24px 38px -18px rgba(140,75,150,.42), 0 6px 12px -8px rgba(99,102,241,.22);
+  --clay-shadow-inset-primary:-8px -8px 16px rgba(120,80,140,.16);
+  --clay-shadow-inset-secondary:8px 8px 16px rgba(255,255,255,.9);
+}
+.tint-white{--clay-background:linear-gradient(160deg,#FFFFFF 0%,#FFF6FC 55%,#F4EFFF 100%)}
+.tint-pink{--clay-background:linear-gradient(160deg,#FFF3FA 0%,#FFD7EC 62%,#FFC3E2 100%)}
+.tint-sky{--clay-background:linear-gradient(160deg,#F4FAFF 0%,#D6EEFF 62%,#BDE4FF 100%)}
+.tint-mint{--clay-background:linear-gradient(160deg,#F5FFFB 0%,#D2F7E7 62%,#B9F1D9 100%)}
+.tint-butter{--clay-background:linear-gradient(160deg,#FFFCF2 0%,#FFF0C8 62%,#FFE6A6 100%)}
+.tint-lilac{--clay-background:linear-gradient(160deg,#FBF9FF 0%,#E2DEFF 62%,#CDC8FF 100%)}
+.clay-gloss{position:relative}
+.clay-gloss::before{
+  content:"";position:absolute;z-index:2;pointer-events:none;
+  left:24px;top:10px;width:46%;height:22px;max-height:26%;
+  border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));
+  filter:blur(5px);transform:rotate(-10deg);
+}
+.clay-pill{
+  display:inline-flex;align-items:center;gap:.45rem;
+  padding:.5rem 1rem;font-weight:800;font-size:.85rem;line-height:1.2;color:#7A3560;
+  --clay-border-radius:999px;
+  --clay-background:linear-gradient(180deg,#FFF0F8,#FFDCEF);
+  --clay-shadow-outset:0 10px 18px -10px rgba(214,95,155,.55);
+  --clay-shadow-inset-primary:-4px -4px 8px rgba(214,110,160,.25);
+  --clay-shadow-inset-secondary:4px 4px 8px rgba(255,255,255,.95);
+}
+.clay-pill i{font-size:1.05em}
+.clay-pill.sky{color:#2C5079;--clay-background:linear-gradient(180deg,#F2FAFF,#D5ECFF);--clay-shadow-outset:0 10px 18px -10px rgba(90,150,220,.55);--clay-shadow-inset-primary:-4px -4px 8px rgba(100,150,210,.25)}
+.clay-pill.mint{color:#1F6449;--clay-background:linear-gradient(180deg,#F0FFF9,#CFF6E5);--clay-shadow-outset:0 10px 18px -10px rgba(60,180,130,.55);--clay-shadow-inset-primary:-4px -4px 8px rgba(70,170,125,.25)}
+.clay-pill.lilac{color:#3D3598;--clay-background:linear-gradient(180deg,#F8F6FF,#E2DEFF);--clay-shadow-outset:0 10px 18px -10px rgba(110,100,225,.55);--clay-shadow-inset-primary:-4px -4px 8px rgba(110,100,200,.25)}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
+  padding:.95rem 1.55rem;border:0;border-radius:999px;cursor:pointer;
+  font-family:inherit;font-weight:900;font-size:1rem;line-height:1;text-decoration:none;color:var(--ink);
+  transition:transform .16s ease, box-shadow .16s ease, filter .16s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn i{font-size:1.2em}
+.btn-pink{
+  color:#fff;
+  background:linear-gradient(180deg,#FF9BD0 0%,#FF6FB8 100%);
+  box-shadow:inset 6px 6px 10px rgba(255,255,255,.45), inset -6px -6px 12px rgba(190,40,120,.32), 0 16px 26px -10px rgba(255,111,184,.6), 0 5px 0 #D84E97;
+}
+.btn-pink:hover{filter:saturate(1.08) brightness(1.03)}
+.btn-pink:active{transform:translateY(4px);box-shadow:inset 6px 6px 10px rgba(255,255,255,.4), inset -5px -5px 12px rgba(190,40,120,.35), 0 8px 16px -10px rgba(255,111,184,.6), 0 1px 0 #D84E97}
+.btn-clay{
+  background:linear-gradient(180deg,#FFFFFF,#F3ECFF);
+  box-shadow:inset 5px 5px 10px #fff, inset -5px -5px 10px rgba(150,120,190,.24), 0 14px 24px -12px rgba(120,90,180,.45), 0 4px 0 #E4DAFF;
+}
+.btn-clay:hover{filter:brightness(1.02)}
+.btn-clay:active{transform:translateY(3px);box-shadow:inset 5px 5px 10px #fff, inset -4px -4px 10px rgba(150,120,190,.26), 0 6px 12px -8px rgba(120,90,180,.45), 0 1px 0 #E4DAFF}
+.btn-sm{padding:.72rem 1.1rem;font-size:.92rem}
+.btn-block{width:100%}
+.icon-btn{
+  display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;cursor:pointer;
+  font-size:1.25rem;color:var(--ink);line-height:1;
+  --clay-background:linear-gradient(180deg,#FFFFFF,#F7F0FF);
+  --clay-border-radius:50%;
+  --clay-shadow-outset:0 10px 16px -10px rgba(120,80,160,.55);
+  --clay-shadow-inset-primary:-4px -4px 8px rgba(140,100,170,.2);
+  --clay-shadow-inset-secondary:4px 4px 8px #fff;
+}
+.icon-btn[aria-pressed="false"]{color:var(--muted)}
+.link-btn{
+  display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .5rem;border:0;background:transparent;
+  color:var(--pink-ink);font-family:inherit;font-weight:800;font-size:.83rem;cursor:pointer;border-radius:10px;
+}
+.link-btn:hover{text-decoration:underline}
+.link-btn.center{display:flex;margin:10px auto 0}
+
+/* ---------- nav ---------- */
+.nav-wrap{position:fixed;top:14px;left:0;right:0;z-index:50;display:flex;justify-content:center;padding:0 16px;pointer-events:none}
+.nav{
+  pointer-events:auto;display:flex;align-items:center;gap:14px;width:min(1180px,100%);
+  padding:9px 11px 9px 18px;
+  --clay-background:linear-gradient(180deg,#FFFDFE 0%,#FFF2FA 100%);
+  --clay-border-radius:999px;
+  --clay-shadow-outset:0 18px 32px -14px rgba(150,70,150,.45), 0 4px 10px -6px rgba(99,102,241,.25);
+  --clay-shadow-inset-primary:-5px -5px 10px rgba(180,110,170,.18);
+  --clay-shadow-inset-secondary:5px 5px 10px rgba(255,255,255,.95);
+}
+.logo{display:flex;align-items:center;gap:9px;font-weight:1000;font-size:1.5rem;letter-spacing:-.03em;text-decoration:none;color:var(--ink-strong);line-height:1}
+.logo-mark{
+  display:grid;place-items:center;width:38px;height:38px;border-radius:14px;color:#fff;font-size:20px;
+  background:linear-gradient(160deg,#FFB3DA 0%,#FF7FC0 55%,#F45FA8 100%);
+  box-shadow:inset 3px 3px 6px rgba(255,255,255,.6), inset -3px -3px 6px rgba(200,60,130,.4), 0 8px 12px -5px rgba(244,95,168,.7);
+}
+.nav-links{display:flex;gap:2px;margin-left:8px}
+.nav-links a{padding:9px 15px;border-radius:999px;font-weight:800;font-size:.95rem;text-decoration:none;color:var(--ink);transition:background .18s ease, color .18s ease}
+.nav-links a:hover{background:#FFE6F2;color:#A8336F}
+.nav-actions{margin-left:auto;display:flex;align-items:center;gap:9px}
+
+/* ---------- hero ---------- */
+.hero{padding:134px 0 34px}
+.hero-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:40px;align-items:center}
+.hero h1{
+  font-size:clamp(2.7rem,5vw,4.4rem);line-height:1.02;letter-spacing:-.035em;font-weight:1000;
+  margin:20px 0 18px;color:var(--ink-strong);
+}
+.hl{color:#DA4E97;background:linear-gradient(180deg,rgba(255,255,255,0) 74%,#FFD3E8 74%);border-radius:8px;padding:0 .04em}
+.lede{font-size:1.14rem;font-weight:600;color:var(--muted);max-width:33rem;margin:0 0 28px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.trust{display:flex;align-items:center;gap:14px;margin-top:28px;flex-wrap:wrap}
+.faces{display:flex}
+.face{
+  display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:3px solid #FFF9FD;color:#fff;font-size:20px;
+  box-shadow:0 8px 12px -6px rgba(140,80,160,.55);margin-left:-9px;
+}
+.face:first-child{margin-left:0}
+.f1{background:linear-gradient(160deg,#FFC2E2,#FF7FC0)}
+.f2{background:linear-gradient(160deg,#C9E9FF,#6FB6F5)}
+.f3{background:linear-gradient(160deg,#C9F7E4,#5ED2A2)}
+.trust p{margin:0;font-size:.9rem;color:var(--muted);line-height:1.45}
+.trust b{color:var(--ink)}
+.stars{display:inline-flex;gap:1px;color:#FFB62E;font-size:.95rem;vertical-align:-1px}
+.hero-art{position:relative;display:flex;flex-direction:column;align-items:center;padding:6px 0 10px}
+.mascot-wrap{position:relative;width:270px;height:250px;margin-bottom:-30px;z-index:1}
+.mascot-wrap .mascot{display:block;width:100%;height:auto}
+.deco{
+  position:absolute;display:grid;place-items:center;width:46px;height:46px;border-radius:16px;color:#fff;font-size:22px;z-index:2;
+  background:linear-gradient(160deg,#FFE39A,#FFC35C);
+  box-shadow:inset 4px 4px 8px rgba(255,255,255,.7), inset -4px -4px 8px rgba(200,130,30,.35), 0 12px 16px -8px rgba(230,170,60,.7);
+}
+.deco-a{left:-14px;top:36px}
+.deco-b{right:-12px;top:26px;background:linear-gradient(160deg,#DCD8FF,#A19CFF);box-shadow:inset 4px 4px 8px rgba(255,255,255,.65), inset -4px -4px 8px rgba(90,80,200,.4), 0 12px 16px -8px rgba(110,100,220,.6);border-radius:50%}
+.deco-c{left:22px;top:150px;background:linear-gradient(160deg,#C9F7E4,#6BD8AB);box-shadow:inset 4px 4px 8px rgba(255,255,255,.65), inset -4px -4px 8px rgba(40,150,110,.35), 0 12px 16px -8px rgba(70,190,140,.6)}
+.float-chip{
+  position:absolute;z-index:4;display:flex;align-items:center;gap:9px;padding:9px 14px 9px 9px;
+  --clay-border-radius:22px;
+  --clay-background:linear-gradient(165deg,#FFFFFF,#FFF0F8 60%,#F2ECFF);
+  --clay-shadow-outset:0 16px 24px -12px rgba(140,70,150,.5);
+  --clay-shadow-inset-primary:-5px -5px 10px rgba(160,100,160,.18);
+  --clay-shadow-inset-secondary:5px 5px 10px #fff;
+  font-size:.8rem;line-height:1.25;
+}
+.float-chip b{display:block;font-weight:900;font-size:.86rem;color:var(--ink-strong)}
+.float-chip small{color:var(--muted);font-weight:700}
+.chip-streak{right:-6px;top:118px;rotate:3deg}
+.chip-stars{left:-18px;top:250px;rotate:-4deg}
+.chip-ico{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;color:#fff;font-size:18px;flex:none}
+.ico-flame{background:linear-gradient(160deg,#FFC59A,#FF8548);box-shadow:inset 3px 3px 5px rgba(255,255,255,.6), inset -3px -3px 5px rgba(190,80,20,.35)}
+.ico-star{background:linear-gradient(160deg,#FFE9A8,#FFBB3D);box-shadow:inset 3px 3px 5px rgba(255,255,255,.7), inset -3px -3px 5px rgba(200,140,20,.4)}
+
+/* check-in / quest card */
+.checkin{
+  position:relative;z-index:3;width:min(392px,100%);padding:20px 20px 16px;
+  --clay-background:linear-gradient(165deg,#FFFBFE 0%,#FFF0F8 55%,#F3EEFF 100%);
+  --clay-border-radius:32px;
+  --clay-shadow-outset:0 32px 48px -20px rgba(150,70,150,.48), 0 8px 14px -8px rgba(99,102,241,.25);
+  --clay-shadow-inset-primary:-8px -8px 16px rgba(160,95,160,.18);
+  --clay-shadow-inset-secondary:8px 8px 16px #fff;
+}
+.checkin.is-complete{--clay-shadow-outset:0 32px 48px -20px rgba(255,105,175,.55), 0 8px 14px -8px rgba(255,140,190,.45)}
+.checkin-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.checkin-title{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:1rem;color:var(--ink-strong)}
+.checkin-ico{
+  display:grid;place-items:center;width:30px;height:30px;border-radius:11px;color:#fff;font-size:16px;
+  background:linear-gradient(160deg,#FFC59A,#FF9C4A);
+  box-shadow:inset 3px 3px 5px rgba(255,255,255,.55), inset -3px -3px 5px rgba(200,100,20,.35);
+}
+.who-pill{padding:.3rem .65rem;border-radius:999px;background:#FFE6F2;color:#A8336F;font-weight:800;font-size:.72rem;white-space:nowrap}
+.checkin-body{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center}
+.ring-wrap{position:relative;width:88px;height:88px;display:grid;place-items:center;flex:none}
+.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11;stroke-linecap:round}
+.ring-track{stroke:rgba(165,120,190,.18)}
+.ring-fill{stroke:#FF6FB8;filter:drop-shadow(0 4px 5px rgba(255,111,184,.35))}
+.ring-label{position:relative;z-index:1;font-weight:900;font-size:.9rem;color:var(--ink-strong);display:inline-flex;align-items:baseline;gap:1px}
+.ring-label b{font-size:1.7rem;font-weight:1000;letter-spacing:-.02em;line-height:1}
+.ring-label span{color:var(--muted);font-size:.85rem}
+.quests{display:flex;flex-direction:column;gap:7px}
+.quest{
+  display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:0;cursor:pointer;text-align:left;
+  font-family:inherit;font-weight:800;font-size:.86rem;color:var(--ink);line-height:1.25;
+  background:linear-gradient(180deg,#FFFFFF,#FFF4FB);border-radius:16px;
+  box-shadow:inset 3px 3px 6px rgba(170,120,190,.18), inset -3px -3px 6px #fff, 0 6px 10px -6px rgba(160,100,170,.35);
+  transition:background .2s ease, color .2s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.quest i{font-size:19px;color:#FF6FB8;flex:none}
+.quest:hover{background:linear-gradient(180deg,#FFFFFF,#FFEAF5)}
+.quest.is-done{background:linear-gradient(180deg,#FFD5EA,#FFBEDF);color:#7A2F61;box-shadow:inset 4px 4px 8px rgba(214,95,155,.28), inset -3px -3px 8px rgba(255,255,255,.55)}
+.quest.is-done i{color:#D6378A}
+.quest.is-done span{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:rgba(214,55,138,.45)}
+.checkin-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;min-height:26px}
+.checkin-note{margin:0;font-size:.79rem;font-weight:700;color:var(--muted);line-height:1.3}
+.checkin.is-complete .checkin-note{color:#B02F76}
+.confetti-layer{position:absolute;inset:0;z-index:5;overflow:visible;pointer-events:none}
+.confetti-piece{position:absolute;left:0;top:0;display:block;border-radius:50%}
+
+/* ---------- shared section headings ---------- */
+.section{padding:66px 0}
+.head{max-width:660px;margin:0 auto 40px;text-align:center}
+.head h2{font-size:clamp(2rem,3.4vw,2.85rem);line-height:1.08;letter-spacing:-.028em;font-weight:1000;color:var(--ink-strong);margin:16px 0 12px}
+.section-sub{margin:0;color:var(--muted);font-size:1.04rem}
+.head.left{margin-left:0;text-align:left}
+
+/* ---------- stats ---------- */
+.stats{padding:14px 0 0}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat{padding:20px 20px 18px;--clay-border-radius:26px}
+.stat b{display:block;font-size:2.1rem;font-weight:1000;letter-spacing:-.03em;line-height:1.05;color:var(--ink-strong)}
+.stat span{display:block;margin-top:4px;font-size:.86rem;font-weight:700;color:var(--muted);line-height:1.35}
+.stat:nth-child(2) b{color:#C23C86}
+.stat:nth-child(3) b{color:#4C55DB}
+.stat:nth-child(4) b{color:#1F7A58}
+
+/* ---------- steps ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.step-card{position:relative;padding:28px 24px 24px;--clay-border-radius:32px}
+.step-no{
+  position:absolute;top:18px;right:22px;font-size:2.4rem;font-weight:1000;letter-spacing:-.04em;color:rgba(255,255,255,.8);
+  text-shadow:0 2px 0 rgba(120,80,150,.12);line-height:1;
+}
+.icon-blob{
+  display:grid;place-items:center;width:60px;height:60px;border-radius:20px;font-size:29px;color:var(--ink);
+  background:linear-gradient(180deg,#FFFFFF,#F4EEFF);
+  box-shadow:inset 5px 5px 9px #fff, inset -5px -5px 9px rgba(140,110,180,.28), 0 12px 18px -10px rgba(120,80,160,.55);
+  margin-bottom:16px;
+}
+.step-card h3,.feature-card h3{margin:0 0 8px;font-size:1.22rem;font-weight:900;letter-spacing:-.015em;line-height:1.2;color:var(--ink-strong)}
+.step-card p,.feature-card p{margin:0;font-size:.95rem;color:var(--muted);font-weight:600;line-height:1.55}
+
+/* ---------- features ---------- */
+.features{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.feature-card{display:flex;gap:18px;align-items:flex-start;padding:24px;--clay-border-radius:30px}
+.feature-card .icon-blob{flex:none;margin:0;width:56px;height:56px;font-size:27px;border-radius:19px}
+
+/* ---------- parent corner ---------- */
+.parent-grid{display:grid;grid-template-columns:1fr 1.08fr;gap:44px;align-items:center}
+.parent-copy .section-sub{margin-bottom:22px;max-width:30rem}
+.kid-tabs{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.kid-tab{
+  display:flex;align-items:center;gap:10px;padding:9px 16px 9px 9px;border:0;cursor:pointer;text-align:left;
+  font-family:inherit;font-size:.82rem;line-height:1.2;color:var(--ink);
+  --clay-background:linear-gradient(165deg,#FFF9FE,#F1EBFF);
+  --clay-border-radius:24px;
+  --clay-shadow-outset:0 14px 20px -12px rgba(140,80,160,.55);
+  --clay-shadow-inset-primary:-4px -4px 8px rgba(140,100,170,.18);
+  --clay-shadow-inset-secondary:4px 4px 8px #fff;
+}
+.kid-tab b{display:block;font-size:.96rem;font-weight:900;color:var(--ink-strong)}
+.kid-tab small{color:var(--muted);font-weight:700}
+.kid-tab[aria-selected="true"]{
+  --clay-background:linear-gradient(170deg,#FFEFF8,#FFCBE5);
+  --clay-shadow-outset:0 0 0 3px #FF8CC6, 0 18px 26px -14px rgba(255,111,184,.65);
+  --clay-shadow-inset-primary:-4px -4px 8px rgba(214,95,155,.22);
+  --clay-shadow-inset-secondary:4px 4px 8px rgba(255,255,255,.9);
+}
+.kid-face{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#fff;font-size:20px;flex:none}
+.kid-face.pink{background:linear-gradient(160deg,#FFC2E2,#FF7FC0);box-shadow:inset 3px 3px 5px rgba(255,255,255,.5), inset -3px -3px 5px rgba(190,60,130,.35)}
+.kid-face.sky{background:linear-gradient(160deg,#C9E9FF,#6FB6F5);box-shadow:inset 3px 3px 5px rgba(255,255,255,.5), inset -3px -3px 5px rgba(50,110,190,.35)}
+.checklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.checklist li{display:flex;align-items:center;gap:9px;font-weight:700;font-size:.95rem;color:var(--ink)}
+.checklist i{font-size:21px;color:#5ED2A2;flex:none}
+.parent-card{padding:26px 26px 24px;--clay-border-radius:34px}
+.parent-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.parent-head small{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.parent-head h3{margin:2px 0 0;font-size:1.5rem;font-weight:1000;letter-spacing:-.02em;color:var(--ink-strong)}
+.streak-chip{font-size:.8rem;padding:.45rem .8rem}
+.streak-chip i{color:#FF8548}
+.week-chart{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;height:128px;align-items:stretch;margin-top:20px}
+.bar-col{
+  display:flex;align-items:flex-end;height:100%;padding:6px;border-radius:15px;
+  background:linear-gradient(180deg,rgba(170,140,210,.12),rgba(255,255,255,.6));
+  box-shadow:inset 3px 3px 6px rgba(120,90,150,.16), inset -3px -3px 6px rgba(255,255,255,.85);
+}
+.bar{
+  width:100%;min-height:8px;border-radius:10px;
+  background:linear-gradient(180deg,#FFC4E4 0%,#FF8CC6 55%,#F06AAE 100%);
+  box-shadow:inset 3px 3px 5px rgba(255,255,255,.65), inset -3px -3px 5px rgba(200,70,140,.35), 0 6px 10px -4px rgba(240,106,174,.6);
+}
+.week-days{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;margin-top:8px;text-align:center;font-size:.75rem;font-weight:800;color:var(--muted)}
+.parent-foot{display:flex;align-items:center;gap:14px;margin-top:18px;padding-top:16px;border-top:2px dashed rgba(160,120,190,.25)}
+.parent-foot .ring-fill{stroke:#7C78FF}
+.parent-foot p{margin:0;font-size:.9rem;color:var(--muted);font-weight:600;line-height:1.45}
+.parent-foot b{color:var(--ink)}
+.parent-foot .ring-wrap{width:74px;height:74px}
+.parent-foot .ring-label b{font-size:1.35rem}
+
+/* ---------- pricing ---------- */
+.pricing{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;max-width:880px;margin-inline:auto;align-items:stretch}
+.price-card{display:flex;flex-direction:column;padding:30px 28px 28px;--clay-border-radius:34px}
+.price-card.featured{--clay-background:linear-gradient(165deg,#F7F4FF 0%,#DED9FF 55%,#C9C4FF 100%);--clay-shadow-outset:0 34px 50px -20px rgba(99,102,241,.55), 0 8px 14px -8px rgba(99,102,241,.3);--clay-shadow-inset-primary:-8px -8px 16px rgba(90,80,190,.22);--clay-shadow-inset-secondary:8px 8px 16px rgba(255,255,255,.9)}
+.price-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.price-card h3{margin:0;font-size:1.35rem;font-weight:900;letter-spacing:-.02em;color:var(--ink-strong)}
+.price-tag{margin-top:2px;font-size:.88rem;font-weight:700;color:var(--muted)}
+.price-badge{padding:.35rem .7rem;border-radius:999px;background:linear-gradient(180deg,#FFFFFF,#EDE9FF);color:#3D3598;font-size:.72rem;font-weight:900;box-shadow:inset 2px 2px 4px #fff, inset -2px -2px 4px rgba(120,100,200,.25), 0 6px 10px -6px rgba(99,102,241,.5);white-space:nowrap}
+.price-value{display:flex;align-items:baseline;gap:6px;margin:18px 0 4px}
+.price-value b{font-size:2.9rem;font-weight:1000;letter-spacing:-.04em;line-height:1;color:var(--ink-strong)}
+.price-value span{font-size:.95rem;font-weight:700;color:var(--muted)}
+.price-note{margin:0 0 18px;font-size:.86rem;font-weight:600;color:var(--muted)}
+.price-list{list-style:none;margin:0 0 24px;padding:0;display:flex;flex-direction:column;gap:10px;flex:1}
+.price-list li{display:flex;gap:9px;align-items:flex-start;font-size:.94rem;font-weight:700;color:var(--ink)}
+.price-list i{font-size:19px;color:#5ED2A2;flex:none;margin-top:2px}
+.price-card.featured .price-list i{color:#4A49D8}
+.price-card .btn{margin-top:auto}
+
+/* ---------- faq ---------- */
+.faq{max-width:780px;margin-inline:auto;display:flex;flex-direction:column;gap:14px}
+.faq-item{padding:0;--clay-border-radius:26px;overflow:hidden}
+.faq-item summary{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;list-style:none;
+  padding:18px 22px;font-weight:900;font-size:1.02rem;color:var(--ink-strong);line-height:1.3;
+}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary .faq-plus{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:linear-gradient(180deg,#FFFFFF,#FFE6F2);color:#C23C86;font-size:16px;box-shadow:inset 2px 2px 4px #fff, inset -2px -2px 4px rgba(214,110,160,.25), 0 6px 10px -6px rgba(214,95,155,.5);transition:transform .25s ease}
+.faq-item[open] .faq-plus{transform:rotate(45deg)}
+.faq-body{padding:0 22px 20px;margin:0;color:var(--muted);font-size:.95rem;font-weight:600;line-height:1.6}
+
+/* ---------- cta band ---------- */
+.cta-band{
+  display:flex;align-items:center;justify-content:space-between;gap:28px;
+  padding:44px 48px;--clay-border-radius:44px;
+  --clay-background:linear-gradient(150deg,#FFE9F5 0%,#FFC9E5 45%,#D9D4FF 100%);
+  --clay-shadow-outset:0 38px 55px -22px rgba(180,80,160,.5), 0 10px 18px -10px rgba(99,102,241,.3);
+  --clay-shadow-inset-primary:-10px -10px 20px rgba(160,80,160,.18);
+  --clay-shadow-inset-secondary:10px 10px 20px rgba(255,255,255,.85);
+}
+.cta-band h2{font-size:clamp(1.9rem,3.2vw,2.7rem);font-weight:1000;letter-spacing:-.028em;line-height:1.06;margin:0 0 10px;color:var(--ink-strong)}
+.cta-band p{margin:0 0 22px;color:#6B4C86;font-size:1.02rem;font-weight:700;max-width:34rem}
+.cta-band .mascot{width:190px;flex:none;margin:-18px -6px -26px 0}
+
+/* ---------- footer ---------- */
+.footer{padding:34px 0 44px}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:18px 28px;flex-wrap:wrap;color:var(--muted);font-size:.88rem;font-weight:700}
+.footer-links{display:flex;gap:6px 18px;flex-wrap:wrap}
+.footer-links a{text-decoration:none;color:var(--ink);font-weight:800;padding:4px 2px;border-radius:8px}
+.footer-links a:hover{color:#C23C86}
+.footer .logo{font-size:1.25rem}
+.footer .logo-mark{width:32px;height:32px;font-size:17px;border-radius:12px}
+.footer-note{margin:0}
+.footer-heart{color:#FF6FB8}
+
+/* ---------- modal ---------- */
+.modal{
+  padding:0;border:0;background:transparent;color:var(--ink);
+  width:min(440px,calc(100vw - 28px));max-height:calc(100vh - 24px);overflow:visible;
+}
+.modal::backdrop{background:rgba(58,36,86,.42);backdrop-filter:blur(6px)}
+.modal-panel{
+  position:relative;padding:32px 30px 26px;
+  --clay-background:linear-gradient(165deg,#FFF9FE 0%,#FFEAF6 55%,#EEE9FF 100%);
+  --clay-border-radius:36px;
+  --clay-shadow-outset:0 40px 80px -24px rgba(60,30,90,.6);
+  --clay-shadow-inset-primary:-8px -8px 16px rgba(170,110,180,.22);
+  --clay-shadow-inset-secondary:8px 8px 16px #fff;
+}
+.modal-close{
+  position:absolute;top:14px;right:14px;z-index:4;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;cursor:pointer;
+  font-size:18px;color:var(--ink);
+  --clay-background:linear-gradient(180deg,#FFFFFF,#F4EDFF);
+  --clay-border-radius:50%;
+  --clay-shadow-outset:0 8px 14px -8px rgba(120,80,160,.5);
+  --clay-shadow-inset-primary:-4px -4px 8px rgba(140,100,160,.2);
+  --clay-shadow-inset-secondary:4px 4px 8px #fff;
+}
+.modal-panel h2{font-size:1.85rem;line-height:1.08;font-weight:1000;letter-spacing:-.025em;margin:14px 0 8px;color:var(--ink-strong)}
+.modal-sub{color:var(--muted);font-size:.96rem;font-weight:600;margin:0 0 18px;line-height:1.5}
+.modal-panel form{display:flex;flex-direction:column}
+.field{
+  width:100%;padding:15px 18px;border:0;border-radius:18px;font:inherit;font-weight:700;font-size:1rem;color:var(--ink);
+  background:#FFF;box-shadow:inset 5px 5px 10px rgba(150,110,180,.22), inset -5px -5px 10px #fff;
+  outline:3px solid transparent;outline-offset:2px;transition:outline-color .15s ease;
+}
+.field::placeholder{color:#B7A6CB;font-weight:700}
+.field:focus{outline-color:#C6C3FF}
+.field.is-invalid{outline-color:#F0649C}
+.field-hint{margin:8px 2px 16px;font-size:.8rem;font-weight:700;color:var(--muted)}
+.field-error{margin:8px 2px 0;font-size:.84rem;font-weight:800;color:#C93477}
+.modal-success{text-align:center}
+.success-badge{
+  display:grid;place-items:center;width:74px;height:74px;margin:4px auto 12px;font-size:32px;color:#fff;
+  --clay-background:linear-gradient(160deg,#A5F0CF,#5ED2A2);
+  --clay-border-radius:26px;
+  --clay-shadow-outset:0 16px 24px -12px rgba(70,190,140,.7);
+  --clay-shadow-inset-primary:-5px -5px 10px rgba(20,140,100,.3);
+  --clay-shadow-inset-secondary:5px 5px 10px rgba(255,255,255,.7);
+}
+.modal-success h2{margin-top:0}
+
+/* ---------- responsive ---------- */
+@media (max-width:1040px){
+  .nav-links{display:none}
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .hero-copy{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .hero-cta,.trust{justify-content:center}
+  .lede{margin-inline:auto}
+  .parent-grid{grid-template-columns:1fr;gap:34px}
+  .parent-copy .head.left{text-align:left}
+  .parent-copy .section-sub{max-width:38rem}
+  .parent-card{max-width:620px;width:100%;justify-self:center}
+}
+@media (max-width:860px){
+  .steps{grid-template-columns:1fr;max-width:520px;margin-inline:auto}
+  .features{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .pricing{grid-template-columns:1fr;max-width:460px}
+  .cta-band{flex-direction:column-reverse;text-align:center;padding:36px 26px 30px}
+  .cta-band p{margin-inline:auto}
+  .cta-band .mascot{width:150px;margin:-8px auto 4px}
+}
+@media (max-width:720px){
+  .hero{padding:122px 0 22px}
+  .section{padding:54px 0}
+  .mascot-wrap{width:212px;height:198px;margin-bottom:-18px}
+  .float-chip{display:none}
+  .checkin{padding:17px 14px 13px}
+  .checkin-body{grid-template-columns:80px 1fr;gap:10px}
+  .checkin .ring-wrap{width:78px;height:78px}
+  .checkin-title{font-size:.95rem}
+  .quest{font-size:.82rem;padding:8px 8px;gap:6px}
+  .feature-card{flex-direction:column;gap:14px}
+  .parent-card{padding:20px 16px 18px}
+  .week-chart{height:112px;gap:6px}
+  .week-days{gap:6px}
+  .bar-col{padding:4px;border-radius:11px}
+  .stat b{font-size:1.8rem}
+  .stat{padding:16px 16px 14px}
+  .faq-item summary{padding:16px 16px;font-size:.97rem}
+  .faq-body{padding:0 16px 16px}
+  .modal-panel{padding:26px 20px 22px}
+  .modal-panel h2{font-size:1.6rem}
+  .footer-inner{flex-direction:column;align-items:flex-start}
+}
+@media (max-width:420px){
+  .wrap{width:calc(100% - 32px)}
+  .hero h1{font-size:2.5rem}
+  .logo{font-size:1.3rem}
+  .logo-mark{width:34px;height:34px;border-radius:12px;font-size:18px}
+  .nav{padding:8px 9px 8px 14px;gap:8px}
+  .icon-btn{width:40px;height:40px}
+  .btn-sm{padding:.68rem .95rem;font-size:.88rem}
+  .lede{font-size:1.04rem}
+  .checkin-body{grid-template-columns:1fr}
+  .checkin-body .ring-wrap{justify-self:center;width:82px;height:82px}
+  .checkin-title{font-size:.92rem}
+  .checkin-foot{flex-wrap:wrap}
+  .kid-tab{padding:8px 12px 8px 8px}
+  .parent-head h3{font-size:1.3rem}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body id="top">
+
+<!-- shared mascot gradients -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="pipBody" cx="34%" cy="26%" r="82%">
+      <stop offset="0" stop-color="#FFF4FB"/>
+      <stop offset=".42" stop-color="#FFC2E2"/>
+      <stop offset=".8" stop-color="#FF9BD0"/>
+      <stop offset="1" stop-color="#F27FB6"/>
+    </radialGradient>
+    <linearGradient id="pipShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D65A9E" stop-opacity="0"/>
+      <stop offset="1" stop-color="#D65A9E"/>
+    </linearGradient>
+    <linearGradient id="pipLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C8F8E2"/>
+      <stop offset="1" stop-color="#57C99B"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<header class="nav-wrap">
+  <nav class="nav clay" aria-label="Main">
+    <a class="logo" href="#top" aria-label="Pippin home">
+      <span class="logo-mark bounce-hover"><i class="ph-fill ph-sparkle"></i></span>
+      <span>pippin</span>
+    </a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#features">Why Pippin</a>
+      <a href="#parents">Grown-ups</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn clay" id="navSound" type="button" aria-pressed="true" aria-label="Turn sound off" title="Sound on">
+        <i class="ph ph-speaker-high"></i>
+      </button>
+      <button class="btn btn-pink btn-sm btn-cta" type="button" data-open-modal data-plan="Family plan">Try it free</button>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="top-hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="clay clay-pill eyebrow"><i class="ph-fill ph-sparkle"></i> Tiny habits for ages 4–9</span>
+        <h1>Small steps.<br><span class="hl">Big giggles.</span></h1>
+        <p class="lede">Pippin turns morning routines into squishy little quests. Your kid taps, you relax — and everyone gets a high-five before breakfast.</p>
+        <div class="hero-cta">
+          <button class="btn btn-pink" type="button" data-open-modal data-plan="Family plan">Start 7 days free <i class="ph ph-arrow-right"></i></button>
+          <a class="btn btn-clay" href="#how"><i class="ph-fill ph-play"></i> Peek inside</a>
+        </div>
+        <div class="trust">
+          <div class="faces" aria-hidden="true">
+            <span class="face f1"><i class="ph-fill ph-smiley"></i></span>
+            <span class="face f2"><i class="ph-fill ph-smiley"></i></span>
+            <span class="face f3"><i class="ph-fill ph-smiley"></i></span>
+          </div>
+          <p><b>180,000+ families</b> squishing quests<br>
+            <span class="stars" aria-hidden="true"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i></span> 4.9 from 12,400 parents</p>
+        </div>
+      </div>
+
+      <div class="hero-art">
+        <div class="mascot-wrap">
+          <span class="deco deco-a bob-4" aria-hidden="true"><i class="ph-fill ph-star"></i></span>
+          <span class="deco deco-b bob-5" aria-hidden="true"><i class="ph-fill ph-sparkle"></i></span>
+          <span class="deco deco-c bob-6" aria-hidden="true"><i class="ph-fill ph-leaf"></i></span>
+          <svg class="mascot bob" viewBox="0 0 240 240" role="img" aria-label="Pip, a round pink clay sprout with a happy smile">
+            <ellipse cx="120" cy="222" rx="76" ry="13" fill="#C9A7E8" opacity=".45"/>
+            <path d="M120 46c53 0 88 39 88 90 0 47-36 80-88 80s-88-33-88-80c0-51 35-90 88-90z" fill="url(#pipBody)"/>
+            <ellipse cx="80" cy="86" rx="38" ry="20" transform="rotate(-26 80 86)" fill="#fff" opacity=".5"/>
+            <path d="M38 160c14 38 46 56 82 56s68-18 82-56c-10 22-42 38-82 38s-72-16-82-38z" fill="url(#pipShade)" opacity=".45"/>
+            <ellipse cx="82" cy="128" rx="10" ry="13" fill="#432B5C"/>
+            <ellipse cx="158" cy="128" rx="10" ry="13" fill="#432B5C"/>
+            <circle cx="85.5" cy="123" r="3.4" fill="#fff"/>
+            <circle cx="161.5" cy="123" r="3.4" fill="#fff"/>
+            <ellipse cx="62" cy="152" rx="13" ry="7" fill="#F76FAE" opacity=".55"/>
+            <ellipse cx="178" cy="152" rx="13" ry="7" fill="#F76FAE" opacity=".55"/>
+            <path d="M103 150c8 15 26 15 34 0" fill="none" stroke="#432B5C" stroke-width="7" stroke-linecap="round"/>
+            <path d="M120 48c-3-18-14-29-33-34 0 18 12 31 33 34z" fill="url(#pipLeaf)"/>
+            <path d="M123 48c3-20 16-30 35-33-2 20-14 31-35 33z" fill="url(#pipLeaf)" opacity=".92"/>
+          </svg>
+        </div>
+
+        <div class="float-chip chip-streak clay bob-2" aria-hidden="true">
+          <span class="chip-ico ico-flame"><i class="ph-fill ph-flame"></i></span>
+          <span><b>7-day streak</b><small>reading</small></span>
+        </div>
+        <div class="float-chip chip-stars clay bob-3" aria-hidden="true">
+          <span class="chip-ico ico-star"><i class="ph-fill ph-star"></i></span>
+          <span><b>120 stars</b><small>and counting</small></span>
+        </div>
+
+        <div class="checkin clay clay-gloss" id="questCard" role="group" aria-label="Today's quests demo">
+          <div class="checkin-head">
+            <span class="checkin-title"><span class="checkin-ico"><i class="ph-fill ph-sun"></i></span> Today's quests</span>
+            <span class="who-pill">Mia · age 7</span>
+          </div>
+          <div class="checkin-body">
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
+                <circle class="ring-track" cx="48" cy="48" r="38"/>
+                <circle class="ring-fill" id="ringFill" cx="48" cy="48" r="38" style="stroke-dasharray:238.76;stroke-dashoffset:238.76"/>
+              </svg>
+              <span class="ring-label"><b id="ringDone">0</b><span>/3</span></span>
+            </div>
+            <div class="quests">
+              <button class="quest" type="button" aria-pressed="false"><i class="ph ph-circle"></i><span>Read 5 minutes</span></button>
+              <button class="quest" type="button" aria-pressed="false"><i class="ph ph-circle"></i><span>Brush teeth</span></button>
+              <button class="quest" type="button" aria-pressed="false"><i class="ph ph-circle"></i><span>Tidy the toy box</span></button>
+            </div>
+          </div>
+          <div class="checkin-foot">
+            <p class="checkin-note" id="questNote" aria-live="polite">Tap a quest to squish it in.</p>
+            <button class="link-btn" id="questReset" type="button"><i class="ph ph-arrow-counter-clockwise"></i> Reset</button>
+          </div>
+          <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STATS ================= -->
+  <section class="stats" aria-label="Pippin in numbers">
+    <div class="wrap stats-grid">
+      <div class="stat clay clay-tint tint-white bounce-hover"><b>180k+</b><span>families squishing quests</span></div>
+      <div class="stat clay clay-tint tint-pink bounce-hover"><b>4.9</b><span>average parent rating</span></div>
+      <div class="stat clay clay-tint tint-sky bounce-hover"><b>2.3M</b><span>morning quests completed</span></div>
+      <div class="stat clay clay-tint tint-mint bounce-hover"><b>0</b><span>ads, ever. Pinky promise.</span></div>
+    </div>
+  </section>
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="head">
+        <span class="clay clay-pill lilac"><i class="ph-fill ph-sparkle"></i> How it works</span>
+        <h2>Three squishy steps to a calmer morning</h2>
+        <p class="section-sub">No setup marathon, no sticker charts lost under the fridge. Just small wins that feel enormous.</p>
+      </div>
+      <div class="steps">
+        <article class="step-card clay clay-tint tint-pink clay-gloss bounce-hover">
+          <span class="step-no" aria-hidden="true">01</span>
+          <div class="icon-blob" aria-hidden="true"><i class="ph ph-list-checks"></i></div>
+          <h3>Pick a few tiny wins</h3>
+          <p>Choose from 40+ micro-quests — read a page, brush a tooth, tidy one toy. Three is the sweet spot for little brains.</p>
+        </article>
+        <article class="step-card clay clay-tint tint-sky clay-gloss bounce-hover">
+          <span class="step-no" aria-hidden="true">02</span>
+          <div class="icon-blob" aria-hidden="true"><i class="ph ph-hand-tap"></i></div>
+          <h3>Tap, squish, done</h3>
+          <p>Every quest is a chunky button built for little thumbs. Tap it, watch it pop, hear the happy bloop.</p>
+        </article>
+        <article class="step-card clay clay-tint tint-mint clay-gloss bounce-hover">
+          <span class="step-no" aria-hidden="true">03</span>
+          <div class="icon-blob" aria-hidden="true"><i class="ph ph-envelope-simple"></i></div>
+          <h3>Grown-ups get the good stuff</h3>
+          <p>A Sunday digest shows what clicked and what to try next. No spreadsheets, no guilt, no comparing kids.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FEATURES ================= -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="head">
+        <span class="clay clay-pill"><i class="ph-fill ph-heart"></i> Why families stay</span>
+        <h2>Soft on the outside, sensible on the inside</h2>
+        <p class="section-sub">Pippin looks like a toy and behaves like a well-behaved one — no ads, no chat, no bottomless feed.</p>
+      </div>
+      <div class="features">
+        <article class="feature-card clay clay-tint tint-sky bounce-hover">
+          <div class="icon-blob" aria-hidden="true"><i class="ph ph-timer"></i></div>
+          <div>
+            <h3>8-minute quests</h3>
+            <p>Short enough for a school morning, silly enough that they come back tomorrow without being asked twice.</p>
+          </div>
+        </article>
+        <article class="feature-card clay clay-tint tint-butter bounce-hover">
+          <div class="icon-blob" aria-hidden="true"><i class="ph ph-shield-check"></i></div>
+          <div>
+            <h3>Kid-safe by design</h3>
+            <p>No ads, no chat, no open feed. Just quests, stickers and a very encouraging sprout named Pip.</p>
+          </div>
+        </article>
+        <article class="feature-card clay clay-tint tint-pink bounce-hover">
+          <div class="icon-blob" aria-hidden="true"><i class="ph ph-sticker"></i></div>
+          <div>
+            <h3>Stickers with meaning</h3>
+            <p>Kids trade stars for real-world treats you pick once — extra story, park trip, pancake Friday.</p>
+          </div>
+        </article>
+        <article class="feature-card clay clay-tint tint-mint bounce-hover">
+          <div class="icon-blob" aria-hidden="true"><i class="ph ph-airplane-tilt"></i></div>
+          <div>
+            <h3>Offline car rides</h3>
+            <p>Download the week's quests and keep going through tunnels, planes and Nana's famously patchy Wi-Fi.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PARENT CORNER ================= -->
+  <section class="section" id="parents">
+    <div class="wrap parent-grid">
+      <div class="parent-copy">
+        <span class="clay clay-pill sky"><i class="ph-fill ph-users-three"></i> For grown-ups</span>
+        <h2>A weekly digest, not another dashboard</h2>
+        <p class="section-sub">Every Sunday evening, Pippin sends one short note: what your kid finished, where they lit up, and one gentle idea for next week. That's it.</p>
+
+        <div class="kid-tabs" role="tablist" aria-label="Choose a child profile">
+          <button class="kid-tab clay" role="tab" id="tabMia" aria-selected="true" aria-controls="kidPanel" data-kid="mia">
+            <span class="kid-face pink" aria-hidden="true"><i class="ph-fill ph-smiley"></i></span>
+            <span><b>Mia</b><small>Age 7 · 12-day streak</small></span>
+          </button>
+          <button class="kid-tab clay" role="tab" id="tabTheo" aria-selected="false" aria-controls="kidPanel" data-kid="theo" tabindex="-1">
+            <span class="kid-face sky" aria-hidden="true"><i class="ph-fill ph-smiley"></i></span>
+            <span><b>Theo</b><small>Age 5 · 4-day streak</small></span>
+          </button>
+        </div>
+
+        <ul class="checklist">
+          <li><i class="ph-fill ph-check-circle"></i> Plain-language progress — no charts to decode</li>
+          <li><i class="ph-fill ph-check-circle"></i> One gentle suggestion for the week ahead</li>
+          <li><i class="ph-fill ph-check-circle"></i> Mute it anytime from the same email</li>
+        </ul>
+      </div>
+
+      <div class="parent-card clay clay-tint tint-white clay-gloss bounce-hover" id="kidPanel" role="tabpanel" aria-labelledby="tabMia" aria-live="polite">
+        <div class="parent-head">
+          <div>
+            <small>This week</small>
+            <h3 id="kidName">Mia's week</h3>
+          </div>
+          <span class="streak-chip clay clay-pill" aria-hidden="true"><i class="ph-fill ph-flame"></i><span id="kidStreak">12-day streak</span></span>
+        </div>
+        <div class="week-chart" id="kidChart" aria-hidden="true"></div>
+        <div class="week-days" aria-hidden="true">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+        </div>
+        <div class="parent-foot">
+          <div class="ring-wrap">
+            <svg class="ring" viewBox="0 0 96 96" width="74" height="74" aria-hidden="true">
+              <circle class="ring-track" cx="48" cy="48" r="38"/>
+              <circle class="ring-fill" id="kidRingFill" cx="48" cy="48" r="38" style="stroke-dasharray:238.76;stroke-dashoffset:238.76"/>
+            </svg>
+            <span class="ring-label"><b id="kidDoneRing">13</b><span>/<span id="kidTotalRing">21</span></span></span>
+          </div>
+          <p id="kidNote">Mia finished <b>13 of 21</b> quests this week — <b>story time</b> is the clear favourite.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRICING ================= -->
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <div class="head">
+        <span class="clay clay-pill mint"><i class="ph-fill ph-leaf"></i> Simple pricing</span>
+        <h2>Free to start. Cheaper than one lost mitten.</h2>
+        <p class="section-sub">No per-child surprises, no annual lock-in. Cancel from the same button you started with.</p>
+      </div>
+      <div class="pricing">
+        <article class="price-card clay clay-tint tint-white bounce-hover">
+          <div class="price-top">
+            <div>
+              <h3>Sprout</h3>
+              <div class="price-tag">For dipping a toe in</div>
+            </div>
+          </div>
+          <div class="price-value"><b>$0</b><span>forever</span></div>
+          <p class="price-note">Everything a first routine needs. No card, no clock ticking.</p>
+          <ul class="price-list">
+            <li><i class="ph-fill ph-check-circle"></i> 3 daily quests</li>
+            <li><i class="ph-fill ph-check-circle"></i> 1 child profile</li>
+            <li><i class="ph-fill ph-check-circle"></i> Weekly Sunday digest</li>
+            <li><i class="ph-fill ph-check-circle"></i> All 80 stickers</li>
+          </ul>
+          <button class="btn btn-clay btn-block" type="button" data-open-modal data-plan="Sprout plan">Start free</button>
+        </article>
+
+        <article class="price-card featured clay clay-tint tint-lilac clay-gloss bounce-hover">
+          <div class="price-top">
+            <div>
+              <h3>Family</h3>
+              <div class="price-tag">For the whole crew</div>
+            </div>
+            <span class="price-badge">Most squishy</span>
+          </div>
+          <div class="price-value"><b>$4.99</b><span>per month</span></div>
+          <p class="price-note">7 days free, then monthly. Cancel in two taps.</p>
+          <ul class="price-list">
+            <li><i class="ph-fill ph-check-circle"></i> Unlimited daily quests</li>
+            <li><i class="ph-fill ph-check-circle"></i> Up to 4 child profiles</li>
+            <li><i class="ph-fill ph-check-circle"></i> Offline quest packs</li>
+            <li><i class="ph-fill ph-check-circle"></i> Bedtime wind-down stories</li>
+            <li><i class="ph-fill ph-check-circle"></i> Both grown-ups get the digest</li>
+          </ul>
+          <button class="btn btn-pink btn-block" type="button" data-open-modal data-plan="Family plan">Try 7 days free</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="head">
+        <span class="clay clay-pill"><i class="ph-fill ph-sparkle"></i> Questions, answered</span>
+        <h2>The stuff grown-ups actually ask</h2>
+      </div>
+      <div class="faq">
+        <details class="faq-item clay clay-tint tint-white">
+          <summary>Is the free plan actually free? <i class="ph ph-plus faq-plus" aria-hidden="true"></i></summary>
+          <p class="faq-body">Yes. Sprout gives you three daily quests and one child profile forever. We only ask for an email when you want the Sunday digest.</p>
+        </details>
+        <details class="faq-item clay clay-tint tint-white">
+          <summary>What ages is Pippin designed for? <i class="ph ph-plus faq-plus" aria-hidden="true"></i></summary>
+          <p class="faq-body">Ages 4–9. Younger kids love the big tap targets and the bloop sounds; older kids love picking their own quests and trading stars for treats.</p>
+        </details>
+        <details class="faq-item clay clay-tint tint-white">
+          <summary>How much screen time does this add? <i class="ph ph-plus faq-plus" aria-hidden="true"></i></summary>
+          <p class="faq-body">About eight minutes a day. Quests end when they are done — there is no feed, no autoplay and no “one more” loop.</p>
+        </details>
+        <details class="faq-item clay clay-tint tint-white">
+          <summary>Can two grown-ups share one account? <i class="ph ph-plus faq-plus" aria-hidden="true"></i></summary>
+          <p class="faq-body">Yep. Invite a co-parent from family settings and you both get the Sunday digest — and both get credit for doing the dishes.</p>
+        </details>
+        <details class="faq-item clay clay-tint tint-white">
+          <summary>What if my kid hates it? <i class="ph ph-plus faq-plus" aria-hidden="true"></i></summary>
+          <p class="faq-body">Delete the profile from settings and you are done. No phone call, no email maze, no retention tricks. We would rather you come back later than stay reluctantly.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <section class="section" aria-label="Get started">
+    <div class="wrap">
+      <div class="cta-band clay clay-gloss">
+        <div>
+          <h2>Ready for a softer start?</h2>
+          <p>Ten gentle minutes a day. Pip brings the sparkle; you bring the snack. First week is on us.</p>
+          <button class="btn btn-pink" type="button" data-open-modal data-plan="Family plan">Start 7 days free <i class="ph ph-arrow-right"></i></button>
+        </div>
+        <svg class="mascot" viewBox="0 0 240 240" aria-hidden="true">
+          <ellipse cx="120" cy="222" rx="76" ry="13" fill="#C9A7E8" opacity=".4"/>
+          <path d="M120 46c53 0 88 39 88 90 0 47-36 80-88 80s-88-33-88-80c0-51 35-90 88-90z" fill="url(#pipBody)"/>
+          <ellipse cx="80" cy="86" rx="38" ry="20" transform="rotate(-26 80 86)" fill="#fff" opacity=".5"/>
+          <ellipse cx="82" cy="128" rx="10" ry="13" fill="#432B5C"/>
+          <ellipse cx="158" cy="128" rx="10" ry="13" fill="#432B5C"/>
+          <circle cx="85.5" cy="123" r="3.4" fill="#fff"/>
+          <circle cx="161.5" cy="123" r="3.4" fill="#fff"/>
+          <ellipse cx="62" cy="152" rx="13" ry="7" fill="#F76FAE" opacity=".55"/>
+          <ellipse cx="178" cy="152" rx="13" ry="7" fill="#F76FAE" opacity=".55"/>
+          <path d="M103 150c8 15 26 15 34 0" fill="none" stroke="#432B5C" stroke-width="7" stroke-linecap="round"/>
+          <path d="M120 48c-3-18-14-29-33-34 0 18 12 31 33 34z" fill="url(#pipLeaf)"/>
+          <path d="M123 48c3-20 16-30 35-33-2 20-14 31-35 33z" fill="url(#pipLeaf)" opacity=".92"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="logo" href="#top" aria-label="Pippin home">
+      <span class="logo-mark" aria-hidden="true"><i class="ph-fill ph-sparkle"></i></span>
+      <span>pippin</span>
+    </a>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="#how">How it works</a>
+      <a href="#parents">Grown-ups</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="mailto:hello@pippin.example">hello@pippin.example</a>
+    </nav>
+    <p class="footer-note">Made with squish <i class="ph-fill ph-heart footer-heart" aria-hidden="true"></i> © 2026 Pippin</p>
+  </div>
+</footer>
+
+<!-- ================= MODAL ================= -->
+<dialog class="modal" id="trialModal" aria-labelledby="modalTitle">
+  <div class="modal-panel clay clay-gloss">
+    <button class="modal-close clay" id="modalClose" type="button" aria-label="Close"><i class="ph ph-x"></i></button>
+
+    <div id="modalBody">
+      <span class="clay clay-pill"><i class="ph-fill ph-sparkle"></i> 7 days free</span>
+      <h2 id="modalTitle">Let's get Pip moving!</h2>
+      <p class="modal-sub">Tell us where to send your starter pack. We'll set up the <b id="modalPlan">Family plan</b> and start the free week.</p>
+      <form id="trialForm" novalidate>
+        <label class="sr-only" for="trialEmail">Email address</label>
+        <input class="field" id="trialEmail" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+        <p class="field-error" id="emailError" role="alert" hidden>Hmm, that email looks a little squished. Mind trying again?</p>
+        <p class="field-hint">One magic link, no credit card for the first 7 days.</p>
+        <button class="btn btn-pink btn-block" type="submit">Send my magic link <i class="ph ph-arrow-right"></i></button>
+        <button class="link-btn center" type="button" id="modalLater">Maybe later, Pip's shy</button>
+      </form>
+    </div>
+
+    <div class="modal-success" id="modalSuccess" hidden>
+      <span class="success-badge clay" aria-hidden="true"><i class="ph-fill ph-envelope-simple"></i></span>
+      <h2>Check your inbox!</h2>
+      <p class="modal-sub">Your magic link is on its way. Open it on the device your kid will use, and Pip will do the rest.</p>
+      <button class="btn btn-clay btn-block" type="button" id="modalDone">Squish this and go play</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="vendor/gsap.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var hasGsap = typeof window.gsap !== "undefined";
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var motion = hasGsap && !reduceMotion;
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  /* ---------- sound (Web Audio, no assets) ---------- */
+  var soundOn = true;
+  var audioCtx = null;
+  function getCtx() {
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function tone(freq, delay, dur, type, vol) {
+    if (!soundOn) return;
+    // Only build the audio graph inside a real user gesture; keeps silent/automated contexts warning-free.
+    if (navigator.userActivation && !navigator.userActivation.isActive) return;
+    var c = getCtx();
+    if (!c) return;
+    try {
+      var t0 = c.currentTime + delay;
+      var o = c.createOscillator();
+      var g = c.createGain();
+      o.type = type || "sine";
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol || 0.07, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t0); o.stop(t0 + dur + 0.05);
+    } catch (e) {}
+  }
+  function chime(kind) {
+    if (!soundOn) return;
+    if (kind === "pop") { tone(660, 0, 0.14, "sine", 0.07); tone(880, 0.05, 0.12, "sine", 0.04); }
+    else if (kind === "tap") { tone(440, 0, 0.09, "triangle", 0.05); }
+    else if (kind === "complete") { tone(523.25, 0, 0.18, "sine", 0.07); tone(659.25, 0.11, 0.2, "sine", 0.07); tone(783.99, 0.23, 0.34, "sine", 0.08); }
+    else if (kind === "sparkle") { tone(1046.5, 0, 0.12, "triangle", 0.04); tone(1318.5, 0.08, 0.2, "triangle", 0.04); }
+  }
+  var soundBtn = $("#navSound");
+  if (soundBtn) {
+    soundBtn.addEventListener("click", function () {
+      soundOn = !soundOn;
+      soundBtn.setAttribute("aria-pressed", String(soundOn));
+      soundBtn.setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");
+      soundBtn.title = soundOn ? "Sound on" : "Sound off";
+      $("i", soundBtn).className = soundOn ? "ph ph-speaker-high" : "ph ph-speaker-slash";
+      if (soundOn) chime("sparkle");
+    });
+  }
+
+  /* ---------- bounce / float motion (GSAP) ---------- */
+  if (motion) {
+    $$(".bob").concat($$(".bob-2"), $$(".bob-3"), $$(".bob-4"), $$(".bob-5"), $$(".bob-6")).forEach(function (el, i) {
+      var dist = el.classList.contains("bob") ? 9 : (el.classList.contains("deco") ? 7 : 6);
+      gsap.to(el, {
+        y: -dist, duration: 2.2 + (i % 4) * 0.35, ease: "sine.inOut",
+        yoyo: true, repeat: -1, delay: 0.15 * (i % 3)
+      });
+    });
+    $$(".bounce-hover").forEach(function (el) {
+      el.addEventListener("pointerenter", function () {
+        gsap.to(el, { scale: 1.025, duration: 0.25, ease: "power2.out", overwrite: "auto" });
+      });
+      el.addEventListener("pointerleave", function () {
+        gsap.to(el, { scale: 1, duration: 0.5, ease: "elastic.out(1, .55)", overwrite: "auto" });
+      });
+    });
+    $$(".btn, .icon-btn, .quest, .kid-tab").forEach(function (el) {
+      el.addEventListener("pointerdown", function () {
+        gsap.to(el, { scale: 0.955, duration: 0.1, ease: "power2.out", overwrite: "auto" });
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach(function (evt) {
+        el.addEventListener(evt, function () {
+          gsap.to(el, { scale: 1, duration: 0.35, ease: "elastic.out(1, .5)", overwrite: "auto" });
+        });
+      });
+    });
+  }
+
+  /* ---------- quest check-in (interactive #1) ---------- */
+  var questCard = $("#questCard");
+  if (questCard) {
+    var ringFill = $("#ringFill");
+    var ringDone = $("#ringDone");
+    var questNote = $("#questNote");
+    var confettiLayer = $("#confettiLayer");
+    var quests = $$(".quest", questCard);
+    var RING_C = 2 * Math.PI * 38;
+    var NOTE = [
+      "Tap a quest to squish it in.",
+      "1 of 3 done. Pip is watching with sparkly eyes.",
+      "So close! One more tiny win.",
+      "All three squished! +10 stars for Mia."
+    ];
+    if (ringFill) {
+      ringFill.style.strokeDasharray = RING_C.toFixed(2);
+      ringFill.style.strokeDashoffset = RING_C.toFixed(2);
+    }
+    function countDone() { return quests.filter(function (q) { return q.classList.contains("is-done"); }).length; }
+    function paintRing(done) {
+      var offset = RING_C * (1 - done / quests.length);
+      if (motion && ringFill) {
+        gsap.to(ringFill, { strokeDashoffset: offset, duration: 0.6, ease: "power3.out", overwrite: "auto" });
+      } else if (ringFill) {
+        ringFill.style.strokeDashoffset = offset;
+      }
+      if (ringDone) ringDone.textContent = String(done);
+    }
+    function pop(el, fromScale, toScale, dur) {
+      if (!motion || !el) return;
+      gsap.fromTo(el, { scale: fromScale }, { scale: toScale, duration: dur, ease: "elastic.out(1, .45)" });
+    }
+    function popConfetti() {
+      if (!confettiLayer || !ringFill) return;
+      var layerRect = confettiLayer.getBoundingClientRect();
+      var ringRect = ringFill.getBoundingClientRect();
+      var cx = ringRect.left + ringRect.width / 2 - layerRect.left;
+      var cy = ringRect.top + ringRect.height / 2 - layerRect.top;
+      var colors = ["#FF7FC0", "#FFC35C", "#7C78FF", "#5ED2A2", "#BFE3FF", "#FFB6D9"];
+      var removePiece = function (p) { if (p && p.parentNode) p.parentNode.removeChild(p); };
+      for (var i = 0; i < 18; i++) {
+        var piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        var size = 7 + Math.random() * 9;
+        piece.style.width = size + "px";
+        piece.style.height = size + "px";
+        piece.style.background = colors[i % colors.length];
+        piece.style.boxShadow = "inset 2px 2px 3px rgba(255,255,255,.6)";
+        piece.style.opacity = "0";
+        confettiLayer.appendChild(piece);
+        var angle = (Math.PI * 2 * i) / 18 + Math.random() * 0.4;
+        var dist = 70 + Math.random() * 70;
+        if (motion) {
+          gsap.set(piece, { x: cx, y: cy, scale: 0.4, opacity: 0 });
+          gsap.to(piece, {
+            x: cx + Math.cos(angle) * dist, y: cy + Math.sin(angle) * dist * 0.85,
+            scale: 1, opacity: 1, rotation: Math.random() * 360, duration: 0.55, ease: "power2.out",
+            onComplete: (function (p) {
+              return function () {
+                gsap.to(p, {
+                  y: "+=42", opacity: 0, duration: 0.6, ease: "power1.in",
+                  onComplete: function () { removePiece(p); }
+                });
+              };
+            })(piece)
+          });
+          gsap.delayedCall(2.4, (function (p) { return function () { removePiece(p); }; })(piece));
+        } else {
+          removePiece(piece);
+        }
+      }
+    }
+    function updateQuests(prevCount, celebrate) {
+      var done = countDone();
+      paintRing(done);
+      if (questNote) questNote.textContent = NOTE[done];
+      questCard.classList.toggle("is-complete", done === quests.length && quests.length > 0);
+      if (celebrate && done === quests.length && prevCount < quests.length) {
+        chime("complete");
+        if (motion) {
+          gsap.fromTo(questCard, { rotate: 0 }, { rotate: 1.6, duration: 0.11, yoyo: true, repeat: 3, ease: "sine.inOut", clearProps: "rotate" });
+        }
+        popConfetti();
+      }
+    }
+    quests.forEach(function (q) {
+      q.addEventListener("click", function () {
+        var prev = countDone();
+        var on = q.classList.toggle("is-done");
+        q.setAttribute("aria-pressed", String(on));
+        var icon = $("i", q);
+        if (icon) icon.className = on ? "ph-fill ph-check-circle" : "ph ph-circle";
+        if (on) { chime("pop"); pop(q, 0.9, 1, 0.45); } else { chime("tap"); }
+        updateQuests(prev, on);
+      });
+    });
+    var resetBtn = $("#questReset");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        quests.forEach(function (q) {
+          q.classList.remove("is-done");
+          q.setAttribute("aria-pressed", "false");
+          var icon = $("i", q);
+          if (icon) icon.className = "ph ph-circle";
+        });
+        chime("tap");
+        updateQuests(0, false);
+      });
+    }
+    paintRing(0);
+  }
+
+  /* ---------- child profile tabs (interactive #2) ---------- */
+  var kids = {
+    mia: { name: "Mia", streak: 12, bars: [3, 2, 2, 3, 1, 2, 0], done: 13, total: 21, fav: "story time" },
+    theo: { name: "Theo", streak: 4, bars: [1, 3, 1, 2, 3, 1, 1], done: 12, total: 21, fav: "counting games" }
+  };
+  var kidTabs = $$(".kid-tab");
+  var kidChart = $("#kidChart");
+  var kidRingFill = $("#kidRingFill");
+  var kidRingC = 2 * Math.PI * 38;
+  function renderKid(key, animate) {
+    var k = kids[key];
+    if (!k) return;
+    var nameEl = $("#kidName"), streakEl = $("#kidStreak"), noteEl = $("#kidNote");
+    if (nameEl) nameEl.textContent = k.name + "'s week";
+    if (streakEl) streakEl.textContent = k.streak + "-day streak";
+    if (noteEl) noteEl.innerHTML = k.name + " finished <b>" + k.done + " of " + k.total + "</b> quests this week — <b>" + k.fav + "</b> is the clear favourite.";
+    var doneRing = $("#kidDoneRing"), totalRing = $("#kidTotalRing");
+    if (doneRing) doneRing.textContent = String(k.done);
+    if (totalRing) totalRing.textContent = String(k.total);
+    if (kidChart) {
+      kidChart.innerHTML = k.bars.map(function (v) {
+        return '<div class="bar-col"><div class="bar" style="height:' + Math.round((v / 3) * 100) + '%"></div></div>';
+      }).join("");
+    }
+    if (kidRingFill) {
+      childSetRing(k.done / k.total, animate);
+    }
+    var panel = $("#kidPanel");
+    var activeTab = $('.kid-tab[data-kid="' + key + '"]');
+    if (panel && activeTab) panel.setAttribute("aria-labelledby", activeTab.id);
+    if (motion && animate && kidChart) {
+      gsap.fromTo($$(".bar", kidChart), { scaleY: 0, transformOrigin: "bottom center" }, { scaleY: 1, duration: 0.55, stagger: 0.045, ease: "back.out(1.8)", clearProps: "transform" });
+    }
+  }
+  function childSetRing(ratio, animate) {
+    if (!kidRingFill) return;
+    var offset = kidRingC * (1 - ratio);
+    if (motion && animate) gsap.to(kidRingFill, { strokeDashoffset: offset, duration: 0.6, ease: "power3.out", overwrite: "auto" });
+    else kidRingFill.style.strokeDashoffset = offset;
+    kidRingFill.style.strokeDasharray = kidRingC.toFixed(2);
+  }
+  if (kidTabs.length) {
+    if (kidRingFill) { kidRingFill.style.strokeDasharray = kidRingC.toFixed(2); }
+    kidTabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        kidTabs.forEach(function (t) {
+          t.setAttribute("aria-selected", "false");
+          t.setAttribute("tabindex", "-1");
+        });
+        tab.setAttribute("aria-selected", "true");
+        tab.setAttribute("tabindex", "0");
+        chime("tap");
+        renderKid(tab.dataset.kid, true);
+      });
+      tab.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault();
+        var i = kidTabs.indexOf(tab);
+        var next = kidTabs[(i + (e.key === "ArrowRight" ? 1 : -1) + kidTabs.length) % kidTabs.length];
+        next.focus();
+        next.click();
+      });
+    });
+    renderKid("mia", false);
+  }
+
+  /* ---------- trial modal (interactive #3) ---------- */
+  var modal = $("#trialModal");
+  var modalBody, modalSuccess, modalPlan;
+  function resetModal() {
+    modalBody = $("#modalBody"); modalSuccess = $("#modalSuccess"); modalPlan = $("#modalPlan");
+    if (modalBody) modalBody.hidden = false;
+    if (modalSuccess) modalSuccess.hidden = true;
+    var form = $("#trialForm"), email = $("#trialEmail"), err = $("#emailError");
+    if (form) form.reset();
+    if (email) { email.classList.remove("is-invalid"); email.removeAttribute("aria-invalid"); }
+    if (err) err.hidden = true;
+  }
+  function openModal(plan) {
+    if (!modal) return;
+    resetModal();
+    if (modalPlan) modalPlan.textContent = plan || "Family plan";
+    if (typeof modal.showModal === "function") { if (!modal.open) modal.showModal(); }
+    else { modal.setAttribute("open", ""); }
+    if (motion) {
+      gsap.fromTo(".modal-panel", { scale: 0.86, y: 26, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.7)", clearProps: "transform" });
+    }
+    var email = $("#trialEmail");
+    if (email) setTimeout(function () { email.focus(); }, 60);
+  }
+  function closeModal() {
+    if (!modal) return;
+    if (typeof modal.close === "function") modal.close();
+    else modal.removeAttribute("open");
+  }
+  $$("[data-open-modal]").forEach(function (btn) {
+    btn.addEventListener("click", function () { chime("sparkle"); openModal(btn.dataset.plan); });
+  });
+  if (modal) {
+    modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+    modal.addEventListener("close", resetModal);
+    var closeBtn = $("#modalClose"), laterBtn = $("#modalLater"), doneBtn = $("#modalDone");
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    if (laterBtn) laterBtn.addEventListener("click", closeModal);
+    if (doneBtn) doneBtn.addEventListener("click", closeModal);
+    var form = $("#trialForm"), email = $("#trialEmail"), err = $("#emailError");
+    if (email) email.addEventListener("input", function () {
+      email.classList.remove("is-invalid");
+      email.removeAttribute("aria-invalid");
+      if (err) err.hidden = true;
+    });
+    if (form) form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!email) return;
+      var value = email.value.trim();
+      var valid = value.length > 0 && email.checkValidity();
+      if (!valid) {
+        email.classList.add("is-invalid");
+        email.setAttribute("aria-invalid", "true");
+        if (err) err.hidden = false;
+        email.focus();
+        chime("tap");
+        return;
+      }
+      chime("complete");
+      if (modalBody) modalBody.hidden = true;
+      if (modalSuccess) modalSuccess.hidden = false;
+      if (motion) gsap.fromTo(modalSuccess, { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.6)", clearProps: "transform" });
+      var doneBtn2 = $("#modalDone");
+      if (doneBtn2) doneBtn2.focus();
+    });
+  }
+
+  /* ---------- dev measure helper (used by headless layout checks) ---------- */
+  if (location.search.indexOf("measure") > -1) {
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        document.title = "MEASURE " + document.documentElement.scrollWidth + " " + window.innerWidth;
+      }, 700);
+    });
+  }
+})();
+</script>
+</body>
+</html>

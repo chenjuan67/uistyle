@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lumen — AI observability, in full color</title>
+  <meta name="description" content="Lumen is the real-time observability layer for AI products: traces, evals and spend in one flowing view.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%236366F1'/%3E%3Cstop offset='1' stop-color='%2322D3EE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23fff' fill-opacity='.92'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2307070D'/%3E%3C/svg%3E">
+  <script src="vendor/tailwind.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#07070D',
+            muted: '#A1A1AA',
+            accent: '#818CF8'
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url('vendor/fonts/inter-latin-wght-normal.woff2') format('woff2');
+    }
+
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: #07070D;
+      color: #fff;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+      overflow-x: hidden;
+    }
+    ::selection { background: rgba(129, 140, 248, .38); color: #fff; }
+
+    /* ---------- aurora background system ---------- */
+    .aurora-field { position: absolute; overflow: hidden; pointer-events: none; }
+    .hero-aurora {
+      inset: 0 0 auto 0;
+      height: 900px;
+      -webkit-mask-image: radial-gradient(ellipse 88% 78% at 50% 34%, #000 42%, transparent 100%);
+      mask-image: radial-gradient(ellipse 88% 78% at 50% 34%, #000 42%, transparent 100%);
+    }
+    .cta-aurora {
+      inset: 0;
+      -webkit-mask-image: radial-gradient(ellipse 70% 85% at 50% 50%, #000 30%, transparent 100%);
+      mask-image: radial-gradient(ellipse 70% 85% at 50% 50%, #000 30%, transparent 100%);
+    }
+    .blob-wrap { position: absolute; will-change: transform; }
+    .blob {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      filter: blur(92px);
+      opacity: .85;
+      mix-blend-mode: screen;
+      will-change: transform;
+    }
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,.045) 1px, transparent 1px);
+      background-size: 72px 72px;
+      -webkit-mask-image: radial-gradient(ellipse 80% 58% at 50% 18%, #000 15%, transparent 78%);
+      mask-image: radial-gradient(ellipse 80% 58% at 50% 18%, #000 15%, transparent 78%);
+      opacity: .7;
+    }
+    .grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .05;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ---------- surfaces ---------- */
+    .glass {
+      background: linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.03));
+      border: 1px solid rgba(255,255,255,.12);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      backdrop-filter: blur(22px) saturate(140%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.13), 0 30px 80px -36px rgba(76,60,220,.55);
+    }
+    .glass-strong {
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.035));
+      border: 1px solid rgba(255,255,255,.14);
+      -webkit-backdrop-filter: blur(26px) saturate(150%);
+      backdrop-filter: blur(26px) saturate(150%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 40px 120px -40px rgba(76,60,220,.65);
+    }
+    .glass-strong::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      border-radius: inherit;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+      opacity: .6;
+      pointer-events: none;
+    }
+
+    /* ---------- nav ---------- */
+    .nav-link {
+      padding: .5rem .75rem;
+      border-radius: .75rem;
+      transition: color .2s ease, background .2s ease;
+    }
+    .nav-link:hover { color: #fff; background: rgba(255,255,255,.06); }
+    #site-header nav.glass { transition: background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+    #site-header.is-scrolled nav.glass {
+      background: rgba(9,9,18,.74);
+      border-color: rgba(255,255,255,.14);
+      box-shadow: 0 20px 44px -24px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.12);
+    }
+    .brand-orb {
+      position: relative;
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      background: radial-gradient(circle at 30% 25%, #A5B4FC, #6366F1 45%, #7C3AED 72%, #22D3EE 115%);
+      box-shadow: 0 0 24px -4px rgba(129,140,248,.9), inset 0 1px 0 rgba(255,255,255,.5);
+      flex: none;
+    }
+    .brand-orb::after {
+      content: '';
+      position: absolute;
+      inset: 7px;
+      border-radius: 9999px;
+      border: 2px solid rgba(7,7,13,.55);
+    }
+    .mobile-menu { display: none; }
+    .mobile-menu.open { display: block; }
+    @media (min-width: 768px) { .mobile-menu { display: none !important; } }
+    .menu-btn .close-icon { display: none; }
+    .menu-btn.is-open .menu-icon { display: none; }
+    .menu-btn.is-open .close-icon { display: block; }
+
+    /* ---------- buttons ---------- */
+    .btn-primary {
+      position: relative;
+      color: #fff;
+      background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 55%, #C026D3 100%);
+      box-shadow: 0 14px 34px -10px rgba(139,92,246,.75), inset 0 1px 0 rgba(255,255,255,.35);
+      transition: filter .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.14);
+      transform: translateY(-1px);
+      box-shadow: 0 20px 44px -12px rgba(168,85,247,.85), inset 0 1px 0 rgba(255,255,255,.4);
+    }
+    .btn-ghost {
+      color: #fff;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.16);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      transition: background .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,.11); border-color: rgba(255,255,255,.28); transform: translateY(-1px); }
+
+    .aurora-text {
+      background: linear-gradient(100deg, #C7D2FE 0%, #A78BFA 30%, #F0ABFC 58%, #67E8F9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .eyebrow-text {
+      font-size: 11px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.42);
+    }
+
+    /* ---------- hero dashboard ---------- */
+    .dash-glow {
+      position: absolute;
+      inset: -3rem -4rem 0 -4rem;
+      background:
+        radial-gradient(50% 60% at 30% 40%, rgba(99,102,241,.42), transparent 70%),
+        radial-gradient(45% 55% at 72% 55%, rgba(192,132,252,.34), transparent 70%),
+        radial-gradient(35% 45% at 55% 90%, rgba(34,211,238,.22), transparent 70%);
+      filter: blur(40px);
+      pointer-events: none;
+    }
+    .dash-tab {
+      padding: .3rem .7rem;
+      border-radius: 9999px;
+      font-size: 11px;
+      letter-spacing: .01em;
+      color: rgba(255,255,255,.48);
+      transition: color .2s ease, background .2s ease;
+      white-space: nowrap;
+    }
+    .dash-tab:hover { color: rgba(255,255,255,.85); }
+    .dash-tab.is-active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(129,140,248,.32), rgba(192,132,252,.24));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+    }
+    .kpi {
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.025);
+      border-radius: 14px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+    .kpi-label {
+      font-size: 10px;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.4);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-value {
+      margin-top: 4px;
+      font-size: clamp(16px, 1.7vw, 21px);
+      font-weight: 600;
+      letter-spacing: -.02em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    #bars { display: flex; align-items: flex-end; gap: 5px; height: 142px; }
+    .bar {
+      flex: 1 1 0;
+      min-width: 0;
+      border-radius: 4px 4px 2px 2px;
+      background: linear-gradient(180deg, rgba(165,180,252,.95), rgba(99,102,241,.18));
+      box-shadow: 0 0 14px -4px rgba(99,102,241,.55);
+      height: 8%;
+    }
+    .bar.is-pink { background: linear-gradient(180deg, #F472B6, rgba(236,72,153,.2)); box-shadow: 0 0 14px -4px rgba(236,72,153,.6); }
+    .bar.is-cyan { background: linear-gradient(180deg, #67E8F9, rgba(34,211,238,.2)); box-shadow: 0 0 14px -4px rgba(34,211,238,.6); }
+    .model-row + .model-row { margin-top: 14px; }
+    .model-track { height: 6px; border-radius: 9999px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 8px; }
+    .model-bar { height: 100%; border-radius: 9999px; width: 40%; }
+
+    .chip {
+      position: absolute;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(13,13,25,.72);
+      border: 1px solid rgba(255,255,255,.13);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 24px 60px -20px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.14);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .chip-left { left: -24px; top: -34px; }
+    .chip-right { right: -24px; bottom: -30px; }
+    @media (max-width: 1279px) { .chip { display: none; } }
+    .chip-icon {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(99,102,241,.4), rgba(192,132,252,.3));
+      border: 1px solid rgba(255,255,255,.14);
+      color: #C7D2FE;
+    }
+
+    /* ---------- logo strip / stats ---------- */
+    .logo-mark {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: .02em;
+      color: rgba(255,255,255,.4);
+      transition: color .25s ease;
+    }
+    .logo-mark:hover { color: rgba(255,255,255,.72); }
+    .stat-num {
+      font-size: clamp(34px, 4vw, 48px);
+      font-weight: 600;
+      letter-spacing: -.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-unit {
+      margin-left: 2px;
+      font-size: .52em;
+      font-weight: 500;
+      letter-spacing: -.01em;
+      color: rgba(255,255,255,.55);
+    }
+    .stat-label { margin-top: 10px; font-size: 13px; color: rgba(255,255,255,.45); }
+    .stat { padding: 0 8px; }
+
+    /* ---------- feature cards ---------- */
+    .feature-card {
+      position: relative;
+      border-radius: 20px;
+      padding: 22px;
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.022));
+      border: 1px solid rgba(255,255,255,.10);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.09);
+      transition: border-color .25s ease, transform .25s ease, background .25s ease;
+      overflow: hidden;
+    }
+    .feature-card:hover {
+      border-color: rgba(129,140,248,.4);
+      transform: translateY(-2px);
+      background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+    }
+    .feature-card h3 { font-size: 16px; font-weight: 600; letter-spacing: -.015em; }
+    .feature-card p { margin-top: 6px; font-size: 13.5px; line-height: 1.6; color: rgba(255,255,255,.5); }
+    .icon-tile {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      flex: none;
+      color: #C7D2FE;
+      background: linear-gradient(135deg, rgba(99,102,241,.34), rgba(192,132,252,.2));
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 12px 28px -14px rgba(99,102,241,.8);
+    }
+    .trace-row {
+      display: grid;
+      grid-template-columns: 76px 1fr 40px;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: rgba(255,255,255,.45);
+    }
+    .trace-track { height: 6px; border-radius: 9999px; background: rgba(255,255,255,.07); overflow: hidden; }
+    .trace-track span { display: block; height: 100%; border-radius: 9999px; }
+    .live-dot { width: 6px; height: 6px; border-radius: 9999px; background: #34D399; box-shadow: 0 0 10px 1px rgba(52,211,153,.9); }
+    .status-dot { width: 7px; height: 7px; border-radius: 9999px; background: #34D399; box-shadow: 0 0 12px 1px rgba(52,211,153,.8); }
+
+    /* ---------- testimonial / CTA ---------- */
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, #6366F1, #A855F7 55%, #EC4899);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 10px 24px -10px rgba(168,85,247,.8);
+      flex: none;
+    }
+
+    /* ---------- modal ---------- */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal.is-open { display: flex; }
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(3,3,10,.8);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+    .modal-panel {
+      position: relative;
+      width: 100%;
+      max-width: 880px;
+      padding: 10px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(22,22,38,.94), rgba(10,10,20,.96));
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 50px 140px -30px rgba(76,60,220,.6), inset 0 1px 0 rgba(255,255,255,.16);
+    }
+    .modal-close {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      color: rgba(255,255,255,.7);
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      transition: background .2s ease, color .2s ease;
+    }
+    .modal-close:hover { background: rgba(255,255,255,.14); color: #fff; }
+    .tour-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; background: #000; }
+
+    @media (max-width: 640px) {
+      .feature-card { padding: 18px; }
+      #bars { height: 104px; gap: 3px; }
+      .kpi { padding: 8px 8px; }
+      .kpi-label { font-size: 9px; letter-spacing: .01em; white-space: normal; height: 2.6em; display: flex; align-items: flex-end; line-height: 1.3; overflow: visible; text-overflow: clip; }
+      .kpi-value { font-size: 15px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <a href="#product" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:text-ink">Skip to content</a>
+
+  <!-- ================= header ================= -->
+  <header id="site-header" class="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4">
+    <nav class="glass mx-auto flex h-14 max-w-[1160px] items-center justify-between rounded-2xl px-4 sm:h-16 sm:px-5" aria-label="Primary">
+      <a href="#top" class="flex items-center gap-2.5">
+        <span class="brand-orb" aria-hidden="true"></span>
+        <span class="text-[17px] font-semibold tracking-tight">Lumen</span>
+      </a>
+
+      <div class="hidden items-center gap-1 text-sm text-white/60 md:flex">
+        <a class="nav-link" href="#product">Product</a>
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#customers">Customers</a>
+        <a class="nav-link" href="#pricing">Pricing</a>
+      </div>
+
+      <div class="hidden items-center gap-2 md:flex">
+        <a href="#pricing" class="px-3 py-2 text-sm text-white/70 transition hover:text-white">Sign in</a>
+        <a href="#pricing" class="btn-primary inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium">
+          Start free
+          <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </a>
+      </div>
+
+      <button id="menu-btn" type="button" class="menu-btn grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-white/80 md:hidden" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-menu">
+        <i data-lucide="menu" class="menu-icon h-5 w-5"></i>
+        <i data-lucide="x" class="close-icon h-5 w-5"></i>
+      </button>
+    </nav>
+
+    <div id="mobile-menu" class="mobile-menu glass mx-auto mt-2 max-w-[1160px] rounded-2xl p-2 text-sm">
+      <a class="nav-link block text-white/75" href="#product">Product</a>
+      <a class="nav-link block text-white/75" href="#features">Features</a>
+      <a class="nav-link block text-white/75" href="#customers">Customers</a>
+      <a class="nav-link block text-white/75" href="#pricing">Pricing</a>
+      <div class="mt-2 flex flex-col gap-2 border-t border-white/10 p-2 pt-3">
+        <a href="#pricing" class="btn-primary inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-medium">
+          Start free
+          <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ================= hero ================= -->
+    <section class="relative isolate overflow-hidden pb-14 pt-28 sm:pb-20 sm:pt-32 lg:pt-36" aria-labelledby="hero-title">
+      <div class="aurora-field hero-aurora" aria-hidden="true">
+        <div class="blob-wrap" data-depth="26" style="left:-12%;top:-34%;width:46rem;height:34rem">
+          <div class="blob" style="background: radial-gradient(closest-side, rgba(99,102,241,.95), rgba(99,102,241,0) 72%)"></div>
+        </div>
+        <div class="blob-wrap" data-depth="20" style="right:-14%;top:-32%;width:46rem;height:34rem">
+          <div class="blob" style="background: radial-gradient(closest-side, rgba(168,85,247,.95), rgba(168,85,247,0) 72%)"></div>
+        </div>
+        <div class="blob-wrap" data-depth="14" style="left:20%;top:-10%;width:32rem;height:26rem">
+          <div class="blob" style="background: radial-gradient(closest-side, rgba(236,72,153,.7), rgba(236,72,153,0) 72%)"></div>
+        </div>
+        <div class="blob-wrap" data-depth="18" style="right:6%;top:12%;width:32rem;height:26rem">
+          <div class="blob" style="background: radial-gradient(closest-side, rgba(34,211,238,.62), rgba(34,211,238,0) 72%)"></div>
+        </div>
+        <div class="blob-wrap" data-depth="22" style="left:-6%;top:30%;width:30rem;height:28rem">
+          <div class="blob" style="background: radial-gradient(closest-side, rgba(59,130,246,.68), rgba(59,130,246,0) 72%)"></div>
+        </div>
+      </div>
+      <div class="grid-overlay" aria-hidden="true"></div>
+      <div class="grain" aria-hidden="true"></div>
+
+      <div class="relative z-10 mx-auto max-w-[1160px] px-5">
+        <div class="mx-auto max-w-3xl text-center">
+          <a href="#features" class="glass inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-[12.5px] text-white/75" data-hero>
+            <span class="relative flex h-1.5 w-1.5">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-300 opacity-60"></span>
+              <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-cyan-300"></span>
+            </span>
+            Lumen 3.0 — agent tracing is live
+            <i data-lucide="arrow-up-right" class="h-3.5 w-3.5 text-white/40"></i>
+          </a>
+
+          <h1 id="hero-title" class="mt-6 text-[2.55rem] font-semibold leading-[1.04] tracking-[-0.045em] sm:text-6xl lg:text-[4.4rem]" data-hero>
+            AI observability,<br>
+            <span class="aurora-text">in full color.</span>
+          </h1>
+
+          <p class="mx-auto mt-6 max-w-2xl text-[15px] leading-relaxed text-white/55 sm:text-lg" data-hero>
+            Lumen streams every trace, token and dollar in real time — so your team ships faster,
+            spends less, and never flies blind.
+          </p>
+
+          <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row" data-hero>
+            <a href="#pricing" class="btn-primary inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-medium sm:w-auto">
+              Start free
+              <i data-lucide="arrow-right" class="h-4 w-4"></i>
+            </a>
+            <button id="open-tour" type="button" class="btn-ghost inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-medium sm:w-auto">
+              <i data-lucide="play" class="h-4 w-4"></i>
+              Watch the tour
+            </button>
+          </div>
+
+          <p class="mt-5 text-[13px] text-white/40" data-hero>
+            No credit card <span class="mx-1.5 text-white/20">·</span> 5-minute setup
+            <span class="mx-1.5 text-white/20">·</span> SOC 2 Type II
+          </p>
+        </div>
+
+        <!-- product dashboard -->
+        <div id="product" class="relative mx-auto mt-12 max-w-[1040px] scroll-mt-28 sm:mt-16">
+          <div class="dash-glow" aria-hidden="true"></div>
+
+          <div class="chip chip-left" data-chip>
+            <span class="chip-icon"><i data-lucide="activity" class="h-[18px] w-[18px]"></i></span>
+            <span>
+              <span class="block text-[11px] text-white/45">P95 latency</span>
+              <span class="block text-[15px] font-semibold tracking-tight">240 ms <span class="ml-1 text-[11px] font-medium text-emerald-300">↓ 8.1%</span></span>
+            </span>
+          </div>
+          <div class="chip chip-right" data-chip>
+            <span class="chip-icon"><i data-lucide="shield-check" class="h-[18px] w-[18px]"></i></span>
+            <span>
+              <span class="block text-[11px] text-white/45">Spend guardrail</span>
+              <span class="block text-[15px] font-semibold tracking-tight">Budget safe <span class="ml-1 text-[11px] font-medium text-white/45">38% used</span></span>
+            </span>
+          </div>
+
+          <div id="dash-window" class="glass-strong relative rounded-[26px] p-2 sm:p-2.5" data-hero>
+            <div class="overflow-hidden rounded-[20px] border border-white/10 bg-[#080812]/90">
+              <!-- window bar -->
+              <div class="flex items-center justify-between gap-3 border-b border-white/[0.07] px-3 py-2.5 sm:px-4 sm:py-3">
+                <div class="flex items-center gap-1.5">
+                  <span class="h-2.5 w-2.5 rounded-full bg-white/15"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-white/15"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-white/15"></span>
+                  <span class="ml-2 hidden text-[11px] text-white/35 sm:inline">console.lumen.dev</span>
+                </div>
+                <div class="flex items-center gap-0.5 rounded-full border border-white/10 bg-white/[0.03] p-1" role="tablist" aria-label="Dashboard views">
+                  <button type="button" class="dash-tab is-active" data-view="overview" role="tab" aria-selected="true">Overview</button>
+                  <button type="button" class="dash-tab" data-view="traces" role="tab" aria-selected="false">Traces</button>
+                  <button type="button" class="dash-tab" data-view="spend" role="tab" aria-selected="false">Spend</button>
+                </div>
+              </div>
+
+              <!-- dashboard body -->
+              <div class="grid gap-4 p-3 sm:gap-5 sm:p-5 lg:grid-cols-[1.4fr_1fr] lg:p-6">
+                <div class="min-w-0">
+                  <div id="kpis" class="grid grid-cols-3 gap-2 sm:gap-3">
+                    <div class="kpi">
+                      <p class="kpi-label">Requests / min</p>
+                      <p class="kpi-value">48,210</p>
+                    </div>
+                    <div class="kpi">
+                      <p class="kpi-label">P95 latency</p>
+                      <p class="kpi-value">240 ms</p>
+                    </div>
+                    <div class="kpi">
+                      <p class="kpi-label">Success rate</p>
+                      <p class="kpi-value">99.98%</p>
+                    </div>
+                  </div>
+
+                  <div class="mt-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3 sm:p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <p id="chart-title" class="text-xs font-medium text-white/60">Live traffic</p>
+                      <div class="flex items-center gap-3 text-[11px] text-white/35">
+                        <span class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-indigo-400"></span>Requests</span>
+                        <span class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-fuchsia-400"></span>Peak</span>
+                      </div>
+                    </div>
+                    <div id="bars" class="mt-3" aria-hidden="true"></div>
+                    <div class="mt-2 flex justify-between text-[10px] text-white/25">
+                      <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>Now</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex min-w-0 flex-col gap-3 sm:gap-4">
+                  <div class="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3 sm:p-4">
+                    <div class="flex items-center justify-between">
+                      <p id="list-title" class="text-xs font-medium text-white/60">Top models</p>
+                      <i data-lucide="arrow-up-right" class="h-3.5 w-3.5 text-white/30"></i>
+                    </div>
+                    <ul id="model-list" class="mt-4">
+                      <li class="model-row">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                          <span class="model-name text-white/75">gpt-lumen-mini</span>
+                          <span class="model-pct text-white/35">62%</span>
+                        </div>
+                        <div class="model-track"><div class="model-bar" style="width:86%;background:linear-gradient(90deg,#818CF8,#C084FC)"></div></div>
+                      </li>
+                      <li class="model-row">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                          <span class="model-name text-white/75">vision-pro</span>
+                          <span class="model-pct text-white/35">24%</span>
+                        </div>
+                        <div class="model-track"><div class="model-bar" style="width:62%;background:linear-gradient(90deg,#A855F7,#F472B6)"></div></div>
+                      </li>
+                      <li class="model-row">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                          <span class="model-name text-white/75">embed-3</span>
+                          <span class="model-pct text-white/35">14%</span>
+                        </div>
+                        <div class="model-track"><div class="model-bar" style="width:47%;background:linear-gradient(90deg,#22D3EE,#60A5FA)"></div></div>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div class="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3 sm:p-4">
+                    <span class="icon-tile h-9 w-9 rounded-[11px]"><i data-lucide="shield-check" class="h-4 w-4"></i></span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-medium text-white/75">Guardrail active</p>
+                      <p class="mt-0.5 truncate text-[11px] text-white/40">Spend capped at $16k / month</p>
+                    </div>
+                    <span class="ml-auto h-2 w-2 flex-none rounded-full bg-emerald-400 shadow-[0_0_10px_1px_rgba(52,211,153,.8)]"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= logo strip ================= -->
+    <section class="relative border-y border-white/[0.06] bg-white/[0.015] py-10" aria-label="Customers">
+      <div class="mx-auto max-w-[1160px] px-5">
+        <p class="text-center text-[11px] uppercase tracking-[0.22em] text-white/35">Trusted by AI teams shipping in production</p>
+        <div class="mt-7 grid grid-cols-2 items-center gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-6" data-reveal>
+          <div class="logo-mark"><i data-lucide="hexagon" class="h-4 w-4"></i>Northwind</div>
+          <div class="logo-mark"><i data-lucide="orbit" class="h-4 w-4"></i>Kestrel</div>
+          <div class="logo-mark"><i data-lucide="layers" class="h-4 w-4"></i>Vantara</div>
+          <div class="logo-mark"><i data-lucide="sparkles" class="h-4 w-4"></i>Halcyon</div>
+          <div class="logo-mark"><i data-lucide="globe" class="h-4 w-4"></i>Meridian</div>
+          <div class="logo-mark"><i data-lucide="zap" class="h-4 w-4"></i>Orbital</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= stats ================= -->
+    <section class="relative py-16 sm:py-20" aria-label="Lumen in numbers">
+      <div class="mx-auto max-w-[1160px] px-5">
+        <div class="grid grid-cols-2 gap-y-10 sm:grid-cols-4" data-reveal>
+          <div class="stat">
+            <p class="stat-num"><span data-count="48" data-decimals="0">48</span><span class="stat-unit">B</span></p>
+            <p class="stat-label">tokens traced every day</p>
+          </div>
+          <div class="stat sm:border-l sm:border-white/[0.07]">
+            <p class="stat-num"><span data-count="99.99" data-decimals="2">99.99</span><span class="stat-unit">%</span></p>
+            <p class="stat-label">ingest uptime, last 12 months</p>
+          </div>
+          <div class="stat sm:border-l sm:border-white/[0.07]">
+            <p class="stat-num"><span data-count="38" data-decimals="0">38</span><span class="stat-unit">%</span></p>
+            <p class="stat-label">average inference spend saved</p>
+          </div>
+          <div class="stat sm:border-l sm:border-white/[0.07]">
+            <p class="stat-num"><span data-count="6" data-decimals="0">6</span><span class="stat-unit">min</span></p>
+            <p class="stat-label">from signup to first trace</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= features ================= -->
+    <section id="features" class="relative py-16 sm:py-24" aria-labelledby="features-title">
+      <div class="mx-auto max-w-[1160px] px-5">
+        <div class="mx-auto max-w-2xl text-center" data-reveal>
+          <p class="eyebrow-text">One flowing view</p>
+          <h2 id="features-title" class="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-0.035em] sm:text-5xl">
+            Everything your AI runs on,
+            <span class="text-white/40">finally in one place.</span>
+          </h2>
+          <p class="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-white/50">
+            Stop stitching together logs, billing exports and spreadsheets. Lumen keeps the whole
+            lifecycle in a single live surface.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4" data-reveal>
+          <article class="feature-card lg:col-span-2">
+            <div class="flex items-start gap-4">
+              <span class="icon-tile"><i data-lucide="waypoints" class="h-5 w-5"></i></span>
+              <div>
+                <h3>Live traces</h3>
+                <p>Follow any request across models, tools and agents — down to the token and the millisecond.</p>
+              </div>
+            </div>
+            <div class="mt-6 rounded-2xl border border-white/[0.07] bg-black/25 p-4">
+              <div class="flex items-center justify-between text-[11px] text-white/35">
+                <span>agent.run · 2.4 s</span>
+                <span class="flex items-center gap-1.5"><span class="live-dot"></span>live</span>
+              </div>
+              <div class="mt-3 space-y-2.5">
+                <div class="trace-row">
+                  <span>plan</span>
+                  <div class="trace-track"><span style="width:16%;background:linear-gradient(90deg,#818CF8,#A5B4FC)"></span></div>
+                  <span class="text-right">0.18s</span>
+                </div>
+                <div class="trace-row">
+                  <span>retrieve</span>
+                  <div class="trace-track"><span style="width:34%;background:linear-gradient(90deg,#6366F1,#C084FC)"></span></div>
+                  <span class="text-right">0.41s</span>
+                </div>
+                <div class="trace-row">
+                  <span>tool call</span>
+                  <div class="trace-track"><span style="width:52%;background:linear-gradient(90deg,#A855F7,#F472B6)"></span></div>
+                  <span class="text-right">0.63s</span>
+                </div>
+                <div class="trace-row">
+                  <span>generate</span>
+                  <div class="trace-track"><span style="width:84%;background:linear-gradient(90deg,#8B5CF6,#F0ABFC)"></span></div>
+                  <span class="text-right">1.02s</span>
+                </div>
+                <div class="trace-row">
+                  <span>respond</span>
+                  <div class="trace-track"><span style="width:22%;background:linear-gradient(90deg,#22D3EE,#60A5FA)"></span></div>
+                  <span class="text-right">0.16s</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <span class="icon-tile"><i data-lucide="shield-check" class="h-5 w-5"></i></span>
+            <h3 class="mt-5">Spend guardrails</h3>
+            <p>Set budgets per team or feature. Lumen reroutes or pauses before the invoice surprises you.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="icon-tile"><i data-lucide="git-branch" class="h-5 w-5"></i></span>
+            <h3 class="mt-5">Evals in CI</h3>
+            <p>Gate every deploy on regression scores across your golden sets and prompt versions.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="icon-tile"><i data-lucide="history" class="h-5 w-5"></i></span>
+            <h3 class="mt-5">Agent replay</h3>
+            <p>Step back through any agent run and watch each decision, tool call and retry unfold.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="icon-tile"><i data-lucide="plug" class="h-5 w-5"></i></span>
+            <h3 class="mt-5">OpenTelemetry-native</h3>
+            <p>Drop in the SDK or point your existing OTLP pipeline at Lumen. No proprietary lock-in.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="icon-tile"><i data-lucide="bell" class="h-5 w-5"></i></span>
+            <h3 class="mt-5">Alerts that explain</h3>
+            <p>Every alert arrives with the trace, the diff and the likely cause attached.</p>
+          </article>
+
+          <article class="feature-card">
+            <span class="icon-tile"><i data-lucide="users" class="h-5 w-5"></i></span>
+            <h3 class="mt-5">Shared context</h3>
+            <p>Annotations, dashboards and incident notes live where the work happens.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= testimonial ================= -->
+    <section id="customers" class="relative py-12 sm:py-20" aria-label="Customer story">
+      <div class="mx-auto max-w-[1160px] px-5">
+        <div class="glass relative overflow-hidden rounded-[28px] px-6 py-9 sm:px-12 sm:py-14" data-reveal>
+          <div class="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full opacity-70" style="background: radial-gradient(closest-side, rgba(168,85,247,.65), rgba(168,85,247,0) 72%); filter: blur(60px)" aria-hidden="true"></div>
+          <div class="pointer-events-none absolute -bottom-40 left-10 h-72 w-72 rounded-full opacity-60" style="background: radial-gradient(closest-side, rgba(34,211,238,.5), rgba(34,211,238,0) 72%); filter: blur(64px)" aria-hidden="true"></div>
+
+          <div class="relative">
+            <i data-lucide="quote" class="h-7 w-7 text-white/25"></i>
+            <blockquote class="mt-5 max-w-3xl text-xl font-medium leading-snug tracking-[-0.02em] text-white/85 sm:text-2xl">
+              “We replaced three dashboards and a spreadsheet with Lumen. In the first week it surfaced a retry loop that was quietly costing us $4,200 a month.”
+            </blockquote>
+            <div class="mt-8 flex flex-wrap items-center gap-3">
+              <span class="avatar" aria-hidden="true">MC</span>
+              <div>
+                <p class="text-sm font-medium">Maya Chen</p>
+                <p class="text-[13px] text-white/45">Head of Applied AI, Kestrel</p>
+              </div>
+              <p class="ml-auto hidden items-center gap-2 text-sm text-white/40 sm:flex">
+                <i data-lucide="orbit" class="h-4 w-4"></i>Kestrel
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CTA ================= -->
+    <section id="pricing" class="relative isolate overflow-hidden py-20 sm:py-28" aria-labelledby="cta-title">
+      <div class="aurora-field cta-aurora" aria-hidden="true">
+        <div class="blob-wrap" style="left:6%;top:10%;width:36rem;height:28rem">
+          <div class="blob" style="background: radial-gradient(closest-side, rgba(99,102,241,.8), rgba(99,102,241,0) 72%)"></div>
+        </div>
+        <div class="blob-wrap" style="right:4%;top:0;width:34rem;height:28rem">
+          <div class="blob" style="background: radial-gradient(closest-side, rgba(236,72,153,.55), rgba(236,72,153,0) 72%)"></div>
+        </div>
+        <div class="blob-wrap" style="left:38%;bottom:-12%;width:32rem;height:24rem">
+          <div class="blob" style="background: radial-gradient(closest-side, rgba(34,211,238,.5), rgba(34,211,238,0) 72%)"></div>
+        </div>
+      </div>
+
+      <div class="relative z-10 mx-auto max-w-[1160px] px-5">
+        <div class="mx-auto max-w-2xl text-center" data-reveal>
+          <p class="eyebrow-text">Start free</p>
+          <h2 id="cta-title" class="mt-4 text-3xl font-semibold leading-[1.08] tracking-[-0.035em] sm:text-5xl">
+            Bring your AI <span class="aurora-text">into full color.</span>
+          </h2>
+          <p class="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-white/55">
+            Free for the first 100k traces a month. No credit card, no sales call — just your first
+            trace in under five minutes.
+          </p>
+          <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <a href="#top" class="btn-primary inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-medium sm:w-auto">
+              Start free
+              <i data-lucide="arrow-right" class="h-4 w-4"></i>
+            </a>
+            <button id="open-tour-2" type="button" class="btn-ghost inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-medium sm:w-auto">
+              <i data-lucide="play" class="h-4 w-4"></i>
+              Watch the 8-second tour
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= footer ================= -->
+  <footer class="relative border-t border-white/[0.07] py-14">
+    <div class="mx-auto max-w-[1160px] px-5">
+      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        <div>
+          <a href="#top" class="flex items-center gap-2.5">
+            <span class="brand-orb" aria-hidden="true"></span>
+            <span class="text-[17px] font-semibold tracking-tight">Lumen</span>
+          </a>
+          <p class="mt-4 max-w-xs text-sm leading-relaxed text-white/40">
+            Real-time observability for AI products. Traced end to end, priced without surprises.
+          </p>
+          <p class="mt-5 inline-flex items-center gap-2 text-xs text-white/50">
+            <span class="status-dot"></span>All systems operational
+          </p>
+        </div>
+
+        <div>
+          <p class="text-xs font-medium uppercase tracking-[0.16em] text-white/35">Product</p>
+          <ul class="mt-4 space-y-3 text-sm text-white/50">
+            <li><a class="transition hover:text-white" href="#product">Live dashboard</a></li>
+            <li><a class="transition hover:text-white" href="#features">Tracing</a></li>
+            <li><a class="transition hover:text-white" href="#features">Evals</a></li>
+            <li><a class="transition hover:text-white" href="#pricing">Pricing</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="text-xs font-medium uppercase tracking-[0.16em] text-white/35">Company</p>
+          <ul class="mt-4 space-y-3 text-sm text-white/50">
+            <li><a class="transition hover:text-white" href="#customers">Customers</a></li>
+            <li><a class="transition hover:text-white" href="#top">Changelog</a></li>
+            <li><a class="transition hover:text-white" href="#top">Careers</a></li>
+            <li><a class="transition hover:text-white" href="#top">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="text-xs font-medium uppercase tracking-[0.16em] text-white/35">Resources</p>
+          <ul class="mt-4 space-y-3 text-sm text-white/50">
+            <li><a class="transition hover:text-white" href="#top">Documentation</a></li>
+            <li><a class="transition hover:text-white" href="#top">API reference</a></li>
+            <li><a class="transition hover:text-white" href="#top">Security</a></li>
+            <li><a class="transition hover:text-white" href="#top">Status</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/[0.07] pt-6 text-xs text-white/35 sm:flex-row">
+        <p>© 2026 Lumen Labs, Inc.</p>
+        <div class="flex items-center gap-4">
+          <a href="#top" class="transition hover:text-white" aria-label="GitHub"><i data-lucide="github" class="h-4 w-4"></i></a>
+          <a href="#top" class="transition hover:text-white" aria-label="LinkedIn"><i data-lucide="linkedin" class="h-4 w-4"></i></a>
+          <a href="#top" class="transition hover:text-white" aria-label="RSS"><i data-lucide="rss" class="h-4 w-4"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= tour modal ================= -->
+  <div id="tour-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-hidden="true">
+    <div class="modal-backdrop" data-close-tour></div>
+    <div class="modal-panel">
+      <div class="flex items-center justify-between px-2 pb-2 pt-1">
+        <p id="tour-title" class="text-sm font-medium text-white/80">Lumen in 8 seconds</p>
+        <button type="button" class="modal-close" data-close-tour aria-label="Close tour">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <video id="tour-video" class="tour-video" controls playsinline preload="metadata" poster="tour-poster.jpg">
+        <source src="tour.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+    </div>
+  </div>
+
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="vendor/lucide.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var hasGsap = typeof window.gsap !== 'undefined';
+      if (hasGsap) gsap.ticker.lagSmoothing(0);
+      var $ = function (sel, root) { return (root || document).querySelector(sel); };
+      var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+      // ---------- icons ----------
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      // ---------- dashboard data ----------
+      var VIEWS = {
+        overview: {
+          kpis: [
+            { label: 'Requests / min', value: 48210, decimals: 0 },
+            { label: 'P95 latency', value: 240, decimals: 0, suffix: ' ms' },
+            { label: 'Success rate', value: 99.98, decimals: 2, suffix: '%' }
+          ],
+          series: [32, 40, 36, 52, 46, 60, 56, 72, 64, 78, 70, 86, 74, 68, 82, 76, 90, 70, 64, 78, 72, 86, 80, 92, 88, 100],
+          chartTitle: 'Live traffic',
+          listTitle: 'Top models',
+          models: [
+            ['gpt-lumen-mini', '62%', 0.86, 'linear-gradient(90deg,#818CF8,#C084FC)'],
+            ['vision-pro', '24%', 0.62, 'linear-gradient(90deg,#A855F7,#F472B6)'],
+            ['embed-3', '14%', 0.47, 'linear-gradient(90deg,#22D3EE,#60A5FA)']
+          ]
+        },
+        traces: {
+          kpis: [
+            { label: 'Traces / min', value: 12480, decimals: 0 },
+            { label: 'Slow spans (>2s)', value: 36, decimals: 0 },
+            { label: 'Error rate', value: 0.12, decimals: 2, suffix: '%' }
+          ],
+          series: [48, 42, 56, 46, 52, 68, 60, 54, 70, 64, 78, 66, 56, 72, 64, 80, 74, 60, 68, 82, 76, 64, 70, 84, 78, 72],
+          chartTitle: 'Spans over time',
+          listTitle: 'Slowest spans',
+          models: [
+            ['planner', '41%', 0.78, 'linear-gradient(90deg,#818CF8,#C084FC)'],
+            ['retriever', '33%', 0.64, 'linear-gradient(90deg,#A855F7,#F472B6)'],
+            ['tool calls', '26%', 0.5, 'linear-gradient(90deg,#22D3EE,#60A5FA)']
+          ]
+        },
+        spend: {
+          kpis: [
+            { label: 'Spend today', value: 1284, decimals: 0, prefix: '$' },
+            { label: 'Month forecast', value: 8940, decimals: 0, prefix: '$' },
+            { label: 'Budget used', value: 38, decimals: 0, suffix: '%' }
+          ],
+          series: [26, 30, 28, 34, 38, 36, 44, 48, 42, 52, 58, 50, 56, 62, 54, 60, 68, 64, 70, 76, 68, 64, 72, 78, 84, 90],
+          chartTitle: 'Spend over time',
+          listTitle: 'Spend by model',
+          models: [
+            ['gpt-lumen-pro', '54%', 0.82, 'linear-gradient(90deg,#818CF8,#C084FC)'],
+            ['gpt-lumen-mini', '31%', 0.56, 'linear-gradient(90deg,#A855F7,#F472B6)'],
+            ['embeddings', '15%', 0.32, 'linear-gradient(90deg,#22D3EE,#60A5FA)']
+          ]
+        }
+      };
+
+      var BAR_COUNT = 26;
+      var barsEl = $('#bars');
+      var bars = [];
+      for (var b = 0; b < BAR_COUNT; b++) {
+        var bar = document.createElement('span');
+        bar.className = 'bar' + (b >= BAR_COUNT - 3 ? (b === BAR_COUNT - 1 ? ' is-cyan' : ' is-pink') : '');
+        bar.style.height = '8%';
+        barsEl.appendChild(bar);
+        bars.push(bar);
+      }
+
+      var kpiLabels = $$('#kpis .kpi-label');
+      var kpiValues = $$('#kpis .kpi-value');
+      var modelRows = $$('#model-list .model-row');
+
+      function formatValue(value, spec) {
+        var d = spec.decimals || 0;
+        var num = Number(value).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+        return (spec.prefix || '') + num + (spec.suffix || '');
+      }
+
+      function tweenNumber(el, to, spec) {
+        if (!hasGsap || reduce) {
+          el.dataset.value = to;
+          el.textContent = formatValue(to, spec);
+          return;
+        }
+        if (el._tween) el._tween.kill();
+        var obj = { v: Number(el.dataset.value || 0) };
+        el._tween = gsap.to(obj, {
+          v: to,
+          duration: 0.9,
+          ease: 'power2.out',
+          onUpdate: function () { el.textContent = formatValue(obj.v, spec); },
+          onComplete: function () { el.dataset.value = to; }
+        });
+      }
+
+      function renderView(key, animate) {
+        var view = VIEWS[key];
+        if (!view) return;
+
+        kpiLabels.forEach(function (el, i) { el.textContent = view.kpis[i].label; });
+        kpiValues.forEach(function (el, i) {
+          var spec = view.kpis[i];
+          if (animate) tweenNumber(el, spec.value, spec);
+          else {
+            el.dataset.value = spec.value;
+            el.textContent = formatValue(spec.value, spec);
+          }
+        });
+
+        bars.forEach(function (el, i) {
+          var h = Math.max(8, view.series[i]) + '%';
+          if (animate && hasGsap && !reduce) {
+            gsap.to(el, { height: h, duration: 0.7, ease: 'power2.out', delay: i * 0.006, overwrite: 'auto' });
+          } else {
+            el.style.height = h;
+          }
+        });
+
+        modelRows.forEach(function (row, i) {
+          var m = view.models[i];
+          if (!m) return;
+          var nameEl = $('.model-name', row);
+          var pctEl = $('.model-pct', row);
+          var barEl = $('.model-bar', row);
+          if (nameEl) nameEl.textContent = m[0];
+          if (pctEl) pctEl.textContent = m[1];
+          if (barEl) {
+            barEl.style.background = m[3];
+            var w = Math.round(m[2] * 100) + '%';
+            if (animate && hasGsap && !reduce) {
+              gsap.to(barEl, { width: w, duration: 0.7, ease: 'power2.out', overwrite: 'auto' });
+            } else {
+              barEl.style.width = w;
+            }
+          }
+        });
+
+        $('#chart-title').textContent = view.chartTitle;
+        $('#list-title').textContent = view.listTitle;
+
+        $$('.dash-tab').forEach(function (tab) {
+          var on = tab.getAttribute('data-view') === key;
+          tab.classList.toggle('is-active', on);
+          tab.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      }
+
+      renderView('overview', false);
+
+      $$('.dash-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          renderView(tab.getAttribute('data-view'), true);
+        });
+      });
+
+      // ---------- header / mobile menu ----------
+      var header = $('#site-header');
+      function syncHeader() {
+        if (!header) return;
+        header.classList.toggle('is-scrolled', window.scrollY > 24);
+      }
+      window.addEventListener('scroll', syncHeader, { passive: true });
+      syncHeader();
+
+      var menuBtn = $('#menu-btn');
+      var mobileMenu = $('#mobile-menu');
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener('click', function () {
+          var open = mobileMenu.classList.toggle('open');
+          menuBtn.classList.toggle('is-open', open);
+          menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        });
+        $$('#mobile-menu a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            mobileMenu.classList.remove('open');
+            menuBtn.classList.remove('is-open');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      // ---------- tour modal ----------
+      var modal = $('#tour-modal');
+      var video = $('#tour-video');
+      var lastFocus = null;
+
+      function openTour(trigger) {
+        if (!modal) return;
+        lastFocus = trigger || document.activeElement;
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        var closeBtn = $('.modal-close', modal);
+        if (closeBtn) closeBtn.focus();
+        if (video) {
+          try {
+            video.currentTime = 0;
+            var p = video.play();
+            if (p && typeof p.catch === 'function') p.catch(function () {});
+          } catch (err) { /* autoplay can be blocked; controls remain usable */ }
+        }
+        if (hasGsap && !reduce) {
+          gsap.fromTo('.modal-panel', { y: 16, scale: 0.97, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.35, ease: 'power3.out', overwrite: 'auto' });
+        }
+      }
+
+      function closeTour() {
+        if (!modal || !modal.classList.contains('is-open')) return;
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (video) video.pause();
+        if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+      }
+
+      ['#open-tour', '#open-tour-2'].forEach(function (sel) {
+        var btn = $(sel);
+        if (btn) btn.addEventListener('click', function () { openTour(btn); });
+      });
+      $$('[data-close-tour]').forEach(function (el) {
+        el.addEventListener('click', closeTour);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeTour();
+      });
+
+      // ---------- motion: gsap + scrolltrigger ----------
+      if (hasGsap && !reduce && typeof window.ScrollTrigger !== 'undefined') {
+        gsap.registerPlugin(ScrollTrigger);
+
+        // hero entrance
+        var intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        intro.from('#site-header', { y: -18, opacity: 0, duration: 0.7 })
+          .from('[data-hero]', { y: 24, opacity: 0, duration: 0.85, stagger: 0.08, clearProps: 'transform' }, '-=0.35');
+
+        // ambient blob drift
+        $$('.blob').forEach(function (el, i) {
+          gsap.to(el, {
+            xPercent: i % 2 === 0 ? 9 : -10,
+            yPercent: i % 2 === 0 ? -7 : 8,
+            scale: 1.12,
+            duration: 13 + i * 2.4,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+            delay: i * 0.4
+          });
+        });
+
+        // scroll reveals
+        $$('[data-reveal]').forEach(function (el) {
+          gsap.from(el, {
+            y: 28,
+            opacity: 0,
+            duration: 0.9,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 88%', once: true }
+          });
+        });
+
+        // counters
+        $$('[data-count]').forEach(function (el) {
+          var to = Number(el.getAttribute('data-count'));
+          var decimals = Number(el.getAttribute('data-decimals') || 0);
+          var obj = { v: 0 };
+          gsap.to(obj, {
+            v: to,
+            duration: 1.6,
+            ease: 'power2.out',
+            scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+            onUpdate: function () {
+              el.textContent = obj.v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+            },
+            onComplete: function () {
+              el.textContent = to.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+            }
+          });
+        });
+
+        // floating chips
+        $$('[data-chip]').forEach(function (el, i) {
+          gsap.to(el, {
+            y: i === 0 ? 12 : -10,
+            duration: 3.6 + i * 0.8,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+            delay: i * 0.5
+          });
+        });
+
+        // pointer parallax (fine pointers only)
+        var finePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+        var heroSection = $('main section');
+        if (finePointer && heroSection) {
+          var wraps = $$('.blob-wrap').map(function (wrap) {
+            return {
+              depth: Number(wrap.getAttribute('data-depth') || 16),
+              x: gsap.quickTo(wrap, 'x', { duration: 1.1, ease: 'power3' }),
+              y: gsap.quickTo(wrap, 'y', { duration: 1.1, ease: 'power3' })
+            };
+          });
+          var dash = $('#dash-window');
+          var rotY = dash ? gsap.quickTo(dash, 'rotationY', { duration: 1.1, ease: 'power3' }) : null;
+          var rotX = dash ? gsap.quickTo(dash, 'rotationX', { duration: 1.1, ease: 'power3' }) : null;
+          if (dash) gsap.set(dash, { transformPerspective: 1400, transformOrigin: '50% 40%' });
+
+          heroSection.addEventListener('pointermove', function (e) {
+            var dx = (e.clientX / window.innerWidth - 0.5) * 2;
+            var dy = (e.clientY / window.innerHeight - 0.5) * 2;
+            wraps.forEach(function (w) {
+              w.x(dx * w.depth);
+              w.y(dy * w.depth);
+            });
+            if (rotY) {
+              rotY(dx * 2.4);
+              rotX(-dy * 1.6);
+            }
+          });
+          heroSection.addEventListener('pointerleave', function () {
+            wraps.forEach(function (w) { w.x(0); w.y(0); });
+            if (rotY) { rotY(0); rotX(0); }
+          });
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

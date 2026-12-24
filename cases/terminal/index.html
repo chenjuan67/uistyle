@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>binnacle — run the cloud from the prompt</title>
+<meta name="description" content="binnacle is a single static binary that turns deploys, logs and every region you run into one keyboard-driven terminal UI.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050806'/%3E%3Ctext x='2' y='13' font-family='monospace' font-size='12' fill='%239BFFB0'%3E%3E_%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/xterm.css">
+<style>
+@font-face{font-family:"JetBrains Mono";src:url("vendor/jetbrains-mono-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("vendor/jetbrains-mono-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("vendor/jetbrains-mono-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+
+:root{
+  --bg:#050806;
+  --panel:#070c09;
+  --ink:#9BFFB0;
+  --ink-bright:#D6FFE0;
+  --ink-soft:#9CC7A7;
+  --muted:#54705F;
+  --accent:#FFB86B;
+  --border:#1C3A24;
+  --border-soft:#12241a;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono","Courier New",monospace;
+}
+html[data-theme="amber"]{
+  --bg:#080604;
+  --panel:#0d0905;
+  --ink:#FFC778;
+  --ink-bright:#FFE3B8;
+  --ink-soft:#D8B37F;
+  --muted:#80633F;
+  --accent:#9BFFB0;
+  --border:#3A2A16;
+  --border-soft:#251a0d;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--mono);font-size:14px;line-height:1.65;
+  font-variant-ligatures:none;font-feature-settings:"calt" 0;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--ink);color:var(--bg)}
+[hidden]{display:none !important}
+a{color:inherit;text-decoration:none;border-bottom:1px solid var(--border)}
+a:hover{color:var(--accent);border-color:var(--accent)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:disabled{cursor:default;opacity:.65}
+:focus-visible{outline:1px dashed var(--accent);outline-offset:3px}
+*{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+code{font-family:var(--mono);color:var(--ink-bright)}
+kbd{font-family:var(--mono);font-size:.92em;color:var(--ink);border:1px solid var(--border);padding:0 4px;background:var(--panel)}
+h1,h2,h3,h4,p,ul,ol{margin-top:0}
+.shell{width:100%;max-width:1240px;margin:0 auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- top status bar ---------- */
+.topbar{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--border);font-size:12px;line-height:1}
+.topbar-in{display:flex;align-items:center;gap:12px;height:34px;white-space:nowrap}
+.brand{color:var(--ink-bright);font-weight:700;letter-spacing:-.01em}
+.brand .glyph{color:var(--accent);margin-right:4px}
+.tag{color:var(--muted)}
+.top-mid{color:var(--muted);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.top-mid .dot{color:var(--ink)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:14px;color:var(--muted)}
+#clock{font-variant-numeric:tabular-nums}
+.tbtn{color:var(--muted);white-space:nowrap}
+.tbtn:hover{color:var(--accent)}
+
+/* ---------- nav ---------- */
+.nav{border-bottom:1px solid var(--border-soft)}
+.nav-in{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;padding-top:12px;padding-bottom:12px;font-size:12.5px;color:var(--muted)}
+.nav a{border:0;color:var(--muted)}
+.nav a::before{content:"./";color:var(--border);margin-right:1px}
+.nav a:hover,.nav a:hover::before{color:var(--ink)}
+.nav-note{margin-left:auto;color:var(--muted);font-size:11.5px}
+
+/* ---------- hero ---------- */
+.hero{padding:54px 0 64px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:56px;align-items:start}
+.eyebrow{margin:0 0 22px;font-size:12px;color:var(--muted);letter-spacing:.02em}
+.eyebrow b{color:var(--accent);font-weight:500}
+h1{margin:0 0 22px;font-size:clamp(32px,4.5vw,62px);line-height:1.05;letter-spacing:-.035em;font-weight:700;color:var(--ink-bright)}
+h1 .amber{color:var(--accent)}
+.lede{margin:0 0 26px;max-width:56ch;font-size:15px;line-height:1.74;color:var(--ink-soft)}
+.install{border:1px solid var(--border);background:var(--panel);margin-bottom:22px;min-width:0}
+.install-tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--border);font-size:12px;scrollbar-width:none}
+.install-tabs::-webkit-scrollbar{display:none}
+.install-tab{flex:none;padding:8px 16px;color:var(--muted);border-right:1px solid var(--border);white-space:nowrap}
+.install-tab:hover{color:var(--ink)}
+.install-tab[aria-selected="true"]{color:var(--bg);background:var(--ink);font-weight:500}
+.install-cmd{display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:13px;min-width:0}
+.install-cmd .prompt{color:var(--accent);flex:none}
+#installCmd{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;color:var(--ink-bright);scrollbar-width:none;font-size:12.5px}
+#installCmd::-webkit-scrollbar{display:none}
+.copy{flex:none;border:1px solid var(--border);padding:4px 10px;font-size:11px;color:var(--muted);white-space:nowrap;min-width:74px;text-align:center}
+.copy:hover{color:var(--accent);border-color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.btn{display:inline-block;border:1px solid var(--border);padding:10px 18px;font-size:13px;line-height:1.2;color:var(--ink);background:var(--bg);white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn-solid{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.btn-solid:hover{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.btn[disabled]{background:var(--panel);border-color:var(--border);color:var(--muted)}
+.meta{margin:0;font-size:11.5px;color:var(--muted);line-height:1.8}
+
+/* ---------- TUI panels ---------- */
+.hero-aside{display:grid;gap:14px;align-content:start;min-width:0}
+.panel{border:1px solid var(--border);background:var(--panel);font-size:12.5px;min-width:0}
+.panel-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);font-size:11.5px;letter-spacing:.04em;color:var(--muted)}
+.panel-head strong{color:var(--ink-bright);letter-spacing:.02em;font-weight:500}
+.panel-head .glyph{color:var(--accent)}
+.panel-head .ctx{color:var(--muted)}
+.panel-state{margin-left:auto;color:var(--ink);letter-spacing:.02em}
+.panel-state.paused{color:var(--accent)}
+.panel-summary{display:flex;flex-wrap:wrap;gap:2px 18px;padding:8px 12px;border-bottom:1px solid var(--border-soft);font-size:11.5px;color:var(--muted)}
+.panel-summary b{color:var(--ink);font-weight:500}
+.panel-body{height:176px;overflow-y:auto;overflow-x:hidden;padding:5px 0}
+.panel-body.queue{height:auto;padding:2px 0;overflow:visible}
+.svc{display:flex;align-items:center;padding:5px 12px;font-size:12px;line-height:1.55;white-space:nowrap}
+.svc + .svc{border-top:1px solid var(--border-soft)}
+.svc-name{flex:none;width:13ch;color:var(--ink-bright);overflow:hidden;text-overflow:ellipsis}
+.svc-state{flex:none;width:11ch;margin-right:7px;color:var(--ink)}
+.svc-state.degraded{color:var(--accent)}
+.meter{flex:1;min-width:0;overflow:hidden;white-space:nowrap;margin-right:10px;letter-spacing:-.02em}
+.bar-fill{color:var(--ink)}
+.bar-rest{color:var(--border)}
+.svc-val{flex:none;width:4ch;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.logline{padding:3px 12px;font-size:11.5px;line-height:1.7;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logline b{color:var(--ink);font-weight:400}
+.logline .warn{color:var(--accent)}
+.logline .sev{color:var(--accent)}
+.panel-foot{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+.keycap{white-space:nowrap;color:var(--muted);border:1px solid transparent;padding:1px 4px;margin:-1px -4px}
+.keycap b{font-weight:500;color:var(--ink);margin-right:2px}
+.keycap:hover{color:var(--ink-bright);border-color:var(--border)}
+.keycap[aria-selected="true"]{color:var(--accent)}
+.keycap[aria-selected="true"] b{color:var(--accent)}
+.qrow{display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:11.5px;line-height:1.55;white-space:nowrap}
+.qrow + .qrow{border-top:1px solid var(--border-soft)}
+.q-name{flex:none;width:12ch;color:var(--ink-bright);overflow:hidden;text-overflow:ellipsis}
+.q-ver{flex:none;width:7ch;color:var(--muted)}
+.q-state{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px;color:var(--ink)}
+.qbar{display:inline-flex;letter-spacing:-.02em}
+.qbar .bar-fill{color:var(--ink)}
+.qbar .bar-rest{color:var(--border)}
+.q-state.q-roll{color:var(--accent)}
+.q-state.q-roll .qbar .bar-fill{color:var(--accent)}
+.q-state.q-queue{color:var(--muted)}
+.q-pct{width:4ch;text-align:right;font-variant-numeric:tabular-nums}
+.panel-note{margin:0;font-size:11px;color:var(--muted)}
+.panel-note code{color:var(--ink-soft);font-size:11px}
+
+/* ---------- sections ---------- */
+.section{padding:60px 0;border-top:1px solid var(--border)}
+.sec-label{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:11.5px;color:var(--muted);letter-spacing:.06em}
+.sec-label::before{content:"──";letter-spacing:-.08em;color:var(--border)}
+.sec-label b{color:var(--accent);font-weight:500}
+h2{margin:0 0 12px;font-size:clamp(24px,3vw,38px);line-height:1.12;letter-spacing:-.03em;font-weight:700;color:var(--ink-bright)}
+.sec-sub{margin:0 0 28px;max-width:66ch;font-size:14.5px;line-height:1.72;color:var(--ink-soft)}
+
+/* ---------- demo ---------- */
+.demo-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:1px solid var(--border);padding:5px 12px;font-size:12px;color:var(--ink);white-space:nowrap}
+.chip::before{content:"$ ";color:var(--muted)}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip:hover::before{color:var(--accent)}
+.demo-frame{border:1px solid var(--border);background:var(--bg);min-width:0}
+.frame-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--border);font-size:11.5px;color:var(--muted);background:var(--panel)}
+.frame-sq{display:inline-flex;gap:4px;flex:none}
+.frame-sq i{display:block;width:8px;height:8px;background:var(--border)}
+.frame-sq i:first-child{background:var(--accent)}
+.frame-title{color:var(--ink-bright);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frame-right{margin-left:auto;white-space:nowrap}
+.term-mount{height:420px;position:relative;background:var(--bg);overflow:hidden}
+.term-mount .xterm{height:100%;padding:12px 8px 10px 14px;background:var(--bg)}
+.term-mount .xterm-viewport{background:transparent !important;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.term-hints{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:9px 12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);background:var(--panel)}
+.hint{white-space:nowrap}
+.hint b{font-weight:500;color:var(--ink);border:1px solid var(--border);padding:0 4px;margin-right:4px;background:var(--bg)}
+.hint-btn:hover{color:var(--accent)}
+.hint-btn:hover b{color:var(--accent);border-color:var(--accent)}
+.hint-note{margin-left:auto;color:var(--muted)}
+
+/* ---------- feature cells ---------- */
+.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border)}
+.cell{background:var(--bg);padding:24px 24px 22px;min-width:0}
+.cell-kicker{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-size:11.5px;color:var(--muted)}
+.cell-kicker b{color:var(--accent);font-weight:500}
+.cell h3{margin:0;font-size:18px;line-height:1.3;letter-spacing:-.015em;color:var(--ink-bright);font-weight:700}
+.cell p{margin:10px 0 16px;font-size:13px;line-height:1.72;color:var(--ink-soft)}
+.snippet{margin:0;border-left:2px solid var(--border);padding:2px 0 2px 12px;font-size:12px;line-height:1.75;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.snippet b{color:var(--ink);font-weight:400}
+.snippet .am{color:var(--accent)}
+
+/* ---------- commands table ---------- */
+.table-wrap{border:1px solid var(--border);overflow-x:auto}
+table{width:100%;min-width:680px;border-collapse:collapse;font-size:13px}
+th{padding:10px 14px;text-align:left;font-size:10.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border-soft);vertical-align:top;color:var(--ink-soft)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--panel)}
+td.cmd{color:var(--ink-bright);white-space:nowrap}
+td.cmd .arg{color:var(--muted)}
+td.keys{color:var(--muted);white-space:nowrap;text-align:right}
+td.desc{min-width:280px}
+.table-note{margin:12px 0 0;font-size:11.5px;color:var(--muted)}
+.table-note code{font-size:11.5px;color:var(--ink-soft)}
+
+/* ---------- install ---------- */
+.install-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.ig-cell{background:var(--bg);padding:24px;min-width:0}
+.steps{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:14px}
+.steps li{display:flex;gap:14px;align-items:baseline}
+.steps .n{flex:none;width:6ch;white-space:nowrap;font-size:11.5px;color:var(--accent)}
+.steps h4{margin:0 0 2px;font-size:13.5px;color:var(--ink-bright);font-weight:500}
+.steps p{margin:0;font-size:12.5px;line-height:1.7;color:var(--ink-soft);overflow-wrap:anywhere}
+.steps p code{font-size:12px}
+.runout{min-height:170px;margin:14px 0 0;padding:12px 14px;border:1px solid var(--border-soft);background:var(--panel);font-size:12px;line-height:1.85;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.rl-bar{color:var(--ink)}
+.rl-dim{color:var(--muted)}
+.rl-ok{color:var(--ink)}
+.rl-cmd{color:var(--ink-bright)}
+.checks-title{margin:0 0 14px;font-size:11.5px;color:var(--muted);letter-spacing:.06em}
+.checks{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:9px;font-size:12.5px;color:var(--ink-soft)}
+.checks li{display:flex;gap:10px;line-height:1.6}
+.checks .tick{flex:none;color:var(--ink)}
+.checks b{color:var(--ink);font-weight:500}
+.ig-note{margin:0 0 18px;font-size:11.5px;color:var(--muted);line-height:1.8}
+
+/* ---------- footer ---------- */
+.foot{border-top:1px solid var(--border);font-size:11.5px;color:var(--muted)}
+.foot-status{display:flex;flex-wrap:wrap;gap:4px 18px;padding:14px 0;border-bottom:1px solid var(--border-soft);font-size:11px}
+.foot-status .tab-active{color:var(--ink)}
+.foot-status .mid{color:var(--muted)}
+.foot-status .right{margin-left:auto}
+.foot-main{display:flex;flex-wrap:wrap;gap:10px 24px;padding:18px 0;align-items:baseline}
+.foot-brand{color:var(--ink-bright);font-weight:700}
+.foot-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-left:auto}
+.foot-links a{border:0;color:var(--muted)}
+.foot-links a:hover{color:var(--accent)}
+.foot-note{margin:0;padding:12px 0 26px;border-top:1px solid var(--border-soft);font-size:11px;line-height:1.8;color:var(--muted)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1040px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:38px}
+  .hero{padding:38px 0 48px}
+  .hero-aside{max-width:640px}
+  .install-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .top-mid,.nav-note,.hint-note,.frame-right{display:none}
+}
+@media (max-width:640px){
+  .shell{padding:0 16px}
+  .topbar{font-size:11.5px}
+  .tag{display:none}
+  .top-right{gap:10px}
+  .section{padding:42px 0}
+  h1{font-size:clamp(29px,9vw,36px)}
+  .lede{font-size:14px}
+  .eyebrow{margin-bottom:16px}
+  .install-cmd{padding:10px 12px;gap:8px}
+  #installCmd{font-size:11.5px}
+  .copy{min-width:0;padding:4px 8px}
+  .panel-head{font-size:11px;padding:7px 10px}
+  .panel-summary{gap:2px 12px;padding:7px 10px;font-size:11px}
+  .svc,.logline{padding-left:10px;padding-right:10px}
+  .svc{font-size:11px}
+  .svc-name{width:13ch}
+  .svc-state{width:10ch}
+  .logline{font-size:11px}
+  .panel-foot{padding:7px 10px;gap:4px 12px}
+  .qrow{padding:6px 10px;font-size:11px}
+  .panel-body{height:168px}
+  .term-mount{height:340px}
+  .term-mount .xterm{padding:10px 4px 8px 10px}
+  .term-hints{gap:6px 14px;font-size:10.5px}
+  .cells{grid-template-columns:minmax(0,1fr)}
+  .cell{padding:18px 16px}
+  .ig-cell{padding:18px 16px}
+  .frame-bar{padding:7px 10px;font-size:11px}
+  .chip{font-size:11.5px;padding:5px 10px}
+  .btn{padding:9px 14px;font-size:12.5px}
+  .foot-links{margin-left:0}
+  .table-wrap{border:0;overflow:visible}
+  table{display:block;min-width:0}
+  thead{display:none}
+  tbody{display:block}
+  tbody tr{display:block;border:1px solid var(--border);padding:10px 12px;margin-bottom:10px}
+  tbody tr:hover td{background:transparent}
+  tbody tr td{display:block;border:0;padding:0;min-width:0}
+  tbody tr td + td{margin-top:8px}
+  td::before{content:attr(data-label);display:block;margin-bottom:1px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  td.cmd{white-space:normal;overflow-wrap:anywhere}
+  td.desc{min-width:0}
+  td.keys{text-align:left}
+  tbody tr:last-child td{border-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="shell topbar-in">
+    <span class="brand"><span class="glyph" aria-hidden="true">▚</span>binnacle</span>
+    <span class="tag">v2.4.0</span>
+    <span class="top-mid"><span class="dot" aria-hidden="true">◉</span> prod-eu-1 · control plane healthy</span>
+    <span class="top-right">
+      <span id="clock" aria-hidden="true">00:00:00 UTC</span>
+      <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle phosphor theme">[ theme: green ]</button>
+    </span>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Primary">
+  <div class="shell nav-in">
+    <a href="#demo">demo</a>
+    <a href="#features">features</a>
+    <a href="#commands">commands</a>
+    <a href="#install">install</a>
+    <span class="nav-note">one binary / zero dashboards</span>
+  </div>
+</nav>
+
+<main>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="shell hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">[ terminal ops console <b>·</b> v2.4.0 ]</p>
+        <h1 id="hero-title">Run the cloud<br>from <span class="amber">the prompt.</span></h1>
+        <p class="lede">binnacle is a single static binary that turns deploys, logs, rollbacks and every region you run into one keyboard-driven terminal UI. No tabs to hunt through, no JSON to grep — just a prompt that already knows your fleet.</p>
+
+        <div class="install">
+          <div class="install-tabs" role="tablist" aria-label="Install method">
+            <button class="install-tab" type="button" role="tab" aria-selected="true" data-pm="curl">curl</button>
+            <button class="install-tab" type="button" role="tab" aria-selected="false" data-pm="brew">brew</button>
+            <button class="install-tab" type="button" role="tab" aria-selected="false" data-pm="npm">npm</button>
+            <button class="install-tab" type="button" role="tab" aria-selected="false" data-pm="go">go</button>
+          </div>
+          <div class="install-cmd">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code id="installCmd">curl -fsSL https://get.binnacle.dev | sh</code>
+            <button class="copy" id="copyInstall" type="button" aria-label="Copy install command">[ copy ]</button>
+          </div>
+        </div>
+
+        <div class="cta">
+          <a class="btn btn-solid" href="#demo">[ open the live demo ]</a>
+          <a class="btn" href="#commands">[ read the manual ]</a>
+        </div>
+        <p class="meta">linux · macOS · windows &nbsp;/&nbsp; static binary &nbsp;/&nbsp; ssh + tmux friendly</p>
+      </div>
+
+      <div class="hero-aside">
+        <aside class="panel" aria-label="Live fleet panel">
+          <div class="panel-head">
+            <span class="glyph" aria-hidden="true">▚</span><strong>fleet</strong><span class="ctx">prod-eu-1</span>
+            <span class="panel-state" id="liveState">◉ live</span>
+          </div>
+          <div class="panel-summary">
+            <span>load <b id="sumLoad">53%</b></span>
+            <span>req/s <b id="sumRps">1.2k</b></span>
+            <span>p95 <b id="sumP95">41ms</b></span>
+          </div>
+          <div class="panel-body">
+            <div class="pane" id="pane-fleet" data-pane="fleet" role="tabpanel" aria-label="Fleet"></div>
+            <div class="pane" id="pane-logs" data-pane="logs" role="tabpanel" aria-label="Logs" hidden></div>
+            <div class="pane" id="pane-alerts" data-pane="alerts" role="tabpanel" aria-label="Alerts" hidden>
+              <div class="logline"><span class="sev" aria-hidden="true">▲</span> <b>search-index</b> p95 312ms <span class="warn">4m</span></div>
+              <div class="logline"><span class="sev" aria-hidden="true">▲</span> <b>search-index</b> index lag 1.8s <span class="warn">4m</span></div>
+              <div class="logline"><span aria-hidden="true">●</span> <b>api-gateway</b> v2.4.1 live <span>6m</span></div>
+              <div class="logline"><span aria-hidden="true">●</span> <b>auth-proxy</b> cert renewed <span>22m</span></div>
+            </div>
+          </div>
+          <div class="panel-foot" role="tablist" aria-label="Fleet panel views">
+            <button class="keycap" type="button" role="tab" aria-selected="true" data-pane-btn="fleet"><b>1</b> fleet</button>
+            <button class="keycap" type="button" role="tab" aria-selected="false" data-pane-btn="logs"><b>2</b> logs</button>
+            <button class="keycap" type="button" role="tab" aria-selected="false" data-pane-btn="alerts"><b>3</b> alerts</button>
+            <button class="keycap" type="button" id="pauseBtn" aria-pressed="true"><b>space</b> pause</button>
+          </div>
+        </aside>
+
+        <aside class="panel" aria-label="Deploy queue">
+          <div class="panel-head">
+            <span class="glyph" aria-hidden="true">▚</span><strong>queue</strong><span class="ctx">prod-eu-1</span>
+            <span class="panel-state" style="color:var(--accent)">rolling</span>
+          </div>
+          <div class="panel-body queue" id="queueRows"></div>
+        </aside>
+
+        <p class="panel-note">// live mock — same layout as <code>binnacle fleet</code></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="demo" aria-labelledby="demo-title">
+    <div class="shell">
+      <p class="sec-label"><b>01</b> / live demo</p>
+      <h2 id="demo-title">A real terminal, not a screenshot.</h2>
+      <p class="sec-sub">This is xterm.js rendering a working command line: type a command, press <kbd>↑</kbd> for history, <kbd>Tab</kbd> to complete. Everything below runs in your browser — nothing leaves the page.</p>
+
+      <div class="demo-chips" aria-label="Quick commands">
+        <button class="chip" type="button" data-cmd="help">help</button>
+        <button class="chip" type="button" data-cmd="fleet">fleet</button>
+        <button class="chip" type="button" data-cmd="top">top</button>
+        <button class="chip" type="button" data-cmd="logs api-gateway">logs api-gateway</button>
+        <button class="chip" type="button" data-cmd="deploy api-gateway">deploy api-gateway</button>
+        <button class="chip" type="button" data-cmd="theme amber">theme amber</button>
+        <button class="chip" type="button" data-cmd="clear">clear</button>
+      </div>
+
+      <div class="demo-frame" id="demoFrame">
+        <div class="frame-bar">
+          <span class="frame-sq" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="frame-title">binnacle — tty0 — prod-eu-1</span>
+          <span class="frame-right">xterm.js 5.5.0</span>
+        </div>
+        <div class="term-mount" id="terminal" aria-label="Interactive binnacle terminal demo"></div>
+        <div class="term-hints">
+          <span class="hint"><b>ENTER</b>run</span>
+          <span class="hint"><b>TAB</b>complete</span>
+          <span class="hint"><b>↑ ↓</b>history</span>
+          <span class="hint"><b>^L</b>clear</span>
+          <span class="hint"><b>^C</b>stop</span>
+          <button class="hint hint-btn" type="button" data-cmd="theme"><b>^T</b>theme</button>
+          <span class="hint-note">click the terminal, then type</span>
+        </div>
+      </div>
+      <noscript><p class="table-note">The interactive demo needs JavaScript. Install with <code>curl -fsSL https://get.binnacle.dev | sh</code>.</p></noscript>
+    </div>
+  </section>
+
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="shell">
+      <p class="sec-label"><b>02</b> / what's inside</p>
+      <h2 id="features-title">Built for hands that live on the keyboard.</h2>
+      <p class="sec-sub">Every screen is a bordered panel, every action is a key or a subcommand, and every subcommand speaks JSON. Learn one, script the other.</p>
+
+      <div class="cells">
+        <article class="cell">
+          <p class="cell-kicker"><b>[ 01 ]</b> fleet in one frame</p>
+          <h3>One screen, every region.</h3>
+          <p>Regions, services, deploys and alerts share a single bordered grid. Move with the arrow keys, filter with <code>/</code>, and run a command from anywhere with <code>:</code>.</p>
+          <pre class="snippet">● 38/38 regions healthy
+<span class="am">▲</span> 1 service degraded — search-index</pre>
+        </article>
+        <article class="cell">
+          <p class="cell-kicker"><b>[ 02 ]</b> keys over menus</p>
+          <h3>Bindings, not dropdowns.</h3>
+          <p>Every action has a key, and every key is printed along the bottom edge of the screen. Press <code>?</code> for the full map when your fingers forget.</p>
+          <pre class="snippet"><b>d</b> deploy   <b>l</b> logs   <b>r</b> rollback
+<b>/</b> filter   <b>:</b> command   <b>?</b> keys</pre>
+        </article>
+        <article class="cell">
+          <p class="cell-kicker"><b>[ 03 ]</b> one binary, no runtime</p>
+          <h3>A 12 MB static build.</h3>
+          <p>No Node, no Python, no JVM. It cold-starts in 14 ms and keeps rendering over a flaky ssh link, a tmux pane or a train tunnel.</p>
+          <pre class="snippet">$ file $(which binnacle)
+binnacle: ELF 64-bit LSB pie executable, statically linked</pre>
+        </article>
+        <article class="cell">
+          <p class="cell-kicker"><b>[ 04 ]</b> pipes all the way down</p>
+          <h3>The TUI is just another output.</h3>
+          <p>Every panel maps to a subcommand with <code>-o json</code>, so the screen you watch and the script you ship read exactly the same data.</p>
+          <pre class="snippet">$ binnacle fleet -o json | jq '.[] | select(.state != "ready")'
+{ "service": "search-index", "state": "degraded" }</pre>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="commands" aria-labelledby="commands-title">
+    <div class="shell">
+      <p class="sec-label"><b>03</b> / the manual</p>
+      <h2 id="commands-title">Nine commands to learn. Then never leave.</h2>
+      <p class="sec-sub">Subcommands open straight into the TUI, print a table, or emit JSON — your choice, decided by the output flag.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">command</th><th scope="col">what it does</th><th scope="col">tui key</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="cmd" data-label="command">binnacle fleet</td><td class="desc" data-label="what it does">Fleet board: state, load and latency for every watched service.</td><td class="keys" data-label="tui key">f</td></tr>
+            <tr><td class="cmd" data-label="command">binnacle logs <span class="arg">&lt;service&gt;</span></td><td class="desc" data-label="what it does">Tail logs with severity colours; add <code>-f</code> to follow.</td><td class="keys" data-label="tui key">l</td></tr>
+            <tr><td class="cmd" data-label="command">binnacle top</td><td class="desc" data-label="what it does">Live meters for CPU, memory and request rate across the fleet.</td><td class="keys" data-label="tui key">t</td></tr>
+            <tr><td class="cmd" data-label="command">binnacle deploy <span class="arg">&lt;service&gt;</span></td><td class="desc" data-label="what it does">Build, push and shift traffic, with an ASCII progress bar.</td><td class="keys" data-label="tui key">d</td></tr>
+            <tr><td class="cmd" data-label="command">binnacle rollback <span class="arg">&lt;service&gt;</span></td><td class="desc" data-label="what it does">Return a service to its previous release in one keystroke.</td><td class="keys" data-label="tui key">r</td></tr>
+            <tr><td class="cmd" data-label="command">binnacle ctx <span class="arg">&lt;name&gt;</span></td><td class="desc" data-label="what it does">Switch region or cluster without leaving the shell.</td><td class="keys" data-label="tui key">c</td></tr>
+            <tr><td class="cmd" data-label="command">binnacle auth</td><td class="desc" data-label="what it does">Device-code login; tokens land in the system keyring.</td><td class="keys" data-label="tui key">a</td></tr>
+            <tr><td class="cmd" data-label="command">binnacle completion zsh</td><td class="desc" data-label="what it does">Completions for bash, zsh, fish or PowerShell.</td><td class="keys" data-label="tui key">—</td></tr>
+            <tr><td class="cmd" data-label="command">binnacle theme amber</td><td class="desc" data-label="what it does">Swap the phosphor: <code>green</code> or <code>amber</code>.</td><td class="keys" data-label="tui key">^T</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note"><code>binnacle --help</code> lists all 40+ commands, flags and output formats.</p>
+    </div>
+  </section>
+
+  <section class="section" id="install" aria-labelledby="install-title">
+    <div class="shell">
+      <p class="sec-label"><b>04</b> / install</p>
+      <h2 id="install-title">Two minutes, one command.</h2>
+      <p class="sec-sub">Grab the binary, connect a cloud and you are already in the fleet board. Watch the installer do its thing below.</p>
+
+      <div class="install-grid">
+        <div class="ig-cell">
+          <ol class="steps">
+            <li><span class="n">[ 01 ]</span><div><h4>Install the binary</h4><p>Paste the one-liner from the top of the page, or use brew, npm or Go.</p></div></li>
+            <li><span class="n">[ 02 ]</span><div><h4>Connect an account</h4><p><code>binnacle auth</code> opens a device code; tokens are stored in your OS keyring.</p></div></li>
+            <li><span class="n">[ 03 ]</span><div><h4>Start at the fleet board</h4><p><code>binnacle</code> with no arguments opens the TUI. Press <code>?</code> for keys.</p></div></li>
+          </ol>
+          <button class="btn" id="runInstall" type="button">[ run install demo ]</button>
+          <pre class="runout" id="installRun" aria-live="polite"><span class="rl-dim">press [ run install demo ] to watch the installer work</span></pre>
+        </div>
+        <div class="ig-cell">
+          <p class="checks-title">[ ships where you work ]</p>
+          <ul class="checks">
+            <li><span class="tick" aria-hidden="true">✓</span><span><b>macOS</b> arm64 / x86_64</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span><b>Linux</b> amd64 / arm64, glibc or musl</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span><b>Windows</b> amd64 via PowerShell installer</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span><b>ssh</b>, tmux and screen sessions</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span><b>16-colour</b>, 256-colour and truecolour terminals</span></li>
+            <li><span class="tick" aria-hidden="true">✓</span><span><b>Completions</b> for bash, zsh, fish and PowerShell</span></li>
+          </ul>
+          <p class="ig-note">No runtime. No telemetry by default. Run <code>binnacle doctor</code> and it will tell you what your terminal is missing.</p>
+          <pre class="snippet doctor">$ binnacle doctor
+<b>✓</b> truecolour terminal
+<b>✓</b> 206 columns — fleet board fits
+<b>✓</b> ssh agent reachable
+<span class="am">!</span> tmux 3.2 — enable truecolour passthrough</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="shell">
+    <div class="foot-status">
+      <span class="tab-active">[0] 0:binnacle*</span>
+      <span class="mid">"fleet, logs, deploy — one prompt"</span>
+      <span class="right">prod-eu-1 · 38 regions</span>
+    </div>
+    <div class="foot-main">
+      <span class="foot-brand">▚ binnacle</span>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="#demo">demo</a>
+        <a href="#commands">manual</a>
+        <a href="#install">install</a>
+        <a href="#features">changelog</a>
+        <a href="#features">security</a>
+      </nav>
+    </div>
+    <p class="foot-note">binnacle is a fictional product built as a style case for the UI 风格图鉴. Rendering: xterm.js 5.5.0 · FitAddon 0.10.0 · JetBrains Mono (OFL-1.1, local). No network requests at runtime.</p>
+  </div>
+</footer>
+
+<script src="vendor/xterm.js"></script>
+<script src="vendor/addon-fit.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  var root = document.documentElement;
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+  function pad2(n){ return String(n).padStart(2, '0'); }
+  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+  function clockUTC(d){ d = d || new Date(); return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()); }
+
+  /* ================= theme ================= */
+  var currentTheme = (root.getAttribute('data-theme') === 'amber') ? 'amber' : 'green';
+  var THEMES = {
+    green: {
+      background:'#050806', foreground:'#9BFFB0', cursor:'#9BFFB0', cursorAccent:'#050806', selectionBackground:'#1C3A24',
+      black:'#0c140f', red:'#FFB86B', green:'#9BFFB0', yellow:'#FFB86B', blue:'#B7E6D0', magenta:'#FFB86B', cyan:'#B7E6D0', white:'#D6FFE0',
+      brightBlack:'#54705F', brightRed:'#FFD09A', brightGreen:'#D6FFE0', brightYellow:'#FFD09A', brightBlue:'#D6F4E6', brightMagenta:'#FFE1BE', brightCyan:'#D6F4E6', brightWhite:'#FFFFFF'
+    },
+    amber: {
+      background:'#080604', foreground:'#FFC778', cursor:'#FFC778', cursorAccent:'#080604', selectionBackground:'#3A2A16',
+      black:'#1c140b', red:'#9BFFB0', green:'#9BFFB0', yellow:'#FFC778', blue:'#FFE0B5', magenta:'#9BFFB0', cyan:'#FFE0B5', white:'#FFE3B8',
+      brightBlack:'#80633F', brightRed:'#C8FFD6', brightGreen:'#C8FFD6', brightYellow:'#FFE3B8', brightBlue:'#FFE3B8', brightMagenta:'#C8FFD6', brightCyan:'#FFE3B8', brightWhite:'#FFF6E6'
+    }
+  };
+  var PALETTE = {
+    green: { ink:[155,255,176], bright:[214,255,224], muted:[84,112,95], accent:[255,184,107] },
+    amber: { ink:[255,199,120], bright:[255,227,184], muted:[128,99,63], accent:[155,255,176] }
+  };
+  var RESET = '\x1b[0m';
+  function s(name){ var c = PALETTE[currentTheme][name]; return '\x1b[38;2;' + c[0] + ';' + c[1] + ';' + c[2] + 'm'; }
+  function setTheme(next){
+    if(next !== 'green' && next !== 'amber') next = (currentTheme === 'green') ? 'amber' : 'green';
+    if(next === currentTheme) return;
+    currentTheme = next;
+    root.setAttribute('data-theme', next);
+    if(term) term.options.theme = THEMES[next];
+    var btn = document.getElementById('themeBtn');
+    if(btn) btn.textContent = '[ theme: ' + next + ' ]';
+  }
+  document.getElementById('themeBtn').addEventListener('click', function(){ setTheme(); });
+  setThemeLabel();
+  function setThemeLabel(){
+    var btn = document.getElementById('themeBtn');
+    if(btn) btn.textContent = '[ theme: ' + currentTheme + ' ]';
+  }
+
+  /* ================= top clock ================= */
+  function tickClock(){ var el = document.getElementById('clock'); if(el) el.textContent = clockUTC() + ' UTC'; }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  /* ================= clipboard ================= */
+  function copyText(text, btn){
+    var original = btn.getAttribute('data-label') || btn.textContent;
+    btn.setAttribute('data-label', original);
+    function done(ok){
+      btn.textContent = ok ? 'copied ✓' : 'copy failed';
+      setTimeout(function(){ btn.textContent = original; }, 1600);
+    }
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '1px';
+    ta.style.height = '1px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var copied = false;
+    try { copied = document.execCommand('copy'); } catch(e){ copied = false; }
+    document.body.removeChild(ta);
+    if(copied){ done(true); return; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      done(false);
+    }
+  }
+
+  /* ================= install tabs ================= */
+  var INSTALL = {
+    curl: 'curl -fsSL https://get.binnacle.dev | sh',
+    brew: 'brew install binnacle/tap/binnacle',
+    npm: 'npm i -g @binnacle/cli',
+    go: 'go install binnacle.dev/cli@latest'
+  };
+  var installTabs = Array.prototype.slice.call(document.querySelectorAll('.install-tab'));
+  installTabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      installTabs.forEach(function(t){ t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+      document.getElementById('installCmd').textContent = INSTALL[tab.getAttribute('data-pm')];
+    });
+  });
+  document.getElementById('copyInstall').addEventListener('click', function(){
+    copyText(document.getElementById('installCmd').textContent.trim(), this);
+  });
+
+  /* ================= fleet panel ================= */
+  var services = [
+    { name:'api-gateway', state:'ready', load:68 },
+    { name:'billing', state:'ready', load:41 },
+    { name:'edge-router', state:'ready', load:57 },
+    { name:'search-index', state:'degraded', load:82 },
+    { name:'cron-runner', state:'ready', load:23 },
+    { name:'auth-proxy', state:'ready', load:39 }
+  ];
+  var queue = [
+    { name:'api-gateway', ver:'v2.4.1', state:'live', pct:100 },
+    { name:'billing', ver:'v1.9.3', state:'rolling', pct:58 },
+    { name:'edge-router', ver:'v3.1.0', state:'queued', pct:0 }
+  ];
+  var panelState = { live: !reduceMotion, logs: [], seq: 0 };
+  var LOG_TEMPLATES = [
+    { svc:'api-gateway', msg:'200 GET /orders 12ms' },
+    { svc:'api-gateway', msg:'200 POST /v1/pay 31ms' },
+    { svc:'billing', msg:'200 GET /invoices 18ms' },
+    { svc:'edge-router', msg:'200 GET /edge/tokyo 24ms' },
+    { svc:'edge-router', msg:'301 GET /edge/old 3ms' },
+    { svc:'api-gateway', msg:'429 POST /v1/pay 2ms', warn:true },
+    { svc:'search-index', msg:'index lag 1.8s', warn:true },
+    { svc:'cron-runner', msg:'job reconcile-nightly 4.2s' },
+    { svc:'billing', msg:'200 POST /refund 44ms' },
+    { svc:'auth-proxy', msg:'200 POST /token 9ms' }
+  ];
+
+  function barHTML(pct, width){
+    var filled = clamp(Math.round(pct / 100 * width), 0, width);
+    return '<span class="bar-fill">' + '█'.repeat(filled) + '</span><span class="bar-rest">' + '░'.repeat(width - filled) + '</span>';
+  }
+  function barRaw(pct, width){
+    var filled = clamp(Math.round(pct / 100 * width), 0, width);
+    return '█'.repeat(filled) + '░'.repeat(width - filled);
+  }
+  function averageLoad(){
+    var total = services.reduce(function(a, sv){ return a + sv.load; }, 0);
+    return Math.round(total / services.length);
+  }
+  function renderFleet(){
+    var el = document.getElementById('pane-fleet');
+    if(!el) return;
+    el.innerHTML = services.map(function(sv){
+      var degraded = sv.state === 'degraded';
+      return '<div class="svc">'
+        + '<span class="svc-name">' + sv.name + '</span>'
+        + '<span class="svc-state' + (degraded ? ' degraded' : '') + '">' + (degraded ? '▲' : '●') + ' ' + sv.state + '</span>'
+        + '<span class="meter" aria-hidden="true">' + barHTML(sv.load, 10) + '</span>'
+        + '<span class="svc-val">' + sv.load + '%</span>'
+        + '</div>';
+    }).join('');
+    var loadEl = document.getElementById('sumLoad');
+    if(loadEl) loadEl.textContent = averageLoad() + '%';
+    var rpsEl = document.getElementById('sumRps');
+    if(rpsEl) rpsEl.textContent = (1.05 + Math.random() * 0.4).toFixed(1) + 'k';
+    var p95El = document.getElementById('sumP95');
+    if(p95El) p95El.textContent = Math.round(34 + Math.random() * 14) + 'ms';
+  }
+  function renderLogs(){
+    var el = document.getElementById('pane-logs');
+    if(!el) return;
+    el.innerHTML = panelState.logs.map(function(l){
+      return '<div class="logline"><span>[' + l.t + ']</span> <b>' + l.svc + '</b> '
+        + (l.warn ? '<span class="warn">' + l.msg + '</span>' : '<span>' + l.msg + '</span>') + '</div>';
+    }).join('');
+  }
+  function pushLog(){
+    var tpl = LOG_TEMPLATES[panelState.seq % LOG_TEMPLATES.length];
+    panelState.seq++;
+    panelState.logs.push({ t: clockUTC(), svc: tpl.svc, msg: tpl.msg, warn: !!tpl.warn });
+    if(panelState.logs.length > 6) panelState.logs.shift();
+    renderLogs();
+  }
+  function renderQueue(){
+    var el = document.getElementById('queueRows');
+    if(!el) return;
+    el.innerHTML = queue.map(function(q){
+      if(q.state === 'live'){
+        return '<div class="qrow"><span class="q-name">' + q.name + '</span><span class="q-ver">' + q.ver + '</span><span class="q-state"><span>● live</span></span></div>';
+      }
+      if(q.state === 'rolling'){
+        return '<div class="qrow"><span class="q-name">' + q.name + '</span><span class="q-ver">' + q.ver + '</span>'
+          + '<span class="q-state q-roll"><span>▲</span><span class="qbar" aria-hidden="true">' + barHTML(q.pct, 6) + '</span><span class="q-pct">' + q.pct + '%</span></span></div>';
+      }
+      return '<div class="qrow"><span class="q-name">' + q.name + '</span><span class="q-ver">' + q.ver + '</span><span class="q-state q-queue"><span>○ queued</span></span></div>';
+    }).join('');
+  }
+  function showPane(name){
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pane]'), function(el){
+      el.hidden = el.getAttribute('data-pane') !== name;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pane-btn]'), function(btn){
+      btn.setAttribute('aria-selected', btn.getAttribute('data-pane-btn') === name ? 'true' : 'false');
+    });
+  }
+  function setLive(on){
+    panelState.live = !!on;
+    var state = document.getElementById('liveState');
+    var btn = document.getElementById('pauseBtn');
+    if(state){
+      state.textContent = on ? '◉ live' : '○ paused';
+      state.classList.toggle('paused', !on);
+    }
+    if(btn){
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.innerHTML = '<b>space</b> ' + (on ? 'pause' : 'resume');
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pane-btn]'), function(btn){
+    btn.addEventListener('click', function(){ showPane(btn.getAttribute('data-pane-btn')); });
+  });
+  document.getElementById('pauseBtn').addEventListener('click', function(){ setLive(!panelState.live); });
+
+  function tickOnce(){
+    services.forEach(function(sv){
+      sv.load = clamp(sv.load + Math.round((Math.random() - 0.5) * 12), 4, 97);
+    });
+    queue.forEach(function(q){
+      if(q.state === 'rolling') q.pct = q.pct >= 94 ? 52 : q.pct + 3;
+    });
+    renderFleet();
+    renderQueue();
+    pushLog();
+  }
+  // seed
+  renderFleet();
+  renderQueue();
+  (function seedLogs(){
+    var now = Date.now();
+    for(var i = 5; i >= 0; i--){
+      var tpl = LOG_TEMPLATES[(panelState.seq) % LOG_TEMPLATES.length];
+      panelState.seq++;
+      var d = new Date(now - i * 4000);
+      panelState.logs.push({ t: clockUTC(d), svc: tpl.svc, msg: tpl.msg, warn: !!tpl.warn });
+    }
+    renderLogs();
+  })();
+  setLive(!reduceMotion);
+  setInterval(function(){ if(panelState.live) tickOnce(); }, 1400);
+
+  /* ================= install simulator ================= */
+  var installBusy = false;
+  function installRun(){
+    if(installBusy) return;
+    var btn = document.getElementById('runInstall');
+    var out = document.getElementById('installRun');
+    installBusy = true;
+    btn.disabled = true;
+    btn.textContent = '[ running... ]';
+    out.innerHTML = '';
+
+    var stages = [
+      { n:'[1/4]', label:'resolve release', dur:420 },
+      { n:'[2/4]', label:'verify checksum', dur:380 },
+      { n:'[3/4]', label:'install binary', dur:460 },
+      { n:'[4/4]', label:'shell completions', dur:360 }
+    ];
+    var idx = 0;
+
+    function addLine(html){
+      var row = document.createElement('div');
+      row.innerHTML = html;
+      out.appendChild(row);
+      return row;
+    }
+    function nextStage(){
+      if(idx >= stages.length){
+        addLine('<span class="rl-ok">✓</span> binnacle 2.4.0 installed in 1.8s');
+        addLine('<span class="rl-dim">  next:</span> <span class="rl-cmd">binnacle auth</span>');
+        installBusy = false;
+        btn.disabled = false;
+        btn.textContent = '[ run install demo again ]';
+        return;
+      }
+      var st = stages[idx++];
+      var row = addLine('<span class="rl-dim">' + st.n + '</span> ' + st.label + ' <span class="rl-bar"></span> <span class="rl-ok rl-pct">  0%</span>');
+      var barEl = row.querySelector('.rl-bar');
+      var pctEl = row.querySelector('.rl-pct');
+      var start = performance.now();
+      function frame(now){
+        var pct = clamp(Math.round((now - start) / st.dur * 100), 0, 100);
+        barEl.textContent = barRaw(pct, 8);
+        pctEl.textContent = String(pct).padStart(3) + '%';
+        if(pct < 100){
+          requestAnimationFrame(frame);
+        } else {
+          pctEl.textContent = '100% ok';
+          nextStage();
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    nextStage();
+  }
+  document.getElementById('runInstall').addEventListener('click', installRun);
+
+  /* ================= terminal (xterm.js) ================= */
+  var term = null;
+  var fitAddon = null;
+  var busy = false;
+  var cancelled = false;
+  var buf = '';
+  var histIdx = -1;
+  var history = [];
+  var promptStr = '';
+  var termEl = document.getElementById('terminal');
+  var COMMANDS = ['help','fleet','status','top','logs','deploy','rollback','theme','clear','banner','ls','cat','whoami','version','exit'];
+
+  function writeLine(text){ term.write(text + '\r\n'); }
+
+  function promptText(){
+    return s('accent') + 'binnacle' + RESET + s('muted') + '@prod-eu' + RESET + ':' + s('ink') + '~' + RESET + s('muted') + '$ ' + RESET;
+  }
+  function newPrompt(){
+    if(!term) return;
+    promptStr = promptText();
+    buf = '';
+    histIdx = -1;
+    term.write(promptStr);
+  }
+
+  function writeBanner(){
+    var top = '+' + '-'.repeat(34) + '+';
+    term.write(s('muted') + top + RESET + '\r\n');
+    term.write(s('muted') + '| ' + RESET + s('accent') + '▚▚' + RESET + s('bright') + ' binnacle ' + RESET + s('muted') + 'v2.4.0' + ' '.repeat(14) + ' |' + RESET + '\r\n');
+    term.write(s('muted') + '| ' + RESET + s('bright') + 'terminal cockpit for cloud ops' + '  ' + RESET + s('muted') + ' |' + RESET + '\r\n');
+    term.write(s('muted') + top + RESET + '\r\n');
+  }
+  function writeBoot(){
+    var rows = [
+      ['config loaded', '~/.binnacle.toml'],
+      ['credentials refreshed', 'expires in 58m'],
+      ['regions reachable', '38 / 38'],
+      ['services watched', '6 (1 degraded)']
+    ];
+    rows.forEach(function(r){
+      writeLine(s('ink') + '[ok]' + RESET + ' ' + s('bright') + r[0].padEnd(22) + RESET + s('muted') + r[1] + RESET);
+    });
+    term.write('\r\n' + s('muted') + 'type ' + RESET + s('accent') + 'help' + RESET + s('muted') + ' or tap a command above' + RESET + '\r\n');
+    term.write(s('muted') + '↑ history · Tab complete · ^T phosphor' + RESET + '\r\n\r\n');
+  }
+  function cmdHelp(){
+    var rows = [
+      ['help', 'this list'],
+      ['fleet', 'health, load, latency'],
+      ['status', 'control plane + regions'],
+      ['top', 'live meters (^C stops)'],
+      ['logs <svc>', 'last 6 log lines'],
+      ['deploy <svc>', 'build, push, shift'],
+      ['rollback <svc>', 'undo the last release'],
+      ['theme [green|amber]', 'swap the phosphor'],
+      ['banner / clear', 'housekeeping'],
+      ['version', 'binary + build info']
+    ];
+    writeLine(s('muted') + 'commands' + RESET);
+    rows.forEach(function(r){
+      writeLine('  ' + s('ink') + r[0].padEnd(22) + RESET + s('muted') + r[1] + RESET);
+    });
+  }
+  function cmdFleet(){
+    writeLine('  ' + s('muted') + 'service'.padEnd(14) + 'state'.padEnd(12) + 'load' + RESET);
+    services.forEach(function(sv){
+      var degraded = sv.state === 'degraded';
+      writeLine('  ' + s('bright') + sv.name.padEnd(12) + RESET + '  ' + (degraded ? s('accent') : s('ink')) + ((degraded ? '▲ ' : '● ') + sv.state).padEnd(10) + RESET + '  '
+        + s('ink') + barRaw(sv.load, 8) + RESET + '  ' + s('bright') + String(sv.load).padStart(2) + '%' + RESET);
+    });
+  }
+  function cmdStatus(){
+    var lines = [
+      ['control plane', '● operational', '14ms'],
+      ['regions', '38 / 38 reachable', ''],
+      ['watch stream', '6 services, 1 degraded', ''],
+      ['last deploy', 'api-gateway v2.4.1', '4m'],
+      ['session', 'operator, expires 58m', '']
+    ];
+    writeLine(s('muted') + '  status — prod-eu-1' + RESET);
+    lines.forEach(function(r){
+      writeLine('  ' + s('muted') + r[0].padEnd(16) + RESET + s('bright') + r[1].padEnd(24) + RESET + s('muted') + r[2] + RESET);
+    });
+  }
+  function cmdVersion(){
+    writeLine(s('bright') + 'binnacle 2.4.0' + RESET + s('muted') + '  linux/amd64  go1.23.4  commit 9f2ca1e' + RESET);
+  }
+  function cmdWhoami(){
+    writeLine(s('bright') + 'operator@prod-eu-1' + RESET + s('muted') + '  role=admin  mfa=on  token=58m' + RESET);
+  }
+  function cmdLs(){
+    writeLine(s('ink') + 'alerts/  deploys/  fleet/  binnacle.toml  README.md' + RESET);
+  }
+  function cmdCat(arg){
+    if(arg === 'binnacle.toml'){
+      var rows = ['[defaults]', 'region    = "prod-eu-1"', 'output    = "tui"', 'theme     = "' + currentTheme + '"', 'telemetry = false'];
+      rows.forEach(function(r, i){ writeLine(i === 0 ? s('muted') + r + RESET : s('ink') + r + RESET); });
+    } else {
+      writeLine(s('accent') + 'no such file: ' + (arg || '') + RESET + s('muted') + '  (try: cat binnacle.toml)' + RESET);
+    }
+  }
+  function cmdLogs(arg){
+    var lines = panelState.logs.slice();
+    if(arg) lines = lines.filter(function(l){ return l.svc === arg; });
+    if(!lines.length){
+      writeLine(s('accent') + 'no recent lines' + (arg ? ' for ' + arg : '') + RESET + s('muted') + '  (try: logs api-gateway)' + RESET);
+      return;
+    }
+    writeLine(s('muted') + '  last ' + lines.length + ' lines · ' + (arg || 'all services') + RESET);
+    lines.slice(-6).forEach(function(l){
+      writeLine('[' + s('muted') + l.t + RESET + '] ' + s('ink') + l.svc.padEnd(12) + RESET + ' ' + (l.warn ? s('accent') : s('bright')) + l.msg + RESET);
+    });
+  }
+  function cmdTheme(arg){
+    var next;
+    if(arg === 'green' || arg === 'amber') next = arg;
+    else next = (currentTheme === 'green') ? 'amber' : 'green';
+    setTheme(next);
+    writeLine(s('muted') + 'phosphor -> ' + RESET + s('ink') + currentTheme + RESET + s('muted') + '  (page + terminal)' + RESET);
+  }
+  function cmdRollback(svc){
+    if(!svc){ writeLine(s('accent') + 'usage: rollback <service>' + RESET); return; }
+    var known = services.some(function(x){ return x.name === svc; });
+    if(!known){ writeLine(s('accent') + 'unknown service: ' + svc + RESET + s('muted') + '  (try: fleet)' + RESET); return; }
+    writeLine(s('muted') + '  rollback ' + RESET + s('bright') + svc + RESET);
+    writeLine('  ' + s('muted') + 'v2.4.1 -> v2.4.0' + RESET);
+    writeLine('  ' + s('ink') + '✓' + RESET + s('muted') + ' traffic shifted in 1.2s' + RESET);
+  }
+  function cmdTop(){
+    function lines(){
+      var out = [s('muted') + '  top — prod-eu-1  load ' + averageLoad() + '%  req/s 1.2k' + RESET];
+      services.forEach(function(sv){
+        var degraded = sv.state === 'degraded';
+        out.push('  ' + s('bright') + sv.name.padEnd(12) + RESET + '  ' + s('ink') + barRaw(sv.load, 14) + RESET + ' '
+          + s('bright') + String(sv.load).padStart(3) + '%' + RESET + '  ' + (degraded ? s('accent') : s('muted')) + (24 + sv.load / 2).toFixed(0) + 'ms' + RESET);
+      });
+      return out;
+    }
+    var first = lines();
+    term.write(first.join('\r\n') + '\r\n');
+    var n = first.length;
+    var passes = 0;
+    return new Promise(function(resolve){
+      var timer = setInterval(function(){
+        passes++;
+        if(cancelled || passes > 7){
+          clearInterval(timer);
+          if(cancelled){
+            term.write('\r\n' + s('accent') + '^C' + RESET + s('muted') + ' stopped' + RESET);
+          }
+          resolve();
+          return;
+        }
+        services.forEach(function(sv){ sv.load = clamp(sv.load + Math.round((Math.random() - 0.5) * 16), 4, 97); });
+        renderFleet();
+        var next = lines();
+        term.write('\x1b[' + n + 'A');
+        term.write(next.map(function(l){ return '\x1b[2K' + l + '\r\n'; }).join(''));
+      }, 520);
+    });
+  }
+  function animateStage(label, dur){
+    return new Promise(function(resolve){
+      var start = performance.now();
+      function frame(now){
+        if(cancelled){ term.write('\r\x1b[2K'); resolve(); return; }
+        var pct = clamp(Math.round((now - start) / dur * 100), 0, 100);
+        term.write('\r\x1b[2K' + s('muted') + '  ' + label.padEnd(14) + RESET + s('ink') + barRaw(pct, 14) + RESET + ' ' + s('bright') + String(pct).padStart(3) + '%' + RESET);
+        if(pct < 100){ requestAnimationFrame(frame); } else { resolve(); }
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+  function cmdDeploy(svc){
+    if(!svc){ writeLine(s('accent') + 'usage: deploy <service>' + RESET); return; }
+    var known = services.some(function(x){ return x.name === svc; });
+    if(!known){ writeLine(s('accent') + 'unknown service: ' + svc + RESET + s('muted') + '  (try: fleet)' + RESET); return; }
+    writeLine(s('muted') + '  -> deploy ' + RESET + s('bright') + svc + RESET + s('muted') + ' in prod-eu-1' + RESET);
+    var stages = [ ['build & test', 520], ['push image', 460], ['shift traffic', 420] ];
+    var i = 0;
+    function next(){
+      if(i >= stages.length) return Promise.resolve();
+      var st = stages[i++];
+      return animateStage(st[0], st[1]).then(function(){
+        if(cancelled){ term.write('\r\n'); return; }
+        term.write('\r\n');
+        return next();
+      });
+    }
+    return next().then(function(){
+      if(cancelled){
+        writeLine(s('accent') + '  ✗ deploy cancelled' + RESET + s('muted') + '  nothing was changed' + RESET);
+        return;
+      }
+      var target = services.filter(function(x){ return x.name === svc; })[0];
+      if(target) target.load = clamp(target.load + 6, 4, 97);
+      renderFleet();
+      writeLine(s('ink') + '  ✓ ' + svc + ' v2.4.1 is live' + RESET + s('muted') + '  (2.4s)' + RESET);
+    });
+  }
+  function doClear(){
+    term.write('\x1b[2J\x1b[3J\x1b[H');
+  }
+  function dispatchInput(input){
+    var parts = input.split(/\s+/);
+    var cmd = parts[0].toLowerCase();
+    var arg = parts[1];
+    switch(cmd){
+      case 'help': case '?': cmdHelp(); break;
+      case 'fleet': cmdFleet(); break;
+      case 'status': cmdStatus(); break;
+      case 'top': return cmdTop();
+      case 'logs': cmdLogs(arg); break;
+      case 'deploy': return cmdDeploy(arg);
+      case 'rollback': cmdRollback(arg); break;
+      case 'theme': cmdTheme(arg); break;
+      case 'clear': case 'cls': doClear(); break;
+      case 'banner': writeBanner(); break;
+      case 'ls': cmdLs(); break;
+      case 'cat': cmdCat(arg); break;
+      case 'whoami': cmdWhoami(); break;
+      case 'version': case '--version': case 'v': cmdVersion(); break;
+      case 'exit': case 'quit': writeLine(s('accent') + 'there is no exit — only ^C' + RESET); break;
+      default:
+        writeLine(s('accent') + 'zsh: command not found: ' + cmd + RESET + s('muted') + '  — try help' + RESET);
+    }
+  }
+  function runInput(raw){
+    var input = String(raw == null ? '' : raw).trim();
+    if(!input){ newPrompt(); return; }
+    history.push(input);
+    if(history.length > 60) history.shift();
+    histIdx = -1;
+    busy = true;
+    cancelled = false;
+    Promise.resolve()
+      .then(function(){ return dispatchInput(input); })
+      .catch(function(err){ writeLine(s('accent') + 'demo error: ' + ((err && err.message) || err) + RESET); })
+      .then(function(){ busy = false; cancelled = false; newPrompt(); });
+  }
+  function setLine(value){
+    buf = value;
+    term.write('\r\x1b[2K' + promptStr + value);
+  }
+  function historyUp(){
+    if(!history.length) return;
+    if(histIdx === -1) histIdx = history.length;
+    if(histIdx > 0){ histIdx--; setLine(history[histIdx]); }
+  }
+  function historyDown(){
+    if(histIdx === -1) return;
+    if(histIdx < history.length - 1){ histIdx++; setLine(history[histIdx]); }
+    else { histIdx = -1; setLine(''); }
+  }
+  function complete(){
+    if(buf.indexOf(' ') !== -1) return;
+    var matches = COMMANDS.filter(function(c){ return c.indexOf(buf) === 0; });
+    if(matches.length === 1){
+      var add = matches[0].slice(buf.length);
+      buf = matches[0];
+      term.write(add);
+    } else if(matches.length > 1){
+      term.write('\r\n' + s('muted') + matches.join('  ') + RESET + '\r\n' + promptStr + buf);
+    }
+  }
+  function onData(data){
+    if(!term) return;
+    if(busy){
+      if(data.indexOf('\x03') !== -1) cancelled = true;
+      return;
+    }
+    for(var i = 0; i < data.length; i++){
+      var ch = data[i];
+      if(ch === '\x1b'){
+        var seq3 = data.substr(i, 3);
+        if(seq3 === '\x1b[A'){ historyUp(); i += 2; continue; }
+        if(seq3 === '\x1b[B'){ historyDown(); i += 2; continue; }
+        if(data[i + 1] === '[' || data[i + 1] === 'O'){
+          var j = i + 2;
+          while(j < data.length && !/[A-Za-z~]/.test(data[j])) j++;
+          i = j;
+        }
+        continue;
+      }
+      if(ch === '\r' || ch === '\n'){
+        if(ch === '\r' && data[i + 1] === '\n') i++;
+        term.write('\r\n');
+        var line = buf;
+        buf = '';
+        runInput(line);
+        if(busy) break;
+        continue;
+      }
+      if(ch === '\x7f' || ch === '\b'){
+        if(buf.length){ buf = buf.slice(0, -1); term.write('\b \b'); }
+        continue;
+      }
+      if(ch === '\x03'){ term.write('^C\r\n'); buf = ''; newPrompt(); continue; }
+      if(ch === '\x0c'){ doClear(); buf = ''; promptStr = promptText(); term.write(promptStr + buf); continue; }
+      if(ch === '\x14'){ term.write('\r\n'); buf = ''; runInput('theme'); i = data.length; continue; }
+      if(ch === '\x15'){ buf = ''; promptStr = promptText(); term.write('\r\x1b[2K' + promptStr); continue; }
+      if(ch === '\t'){ complete(); continue; }
+      if(ch >= ' ' && ch <= '~'){ buf += ch; term.write(ch); continue; }
+    }
+  }
+  function runExternal(cmd){
+    if(!term || busy) return;
+    term.write('\r\x1b[2K' + promptStr + cmd + '\r\n');
+    buf = '';
+    runInput(cmd);
+    term.focus();
+  }
+  function scheduleFit(){
+    if(!fitAddon || !term) return;
+    var fs = (window.innerWidth < 640) ? 12 : 13;
+    if(term.options.fontSize !== fs) term.options.fontSize = fs;
+    fitAddon.fit();
+  }
+  function initTerminal(){
+    try {
+      if(typeof Terminal === 'undefined' || typeof FitAddon === 'undefined') throw new Error('xterm.js not loaded');
+      term = new Terminal({
+        fontFamily: '"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", "Courier New", monospace',
+        fontSize: window.innerWidth < 640 ? 12 : 13,
+        lineHeight: 1.35,
+        letterSpacing: 0,
+        cursorBlink: !reduceMotion,
+        cursorStyle: 'block',
+        cursorInactiveStyle: 'outline',
+        scrollback: 400,
+        convertEol: true,
+        theme: THEMES[currentTheme],
+        allowProposedApi: false
+      });
+      fitAddon = new FitAddon.FitAddon();
+      term.loadAddon(fitAddon);
+      term.open(termEl);
+      fitAddon.fit();
+      term.onData(onData);
+      writeBanner();
+      writeBoot();
+      newPrompt();
+
+      if(typeof ResizeObserver !== 'undefined'){
+        var ro = new ResizeObserver(function(){ scheduleFit(); });
+        ro.observe(termEl);
+      }
+      window.addEventListener('resize', scheduleFit);
+      termEl.addEventListener('click', function(){ if(term) term.focus(); });
+    } catch(err){
+      term = null;
+      termEl.innerHTML = '<pre style="margin:0;padding:14px;overflow:auto;font:12px/1.7 var(--mono);color:var(--ink);white-space:pre-wrap">terminal renderer could not start (xterm.js missing).\nTry in your own shell:\n\n  curl -fsSL https://get.binnacle.dev | sh\n  binnacle help</pre>';
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cmd]'), function(btn){
+    btn.addEventListener('click', function(){ runExternal(btn.getAttribute('data-cmd')); });
+  });
+
+  var fontPromise = (document.fonts && document.fonts.load)
+    ? Promise.all([
+        document.fonts.load('400 13px "JetBrains Mono"'),
+        document.fonts.load('700 13px "JetBrains Mono"')
+      ]).catch(function(){})
+    : Promise.resolve();
+  Promise.race([fontPromise, sleep(1500)]).then(initTerminal);
+})();
+</script>
+</body>
+</html>

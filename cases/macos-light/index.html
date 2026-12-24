@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<!-- UI style atlas case: macos-light (macOS Grouped Light). Fictional product "Kestrel"; style study of Apple HIG and Things 3, not their branding. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#F5F5F7">
+<title>Kestrel — Sync</title>
+<meta name="description" content="Kestrel keeps your folders in sync across every device.">
+<script src="vendor/tailwindcss.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Helvetica Neue"', 'Arial', 'sans-serif']
+        }
+      }
+    },
+    safelist: [
+      'bg-[#E9F2FF]', 'text-[#007AFF]', 'bg-[#EEEEFF]', 'text-[#5856D6]',
+      'bg-[#E6F6F2]', 'text-[#0A8F7C]', 'bg-[#FFF3E0]', 'text-[#B4690E]',
+      'bg-[#F2F2F4]', 'text-[#6E6E73]'
+    ]
+  };
+</script>
+<style>
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('vendor/fonts/inter-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; font-display: swap; src: url('vendor/fonts/inter-latin-500-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('vendor/fonts/inter-latin-600-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 700; font-display: swap; src: url('vendor/fonts/inter-latin-700-normal.woff2') format('woff2'); }
+
+  html { -webkit-text-size-adjust: 100%; }
+  body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+  ::selection { background: rgba(0,122,255,.18); }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04); }
+  .group-label { margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #86868B; }
+
+  .tile { display: inline-flex; flex: none; align-items: center; justify-content: center; height: 36px; width: 36px; border-radius: 10px; }
+  .tile svg { height: 18px; width: 18px; }
+
+  .nav-item { display: flex; align-items: center; gap: 8px; border-radius: 8px; padding: 7px 10px; font-size: 14px; font-weight: 500; color: #3A3A3C; white-space: nowrap; transition: background-color .15s, color .15s; }
+  .nav-item:hover { background: rgba(0,0,0,.045); }
+  .nav-item.is-active { background: rgba(0,122,255,.10); color: #007AFF; }
+  .nav-item svg { height: 17px; width: 17px; flex: none; }
+  @media (max-width: 767px) {
+    .nav-item { padding: 6px 10px; font-size: 13px; gap: 6px; }
+    .nav-item svg { height: 15px; width: 15px; }
+  }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; padding: 8px 14px; font-size: 13.5px; font-weight: 500; line-height: 1.2; white-space: nowrap; transition: background-color .15s, box-shadow .15s, transform .15s, opacity .15s; }
+  .btn:active { transform: scale(.985); }
+  .btn svg { height: 15px; width: 15px; flex: none; }
+  .btn-primary { background: #007AFF; color: #fff; box-shadow: 0 1px 2px rgba(0,122,255,.3), inset 0 1px 0 rgba(255,255,255,.18); }
+  .btn-primary:hover { background: #0071E3; }
+  .btn-secondary { background: #fff; color: #1D1D1F; box-shadow: 0 0 0 1px rgba(0,0,0,.10), 0 1px 2px rgba(0,0,0,.05); }
+  .btn-secondary:hover { background: #F7F7F9; }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .btn:disabled:active { transform: none; }
+  .link { border-radius: 5px; font-size: 13px; font-weight: 500; color: #007AFF; padding: 2px 4px; }
+  .link:hover { text-decoration: underline; }
+
+  button:focus-visible, a:focus-visible { outline: 2px solid rgba(0,122,255,.55); outline-offset: 2px; }
+
+  .switch { position: relative; flex: none; width: 42px; height: 25px; border-radius: 999px; background: #E3E3E8; box-shadow: inset 0 0 0 1px rgba(0,0,0,.03); transition: background-color .2s; }
+  .switch[aria-checked="true"] { background: #007AFF; }
+  .switch-thumb { position: absolute; left: 2px; top: 2px; height: 21px; width: 21px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.22), 0 0 0 .5px rgba(0,0,0,.05); transition: transform .2s cubic-bezier(.4,0,.2,1); }
+  .switch[aria-checked="true"] .switch-thumb { transform: translateX(17px); }
+
+  .seg { display: inline-flex; border-radius: 9px; background: #F2F2F4; padding: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.04); }
+  .seg-item { border-radius: 7px; padding: 5px 14px; font-size: 13px; font-weight: 500; color: #6E6E73; transition: background-color .15s, color .15s, box-shadow .15s; }
+  .seg-item[aria-checked="true"] { background: #fff; color: #1D1D1F; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.06); }
+
+  .is-spinning svg { animation: kestrel-spin 1s linear infinite; }
+  @keyframes kestrel-spin { to { transform: rotate(360deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body class="min-h-screen bg-[#F5F5F7] font-sans text-[#1D1D1F] antialiased">
+
+<header class="sticky top-0 z-30 border-b border-black/[0.06] bg-[#F5F5F7]/85 backdrop-blur-xl">
+  <div class="mx-auto flex h-14 max-w-[1160px] items-center gap-3 px-4 md:px-8">
+    <div class="flex items-center gap-2.5">
+      <span class="flex h-8 w-8 items-center justify-center rounded-[9px] bg-gradient-to-b from-[#3B9CFF] to-[#0071E3] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.25),0_1px_2px_rgba(0,0,0,.18)]" aria-hidden="true">
+        <i data-lucide="bird" class="h-[18px] w-[18px]"></i>
+      </span>
+      <span class="text-[15px] font-semibold tracking-[-0.01em]">Kestrel</span>
+      <span class="hidden text-[13px] text-[#86868B] sm:inline">/ Library</span>
+    </div>
+    <div class="ml-auto flex items-center gap-3">
+      <span class="hidden items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-medium text-[#3A3A3C] shadow-[0_0_0_1px_rgba(0,0,0,.06),0_1px_2px_rgba(0,0,0,.04)] sm:inline-flex">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#34C759]"></span>All changes saved
+      </span>
+      <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#E9E9EC] text-[11px] font-semibold text-[#48484A]" aria-hidden="true">AL</span>
+    </div>
+  </div>
+</header>
+
+<div class="mx-auto flex w-full max-w-[1160px] flex-1 flex-col gap-4 px-4 pb-12 pt-4 md:flex-row md:gap-8 md:px-8 md:pt-6">
+  <aside class="md:sticky md:top-[76px] md:w-[224px] md:shrink-0 md:self-start">
+    <nav aria-label="Sections" class="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-col md:overflow-visible md:px-0 md:pb-0">
+      <p class="hidden px-2.5 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B] md:block">Library</p>
+      <button type="button" class="nav-item" data-view-target="overview"><i data-lucide="layout-grid"></i><span>Overview</span></button>
+      <button type="button" class="nav-item" data-view-target="folders"><i data-lucide="folder"></i><span>Folders</span></button>
+      <button type="button" class="nav-item" data-view-target="devices"><i data-lucide="laptop"></i><span>Devices</span></button>
+      <button type="button" class="nav-item" data-view-target="activity"><i data-lucide="activity"></i><span>Activity</span></button>
+      <div class="mx-1 hidden h-px shrink-0 bg-black/[0.06] md:my-1.5 md:block"></div>
+      <p class="hidden px-2.5 pb-1.5 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B] md:block">Preferences</p>
+      <button type="button" class="nav-item" data-view-target="general"><i data-lucide="settings-2"></i><span>General</span></button>
+    </nav>
+  </aside>
+
+  <main class="min-w-0 flex-1">
+    <div class="mx-auto w-full max-w-[720px]">
+
+      <!-- Overview -->
+      <section class="view" data-view="overview" id="view-overview">
+        <div class="mb-6">
+          <h1 class="text-[28px] font-semibold tracking-[-0.02em] md:text-[32px]">Overview</h1>
+          <p class="mt-1 text-[14px] text-[#86868B] md:text-[15px]">Keep every device on the same page.</p>
+        </div>
+
+        <div class="space-y-7">
+          <div>
+            <h2 class="group-label">Sync status</h2>
+            <div class="card">
+              <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+                <div class="flex min-w-0 flex-1 items-center gap-3.5">
+                  <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E8F7EE] text-[#1E9E4A]" aria-hidden="true">
+                    <i data-lucide="cloud-check" class="h-5 w-5"></i>
+                  </span>
+                  <div class="min-w-0">
+                    <p id="overviewStatus" class="text-[15px] font-medium" aria-live="polite">All 5 folders are up to date</p>
+                    <p id="overviewMeta" class="mt-0.5 text-[13px] text-[#86868B]">Last sync today at 09:42 · 4 devices</p>
+                  </div>
+                </div>
+                <button type="button" id="syncBtn" class="btn btn-primary w-full sm:w-auto">
+                  <i data-lucide="refresh-cw"></i><span>Sync Now</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="group-label">Storage</h2>
+            <div class="card p-5">
+              <div class="flex items-baseline justify-between gap-3">
+                <p class="text-[15px] font-medium">64.2 GB <span class="font-normal text-[#86868B]">of 200 GB used</span></p>
+                <span class="text-[13px] tabular-nums text-[#86868B]">32%</span>
+              </div>
+              <div class="mt-3 h-2 overflow-hidden rounded-full bg-[#EDEDF0]" role="progressbar" aria-label="Storage used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="32">
+                <div class="h-full w-[32%] rounded-full bg-[#007AFF]"></div>
+              </div>
+              <p class="mt-3 text-[13px] text-[#86868B]">Versions are kept for 30 days. Older copies are removed automatically.</p>
+            </div>
+          </div>
+
+          <div>
+            <div class="mb-2 flex items-center justify-between px-1">
+              <h2 class="text-[13px] font-medium text-[#86868B]">Recent activity</h2>
+              <button type="button" class="link" data-goto-view="activity">View all</button>
+            </div>
+            <div class="card divide-y divide-black/[0.06]">
+              <div class="flex items-center gap-3 px-4 py-3">
+                <span class="tile bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="refresh-cw"></i></span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-[14px] font-medium">Field Notes synced</p>
+                  <p class="truncate text-[12.5px] text-[#86868B]">216 items across 4 devices</p>
+                </div>
+                <span class="shrink-0 text-[12.5px] text-[#86868B]">2 min ago</span>
+              </div>
+              <div class="flex items-center gap-3 px-4 py-3">
+                <span class="tile bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="smartphone"></i></span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-[14px] font-medium">iPhone 17 joined the library</p>
+                  <p class="truncate text-[12.5px] text-[#86868B]">2 of 5 folders selected</p>
+                </div>
+                <span class="shrink-0 text-[12.5px] text-[#86868B]">1 hr ago</span>
+              </div>
+              <div class="flex items-center gap-3 px-4 py-3">
+                <span class="tile bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="pause"></i></span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-[14px] font-medium">Screenshots paused</p>
+                  <p class="truncate text-[12.5px] text-[#86868B]">Paused by you</p>
+                </div>
+                <span class="shrink-0 text-[12.5px] text-[#86868B]">Yesterday</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Folders -->
+      <section class="view hidden" data-view="folders" id="view-folders">
+        <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 class="text-[28px] font-semibold tracking-[-0.02em] md:text-[32px]">Folders</h1>
+            <p class="mt-1 text-[14px] text-[#86868B] md:text-[15px]">Choose which folders stay in sync.</p>
+          </div>
+          <button type="button" class="btn btn-primary js-open-modal"><i data-lucide="plus"></i><span>Add Folder</span></button>
+        </div>
+
+        <div class="relative">
+          <span class="sr-only">Search folders</span>
+          <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86868B]" aria-hidden="true"></i>
+          <input id="folderSearch" type="search" placeholder="Search folders" autocomplete="off"
+                 class="h-9 w-full rounded-[10px] border border-black/[0.08] bg-white pl-9 pr-9 text-[14px] text-[#1D1D1F] shadow-[0_1px_2px_rgba(0,0,0,.04)] placeholder:text-[#86868B] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/30">
+          <button type="button" id="clearSearch" class="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-md p-1 text-[#86868B] hover:bg-black/[0.05]" aria-label="Clear search">
+            <i data-lucide="x" class="h-3.5 w-3.5"></i>
+          </button>
+        </div>
+
+        <p id="folderSummary" class="mb-2 mt-4 px-1 text-[13px] text-[#86868B]" aria-live="polite">5 folders · 4 syncing</p>
+        <div id="folderList" class="card divide-y divide-black/[0.06]"></div>
+        <div id="folderEmpty" class="card hidden p-10 text-center">
+          <span class="tile mx-auto bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="search"></i></span>
+          <p class="mt-3 text-[15px] font-medium">No folders match</p>
+          <p class="mt-1 text-[13px] text-[#86868B]">Try a different name, or add a new folder.</p>
+          <button type="button" class="btn btn-secondary js-open-modal mt-4"><i data-lucide="plus"></i><span>Add Folder</span></button>
+        </div>
+      </section>
+
+      <!-- Devices -->
+      <section class="view hidden" data-view="devices" id="view-devices">
+        <div class="mb-6">
+          <h1 class="text-[28px] font-semibold tracking-[-0.02em] md:text-[32px]">Devices</h1>
+          <p class="mt-1 text-[14px] text-[#86868B] md:text-[15px]">The Macs, phones and servers that hold your library.</p>
+        </div>
+
+        <div class="space-y-7">
+          <div>
+            <h2 class="group-label">Your devices</h2>
+            <div class="card divide-y divide-black/[0.06]">
+              <div class="flex items-center gap-3 px-4 py-3.5">
+                <span class="tile bg-[#E9F2FF] text-[#007AFF]"><i data-lucide="laptop"></i></span>
+                <div class="min-w-0 flex-1">
+                  <p class="flex items-center gap-2 text-[14px] font-medium">
+                    <span class="truncate">MacBook Pro</span>
+                    <span class="shrink-0 rounded-full bg-[#F2F2F4] px-2 py-0.5 text-[11px] font-medium text-[#6E6E73]">This Mac</span>
+                  </p>
+                  <p class="truncate text-[12.5px] text-[#86868B]">macOS · Last sync 2 minutes ago</p>
+                </div>
+                <i data-lucide="circle-check" class="h-[18px] w-[18px] shrink-0 text-[#34C759]" aria-label="Synced"></i>
+              </div>
+
+              <div class="flex items-center gap-3 px-4 py-3.5">
+                <span class="tile bg-[#EEEEFF] text-[#5856D6]"><i data-lucide="smartphone"></i></span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-[14px] font-medium">iPhone 17</p>
+                  <p class="truncate text-[12.5px] text-[#86868B]">iOS · Last sync 18 minutes ago</p>
+                </div>
+                <span id="device-iphone-state" class="hidden shrink-0 text-[12.5px] text-[#86868B] sm:inline">Included</span>
+                <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Sync with iPhone 17" data-switch data-state-label="device-iphone-state" data-on-text="Included" data-off-text="Not included" data-also-overview="iphone">
+                  <span class="switch-thumb"></span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-3 px-4 py-3.5">
+                <span class="tile bg-[#E6F6F2] text-[#0A8F7C]"><i data-lucide="server"></i></span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-[14px] font-medium">Studio</p>
+                  <p class="truncate text-[12.5px] text-[#86868B]">Kestrel Server · Online</p>
+                </div>
+                <span id="device-studio-state" class="hidden shrink-0 text-[12.5px] text-[#86868B] sm:inline">Included</span>
+                <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Sync with Studio" data-switch data-state-label="device-studio-state" data-on-text="Included" data-off-text="Not included" data-also-overview="studio">
+                  <span class="switch-thumb"></span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-3 px-4 py-3.5">
+                <span class="tile bg-[#FFF3E0] text-[#B4690E]"><i data-lucide="tablet"></i></span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-[14px] font-medium">iPad mini</p>
+                  <p class="truncate text-[12.5px] text-[#86868B]">iPadOS · Last sync 3 days ago</p>
+                </div>
+                <span id="device-ipad-state" class="hidden shrink-0 text-[12.5px] text-[#86868B] sm:inline">Not included</span>
+                <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Sync with iPad mini" data-switch data-state-label="device-ipad-state" data-on-text="Included" data-off-text="Not included" data-also-overview="ipad">
+                  <span class="switch-thumb"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="group-label">Device options</h2>
+            <div class="card divide-y divide-black/[0.06]">
+              <div class="flex items-center justify-between gap-4 px-4 py-3.5">
+                <div class="min-w-0">
+                  <p class="text-[14px] font-medium">Show offline devices</p>
+                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Keep devices listed when they have not synced recently.</p>
+                </div>
+                <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Show offline devices" data-switch><span class="switch-thumb"></span></button>
+              </div>
+              <div class="flex items-center justify-between gap-4 px-4 py-3.5">
+                <div class="min-w-0">
+                  <p class="text-[14px] font-medium">Add new devices automatically</p>
+                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Devices on this network join without approval.</p>
+                </div>
+                <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Add new devices automatically" data-switch><span class="switch-thumb"></span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Activity -->
+      <section class="view hidden" data-view="activity" id="view-activity">
+        <div class="mb-6">
+          <h1 class="text-[28px] font-semibold tracking-[-0.02em] md:text-[32px]">Activity</h1>
+          <p class="mt-1 text-[14px] text-[#86868B] md:text-[15px]">What changed across your library.</p>
+        </div>
+
+        <div class="space-y-7">
+          <div>
+            <h2 class="group-label">Today</h2>
+            <div class="card divide-y divide-black/[0.06]">
+              <div class="flex items-start gap-3 px-4 py-3.5">
+                <span class="tile mt-0.5 bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="refresh-cw"></i></span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[14px] font-medium">Design Assets synced</p>
+                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">128 items updated across 4 devices</p>
+                </div>
+                <span class="shrink-0 pt-0.5 text-[12.5px] text-[#86868B]">09:42</span>
+              </div>
+              <div class="flex items-start gap-3 px-4 py-3.5">
+                <span class="tile mt-0.5 bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="pause"></i></span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[14px] font-medium">Screenshots paused</p>
+                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Paused by you · 1,204 items kept locally</p>
+                </div>
+                <span class="shrink-0 pt-0.5 text-[12.5px] text-[#86868B]">08:15</span>
+              </div>
+              <div class="flex items-start gap-3 px-4 py-3.5">
+                <span class="tile mt-0.5 bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="smartphone"></i></span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[14px] font-medium">iPhone 17 joined the library</p>
+                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">2 of 5 folders selected</p>
+                </div>
+                <span class="shrink-0 pt-0.5 text-[12.5px] text-[#86868B]">07:58</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="group-label">Yesterday</h2>
+            <div class="card divide-y divide-black/[0.06]">
+              <div class="flex items-start gap-3 px-4 py-3.5">
+                <span class="tile mt-0.5 bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="git-merge"></i></span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[14px] font-medium">Product Specs conflict resolved</p>
+                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Kept the newer file · 2 versions kept</p>
+                </div>
+                <span class="shrink-0 pt-0.5 text-[12.5px] text-[#86868B]">17:24</span>
+              </div>
+              <div class="flex items-start gap-3 px-4 py-3.5">
+                <span class="tile mt-0.5 bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="receipt"></i></span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[14px] font-medium">Invoices 2026 shared</p>
+                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Added 2 collaborators</p>
+                </div>
+                <span class="shrink-0 pt-0.5 text-[12.5px] text-[#86868B]">11:06</span>
+              </div>
+              <div class="flex items-start gap-3 px-4 py-3.5">
+                <span class="tile mt-0.5 bg-[#F2F2F4] text-[#6E6E73]"><i data-lucide="download"></i></span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[14px] font-medium">Kestrel updated</p>
+                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Version 2.4.1 installed on MacBook Pro</p>
+                </div>
+                <span class="shrink-0 pt-0.5 text-[12.5px] text-[#86868B]">09:20</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- General -->
+      <section class="view hidden" data-view="general" id="view-general">
+        <div class="mb-6">
+          <h1 class="text-[28px] font-semibold tracking-[-0.02em] md:text-[32px]">General</h1>
+          <p class="mt-1 text-[14px] text-[#86868B] md:text-[15px]">How Kestrel behaves on this Mac.</p>
+        </div>
+
+        <div class="space-y-7">
+          <div>
+            <h2 class="group-label">Sync</h2>
+            <div class="card divide-y divide-black/[0.06]">
+              <div class="flex items-center justify-between gap-4 px-4 py-3.5">
+                <div class="min-w-0">
+                  <p class="text-[14px] font-medium">Open Kestrel at login</p>
+                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Start syncing as soon as you sign in.</p>
+                </div>
+                <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Open Kestrel at login" data-switch><span class="switch-thumb"></span></button>
+              </div>
+              <div class="flex items-center justify-between gap-4 px-4 py-3.5">
+                <div class="min-w-0">
+                  <p class="text-[14px] font-medium">Sync over Wi-Fi only</p>
+                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Wait for Wi-Fi instead of using cellular data.</p>
+                </div>
+                <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Sync over Wi-Fi only" data-switch><span class="switch-thumb"></span></button>
+              </div>
+              <div class="flex items-center justify-between gap-4 px-4 py-3.5">
+                <div class="min-w-0">
+                  <p class="text-[14px] font-medium">Pause when battery is low</p>
+                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Hold sync below 20% battery.</p>
+                </div>
+                <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Pause when battery is low" data-switch><span class="switch-thumb"></span></button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="group-label">Appearance</h2>
+            <div class="card">
+              <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+                <div class="min-w-0">
+                  <p class="text-[14px] font-medium">Theme</p>
+                  <p class="mt-0.5 text-[12.5px] text-[#86868B]">Kestrel follows the light appearance of this window.</p>
+                </div>
+                <div class="seg" role="radiogroup" aria-label="Theme">
+                  <button type="button" class="seg-item" role="radio" aria-checked="true" data-seg-group="theme">Light</button>
+                  <button type="button" class="seg-item" role="radio" aria-checked="false" data-seg-group="theme">Dark</button>
+                  <button type="button" class="seg-item" role="radio" aria-checked="false" data-seg-group="theme">Auto</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="group-label">Conflicts</h2>
+            <div class="card">
+              <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+                <label for="conflictSelect" class="text-[14px] font-medium">Resolve conflicts by</label>
+                <div class="relative">
+                  <select id="conflictSelect" class="h-8 w-[170px] appearance-none rounded-[8px] border border-black/10 bg-white pl-3 pr-8 text-[13px] text-[#1D1D1F] shadow-[0_1px_2px_rgba(0,0,0,.04)] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/30">
+                    <option>Keep the newer file</option>
+                    <option>Keep the larger file</option>
+                    <option>Ask me each time</option>
+                  </select>
+                  <i data-lucide="chevron-down" class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86868B]" aria-hidden="true"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="group-label">Updates</h2>
+            <div class="card">
+              <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+                <div class="min-w-0">
+                  <p class="text-[14px] font-medium">Version 2.4.1</p>
+                  <p id="updateInfo" class="mt-0.5 text-[12.5px] text-[#86868B]">Released 12 Nov 2026 · 84 MB</p>
+                </div>
+                <button type="button" id="checkUpdatesBtn" class="btn btn-secondary">Check for Updates</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="px-1 text-[12.5px] text-[#86868B]">Kestrel keeps a version history on Studio for 30 days. Nothing is uploaded without a folder you have selected.</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- Add folder modal -->
+<div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/25 backdrop-blur-[2px]" data-close-modal></div>
+  <div role="dialog" aria-modal="true" aria-labelledby="addModalTitle" class="relative max-h-[calc(100vh-2rem)] w-full max-w-[420px] overflow-y-auto rounded-2xl bg-white p-5 shadow-[0_24px_60px_rgba(0,0,0,.22),0_0_0_1px_rgba(0,0,0,.06)]">
+    <div class="flex items-start gap-3">
+      <span class="tile bg-[#E9F2FF] text-[#007AFF]"><i data-lucide="folder-plus"></i></span>
+      <div class="min-w-0">
+        <h2 id="addModalTitle" class="text-[16px] font-semibold tracking-[-0.01em]">Add a folder</h2>
+        <p class="mt-0.5 text-[13px] leading-relaxed text-[#86868B]">Kestrel keeps a synced copy on every device you include.</p>
+      </div>
+    </div>
+    <form id="addFolderForm" class="mt-5 space-y-4" novalidate>
+      <div>
+        <label for="newFolderName" class="mb-1.5 block text-[13px] font-medium">Name</label>
+        <input id="newFolderName" type="text" placeholder="e.g. Client Proposals" maxlength="60" autocomplete="off"
+               class="h-9 w-full rounded-[10px] border border-black/[0.1] bg-white px-3 text-[14px] text-[#1D1D1F] shadow-[0_1px_2px_rgba(0,0,0,.04)] placeholder:text-[#86868B] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/30">
+      </div>
+      <div>
+        <label for="newFolderLocation" class="mb-1.5 block text-[13px] font-medium">Location</label>
+        <input id="newFolderLocation" type="text" value="~/Documents" autocomplete="off"
+               class="h-9 w-full rounded-[10px] border border-black/[0.1] bg-white px-3 text-[14px] text-[#1D1D1F] shadow-[0_1px_2px_rgba(0,0,0,.04)] placeholder:text-[#86868B] focus:border-[#007AFF] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/30">
+      </div>
+      <p id="formError" class="hidden text-[12.5px] text-[#D70015]">Enter a folder name to continue.</p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Folder</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="vendor/lucide.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* Icons */
+  var renderIcons = function () {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
+    }
+  };
+  renderIcons();
+
+  /* Data */
+  var folders = [
+    { id: 1, name: 'Design Assets', path: '~/Library/Kestrel/Design Assets', meta: '128 items · 24.6 GB', icon: 'palette', tint: 'blue', on: true },
+    { id: 2, name: 'Product Specs', path: '~/Documents/Product Specs', meta: '42 items · 1.8 GB', icon: 'file-text', tint: 'indigo', on: true },
+    { id: 3, name: 'Field Notes', path: '~/Documents/Field Notes', meta: '216 items · 840 MB', icon: 'notebook-pen', tint: 'teal', on: true },
+    { id: 4, name: 'Screenshots', path: '~/Pictures/Screenshots', meta: '1,204 items · 6.2 GB', icon: 'image', tint: 'amber', on: false },
+    { id: 5, name: 'Invoices 2026', path: '~/Documents/Finance/Invoices 2026', meta: '86 items · 312 MB', icon: 'receipt', tint: 'gray', on: true }
+  ];
+  var nextId = 6;
+  var tintClass = {
+    blue: 'bg-[#E9F2FF] text-[#007AFF]',
+    indigo: 'bg-[#EEEEFF] text-[#5856D6]',
+    teal: 'bg-[#E6F6F2] text-[#0A8F7C]',
+    amber: 'bg-[#FFF3E0] text-[#B4690E]',
+    gray: 'bg-[#F2F2F4] text-[#6E6E73]'
+  };
+
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  /* Elements */
+  var views = Array.prototype.slice.call(document.querySelectorAll('.view'));
+  var navItems = Array.prototype.slice.call(document.querySelectorAll('[data-view-target]'));
+  var folderList = document.getElementById('folderList');
+  var folderEmpty = document.getElementById('folderEmpty');
+  var folderSearch = document.getElementById('folderSearch');
+  var clearSearch = document.getElementById('clearSearch');
+  var folderSummary = document.getElementById('folderSummary');
+  var overviewStatus = document.getElementById('overviewStatus');
+  var overviewMeta = document.getElementById('overviewMeta');
+  var syncBtn = document.getElementById('syncBtn');
+  var modal = document.getElementById('addModal');
+  var addFolderForm = document.getElementById('addFolderForm');
+  var newFolderName = document.getElementById('newFolderName');
+  var newFolderLocation = document.getElementById('newFolderLocation');
+  var formError = document.getElementById('formError');
+  var checkUpdatesBtn = document.getElementById('checkUpdatesBtn');
+  var updateInfo = document.getElementById('updateInfo');
+  var lastFocus = null;
+
+  /* Views */
+  function switchView(name) {
+    if (!document.getElementById('view-' + name)) return;
+    views.forEach(function (v) { v.classList.toggle('hidden', v.dataset.view !== name); });
+    navItems.forEach(function (b) {
+      var active = b.dataset.viewTarget === name;
+      b.classList.toggle('is-active', active);
+      if (active) { b.setAttribute('aria-current', 'page'); } else { b.removeAttribute('aria-current'); }
+    });
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      var activeItem = navItems.filter(function (b) { return b.dataset.viewTarget === name; })[0];
+      if (activeItem) activeItem.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+    if (window.matchMedia('(min-width: 768px)').matches) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }
+
+  /* Folder rendering */
+  function renderFolders() {
+    var q = (folderSearch.value || '').trim().toLowerCase();
+    var list = folders.filter(function (f) {
+      return !q || f.name.toLowerCase().indexOf(q) !== -1 || f.path.toLowerCase().indexOf(q) !== -1;
+    });
+
+    folderList.innerHTML = list.map(function (f) {
+      var on = f.on;
+      return '' +
+        '<div class="flex items-center gap-3 px-4 py-3">' +
+          '<span class="tile ' + tintClass[f.tint] + '"><i data-lucide="' + f.icon + '"></i></span>' +
+          '<div class="min-w-0 flex-1">' +
+            '<p class="truncate text-[14px] font-medium">' + esc(f.name) + '</p>' +
+            '<p class="truncate text-[12.5px] text-[#86868B]">' + esc(f.path) + ' · ' + esc(f.meta) + '</p>' +
+          '</div>' +
+          '<span class="hidden shrink-0 items-center gap-1.5 text-[12.5px] text-[#86868B] sm:flex">' +
+            '<span class="h-1.5 w-1.5 rounded-full ' + (on ? 'bg-[#34C759]' : 'bg-[#C7C7CC]') + '"></span>' + (on ? 'Synced' : 'Paused') +
+          '</span>' +
+          '<button type="button" class="switch" role="switch" aria-checked="' + on + '" aria-label="Sync ' + esc(f.name) + '" data-folder-toggle="' + f.id + '"><span class="switch-thumb"></span></button>' +
+        '</div>';
+    }).join('');
+
+    folderList.classList.toggle('hidden', list.length === 0);
+    folderEmpty.classList.toggle('hidden', list.length !== 0);
+    if (!list.length) {
+      var title = folderEmpty.querySelector('p');
+      title.textContent = q ? 'No folders match “' + folderSearch.value.trim() + '”' : 'No folders yet';
+    }
+    clearSearch.classList.toggle('hidden', folderSearch.value.length === 0);
+    renderIcons();
+    updateCounts();
+  }
+
+  function updateCounts() {
+    var active = folders.filter(function (f) { return f.on; }).length;
+    folderSummary.textContent = folders.length + (folders.length === 1 ? ' folder' : ' folders') + ' · ' + active + ' syncing';
+    overviewStatus.textContent = active === folders.length
+      ? 'All ' + folders.length + ' folders are up to date'
+      : active + ' of ' + folders.length + ' folders syncing';
+  }
+
+  folderList.addEventListener('click', function (e) {
+    var sw = e.target.closest('[data-folder-toggle]');
+    if (!sw) return;
+    var id = Number(sw.getAttribute('data-folder-toggle'));
+    var folder = folders.filter(function (f) { return f.id === id; })[0];
+    if (!folder) return;
+    folder.on = !folder.on;
+    renderFolders();
+    var again = folderList.querySelector('[data-folder-toggle="' + id + '"]');
+    if (again) again.focus({ preventScroll: true });
+  });
+
+  folderSearch.addEventListener('input', renderFolders);
+  clearSearch.addEventListener('click', function () {
+    folderSearch.value = '';
+    renderFolders();
+    folderSearch.focus();
+  });
+
+  /* Generic switches */
+  document.addEventListener('click', function (e) {
+    var sw = e.target.closest('[data-switch]');
+    if (!sw) return;
+    var on = sw.getAttribute('aria-checked') !== 'true';
+    sw.setAttribute('aria-checked', String(on));
+    if (sw.dataset.stateLabel) {
+      var label = document.getElementById(sw.dataset.stateLabel);
+      if (label) label.textContent = on ? (sw.dataset.onText || 'On') : (sw.dataset.offText || 'Off');
+    }
+  });
+
+  /* Segmented controls */
+  document.addEventListener('click', function (e) {
+    var segBtn = e.target.closest('.seg-item');
+    if (!segBtn) return;
+    var group = segBtn.dataset.segGroup;
+    Array.prototype.forEach.call(document.querySelectorAll('.seg-item[data-seg-group="' + group + '"]'), function (b) {
+      b.setAttribute('aria-checked', String(b === segBtn));
+    });
+  });
+
+  /* Navigation */
+  navItems.forEach(function (b) {
+    b.addEventListener('click', function () { switchView(b.dataset.viewTarget); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-goto-view]'), function (b) {
+    b.addEventListener('click', function () { switchView(b.dataset.gotoView); });
+  });
+
+  /* Sync now */
+  syncBtn.addEventListener('click', function () {
+    if (syncBtn.disabled) return;
+    var label = syncBtn.querySelector('span');
+    syncBtn.disabled = true;
+    syncBtn.classList.add('is-spinning');
+    label.textContent = 'Syncing…';
+    overviewMeta.textContent = 'Checking every device…';
+    window.setTimeout(function () {
+      syncBtn.disabled = false;
+      syncBtn.classList.remove('is-spinning');
+      updateCounts();
+      overviewMeta.textContent = 'Last sync just now · 4 devices';
+      label.textContent = 'Sync Now';
+    }, 1100);
+  });
+
+  /* Add folder modal */
+  function openModal() {
+    lastFocus = document.activeElement;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    window.setTimeout(function () { newFolderName.focus(); }, 20);
+  }
+  function closeModal() {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+    addFolderForm.reset();
+    formError.classList.add('hidden');
+    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.js-open-modal'), function (b) {
+    b.addEventListener('click', openModal);
+  });
+  modal.addEventListener('click', function (e) {
+    if (e.target.closest('[data-close-modal]')) closeModal();
+  });
+  modal.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+    if (e.key !== 'Tab') return;
+    var focusable = Array.prototype.slice.call(modal.querySelectorAll('button, input, select, textarea, a[href]'))
+      .filter(function (el) { return !el.disabled && el.offsetParent !== null; });
+    if (!focusable.length) return;
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  newFolderName.addEventListener('input', function () { formError.classList.add('hidden'); });
+  addFolderForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = newFolderName.value.trim();
+    if (!name) {
+      formError.classList.remove('hidden');
+      newFolderName.focus();
+      return;
+    }
+    var loc = newFolderLocation.value.trim() || '~/Documents';
+    folders.push({ id: nextId++, name: name, path: loc.replace(/\/+$/, '') + '/' + name, meta: '0 items · 0 MB', icon: 'folder', tint: 'blue', on: true });
+    closeModal();
+    folderSearch.value = '';
+    renderFolders();
+    switchView('folders');
+  });
+
+  /* Check for updates */
+  checkUpdatesBtn.addEventListener('click', function () {
+    if (checkUpdatesBtn.disabled) return;
+    checkUpdatesBtn.disabled = true;
+    checkUpdatesBtn.textContent = 'Checking…';
+    window.setTimeout(function () {
+      checkUpdatesBtn.textContent = 'Up to date';
+      updateInfo.textContent = 'Kestrel 2.4.1 is the latest version.';
+    }, 900);
+  });
+
+  /* Initial state */
+  var initialView = (window.location.hash || '').replace('#', '');
+  switchView(document.getElementById('view-' + initialView) ? initialView : 'overview');
+  renderFolders();
+  overviewMeta.textContent = 'Last sync today at 09:42 · 4 devices';
+})();
+</script>
+</body>
+</html>

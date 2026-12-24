@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay — Deployments</title>
+<meta name="description" content="Relay deploy console — dark developer-tool interface study.">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<script src="vendor/tailwind.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          canvas: '#09090B', surface: '#141416', surface2: '#1A1A1E', line: '#262626',
+          ink: '#EDEDEF', muted: '#8B8B94', faint: '#5E5E67', accent: '#34D399'
+        },
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+        },
+        boxShadow: {
+          pop: '0 24px 64px -16px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.06)'
+        }
+      }
+    }
+  };
+</script>
+<style>
+  html { color-scheme: dark; }
+  body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  button { cursor: pointer; }
+  ::selection { background: rgba(52, 211, 153, .22); color: #ECFDF5; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #262626; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: #333338; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  :focus-visible { outline: 2px solid rgba(237, 237, 239, .55); outline-offset: 2px; }
+
+  .kbd {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px;
+    padding: 0 5px; border-radius: 5px; border: 1px solid #262626; background: #161618;
+    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; line-height: 1; color: #8B8B94;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; width: 100%; border-radius: 8px; padding: 6px 10px;
+    font-size: 13px; line-height: 20px; color: #8B8B94; transition: background .14s ease, color .14s ease;
+  }
+  .nav-item:hover { background: rgba(255, 255, 255, .04); color: #EDEDEF; }
+  .nav-item[data-active="true"] { background: rgba(255, 255, 255, .06); color: #EDEDEF; }
+  .nav-item svg { width: 15px; height: 15px; flex: none; color: #5E5E67; }
+  .nav-item:hover svg, .nav-item[data-active="true"] svg { color: #EDEDEF; }
+  .nav-label {
+    padding: 0 10px 6px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px;
+    letter-spacing: .16em; text-transform: uppercase; color: #5E5E67;
+  }
+
+  .tab-btn {
+    display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; padding: 5px 10px;
+    font-size: 12px; line-height: 18px; color: #8B8B94; white-space: nowrap;
+    transition: background .14s ease, color .14s ease;
+  }
+  .tab-btn:hover { color: #EDEDEF; }
+  .tab-btn[data-active="true"] {
+    background: rgba(255, 255, 255, .08); color: #EDEDEF;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+  }
+  .tab-btn .cnt { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; color: #6B6B74; }
+  .tab-btn[data-active="true"] .cnt { color: #D4D4D8; }
+
+  .row { position: relative; transition: background .12s ease; }
+  .row:hover { background: rgba(255, 255, 255, .028); }
+  .row[data-selected="true"] { background: rgba(255, 255, 255, .045); }
+  .row[data-selected="true"]::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: rgba(237, 237, 239, .8);
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 6px;
+    padding: 2px 6px; font-size: 11px; font-weight: 500; line-height: 16px; white-space: nowrap;
+  }
+  .badge .dot { width: 6px; height: 6px; border-radius: 9999px; flex: none; }
+  .badge-ready { border-color: rgba(52, 211, 153, .2); background: rgba(52, 211, 153, .08); color: #6EE7B7; }
+  .badge-ready .dot { background: #34D399; }
+  .badge-building { border-color: rgba(251, 191, 36, .2); background: rgba(251, 191, 36, .08); color: #FCD34D; }
+  .badge-building .dot { background: #FBBF24; }
+  .badge-failed { border-color: rgba(248, 113, 113, .2); background: rgba(248, 113, 113, .08); color: #FCA5A5; }
+  .badge-failed .dot { background: #F87171; }
+
+  .st-ready { color: #34D399; }
+  .st-building { color: #FBBF24; }
+  .st-failed { color: #F87171; }
+  .st-queued { color: #5E5E67; }
+  .st-running { color: #FBBF24; }
+  .spin { animation: relay-spin 1s linear infinite; }
+  @keyframes relay-spin { to { transform: rotate(360deg); } }
+
+  .palette-item { transition: background .1s ease, color .1s ease; }
+  .palette-item:hover { background: rgba(255, 255, 255, .04); }
+  .palette-item[data-active="true"] { background: rgba(255, 255, 255, .07); color: #EDEDEF; }
+
+  .toast { transition: opacity .18s ease, transform .18s ease; }
+  .toast[data-show="false"] { opacity: 0; transform: translateY(6px); pointer-events: none; }
+
+  @keyframes palette-in { from { opacity: 0; transform: translateY(-6px) scale(.99); } to { opacity: 1; transform: none; } }
+  #palette:not(.hidden) .palette-panel { animation: palette-in .14s ease-out; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body class="overflow-x-hidden bg-canvas font-sans text-ink antialiased">
+
+<div class="flex min-h-screen flex-col">
+
+  <!-- ======================= TOP BAR ======================= -->
+  <header class="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-canvas/90 px-3 backdrop-blur sm:gap-3 sm:px-4">
+    <button id="menuBtn" class="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-white/[0.05] hover:text-ink lg:hidden" aria-label="Open sidebar">
+      <i data-lucide="menu" class="h-[18px] w-[18px]"></i>
+    </button>
+
+    <a href="#deployments" class="flex items-center gap-2.5">
+      <span class="grid h-7 w-7 place-items-center rounded-[7px] border border-line bg-surface">
+        <i data-lucide="box" class="h-4 w-4 text-ink"></i>
+      </span>
+      <span class="text-[13px] font-semibold tracking-tight">Relay</span>
+    </a>
+
+    <span class="hidden h-4 w-px bg-line sm:block"></span>
+    <div class="hidden min-w-0 items-center gap-1.5 text-[13px] sm:flex">
+      <span class="text-muted">acme</span>
+      <i data-lucide="chevron-right" class="h-3.5 w-3.5 text-faint"></i>
+      <span class="font-medium">web-app</span>
+      <span class="ml-1 hidden rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] leading-4 text-muted md:inline">main</span>
+    </div>
+
+    <div class="mx-auto hidden w-full max-w-[340px] md:block">
+      <button id="openPalette" class="flex h-8 w-full items-center gap-2 rounded-lg border border-line bg-surface px-2.5 text-[12px] text-muted transition hover:border-zinc-700 hover:text-zinc-300" aria-label="Open command menu">
+        <i data-lucide="search" class="h-3.5 w-3.5 text-faint"></i>
+        <span class="flex-1 truncate text-left">Search or jump to…</span>
+        <span class="kbd">⌘K</span>
+      </button>
+    </div>
+
+    <div class="ml-auto flex items-center gap-1 sm:gap-1.5">
+      <button id="searchBtnMobile" class="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-white/[0.05] hover:text-ink md:hidden" aria-label="Open command menu">
+        <i data-lucide="search" class="h-[17px] w-[17px]"></i>
+      </button>
+      <button class="hidden h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 font-mono text-[11px] text-muted transition hover:border-zinc-700 hover:text-zinc-300 sm:flex" aria-label="Environment: production">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+        production
+        <i data-lucide="chevron-down" class="h-3 w-3 text-faint"></i>
+      </button>
+      <button class="relative hidden h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-white/[0.05] hover:text-ink sm:grid" aria-label="Notifications">
+        <i data-lucide="bell" class="h-[17px] w-[17px]"></i>
+        <span class="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+      </button>
+      <button class="ml-1 grid h-7 w-7 place-items-center rounded-full border border-line bg-surface2 font-mono text-[10px] font-medium text-zinc-300" aria-label="Account: Maya Lin">ML</button>
+    </div>
+  </header>
+
+  <div class="flex flex-1">
+    <!-- ======================= SIDEBAR ======================= -->
+    <div id="sidebarBackdrop" class="fixed inset-0 z-30 hidden bg-black/60 backdrop-blur-[2px] lg:hidden"></div>
+
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-[232px] shrink-0 -translate-x-full flex-col border-r border-line bg-[#0B0B0D] transition-transform duration-200 lg:sticky lg:top-14 lg:z-0 lg:h-[calc(100vh-3.5rem)] lg:translate-x-0">
+      <div class="flex items-center justify-between px-3 pt-3 lg:hidden">
+        <span class="px-1 text-[11px] font-mono uppercase tracking-[0.16em] text-faint">Navigation</span>
+        <button id="sidebarClose" class="grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-white/[0.05] hover:text-ink" aria-label="Close sidebar">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+
+      <div class="px-3 pt-3">
+        <button class="flex w-full items-center gap-2.5 rounded-[10px] border border-line bg-surface px-2.5 py-2 text-left transition hover:border-zinc-700">
+          <span class="grid h-6 w-6 place-items-center rounded-md bg-zinc-800 font-mono text-[11px] font-semibold text-zinc-200">A</span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-[12px] font-medium leading-4">Acme Inc</span>
+            <span class="block text-[10px] leading-4 text-faint">Pro · 12 seats</span>
+          </span>
+          <i data-lucide="chevron-down" class="h-3.5 w-3.5 text-faint"></i>
+        </button>
+      </div>
+
+      <nav class="mt-4 flex-1 overflow-y-auto px-2 pb-3" aria-label="Sidebar">
+        <p class="nav-label">Workspace</p>
+        <div class="space-y-0.5">
+          <a href="#deployments" class="nav-item"><i data-lucide="layout-dashboard"></i>Overview</a>
+          <a href="#deployments" class="nav-item" data-active="true"><i data-lucide="rocket"></i>Deployments</a>
+          <a href="#deployments" class="nav-item"><i data-lucide="circle-dot"></i>Issues<span class="ml-auto rounded border border-line bg-surface px-1.5 font-mono text-[10px] leading-[16px] text-muted">3</span></a>
+          <a href="#deployments" class="nav-item"><i data-lucide="scroll-text"></i>Logs</a>
+          <a href="#deployments" class="nav-item"><i data-lucide="chart-line"></i>Insights</a>
+        </div>
+
+        <p class="nav-label mt-5">Projects</p>
+        <div class="space-y-0.5">
+          <a href="#deployments" class="nav-item"><span class="ml-[4px] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400"></span><span class="font-mono text-[11px]">web-app</span><span class="ml-auto font-mono text-[10px] text-faint">main</span></a>
+          <a href="#deployments" class="nav-item"><span class="ml-[4px] h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-600"></span><span class="font-mono text-[11px]">edge-api</span></a>
+          <a href="#deployments" class="nav-item"><span class="ml-[4px] h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-600"></span><span class="font-mono text-[11px]">docs</span></a>
+          <a href="#deployments" class="nav-item"><span class="ml-[4px] h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-600"></span><span class="font-mono text-[11px]">pricing-api</span></a>
+        </div>
+      </nav>
+
+      <div class="border-t border-line px-3 py-3">
+        <div class="flex items-center gap-2 text-[12px] text-zinc-300">
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+          </span>
+          All systems operational
+        </div>
+        <div class="mt-2 flex items-center justify-between font-mono text-[10px] text-faint">
+          <span>v2.14.0</span><span>us-east-1</span>
+        </div>
+        <button id="paletteHint" class="mt-3 flex w-full items-center justify-between rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] text-muted transition hover:border-zinc-700 hover:text-ink">
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="command" class="h-3 w-3"></i>Command menu</span>
+          <span class="kbd">⌘K</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ======================= MAIN ======================= -->
+    <main class="min-w-0 flex-1" id="deployments">
+      <div class="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 lg:px-7">
+
+        <!-- page header -->
+        <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-faint">
+              <span>Production</span><span>·</span><span>web-app</span>
+            </div>
+            <h1 class="mt-2 text-[22px] font-semibold leading-none tracking-[-0.02em] sm:text-[24px]">Deployments</h1>
+            <p class="mt-2 text-[13px] leading-5 text-muted">Ship, verify, and roll back <span class="text-zinc-300">web-app</span> from one place.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="refreshBtn" class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-[12px] text-zinc-300 transition hover:border-zinc-700 hover:bg-surface2">
+              <i data-lucide="refresh-cw" class="h-3.5 w-3.5 text-muted"></i>Refresh
+            </button>
+            <button id="newDeployBtn" class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-transparent bg-ink px-3 text-[12px] font-medium text-[#0A0A0A] transition hover:bg-white">
+              <i data-lucide="plus" class="h-3.5 w-3.5"></i>New deploy
+            </button>
+          </div>
+        </div>
+
+        <!-- tabs + filter -->
+        <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div class="no-scrollbar flex items-center gap-1 overflow-x-auto rounded-lg border border-line bg-surface p-1" id="tabs" role="tablist" aria-label="Filter deployments by status">
+            <button class="tab-btn" data-filter="all" role="tab">All <span class="cnt" data-count="all">0</span></button>
+            <button class="tab-btn" data-filter="ready" role="tab">Ready <span class="cnt" data-count="ready">0</span></button>
+            <button class="tab-btn" data-filter="building" role="tab">Building <span class="cnt" data-count="building">0</span></button>
+            <button class="tab-btn" data-filter="failed" role="tab">Failed <span class="cnt" data-count="failed">0</span></button>
+          </div>
+          <div class="relative w-full sm:ml-auto sm:w-64">
+            <i data-lucide="search" class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-faint"></i>
+            <input id="filterInput" type="text" placeholder="Filter by branch, SHA, author…" autocomplete="off" spellcheck="false"
+              class="h-8 w-full rounded-lg border border-line bg-surface pl-8 pr-8 text-[12px] text-ink outline-none transition placeholder:text-faint focus:border-zinc-600 focus:ring-2 focus:ring-white/5">
+            <button id="clearFilter" class="absolute right-2 top-1/2 hidden h-5 w-5 -translate-y-1/2 place-items-center rounded text-faint hover:bg-white/[0.06] hover:text-ink" aria-label="Clear filter">
+              <i data-lucide="x" class="h-3 w-3"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- list + detail -->
+        <div class="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+
+          <!-- deployment list -->
+          <section class="min-w-0 overflow-hidden rounded-[10px] border border-line bg-surface" aria-label="Deployments list">
+            <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
+              <div class="flex min-w-0 items-center gap-2 text-[12px]">
+                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400"></span>
+                <span class="font-medium">Production</span>
+                <span class="text-faint">·</span>
+                <span class="truncate font-mono text-[11px] text-muted">web-app</span>
+              </div>
+              <span id="listMeta" class="shrink-0 font-mono text-[10px] text-faint"></span>
+            </div>
+
+            <div class="hidden items-center gap-3 border-b border-line px-4 py-2 text-[10px] font-mono uppercase tracking-[0.14em] text-faint sm:flex">
+              <span class="w-6"></span>
+              <span class="flex-1">Deployment</span>
+              <span class="w-[74px]">Status</span>
+              <span class="hidden w-14 text-right lg:block">Duration</span>
+              <span class="w-16 text-right">Age</span>
+            </div>
+
+            <div id="deployList" class="max-h-[540px] overflow-y-auto lg:max-h-[calc(100vh-19rem)]"></div>
+          </section>
+
+          <!-- deployment detail -->
+          <aside class="min-w-0 self-start overflow-hidden rounded-[10px] border border-line bg-surface" aria-label="Selected deployment">
+            <div class="flex items-start justify-between gap-3 border-b border-line px-4 py-3.5">
+              <div class="min-w-0">
+                <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-faint">Deployment <span id="detailId" class="text-muted"></span></div>
+                <h2 id="detailTitle" class="mt-1 truncate text-[14px] font-semibold tracking-tight"></h2>
+              </div>
+              <span id="detailBadge" class="shrink-0"></span>
+            </div>
+
+            <div class="space-y-4 px-4 py-3.5">
+              <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-[12px]">
+                <div class="min-w-0">
+                  <dt class="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Commit</dt>
+                  <dd id="detailSha" class="mt-1 truncate font-mono text-[11px] text-zinc-300"></dd>
+                </div>
+                <div class="min-w-0">
+                  <dt class="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Branch</dt>
+                  <dd id="detailBranch" class="mt-1 flex items-center gap-1.5 text-zinc-300"></dd>
+                </div>
+                <div class="min-w-0">
+                  <dt class="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Author</dt>
+                  <dd id="detailAuthor" class="mt-1 text-zinc-300"></dd>
+                </div>
+                <div class="min-w-0">
+                  <dt class="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Environment</dt>
+                  <dd class="mt-1 flex items-center gap-1.5">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                    <span class="font-mono text-[11px] text-zinc-300">production</span>
+                  </dd>
+                </div>
+              </dl>
+
+              <div>
+                <div class="flex items-center justify-between">
+                  <h3 class="text-[11px] font-medium text-zinc-300">Checks</h3>
+                  <span id="detailChecksMeta" class="font-mono text-[10px] text-faint"></span>
+                </div>
+                <ul id="detailChecks" class="mt-2 space-y-1.5"></ul>
+              </div>
+
+              <div class="rounded-lg border border-line bg-[#101013] px-3 pb-1.5 pt-2.5">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-[11px] font-medium text-zinc-300">Build duration</h3>
+                  <span class="font-mono text-[10px] text-faint">last 7 runs</span>
+                </div>
+                <div class="relative mt-1 h-[72px]">
+                  <canvas id="durationChart" aria-label="Build duration for the last seven runs"></canvas>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between">
+                  <h3 class="text-[11px] font-medium text-zinc-300">Logs</h3>
+                  <button id="viewLogsBtn" class="inline-flex items-center gap-1 text-[11px] text-muted transition hover:text-ink">
+                    Open <i data-lucide="arrow-up-right" class="h-3 w-3"></i>
+                  </button>
+                </div>
+                <pre id="detailLogs" class="mt-2 h-[92px] overflow-hidden rounded-lg border border-line bg-[#0E0E10] px-3 py-2 font-mono text-[10.5px] leading-[17px] text-zinc-400"></pre>
+              </div>
+
+              <div class="flex items-center gap-2 pt-0.5">
+                <button id="copyShaBtn" class="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-[12px] text-zinc-300 transition hover:border-zinc-700 hover:bg-surface2">
+                  <i data-lucide="copy" class="h-3.5 w-3.5 text-muted"></i>Copy SHA
+                </button>
+                <button id="rollbackBtn" class="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-[12px] text-zinc-300 transition hover:border-red-400/30 hover:bg-red-400/[0.06] hover:text-red-300">
+                  <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>Roll back
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ======================= COMMAND PALETTE ======================= -->
+<div id="palette" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Command menu">
+  <div id="paletteBackdrop" class="absolute inset-0 bg-black/60 backdrop-blur-[3px]"></div>
+  <div class="palette-panel relative mx-auto mt-[9vh] w-[calc(100%-1.5rem)] max-w-xl overflow-hidden rounded-[14px] border border-white/10 bg-[#101012] shadow-pop sm:mt-[12vh]">
+    <div class="flex items-center gap-3 border-b border-line px-4">
+      <i data-lucide="search" class="h-4 w-4 shrink-0 text-faint"></i>
+      <input id="paletteInput" type="text" placeholder="Type a command or search deployments…" autocomplete="off" spellcheck="false"
+        class="h-12 min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-faint">
+      <span class="kbd shrink-0">ESC</span>
+    </div>
+    <div id="paletteResults" class="max-h-[52vh] overflow-y-auto p-2"></div>
+    <div class="flex items-center justify-between border-t border-line px-4 py-2 font-mono text-[10px] text-faint">
+      <span>↑↓ navigate&nbsp;&nbsp;·&nbsp;&nbsp;↵ select</span>
+      <span>Relay Command</span>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= TOAST ======================= -->
+<div id="toast" data-show="false" class="toast fixed bottom-4 left-4 right-4 z-[60] flex items-center gap-2 rounded-[10px] border border-line bg-[#18181B] px-3.5 py-2.5 text-[12px] text-zinc-200 shadow-pop sm:left-auto sm:right-5 sm:w-auto sm:max-w-sm" role="status" aria-live="polite"></div>
+
+<script src="vendor/lucide.min.js"></script>
+<script src="vendor/chart.umd.min.js"></script>
+<script>
+/* ------------------------------------------------------------------ data */
+const STATUS = {
+  ready:    { label: 'Ready',    cls: 'st-ready',    icon: 'check' },
+  building: { label: 'Building', cls: 'st-running',  icon: 'loader-circle' },
+  failed:   { label: 'Failed',   cls: 'st-failed',   icon: 'x' }
+};
+const CHECK_STYLE = {
+  done:    { icon: 'check',         cls: 'st-ready' },
+  running: { icon: 'loader-circle', cls: 'st-running', spin: true },
+  queued:  { icon: 'circle',        cls: 'st-queued' },
+  skipped: { icon: 'circle',        cls: 'st-queued' },
+  failed:  { icon: 'x',             cls: 'st-failed' }
+};
+
+const SEED = [
+  {
+    id: '4821', message: 'feat: edge cache for /api/preview', sha: '4f2a9c1', branch: 'main', author: 'Maya Lin', initials: 'ML',
+    status: 'ready', duration: '42.8s', time: '2m', series: [32, 38, 29, 35, 31, 42, 37],
+    checks: [['Build', 'done', '18.4s'], ['Test', 'done', '12.1s'], ['Lint', 'done', '3.2s'], ['Upload', 'done', '9.1s']],
+    logs: ['▲ next build', 'Compiled successfully in 18.4s', 'Generating static pages (24/24)', 'Uploading artifacts to edge (14 regions)', 'Deployment live at web-app-4821.acme.dev']
+  },
+  {
+    id: '4820', message: 'fix: debounce search input on mobile', sha: 'a91c0de', branch: 'main', author: 'Jon Park', initials: 'JP',
+    status: 'ready', duration: '39.2s', time: '18m', series: [28, 31, 34, 30, 36, 33, 35],
+    checks: [['Build', 'done', '16.8s'], ['Test', 'done', '11.9s'], ['Lint', 'done', '3.4s'], ['Upload', 'done', '7.1s']],
+    logs: ['▲ next build', 'Compiled successfully in 16.8s', 'Generating static pages (24/24)', 'Uploading artifacts to edge (14 regions)', 'Deployment live at web-app-4820.acme.dev']
+  },
+  {
+    id: '4819', message: 'chore: bump runtime to 2.14.0', sha: '77b3e02', branch: 'deps/runtime', author: 'Dana Wu', initials: 'DW',
+    status: 'building', duration: '—', time: 'now', series: [33, 35, 30, 34, 32, 36, 34],
+    checks: [['Build', 'done', '17.6s'], ['Test', 'running', '—'], ['Lint', 'queued', '—'], ['Upload', 'queued', '—']],
+    logs: ['▲ next build', 'Compiled successfully in 17.6s', 'Running test suite (142 specs)…']
+  },
+  {
+    id: '4818', message: 'feat: team invite flow', sha: 'c5e81aa', branch: 'feat/invites', author: 'Maya Lin', initials: 'ML',
+    status: 'failed', duration: '21.7s', time: '34m', series: [30, 33, 29, 31, 27, 25, 26],
+    checks: [['Build', 'done', '17.3s'], ['Test', 'failed', '4.1s'], ['Lint', 'skipped', '—'], ['Upload', 'skipped', '—']],
+    logs: ['▲ next build', 'Compiled successfully in 17.3s', '✗ invite.spec.ts › sends invite email', '  Expected 202, received 500', '✗ Build failed with 1 failing test']
+  },
+  {
+    id: '4817', message: 'perf: cache project list query', sha: '9d3f7b6', branch: 'main', author: 'Jon Park', initials: 'JP',
+    status: 'ready', duration: '36.4s', time: '1h', series: [29, 31, 28, 32, 30, 34, 33],
+    checks: [['Build', 'done', '15.9s'], ['Test', 'done', '11.1s'], ['Lint', 'done', '3.0s'], ['Upload', 'done', '6.4s']],
+    logs: ['▲ next build', 'Compiled successfully in 15.9s', 'Generating static pages (24/24)', 'Uploading artifacts to edge (14 regions)', 'Deployment live at web-app-4817.acme.dev']
+  },
+  {
+    id: '4816', message: 'docs: update API rate limit guide', sha: 'b2c4d90', branch: 'main', author: 'Priya Shah', initials: 'PS',
+    status: 'ready', duration: '33.9s', time: '2h', series: [27, 29, 31, 28, 30, 32, 31],
+    checks: [['Build', 'done', '15.2s'], ['Test', 'done', '10.8s'], ['Lint', 'done', '2.9s'], ['Upload', 'done', '5.0s']],
+    logs: ['▲ next build', 'Compiled successfully in 15.2s', 'Generating static pages (24/24)', 'Uploading artifacts to edge (14 regions)', 'Deployment live at web-app-4816.acme.dev']
+  },
+  {
+    id: '4815', message: 'refactor: split webhook worker', sha: '8e1f2a4', branch: 'refactor/webhooks', author: 'Sam Ito', initials: 'SI',
+    status: 'failed', duration: '27.3s', time: '3h', series: [31, 29, 33, 30, 28, 26, 25],
+    checks: [['Build', 'done', '18.0s'], ['Test', 'failed', '5.7s'], ['Lint', 'skipped', '—'], ['Upload', 'skipped', '—']],
+    logs: ['▲ next build', 'Compiled successfully in 18.0s', '✗ webhook.spec.ts › retries failed deliveries', '  Socket timeout after 5000ms', '✗ Build failed with 1 failing test']
+  },
+  {
+    id: '4814', message: 'fix: type error in deploy badge', sha: '0c6b9d2', branch: 'main', author: 'Dana Wu', initials: 'DW',
+    status: 'ready', duration: '35.1s', time: '5h', series: [28, 30, 27, 29, 31, 29, 30],
+    checks: [['Build', 'done', '16.4s'], ['Test', 'done', '10.9s'], ['Lint', 'done', '3.1s'], ['Upload', 'done', '4.7s']],
+    logs: ['▲ next build', 'Compiled successfully in 16.4s', 'Generating static pages (24/24)', 'Uploading artifacts to edge (14 regions)', 'Deployment live at web-app-4814.acme.dev']
+  },
+  {
+    id: '4812', message: 'feat: usage based billing banner', sha: 'e7a5c31', branch: 'main', author: 'Priya Shah', initials: 'PS',
+    status: 'ready', duration: '44.6s', time: '1d', series: [36, 34, 38, 35, 37, 41, 40],
+    checks: [['Build', 'done', '19.2s'], ['Test', 'done', '13.4s'], ['Lint', 'done', '3.5s'], ['Upload', 'done', '8.5s']],
+    logs: ['▲ next build', 'Compiled successfully in 19.2s', 'Generating static pages (24/24)', 'Uploading artifacts to edge (14 regions)', 'Deployment live at web-app-4812.acme.dev']
+  },
+  {
+    id: '4811', message: 'chore: upgrade chart bundle', sha: '3f8d0b7', branch: 'main', author: 'Jon Park', initials: 'JP',
+    status: 'ready', duration: '31.8s', time: '1d', series: [30, 28, 31, 29, 27, 30, 29],
+    checks: [['Build', 'done', '14.8s'], ['Test', 'done', '10.2s'], ['Lint', 'done', '2.8s'], ['Upload', 'done', '4.0s']],
+    logs: ['▲ next build', 'Compiled successfully in 14.8s', 'Generating static pages (24/24)', 'Uploading artifacts to edge (14 regions)', 'Deployment live at web-app-4811.acme.dev']
+  }
+];
+
+const state = {
+  data: SEED.map(d => ({ ...d, checks: d.checks.map(c => [...c]), logs: [...d.logs], series: [...d.series] })),
+  selectedId: '4821',
+  filter: 'all',
+  query: '',
+  paletteIndex: 0,
+  paletteFlat: [],
+  nextSeq: 4822
+};
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = (v) => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ------------------------------------------------------------------ small view helpers */
+const selectedDeploy = () => state.data.find(d => d.id === state.selectedId) || state.data[0];
+
+function badgeHtml(status) {
+  const s = STATUS[status] || STATUS.ready;
+  return `<span class="badge badge-${status}"><span class="dot"></span>${s.label}</span>`;
+}
+
+function statusIconHtml(status, size = 'h-3.5 w-3.5') {
+  const s = STATUS[status] || STATUS.ready;
+  const spin = status === 'building' ? ' spin' : '';
+  return `<i data-lucide="${s.icon}" class="${size} ${s.cls}${spin}"></i>`;
+}
+
+function visibleDeploys() {
+  const q = state.query.trim().toLowerCase();
+  return state.data.filter(d => {
+    if (state.filter !== 'all' && d.status !== state.filter) return false;
+    if (!q) return true;
+    return [d.message, d.sha, d.branch, d.author, d.id].some(v => String(v).toLowerCase().includes(q));
+  });
+}
+
+/* ------------------------------------------------------------------ list rendering */
+function renderCounts() {
+  const counts = { all: state.data.length, ready: 0, building: 0, failed: 0 };
+  state.data.forEach(d => { counts[d.status] = (counts[d.status] || 0) + 1; });
+  document.querySelectorAll('[data-count]').forEach(el => { el.textContent = counts[el.dataset.count] ?? 0; });
+}
+
+function renderTabs() {
+  document.querySelectorAll('#tabs [data-filter]').forEach(btn => {
+    if (btn.dataset.filter === state.filter) btn.setAttribute('data-active', 'true');
+    else btn.removeAttribute('data-active');
+    btn.setAttribute('aria-selected', btn.dataset.filter === state.filter ? 'true' : 'false');
+  });
+}
+
+function rowHtml(d) {
+  const sel = d.id === state.selectedId;
+  return `
+    <button class="row flex w-full items-center gap-3 border-b border-line/70 px-4 py-3 text-left last:border-b-0" data-id="${esc(d.id)}" data-selected="${sel}" aria-pressed="${sel}">
+      <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line bg-[#101013]">${statusIconHtml(d.status, 'h-3.5 w-3.5')}</span>
+      <span class="min-w-0 flex-1">
+        <span class="block truncate text-[13px] font-medium leading-5 text-zinc-100">${esc(d.message)}</span>
+        <span class="mt-0.5 flex items-center gap-1.5 text-[11px] leading-4 text-muted">
+          <span class="font-mono text-[10.5px] text-zinc-400">${esc(d.sha)}</span>
+          <span class="hidden items-center gap-1 sm:inline-flex"><i data-lucide="git-branch" class="h-3 w-3 text-faint"></i>${esc(d.branch)}</span>
+          <span class="hidden md:inline">·</span>
+          <span class="hidden truncate md:inline">${esc(d.author)}</span>
+        </span>
+      </span>
+      <span class="hidden w-[74px] shrink-0 sm:flex">${badgeHtml(d.status)}</span>
+      <span class="hidden w-14 shrink-0 text-right font-mono text-[11px] text-muted lg:block">${esc(d.duration)}</span>
+      <span class="w-12 shrink-0 text-right font-mono text-[10.5px] text-faint sm:w-16">${esc(d.time)}</span>
+      <i data-lucide="chevron-right" class="h-3.5 w-3.5 shrink-0 text-faint sm:hidden"></i>
+    </button>`;
+}
+
+function renderList() {
+  const rows = visibleDeploys();
+  const meta = $('#listMeta');
+  if (meta) meta.textContent = `${rows.length} of ${state.data.length} deployments`;
+  const wrap = $('#deployList');
+  if (!rows.length) {
+    wrap.innerHTML = `
+      <div class="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
+        <span class="grid h-9 w-9 place-items-center rounded-full border border-line bg-[#101013]"><i data-lucide="search" class="h-4 w-4 text-faint"></i></span>
+        <p class="text-[13px] font-medium">No deployments match</p>
+        <p class="max-w-[260px] text-[12px] leading-5 text-muted">Try a different branch, commit SHA, author, or status filter.</p>
+        <button data-clear class="mt-1 inline-flex h-8 items-center rounded-lg border border-line bg-surface px-3 text-[12px] text-zinc-300 transition hover:border-zinc-700 hover:bg-surface2">Clear filters</button>
+      </div>`;
+  } else {
+    wrap.innerHTML = rows.map(rowHtml).join('');
+  }
+  lucide.createIcons();
+}
+
+/* ------------------------------------------------------------------ detail rendering */
+let durationChart = null;
+
+function renderDetail() {
+  const d = selectedDeploy();
+  if (!d) return;
+
+  $('#detailId').textContent = '#' + d.id;
+  $('#detailTitle').textContent = d.message;
+  $('#detailBadge').innerHTML = badgeHtml(d.status);
+  $('#detailSha').textContent = d.sha;
+  $('#detailBranch').innerHTML = `<i data-lucide="git-branch" class="h-3 w-3 shrink-0 text-muted"></i><span class="truncate font-mono text-[11px]">${esc(d.branch)}</span>`;
+  $('#detailAuthor').innerHTML = `<span class="inline-flex items-center gap-1.5"><span class="grid h-4 w-4 place-items-center rounded-full border border-line bg-[#101013] font-mono text-[8px] text-muted">${esc(d.initials)}</span><span>${esc(d.author)}</span></span>`;
+
+  $('#detailChecks').innerHTML = d.checks.map(([name, status, time]) => {
+    const cs = CHECK_STYLE[status] || CHECK_STYLE.queued;
+    return `
+      <li class="flex items-center gap-2 text-[12px] leading-5">
+        <i data-lucide="${cs.icon}" class="h-3.5 w-3.5 shrink-0 ${cs.cls}${cs.spin ? ' spin' : ''}"></i>
+        <span class="flex-1 truncate ${status === 'queued' || status === 'skipped' ? 'text-faint' : 'text-zinc-300'}">${esc(name)}</span>
+        <span class="font-mono text-[10px] text-faint">${esc(time)}</span>
+      </li>`;
+  }).join('');
+
+  const passed = d.checks.filter(c => c[1] === 'done').length;
+  const running = d.checks.filter(c => c[1] === 'running').length;
+  $('#detailChecksMeta').textContent = `${passed} of ${d.checks.length} passed` + (running ? ' · running' : '');
+
+  $('#detailLogs').textContent = d.logs.join('\n');
+
+  lucide.createIcons();
+  updateChart(d);
+}
+
+/* ------------------------------------------------------------------ chart */
+function initChart() {
+  const canvas = $('#durationChart');
+  if (!canvas || typeof Chart === 'undefined') return;
+  const d = selectedDeploy();
+  durationChart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: d.series.map((_, i) => 'run ' + (i + 1)),
+      datasets: [{
+        data: d.series,
+        borderColor: '#34D399',
+        backgroundColor: 'rgba(52, 211, 153, 0.08)',
+        fill: true,
+        borderWidth: 1.5,
+        tension: 0.35,
+        pointRadius: 0,
+        pointHoverRadius: 3,
+        pointHoverBackgroundColor: '#34D399',
+        pointHoverBorderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      interaction: { intersect: false, mode: 'index' },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#18181B',
+          borderColor: '#262626',
+          borderWidth: 1,
+          titleColor: '#8B8B94',
+          bodyColor: '#EDEDEF',
+          titleFont: { family: 'JetBrains Mono', size: 10, weight: '400' },
+          bodyFont: { family: 'JetBrains Mono', size: 11, weight: '500' },
+          displayColors: false,
+          padding: 8,
+          cornerRadius: 6,
+          callbacks: { label: (ctx) => ctx.parsed.y + 's' }
+        }
+      },
+      scales: {
+        x: { display: false },
+        y: { display: false, beginAtZero: false, suggestedMin: 20, suggestedMax: 48 }
+      }
+    }
+  });
+}
+
+function updateChart(d) {
+  if (!durationChart) return;
+  durationChart.data.labels = d.series.map((_, i) => 'run ' + (i + 1));
+  durationChart.data.datasets[0].data = d.series;
+  durationChart.update('none');
+}
+
+/* ------------------------------------------------------------------ full render */
+function renderAll() {
+  renderCounts();
+  renderTabs();
+  renderList();
+  renderDetail();
+}
+
+function setFilter(filter) {
+  state.filter = filter;
+  renderTabs();
+  renderList();
+}
+
+function selectDeploy(id) {
+  if (!state.data.some(d => d.id === id)) return;
+  state.selectedId = id;
+  renderList();
+  renderDetail();
+}
+
+/* ------------------------------------------------------------------ toast */
+let toastTimer = null;
+function toast(message, icon = 'check') {
+  const el = $('#toast');
+  el.innerHTML = `<i data-lucide="${icon}" class="h-4 w-4 shrink-0 text-emerald-400"></i><span class="min-w-0">${esc(message)}</span>`;
+  el.setAttribute('data-show', 'true');
+  lucide.createIcons();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.setAttribute('data-show', 'false'), 2600);
+}
+
+/* ------------------------------------------------------------------ deploy flow */
+function startDeploy(message) {
+  const id = String(state.nextSeq++);
+  let sha = '';
+  for (let i = 0; i < 7; i++) sha += '0123456789abcdef'[Math.floor(Math.random() * 16)];
+  const d = {
+    id, message, sha, branch: 'main', author: 'Maya Lin', initials: 'ML',
+    status: 'building', duration: '—', time: 'now', series: [34, 36, 31, 33, 38, 35, 36],
+    checks: [['Build', 'done', '17.9s'], ['Test', 'running', '—'], ['Lint', 'queued', '—'], ['Upload', 'queued', '—']],
+    logs: ['▲ next build', 'Compiled successfully in 17.9s', 'Running test suite (142 specs)…']
+  };
+  state.data.unshift(d);
+  state.selectedId = id;
+  state.filter = 'all';
+  state.query = '';
+  $('#filterInput').value = '';
+  syncClearButton();
+  renderAll();
+  toast(`Deployment #${id} queued`, 'rocket');
+
+  setTimeout(() => {
+    if (d.status !== 'building') return;
+    d.status = 'ready';
+    d.duration = '37.4s';
+    d.time = 'now';
+    d.checks = [['Build', 'done', '17.9s'], ['Test', 'done', '11.2s'], ['Lint', 'done', '3.1s'], ['Upload', 'done', '5.2s']];
+    d.logs.push('Uploading artifacts to edge (14 regions)', `Deployment live at web-app-${id}.acme.dev`);
+    d.series = [34, 36, 31, 33, 38, 35, 37];
+    renderAll();
+    toast(`Deployment #${id} is live`, 'check');
+  }, 2600);
+}
+
+async function copySha() {
+  const sha = selectedDeploy().sha;
+  try {
+    await navigator.clipboard.writeText(sha);
+    toast(`Copied ${sha} to clipboard`, 'copy');
+  } catch (err) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = sha;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      toast(ok ? `Copied ${sha} to clipboard` : 'Clipboard unavailable in this preview', ok ? 'copy' : 'circle-alert');
+    } catch (e) {
+      toast('Clipboard unavailable in this preview', 'circle-alert');
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ command palette */
+const COMMANDS = [
+  { id: 'new',      label: 'New deploy',                                   hint: 'N', icon: 'rocket',       run: () => { closePalette(); startDeploy('chore: manual deploy from main'); } },
+  { id: 'copy',     label: 'Copy commit SHA of selected deployment',       hint: 'C', icon: 'copy',         run: () => { closePalette(); copySha(); } },
+  { id: 'all',      label: 'Show all deployments',                         hint: 'A', icon: 'list-filter',  run: () => { closePalette(); setFilter('all'); } },
+  { id: 'ready',    label: 'Show ready deployments',                       hint: 'R', icon: 'check',        run: () => { closePalette(); setFilter('ready'); } },
+  { id: 'building', label: 'Show building deployments',                    hint: 'B', icon: 'loader-circle',run: () => { closePalette(); setFilter('building'); } },
+  { id: 'failed',   label: 'Show failed deployments',                      hint: 'F', icon: 'circle-alert', run: () => { closePalette(); setFilter('failed'); } }
+];
+
+function paletteItems(query) {
+  const q = query.trim().toLowerCase();
+  const cmds = COMMANDS.filter(c => !q || c.label.toLowerCase().includes(q)).map(c => ({ kind: 'cmd', cmd: c }));
+  const deps = state.data
+    .filter(d => !q || [d.message, d.sha, d.branch, d.author, d.id].some(v => String(v).toLowerCase().includes(q)))
+    .slice(0, 6)
+    .map(d => ({ kind: 'deploy', deploy: d }));
+  return { cmds, deps };
+}
+
+function paletteItemHtml(item, idx, active) {
+  if (item.kind === 'cmd') {
+    return `
+      <button class="palette-item flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] text-zinc-300" data-idx="${idx}" data-active="${active}">
+        <i data-lucide="${item.cmd.icon}" class="h-4 w-4 shrink-0 text-muted"></i>
+        <span class="min-w-0 flex-1 truncate">${esc(item.cmd.label)}</span>
+        <span class="kbd shrink-0">${esc(item.cmd.hint)}</span>
+      </button>`;
+  }
+  const d = item.deploy;
+  const s = STATUS[d.status] || STATUS.ready;
+  const spin = d.status === 'building' ? ' spin' : '';
+  return `
+    <button class="palette-item flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] text-zinc-300" data-idx="${idx}" data-active="${active}">
+      <i data-lucide="${s.icon}" class="h-4 w-4 shrink-0 ${s.cls}${spin}"></i>
+      <span class="min-w-0 flex-1 truncate">${esc(d.message)}</span>
+      <span class="shrink-0 font-mono text-[10px] text-faint">#${esc(d.id)} · ${esc(d.sha)}</span>
+    </button>`;
+}
+
+function renderPalette(query) {
+  const { cmds, deps } = paletteItems(query);
+  const flat = [...cmds, ...deps];
+  state.paletteFlat = flat;
+  if (state.paletteIndex >= flat.length) state.paletteIndex = Math.max(0, flat.length - 1);
+
+  let html = '';
+  if (cmds.length) {
+    html += `<div class="px-2 pb-1 pt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-faint">Actions</div>`;
+    html += cmds.map((it, i) => paletteItemHtml(it, i, i === state.paletteIndex)).join('');
+  }
+  if (deps.length) {
+    html += `<div class="mt-2 px-2 pb-1 pt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-faint">Deployments</div>`;
+    html += deps.map((it, i) => paletteItemHtml(it, cmds.length + i, cmds.length + i === state.paletteIndex)).join('');
+  }
+  if (!flat.length) {
+    html = `<div class="flex flex-col items-center gap-1 px-4 py-10 text-center">
+      <i data-lucide="search" class="h-4 w-4 text-faint"></i>
+      <p class="text-[13px] text-zinc-300">No matching commands</p>
+      <p class="text-[12px] text-faint">Try “deploy”, “failed”, or a commit SHA.</p>
+    </div>`;
+  }
+  $('#paletteResults').innerHTML = html;
+  lucide.createIcons();
+}
+
+function syncPaletteActive() {
+  document.querySelectorAll('#paletteResults [data-idx]').forEach(el => {
+    el.setAttribute('data-active', String(Number(el.dataset.idx) === state.paletteIndex));
+  });
+  const active = document.querySelector('#paletteResults [data-active="true"]');
+  if (active) active.scrollIntoView({ block: 'nearest' });
+}
+
+function openPalette() {
+  state.paletteIndex = 0;
+  $('#palette').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  const input = $('#paletteInput');
+  input.value = '';
+  renderPalette('');
+  requestAnimationFrame(() => input.focus());
+}
+
+function closePalette() {
+  $('#palette').classList.add('hidden');
+  document.body.style.overflow = '';
+  $('#paletteInput').blur();
+}
+
+function runPaletteItem(item) {
+  if (!item) return;
+  if (item.kind === 'cmd') {
+    item.cmd.run();
+  } else {
+    closePalette();
+    state.filter = 'all';
+    state.query = '';
+    $('#filterInput').value = '';
+    syncClearButton();
+    renderTabs();
+    selectDeploy(item.deploy.id);
+  }
+}
+
+/* ------------------------------------------------------------------ sidebar (mobile) */
+function setSidebar(open) {
+  const sidebar = $('#sidebar');
+  const backdrop = $('#sidebarBackdrop');
+  if (open) {
+    sidebar.classList.remove('-translate-x-full');
+    sidebar.classList.add('translate-x-0');
+    backdrop.classList.remove('hidden');
+  } else {
+    sidebar.classList.add('-translate-x-full');
+    sidebar.classList.remove('translate-x-0');
+    backdrop.classList.add('hidden');
+  }
+}
+
+/* ------------------------------------------------------------------ misc UI */
+function syncClearButton() {
+  const btn = $('#clearFilter');
+  if (state.query) btn.classList.remove('hidden'), btn.classList.add('grid');
+  else btn.classList.add('hidden'), btn.classList.remove('grid');
+}
+
+function resetFilters() {
+  state.filter = 'all';
+  state.query = '';
+  $('#filterInput').value = '';
+  syncClearButton();
+  renderTabs();
+  renderList();
+}
+
+/* ------------------------------------------------------------------ events */
+document.addEventListener('click', (e) => {
+  const tab = e.target.closest('#tabs [data-filter]');
+  if (tab) { setFilter(tab.dataset.filter); return; }
+
+  const row = e.target.closest('#deployList [data-id]');
+  if (row) { selectDeploy(row.dataset.id); return; }
+
+  const clear = e.target.closest('[data-clear]');
+  if (clear) { resetFilters(); return; }
+
+  const paletteItem = e.target.closest('#paletteResults [data-idx]');
+  if (paletteItem) { runPaletteItem(state.paletteFlat[Number(paletteItem.dataset.idx)]); return; }
+
+  const nav = e.target.closest('.nav-item');
+  if (nav) {
+    const href = nav.getAttribute('href');
+    if (href && href.startsWith('#')) e.preventDefault();
+    setSidebar(false);
+    return;
+  }
+});
+
+$('#filterInput').addEventListener('input', (e) => {
+  state.query = e.target.value;
+  syncClearButton();
+  renderList();
+});
+
+$('#clearFilter').addEventListener('click', () => {
+  state.query = '';
+  $('#filterInput').value = '';
+  syncClearButton();
+  renderList();
+  $('#filterInput').focus();
+});
+
+$('#newDeployBtn').addEventListener('click', () => startDeploy('chore: manual deploy from main'));
+
+$('#rollbackBtn').addEventListener('click', () => {
+  const d = selectedDeploy();
+  startDeploy(`revert: roll back to ${d.sha}`);
+});
+
+$('#copyShaBtn').addEventListener('click', copySha);
+
+$('#viewLogsBtn').addEventListener('click', () => {
+  toast(`Opening full logs for #${selectedDeploy().id}…`, 'scroll-text');
+});
+
+$('#refreshBtn').addEventListener('click', () => {
+  const svg = $('#refreshBtn svg');
+  if (svg) svg.classList.add('animate-spin');
+  setTimeout(() => { if (svg) svg.classList.remove('animate-spin'); }, 650);
+  toast('Deployments refreshed — just now', 'refresh-cw');
+});
+
+$('#menuBtn').addEventListener('click', () => setSidebar(true));
+$('#sidebarClose').addEventListener('click', () => setSidebar(false));
+$('#sidebarBackdrop').addEventListener('click', () => setSidebar(false));
+
+$('#openPalette').addEventListener('click', openPalette);
+$('#searchBtnMobile').addEventListener('click', openPalette);
+$('#paletteHint').addEventListener('click', openPalette);
+$('#paletteBackdrop').addEventListener('click', closePalette);
+
+$('#paletteInput').addEventListener('input', (e) => {
+  state.paletteIndex = 0;
+  renderPalette(e.target.value);
+});
+
+$('#paletteInput').addEventListener('keydown', (e) => {
+  const len = state.paletteFlat.length;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (len) { state.paletteIndex = (state.paletteIndex + 1) % len; syncPaletteActive(); }
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (len) { state.paletteIndex = (state.paletteIndex - 1 + len) % len; syncPaletteActive(); }
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    runPaletteItem(state.paletteFlat[state.paletteIndex]);
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    closePalette();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if ($('#palette').classList.contains('hidden')) openPalette();
+    else closePalette();
+    return;
+  }
+  if (e.key === 'Escape') {
+    if (!$('#palette').classList.contains('hidden')) closePalette();
+    setSidebar(false);
+    return;
+  }
+  if (e.key === '/' && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && $('#palette').classList.contains('hidden')) {
+    e.preventDefault();
+    $('#filterInput').focus();
+  }
+});
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth >= 1024) setSidebar(false);
+});
+
+/* ------------------------------------------------------------------ boot */
+lucide.createIcons();
+renderAll();
+initChart();
+</script>
+</body>
+</html>

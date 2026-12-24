@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Büro Raster — Independent graphic design practice, Zürich</title>
+  <meta name="description" content="Büro Raster is a graphic design studio in Zürich working on identity systems, editorial design, exhibition graphics and wayfinding.">
+  <meta name="theme-color" content="#F3F1EA">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Crect x='17' y='17' width='11' height='11' fill='%23E13B23'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/phosphor.css">
+  <script src="vendor/tailwindcss.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F3F1EA',
+            ink: '#111111',
+            muted: '#6E6B64',
+            accent: '#E13B23',
+            line: 'rgba(17,17,17,0.15)'
+          },
+          fontFamily: {
+            sans: ['Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'sans-serif'],
+            display: ['Inter Tight', 'Inter', 'Helvetica Neue', 'Helvetica', 'Arial', 'sans-serif']
+          },
+          borderRadius: { DEFAULT: '0px' }
+        }
+      }
+    };
+  </script>
+  <style>
+    @font-face {
+      font-family: 'Inter Tight';
+      src: url('vendor/inter-tight-latin-wght-normal.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Inter';
+      src: url('vendor/inter-latin-wght-normal.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --paper: #F3F1EA;
+      --ink: #111111;
+      --muted: #6E6B64;
+      --accent: #E13B23;
+      --line: rgba(17, 17, 17, .15);
+    }
+    html { scroll-behavior: smooth; }
+    body { overflow-x: clip; }
+    ::selection { background: var(--accent); color: var(--paper); }
+    a, button { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .grid-guide { border-left: 1px solid rgba(17, 17, 17, .09); }
+    .grid-guide:last-child { border-right: 1px solid rgba(17, 17, 17, .09); }
+    .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      white-space: nowrap;
+      border: 1px solid var(--line);
+      background: transparent;
+      padding: .62rem .72rem;
+      font-size: 10px;
+      line-height: 1;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--ink);
+      transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+    }
+    .filter-btn:hover { border-color: var(--ink); }
+    .filter-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .filter-count { font-size: 8px; letter-spacing: 0; color: var(--muted); }
+    .filter-btn[aria-pressed="true"] .filter-count { color: var(--accent); }
+    .view-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 33px;
+      width: 33px;
+      border: 1px solid var(--line);
+      font-size: 17px;
+      transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+    }
+    .view-btn:hover { border-color: var(--ink); }
+    .view-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .poster { container-type: inline-size; }
+    .proj-title { transition: color .2s ease; }
+    .proj-trigger:hover .proj-title { color: var(--accent); }
+    #projects.is-list { display: flex; flex-direction: column; gap: 0; }
+    #projects.is-list .project { width: 100%; margin-top: 0 !important; }
+    #projects.is-list .poster { display: none; }
+    #projects.is-list .proj-trigger { display: flex; align-items: center; border-top: 1px solid var(--line); padding: .95rem .4rem; transition: background-color .2s ease, color .2s ease; }
+    #projects.is-list .project:last-child .proj-trigger { border-bottom: 1px solid var(--line); }
+    #projects.is-list .proj-trigger:hover { background: var(--ink); color: var(--paper); }
+    #projects.is-list .proj-trigger:hover .proj-title { color: var(--paper); }
+    #projects.is-list .proj-trigger:hover .proj-year { color: rgba(243, 241, 234, .65); }
+    #projects.is-list .proj-meta { flex: 1; margin-top: 0; border-top: 0; padding-top: 0; }
+    #projects.is-list .sub { display: none; }
+    dialog::backdrop { background: rgba(17, 17, 17, .55); }
+    dialog[open] { animation: sheet .18s ease-out; }
+    @keyframes sheet { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-paper font-sans text-ink antialiased selection:bg-accent selection:text-paper">
+
+  <!-- Utility strip -->
+  <div class="border-b border-line">
+    <div class="mx-auto flex h-9 max-w-[1680px] items-center justify-between gap-4 px-5 text-[10px] uppercase tracking-[0.18em] md:px-10 lg:px-14">
+      <span>Büro Raster — Graphic Design</span>
+      <span class="hidden text-muted md:inline">Zürich, CH · 47.3769° N / 8.5417° E</span>
+      <span class="flex items-center gap-2"><span class="inline-block size-1.5 bg-accent"></span>Est. 2014</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-line bg-paper">
+    <div class="mx-auto flex h-16 max-w-[1680px] items-center justify-between px-5 md:h-20 md:px-10 lg:px-14">
+      <a href="#top" class="flex items-center gap-1.5" aria-label="Büro Raster — back to top">
+        <span class="font-display text-[22px] font-semibold leading-none tracking-[-0.045em]">büro raster</span>
+        <span class="mb-0.5 inline-block size-2 bg-accent"></span>
+      </a>
+      <nav class="hidden items-center gap-8 text-[11px] uppercase tracking-[0.16em] md:flex" aria-label="Primary">
+        <a href="#work" class="transition-colors hover:text-accent">Work</a>
+        <a href="#index" class="transition-colors hover:text-accent">Index</a>
+        <a href="#practice" class="transition-colors hover:text-accent">Practice</a>
+        <a href="#contact" class="transition-colors hover:text-accent">Contact</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <a href="#contact" class="hidden h-10 items-center gap-2 bg-ink px-4 text-[10px] uppercase tracking-[0.16em] text-paper transition-colors hover:bg-accent md:inline-flex">
+          Start a project <i class="ph ph-arrow-up-right text-sm" aria-hidden="true"></i>
+        </a>
+        <button id="menu-btn" type="button" class="inline-flex size-10 items-center justify-center border border-line md:hidden" aria-controls="mobile-menu" aria-expanded="false">
+          <i class="ph ph-list text-lg" aria-hidden="true"></i>
+          <span class="sr-only">Open menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="fixed inset-0 z-50 hidden bg-paper md:hidden" role="dialog" aria-modal="true" aria-label="Site menu">
+    <div class="flex h-16 items-center justify-between border-b border-line px-5">
+      <span class="font-display text-[22px] font-semibold leading-none tracking-[-0.045em]">büro raster<span class="mb-0.5 ml-1 inline-block size-2 bg-accent"></span></span>
+      <button id="menu-close" type="button" class="inline-flex size-10 items-center justify-center border border-line" aria-label="Close menu">
+        <i class="ph ph-x text-lg" aria-hidden="true"></i>
+      </button>
+    </div>
+    <nav class="flex h-[calc(100svh-4rem)] flex-col justify-between overflow-y-auto px-5 pb-8 pt-10" aria-label="Mobile">
+      <div class="flex flex-col">
+        <a href="#work" class="menu-link flex items-baseline justify-between border-b border-line py-4 font-display text-[2rem] font-semibold leading-none tracking-[-0.03em]">
+          Work <span class="text-[10px] font-normal tracking-[0.16em] text-muted">01</span>
+        </a>
+        <a href="#index" class="menu-link flex items-baseline justify-between border-b border-line py-4 font-display text-[2rem] font-semibold leading-none tracking-[-0.03em]">
+          Index <span class="text-[10px] font-normal tracking-[0.16em] text-muted">02</span>
+        </a>
+        <a href="#practice" class="menu-link flex items-baseline justify-between border-b border-line py-4 font-display text-[2rem] font-semibold leading-none tracking-[-0.03em]">
+          Practice <span class="text-[10px] font-normal tracking-[0.16em] text-muted">03</span>
+        </a>
+        <a href="#contact" class="menu-link flex items-baseline justify-between border-b border-line py-4 font-display text-[2rem] font-semibold leading-none tracking-[-0.03em]">
+          Contact <span class="text-[10px] font-normal tracking-[0.16em] text-muted">04</span>
+        </a>
+      </div>
+      <div class="mt-10 text-sm leading-relaxed text-muted">
+        <p class="text-[10px] uppercase tracking-[0.18em]">Studio</p>
+        <p class="mt-2">Ankerstrasse 12<br>8004 Zürich, Switzerland</p>
+        <a href="mailto:studio@bueroraster.ch" class="mt-2 inline-block font-display text-base text-ink underline decoration-line underline-offset-4 transition-colors hover:text-accent">studio@bueroraster.ch</a>
+      </div>
+    </nav>
+  </div>
+
+  <main>
+    <!-- Hero -->
+    <section id="top" class="relative overflow-hidden border-b border-line">
+      <div class="pointer-events-none absolute inset-0 mx-auto hidden max-w-[1680px] grid-cols-12 gap-4 px-10 md:grid lg:px-14" aria-hidden="true">
+        <span class="grid-guide"></span><span class="grid-guide"></span><span class="grid-guide"></span><span class="grid-guide"></span>
+        <span class="grid-guide"></span><span class="grid-guide"></span><span class="grid-guide"></span><span class="grid-guide"></span>
+        <span class="grid-guide"></span><span class="grid-guide"></span><span class="grid-guide"></span><span class="grid-guide"></span>
+      </div>
+      <div class="relative mx-auto max-w-[1680px] px-5 pb-8 pt-10 md:px-10 md:pb-10 md:pt-14 lg:px-14">
+        <div class="grid grid-cols-12 gap-4">
+          <p class="col-span-6 text-[10px] uppercase leading-[1.7] tracking-[0.18em] text-muted md:col-span-4">Independent graphic<br>design practice</p>
+          <p class="col-span-6 text-right text-[10px] uppercase leading-[1.7] tracking-[0.18em] text-muted md:col-span-4 md:col-start-9 md:text-left lg:col-span-3 lg:col-start-10">Identity — Editorial<br>Exhibition — Wayfinding</p>
+        </div>
+        <h1 class="mt-12 font-display text-[clamp(3.3rem,11.4vw,11.25rem)] font-semibold leading-[0.84] tracking-[-0.055em] md:mt-20">
+          Clarity is<br>a discipline<span class="text-accent">.</span>
+        </h1>
+        <div class="mt-8 grid grid-cols-12 gap-4 md:mt-10">
+          <p class="col-span-12 max-w-[46ch] text-base leading-[1.55] text-muted md:col-span-5 md:col-start-8 md:text-[17px] lg:col-span-4 lg:col-start-8">
+            Büro Raster is a graphic design studio in Zürich working with cultural institutions, publishers and the occasional manufacturer. We draw one grid, set one typeface, and stay with it.
+          </p>
+        </div>
+        <div class="mt-12 flex items-end justify-between border-t border-ink pt-4 md:mt-16">
+          <a href="#work" class="group inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.18em]">
+            Selected work <i class="ph ph-arrow-down text-sm transition-transform group-hover:translate-y-1" aria-hidden="true"></i>
+          </a>
+          <span class="hidden text-right text-[10px] uppercase leading-[1.7] tracking-[0.18em] text-muted md:block">12 projects<br>4 disciplines<br>1 grid</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Disciplines band -->
+    <div class="bg-ink text-paper">
+      <div class="mx-auto grid max-w-[1680px] grid-cols-2 gap-x-4 gap-y-2 px-5 py-4 text-[10px] uppercase tracking-[0.18em] md:grid-cols-4 md:px-10 lg:px-14">
+        <span>01 — Identity</span>
+        <span>02 — Editorial</span>
+        <span>03 — Exhibition</span>
+        <span class="text-accent">04 — Wayfinding</span>
+      </div>
+    </div>
+
+    <!-- Work -->
+    <section id="work" class="scroll-mt-16 border-b border-line py-16 md:scroll-mt-20 md:py-24">
+      <div class="mx-auto max-w-[1680px] px-5 md:px-10 lg:px-14">
+        <div class="grid grid-cols-12 gap-4">
+          <p class="col-span-12 text-[10px] uppercase tracking-[0.18em] text-muted md:col-span-3">01 / Selected work</p>
+          <div class="col-span-12 md:col-span-9">
+            <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-ink pb-6">
+              <h2 class="font-display text-[clamp(2.5rem,5vw,4.5rem)] font-semibold leading-[0.9] tracking-[-0.045em]">Work, in order<br class="hidden md:block"> of appearance.</h2>
+              <p class="pb-1 text-[10px] uppercase tracking-[0.16em] text-muted">Showing <span id="work-count" class="text-ink">06</span> / 06</p>
+            </div>
+            <div class="mt-5 flex items-center gap-3 md:justify-between">
+              <div class="-mx-5 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0" role="group" aria-label="Filter projects by discipline">
+                <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All <span class="filter-count">06</span></button>
+                <button type="button" class="filter-btn" data-filter="identity" aria-pressed="false">Identity <span class="filter-count">01</span></button>
+                <button type="button" class="filter-btn" data-filter="editorial" aria-pressed="false">Editorial <span class="filter-count">02</span></button>
+                <button type="button" class="filter-btn" data-filter="exhibition" aria-pressed="false">Exhibition <span class="filter-count">01</span></button>
+                <button type="button" class="filter-btn" data-filter="wayfinding" aria-pressed="false">Wayfinding <span class="filter-count">01</span></button>
+                <button type="button" class="filter-btn" data-filter="campaign" aria-pressed="false">Campaign <span class="filter-count">01</span></button>
+              </div>
+              <div class="flex shrink-0 items-center gap-1.5" role="group" aria-label="Project view">
+                <button type="button" id="view-grid" class="view-btn" aria-pressed="true" aria-label="Grid view">
+                  <i class="ph ph-squares-four" aria-hidden="true"></i>
+                </button>
+                <button type="button" id="view-list" class="view-btn" aria-pressed="false" aria-label="List view">
+                  <i class="ph ph-list" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="projects" class="mt-12 grid grid-cols-1 gap-x-4 gap-y-14 md:mt-16 md:grid-cols-12">
+
+          <!-- 01 -->
+          <article class="project group md:col-span-7" data-cat="identity">
+            <button type="button" class="proj-trigger js-open block w-full text-left" data-project="01">
+              <div class="poster relative aspect-[4/3] overflow-hidden bg-ink text-paper" aria-hidden="true">
+                <div class="absolute inset-0 grid grid-cols-4">
+                  <span class="border-r border-white/10"></span><span class="border-r border-white/10"></span><span class="border-r border-white/10"></span><span class="border-r border-white/10"></span>
+                </div>
+                <span class="absolute left-4 top-4 text-[10px] uppercase tracking-[0.2em] text-paper/60">Archive 1900—1980</span>
+                <span class="absolute right-4 top-4 size-3 bg-accent"></span>
+                <span class="absolute right-0 top-[38%] h-px w-[42%] bg-accent"></span>
+                <span class="absolute bottom-[-0.14em] left-[0.02em] font-display text-[42cqw] font-semibold leading-[0.72] tracking-[-0.06em]">H</span>
+                <span class="absolute bottom-5 right-5 text-right font-display text-sm font-medium leading-tight tracking-[-0.01em] md:text-base">Helvetia<br>Archive</span>
+              </div>
+              <div class="proj-meta mt-4 flex items-baseline gap-3 border-t border-line pt-3">
+                <span class="font-display text-[11px] font-medium tabular-nums text-accent">01</span>
+                <span class="proj-title font-display text-xl font-medium leading-none tracking-[-0.025em] md:text-[26px]">Helvetia Archive</span>
+                <span class="proj-year ml-auto text-[10px] uppercase tracking-[0.16em] text-muted tabular-nums">2025</span>
+              </div>
+              <p class="sub mt-2 pl-7 text-[10px] uppercase tracking-[0.16em] text-muted">Identity system · Typography</p>
+            </button>
+          </article>
+
+          <!-- 02 -->
+          <article class="project group md:col-span-4 md:col-start-9 md:mt-24" data-cat="editorial">
+            <button type="button" class="proj-trigger js-open block w-full text-left" data-project="02">
+              <div class="poster relative aspect-[3/4] overflow-hidden border border-line bg-paper" aria-hidden="true">
+                <span class="absolute inset-y-0 left-[30%] w-px bg-ink/10"></span>
+                <span class="absolute left-4 top-4 text-[10px] uppercase tracking-[0.2em] text-muted">Werk — No. 12</span>
+                <span class="absolute right-4 top-4 text-[10px] uppercase tracking-[0.2em]">2025</span>
+                <span class="absolute right-3 top-14 font-display text-[38cqw] font-semibold leading-[0.78] tracking-[-0.07em] text-accent">12</span>
+                <span class="absolute bottom-[-0.06em] left-3 font-display text-[44cqw] font-semibold leading-[0.72] tracking-[-0.07em]">W</span>
+                <span class="absolute bottom-5 right-4 max-w-[46%] text-right text-[10px] uppercase leading-[1.5] tracking-[0.14em] text-muted">Typographic journal<br>184 pp · 3 languages</span>
+              </div>
+              <div class="proj-meta mt-4 flex items-baseline gap-3 border-t border-line pt-3">
+                <span class="font-display text-[11px] font-medium tabular-nums text-accent">02</span>
+                <span class="proj-title font-display text-xl font-medium leading-none tracking-[-0.025em] md:text-[26px]">Werk No. 12</span>
+                <span class="proj-year ml-auto text-[10px] uppercase tracking-[0.16em] text-muted tabular-nums">2025</span>
+              </div>
+              <p class="sub mt-2 pl-7 text-[10px] uppercase tracking-[0.16em] text-muted">Editorial · Art direction</p>
+            </button>
+          </article>
+
+          <!-- 03 -->
+          <article class="project group md:col-span-5" data-cat="exhibition">
+            <button type="button" class="proj-trigger js-open block w-full text-left" data-project="03">
+              <div class="poster relative aspect-[4/5] overflow-hidden bg-accent text-paper" aria-hidden="true">
+                <span class="absolute left-4 top-4 text-[10px] uppercase tracking-[0.2em]">Kunsthalle Nord / Basel</span>
+                <span class="absolute right-5 top-16 h-[38%] w-px bg-paper/40"></span>
+                <span class="absolute bottom-12 left-4 font-display text-[23cqw] font-semibold uppercase leading-[0.84] tracking-[-0.045em]">Nord<br>Licht</span>
+                <span class="absolute bottom-4 left-4 text-[10px] uppercase tracking-[0.18em]">14.09 — 01.12.2024</span>
+              </div>
+              <div class="proj-meta mt-4 flex items-baseline gap-3 border-t border-line pt-3">
+                <span class="font-display text-[11px] font-medium tabular-nums text-accent">03</span>
+                <span class="proj-title font-display text-xl font-medium leading-none tracking-[-0.025em] md:text-[26px]">Kunsthalle Nord</span>
+                <span class="proj-year ml-auto text-[10px] uppercase tracking-[0.16em] text-muted tabular-nums">2024</span>
+              </div>
+              <p class="sub mt-2 pl-7 text-[10px] uppercase tracking-[0.16em] text-muted">Exhibition graphics · Poster series</p>
+            </button>
+          </article>
+
+          <!-- 04 -->
+          <article class="project group md:col-span-6 md:col-start-7 md:mt-20" data-cat="wayfinding">
+            <button type="button" class="proj-trigger js-open block w-full text-left" data-project="04">
+              <div class="poster relative aspect-[4/3] overflow-hidden bg-ink text-paper" aria-hidden="true">
+                <div class="absolute inset-x-0 top-1/2 h-px bg-paper/15"></div>
+                <span class="absolute left-4 top-4 text-[10px] uppercase tracking-[0.2em] text-paper/60">Signalweg / S-Bahn</span>
+                <i class="ph ph-arrow-right absolute left-3 top-1/2 -translate-y-[55%] text-[40cqw] leading-none"></i>
+                <div class="absolute bottom-5 left-4 flex gap-1.5">
+                  <span class="h-7 w-1 bg-accent"></span><span class="h-7 w-1 bg-paper/30"></span><span class="h-7 w-1 bg-paper/30"></span><span class="h-7 w-1 bg-paper/30"></span><span class="h-7 w-1 bg-paper/30"></span>
+                </div>
+                <span class="absolute bottom-5 right-4 text-right text-[10px] uppercase leading-[1.6] tracking-[0.16em]">Platform 1—4<br>Zürich HB → Winterthur</span>
+              </div>
+              <div class="proj-meta mt-4 flex items-baseline gap-3 border-t border-line pt-3">
+                <span class="font-display text-[11px] font-medium tabular-nums text-accent">04</span>
+                <span class="proj-title font-display text-xl font-medium leading-none tracking-[-0.025em] md:text-[26px]">Signalweg</span>
+                <span class="proj-year ml-auto text-[10px] uppercase tracking-[0.16em] text-muted tabular-nums">2024</span>
+              </div>
+              <p class="sub mt-2 pl-7 text-[10px] uppercase tracking-[0.16em] text-muted">Wayfinding · Signage system</p>
+            </button>
+          </article>
+
+          <!-- 05 -->
+          <article class="project group md:col-span-4 md:col-start-2" data-cat="campaign">
+            <button type="button" class="proj-trigger js-open block w-full text-left" data-project="05">
+              <div class="poster relative aspect-[3/4] overflow-hidden border border-line bg-paper" aria-hidden="true">
+                <span class="absolute right-[-22%] top-1/2 aspect-square w-[72%] -translate-y-1/2 rounded-full bg-accent"></span>
+                <span class="absolute left-4 top-4 text-[10px] uppercase tracking-[0.2em]">Zürich Design Week</span>
+                <span class="absolute right-4 top-4 text-[10px] uppercase tracking-[0.2em]">23</span>
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 font-display text-[26cqw] font-semibold leading-[0.84] tracking-[-0.05em]">Design<br>Week<span class="text-accent">.</span></span>
+                <span class="absolute bottom-4 left-4 text-[10px] uppercase tracking-[0.16em] text-muted">23—29 October · Zürich</span>
+              </div>
+              <div class="proj-meta mt-4 flex items-baseline gap-3 border-t border-line pt-3">
+                <span class="font-display text-[11px] font-medium tabular-nums text-accent">05</span>
+                <span class="proj-title font-display text-xl font-medium leading-none tracking-[-0.025em] md:text-[26px]">Design Week 2023</span>
+                <span class="proj-year ml-auto text-[10px] uppercase tracking-[0.16em] text-muted tabular-nums">2023</span>
+              </div>
+              <p class="sub mt-2 pl-7 text-[10px] uppercase tracking-[0.16em] text-muted">Campaign · Poster &amp; programme</p>
+            </button>
+          </article>
+
+          <!-- 06 -->
+          <article class="project group md:col-span-7 md:col-start-6 md:mt-20" data-cat="editorial">
+            <button type="button" class="proj-trigger js-open block w-full text-left" data-project="06">
+              <div class="poster relative aspect-[4/3] overflow-hidden border border-line bg-paper" aria-hidden="true">
+                <span class="absolute inset-y-0 left-0 w-1/2 bg-ink"></span>
+                <span class="absolute left-4 top-4 z-10 text-[10px] uppercase tracking-[0.2em] text-paper">Jahresbericht</span>
+                <span class="absolute right-4 top-4 z-10 text-[10px] uppercase tracking-[0.2em]">2023</span>
+                <span class="absolute bottom-[-0.1em] left-1 z-10 font-display text-[34cqw] font-semibold leading-[0.72] tracking-[-0.07em] text-paper">2</span>
+                <span class="absolute bottom-[-0.1em] right-2 z-10 font-display text-[34cqw] font-semibold leading-[0.72] tracking-[-0.07em]">3</span>
+                <span class="absolute left-1/2 top-1/2 z-10 size-3 -translate-x-1/2 -translate-y-1/2 bg-accent"></span>
+              </div>
+              <div class="proj-meta mt-4 flex items-baseline gap-3 border-t border-line pt-3">
+                <span class="font-display text-[11px] font-medium tabular-nums text-accent">06</span>
+                <span class="proj-title font-display text-xl font-medium leading-none tracking-[-0.025em] md:text-[26px]">Jahresbericht 2023</span>
+                <span class="proj-year ml-auto text-[10px] uppercase tracking-[0.16em] text-muted tabular-nums">2023</span>
+              </div>
+              <p class="sub mt-2 pl-7 text-[10px] uppercase tracking-[0.16em] text-muted">Editorial · Annual report</p>
+            </button>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Index -->
+    <section id="index" class="scroll-mt-16 border-b border-line py-16 md:scroll-mt-20 md:py-24">
+      <div class="mx-auto max-w-[1680px] px-5 md:px-10 lg:px-14">
+        <div class="grid grid-cols-12 gap-4">
+          <p class="col-span-12 text-[10px] uppercase tracking-[0.18em] text-muted md:col-span-3">02 / Index</p>
+          <div class="col-span-12 md:col-span-9">
+            <h2 class="font-display text-[clamp(2.5rem,5vw,4.5rem)] font-semibold leading-[0.9] tracking-[-0.045em]">Index of works</h2>
+            <div class="mt-10 border-t border-ink">
+              <button type="button" class="js-open group -mx-2 grid w-[calc(100%+1rem)] grid-cols-12 items-baseline gap-4 border-b border-line px-2 py-4 text-left transition-colors hover:bg-ink hover:text-paper md:py-5" data-project="01">
+                <span class="col-span-2 font-display text-[11px] tabular-nums text-accent md:col-span-1">01</span>
+                <span class="col-span-7 font-display text-base leading-tight tracking-[-0.02em] md:col-span-7 md:text-2xl lg:col-span-5">Helvetia Archive</span>
+                <span class="col-span-3 text-right text-[10px] uppercase tracking-[0.14em] text-muted group-hover:text-paper/60 md:col-span-4 md:text-left lg:col-span-2">2025</span>
+                <span class="hidden text-[11px] uppercase tracking-[0.14em] text-muted group-hover:text-paper/60 lg:col-span-2 lg:block">Helvetia Foundation</span>
+                <span class="hidden text-right text-[10px] uppercase tracking-[0.14em] text-muted group-hover:text-accent lg:col-span-2 lg:block">Identity</span>
+              </button>
+              <button type="button" class="js-open group -mx-2 grid w-[calc(100%+1rem)] grid-cols-12 items-baseline gap-4 border-b border-line px-2 py-4 text-left transition-colors hover:bg-ink hover:text-paper md:py-5" data-project="02">
+                <span class="col-span-2 font-display text-[11px] tabular-nums text-accent md:col-span-1">02</span>
+                <span class="col-span-7 font-display text-base leading-tight tracking-[-0.02em] md:col-span-7 md:text-2xl lg:col-span-5">Werk No. 12</span>
+                <span class="col-span-3 text-right text-[10px] uppercase tracking-[0.14em] text-muted group-hover:text-paper/60 md:col-span-4 md:text-left lg:col-span-2">2025</span>
+                <span class="hidden text-[11px] uppercase tracking-[0.14em] text-muted group-hover:text-paper/60 lg:col-span-2 lg:block">Werk Verlag</span>
+                <span class="hidden text-right text-[10px] uppercase tracking-[0.14em] text-muted group-hover:text-accent lg:col-span-2 lg:block">Editorial</span>
+              </button>
+              <button type="button" class="js-open group -mx-2 grid w-[calc(100%+1rem)] grid-cols-12 items-baseline gap-4 border-b border-line px-2 py-4 text-left transition-colors hover:bg-ink hover:text-paper md:py-5" data-project="03">
+                <span class="col-span-2 font-display text-[11px] tabular-nums text-accent md:col-span-1">03</span>
+                <span class="col-span-7 font-display text-base leading-tight tracking-[-0.02em] md:col-span-7 md:text-2xl lg:col-span-5">Kunsthalle Nord</span>
+                <span class="col-span-3 text-right text-[10px] uppercase tracking-[0.14em] text-muted group-hover:text-paper/60 md:col-span-4 md:text-left lg:col-span-2">2024</span>
+                <span class="hidden text-[11px] uppercase tracking-[0.14em] text-muted group-hover:text-paper/60 lg:col-span-2 lg:block">Kunsthalle Nord, Basel</span>
+                <span class="hidden text-right text-[10px] uppercase tracking-[0.14em] text-muted group-hover:text-accent lg:col-span-2 lg:block">Exhibition</span>
+              </button>
+              <button type="button" class="js-open group -mx-2 grid w-[calc(100%+1rem)] grid-cols-12 items-baseline gap-4 border-b border-line px-2 py-4 text-left transition-colors hover:bg-ink hover:text-paper md:py-5" data-project="04">
+                <span class="col-span-2 font-display text-[11px] tabular-nums text-accent md:col-span-1">04</span>
+                <span class="col-span-7 font-display text-base leading-tight tracking-[-0.02em] md:col-span-7 md:text-2xl lg:col-span-5">Signalweg</span>
+                <span class="col-span-3 text-right text-[10px] uppercase tracking-[0.14em] text-muted group-hover:text-paper/60 md:col-span-4 md:text-left lg:col-span-2">2024</span>
+                <span class="hidden text-[11px] uppercase tracking-[0.14em] text-muted group-hover:text-paper/60 lg:col-span-2 lg:block">VBZ Zürichsee</span>
+                <span class="hidden text-right text-[10px] uppercase tracking-[0.14em] text-muted group-hover:text-accent lg:col-span-2 lg:block">Wayfinding</span>
+              </button>
+              <button type="button" class="js-open group -mx-2 grid w-[calc(100%+1rem)] grid-cols-12 items-baseline gap-4 border-b border-line px-2 py-4 text-left transition-colors hover:bg-ink hover:text-paper md:py-5" data-project="05">
+                <span class="col-span-2 font-display text-[11px] tabular-nums text-accent md:col-span-1">05</span>
+                <span class="col-span-7 font-display text-base leading-tight tracking-[-0.02em] md:col-span-7 md:text-2xl lg:col-span-5">Design Week 2023</span>
+                <span class="col-span-3 text-right text-[10px] uppercase tracking-[0.14em] text-muted group-hover:text-paper/60 md:col-span-4 md:text-left lg:col-span-2">2023</span>
+                <span class="hidden text-[11px] uppercase tracking-[0.14em] text-muted group-hover:text-paper/60 lg:col-span-2 lg:block">Zürich Design Week</span>
+                <span class="hidden text-right text-[10px] uppercase tracking-[0.14em] text-muted group-hover:text-accent lg:col-span-2 lg:block">Campaign</span>
+              </button>
+              <button type="button" class="js-open group -mx-2 grid w-[calc(100%+1rem)] grid-cols-12 items-baseline gap-4 border-b border-line px-2 py-4 text-left transition-colors hover:bg-ink hover:text-paper md:py-5" data-project="06">
+                <span class="col-span-2 font-display text-[11px] tabular-nums text-accent md:col-span-1">06</span>
+                <span class="col-span-7 font-display text-base leading-tight tracking-[-0.02em] md:col-span-7 md:text-2xl lg:col-span-5">Jahresbericht 2023</span>
+                <span class="col-span-3 text-right text-[10px] uppercase tracking-[0.14em] text-muted group-hover:text-paper/60 md:col-span-4 md:text-left lg:col-span-2">2023</span>
+                <span class="hidden text-[11px] uppercase tracking-[0.14em] text-muted group-hover:text-paper/60 lg:col-span-2 lg:block">Stiftung Kulturraum</span>
+                <span class="hidden text-right text-[10px] uppercase tracking-[0.14em] text-muted group-hover:text-accent lg:col-span-2 lg:block">Editorial</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Practice -->
+    <section id="practice" class="scroll-mt-16 border-b border-line py-16 md:scroll-mt-20 md:py-28">
+      <div class="mx-auto max-w-[1680px] px-5 md:px-10 lg:px-14">
+        <div class="grid grid-cols-12 gap-4">
+          <p class="col-span-12 text-[10px] uppercase tracking-[0.18em] text-muted md:col-span-3">03 / Practice</p>
+          <div class="col-span-12 md:col-span-9">
+            <h2 class="max-w-[18ch] font-display text-[clamp(2.5rem,5.4vw,5.4rem)] font-semibold leading-[0.9] tracking-[-0.045em]">A small studio with a strict grid.</h2>
+            <div class="mt-10 grid gap-6 md:mt-14 md:grid-cols-2 md:gap-10">
+              <p class="max-w-[46ch] text-[17px] leading-[1.55] md:text-lg">
+                We are four designers and one long-suffering proofreader. Our work begins on paper, with a pencil and a ruled column, and ends in print, on screen, or on the side of a building.
+              </p>
+              <p class="max-w-[46ch] text-[15px] leading-[1.65] text-muted">
+                The method does not change: reduce the brief to a sentence, the sentence to a grid, and the grid to a typeface. What is left over is the design. Clients come to us for clarity; we try to give them exactly that.
+              </p>
+            </div>
+            <div class="mt-16 grid grid-cols-2 gap-x-4 gap-y-10 border-t border-ink pt-6 md:grid-cols-4">
+              <div>
+                <p class="font-display text-[clamp(3rem,6vw,5rem)] font-semibold leading-none tracking-[-0.05em]">12</p>
+                <p class="mt-3 text-[10px] uppercase tracking-[0.16em] text-muted">Years in practice</p>
+              </div>
+              <div>
+                <p class="font-display text-[clamp(3rem,6vw,5rem)] font-semibold leading-none tracking-[-0.05em]">48</p>
+                <p class="mt-3 text-[10px] uppercase tracking-[0.16em] text-muted">Projects delivered</p>
+              </div>
+              <div>
+                <p class="font-display text-[clamp(3rem,6vw,5rem)] font-semibold leading-none tracking-[-0.05em]">04</p>
+                <p class="mt-3 text-[10px] uppercase tracking-[0.16em] text-muted">Disciplines</p>
+              </div>
+              <div>
+                <p class="font-display text-[clamp(3rem,6vw,5rem)] font-semibold leading-none tracking-[-0.05em] text-accent">01</p>
+                <p class="mt-3 text-[10px] uppercase tracking-[0.16em] text-muted">Grid, always</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Studio note -->
+    <section class="bg-ink py-20 text-paper md:py-32">
+      <div class="mx-auto grid max-w-[1680px] grid-cols-12 gap-4 px-5 md:px-10 lg:px-14">
+        <p class="col-span-12 mb-8 text-[10px] uppercase tracking-[0.18em] text-paper/50 md:col-span-3 md:mb-0">Studio note — 2024</p>
+        <blockquote class="col-span-12 md:col-span-9">
+          <p class="font-display text-[clamp(2.1rem,4.6vw,4.75rem)] font-medium leading-[0.98] tracking-[-0.04em]">
+            “A grid is not a restriction.<br class="hidden md:block"> It is the <span class="text-accent">agreement</span> we make<br class="hidden md:block"> with the reader.”
+          </p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="scroll-mt-16 border-b border-line py-16 md:scroll-mt-20 md:py-28">
+      <div class="mx-auto max-w-[1680px] px-5 md:px-10 lg:px-14">
+        <div class="grid grid-cols-12 gap-4">
+          <p class="col-span-12 text-[10px] uppercase tracking-[0.18em] text-muted md:col-span-3">04 / Contact</p>
+          <div class="col-span-12 md:col-span-9">
+            <h2 class="font-display text-[clamp(3rem,8.4vw,8.25rem)] font-semibold leading-[0.86] tracking-[-0.055em]">Start a<br>project<span class="text-accent">.</span></h2>
+            <div class="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-ink pt-5">
+              <a href="mailto:studio@bueroraster.ch" class="group inline-flex items-center gap-3 font-display text-lg font-medium tracking-[-0.01em] md:text-2xl">
+                studio@bueroraster.ch
+                <i class="ph ph-arrow-up-right text-xl transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true"></i>
+              </a>
+              <span class="text-[10px] uppercase tracking-[0.18em] text-muted">Replies within two working days</span>
+            </div>
+            <div class="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+              <div>
+                <p class="text-[10px] uppercase tracking-[0.16em] text-muted">Studio</p>
+                <p class="mt-2 text-sm leading-relaxed">Ankerstrasse 12<br>8004 Zürich<br>Switzerland</p>
+              </div>
+              <div>
+                <p class="text-[10px] uppercase tracking-[0.16em] text-muted">Telephone</p>
+                <p class="mt-2 text-sm leading-relaxed">+41 44 555 01 12</p>
+              </div>
+              <div>
+                <p class="text-[10px] uppercase tracking-[0.16em] text-muted">New business</p>
+                <p class="mt-2 text-sm leading-relaxed">studio@bueroraster.ch</p>
+              </div>
+              <div>
+                <p class="text-[10px] uppercase tracking-[0.16em] text-muted">Hours</p>
+                <p class="mt-2 text-sm leading-relaxed">Mon—Fri<br>09.00—18.00 CET</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="overflow-hidden">
+    <div class="mx-auto max-w-[1680px] px-5 pb-4 pt-10 md:px-10 lg:px-14">
+      <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-[10px] uppercase tracking-[0.16em] text-muted">
+        <p>© 2026 Büro Raster GmbH · Zürich</p>
+        <div class="flex flex-wrap items-center gap-5">
+          <a href="#" class="transition-colors hover:text-ink">Instagram</a>
+          <a href="#" class="transition-colors hover:text-ink">Are.na</a>
+          <a href="#" class="transition-colors hover:text-ink">LinkedIn</a>
+          <a href="#top" class="inline-flex items-center gap-1.5 text-ink transition-colors hover:text-accent">Back to top <i class="ph ph-arrow-up text-xs" aria-hidden="true"></i></a>
+        </div>
+      </div>
+      <p class="mt-8 text-[10px] uppercase tracking-[0.16em] text-muted">Set in Inter Tight &amp; Inter · Built with Tailwind CSS · Icons: Phosphor</p>
+      <p class="mt-6 select-none whitespace-nowrap font-display text-[19vw] font-semibold leading-[0.72] tracking-[-0.07em] md:text-[21vw]" aria-hidden="true">büro raster<span class="text-accent">.</span></p>
+    </div>
+  </footer>
+
+  <!-- Project dialog -->
+  <dialog id="project-dialog" class="w-[min(92vw,720px)] border border-ink bg-paper p-0 text-ink">
+    <div class="flex items-start justify-between border-b border-line px-6 py-5 md:px-8">
+      <p class="text-[10px] uppercase tracking-[0.18em] text-muted">Project <span id="dlg-index" class="text-accent">01</span> / 06</p>
+      <button id="dlg-close" type="button" class="inline-flex size-8 items-center justify-center border border-line transition-colors hover:bg-ink hover:text-paper" aria-label="Close project">
+        <i class="ph ph-x" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="px-6 py-8 md:px-8">
+      <p id="dlg-cat" class="text-[10px] uppercase tracking-[0.18em] text-accent">Identity</p>
+      <h2 id="dlg-title" class="mt-3 font-display text-[clamp(2.2rem,5vw,3.6rem)] font-semibold leading-[0.9] tracking-[-0.04em]">Helvetia Archive</h2>
+      <dl class="mt-8 grid grid-cols-2 gap-4 border-t border-line pt-4 text-sm md:grid-cols-3">
+        <div>
+          <dt class="text-[10px] uppercase tracking-[0.16em] text-muted">Client</dt>
+          <dd id="dlg-client" class="mt-1.5">Helvetia Foundation</dd>
+        </div>
+        <div>
+          <dt class="text-[10px] uppercase tracking-[0.16em] text-muted">Year</dt>
+          <dd id="dlg-year" class="mt-1.5">2025</dd>
+        </div>
+        <div class="col-span-2 md:col-span-1">
+          <dt class="text-[10px] uppercase tracking-[0.16em] text-muted">Scope</dt>
+          <dd id="dlg-scope" class="mt-1.5">Identity system</dd>
+        </div>
+      </dl>
+      <p id="dlg-note" class="mt-8 max-w-[52ch] text-[15px] leading-[1.6] text-muted"></p>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      var PROJECTS = {
+        '01': {
+          title: 'Helvetia Archive', cat: 'Identity', client: 'Helvetia Foundation', year: '2025',
+          scope: 'Identity system, custom wordmark, archive signage',
+          note: 'A visual identity for a photographic archive of Swiss infrastructure, 1900—1980. One grotesque, one rule, 24 volumes — organised so that a folder found in 1962 can be found again in 2025.'
+        },
+        '02': {
+          title: 'Werk No. 12', cat: 'Editorial', client: 'Werk Verlag', year: '2025',
+          scope: 'Art direction, grid system, typesetting',
+          note: 'A biannual typographic journal. Twelve issues in, the grid stays the same: four columns, one baseline, no ornaments. Only the cover changes — and only by one numeral.'
+        },
+        '03': {
+          title: 'Kunsthalle Nord', cat: 'Exhibition', client: 'Kunsthalle Nord, Basel', year: '2024',
+          scope: 'Exhibition graphics, poster series, wall texts',
+          note: 'Autumn exhibition “Nordlicht”. A single red field carries the title; all dates are set in one size, flush left, so the show can be read from the tram stop.'
+        },
+        '04': {
+          title: 'Signalweg', cat: 'Wayfinding', client: 'VBZ Zürichsee', year: '2024',
+          scope: 'Wayfinding system, pictograms, platform signage',
+          note: 'A wayfinding system for a regional rail interchange: arrows at human scale, platform numbers as the only colour accent, tested at 12 km/h walking speed.'
+        },
+        '05': {
+          title: 'Design Week 2023', cat: 'Campaign', client: 'Zürich Design Week', year: '2023',
+          scope: 'Campaign identity, posters, programme',
+          note: 'One red circle, one type size, 240 posters across the city. The programme was printed on the back so the poster had to come home with someone.'
+        },
+        '06': {
+          title: 'Jahresbericht 2023', cat: 'Editorial', client: 'Stiftung Kulturraum', year: '2023',
+          scope: 'Annual report, cover system, 148 pages',
+          note: 'An annual report split cleanly in two: the year on the left page, the outlook on the right. Numbers at cover scale, text at reading scale.'
+        }
+      };
+
+      /* Mobile menu */
+      var menu = document.getElementById('mobile-menu');
+      var menuBtn = document.getElementById('menu-btn');
+      var menuClose = document.getElementById('menu-close');
+      function setMenu(open) {
+        menu.classList.toggle('hidden', !open);
+        menuBtn.setAttribute('aria-expanded', String(open));
+        document.body.classList.toggle('overflow-hidden', open);
+      }
+      menuBtn.addEventListener('click', function () { setMenu(true); });
+      menuClose.addEventListener('click', function () { setMenu(false); });
+      menu.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () { setMenu(false); });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !menu.classList.contains('hidden')) setMenu(false);
+      });
+
+      /* Discipline filter */
+      var projects = Array.prototype.slice.call(document.querySelectorAll('#projects .project'));
+      var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+      var workCount = document.getElementById('work-count');
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          filterBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          var filter = btn.getAttribute('data-filter');
+          var shown = 0;
+          projects.forEach(function (card) {
+            var visible = filter === 'all' || card.getAttribute('data-cat') === filter;
+            card.classList.toggle('hidden', !visible);
+            if (visible) shown++;
+          });
+          workCount.textContent = ('0' + shown).slice(-2);
+        });
+      });
+
+      /* Grid / list view */
+      var projectWrap = document.getElementById('projects');
+      var viewGrid = document.getElementById('view-grid');
+      var viewList = document.getElementById('view-list');
+      function setView(view) {
+        var isList = view === 'list';
+        projectWrap.classList.toggle('is-list', isList);
+        viewGrid.setAttribute('aria-pressed', String(!isList));
+        viewList.setAttribute('aria-pressed', String(isList));
+      }
+      viewGrid.addEventListener('click', function () { setView('grid'); });
+      viewList.addEventListener('click', function () { setView('list'); });
+
+      /* Project dialog */
+      var dialog = document.getElementById('project-dialog');
+      var dialogClose = document.getElementById('dlg-close');
+      function openProject(id) {
+        var p = PROJECTS[id];
+        if (!p) return;
+        document.getElementById('dlg-index').textContent = id;
+        document.getElementById('dlg-cat').textContent = p.cat;
+        document.getElementById('dlg-title').textContent = p.title;
+        document.getElementById('dlg-client').textContent = p.client;
+        document.getElementById('dlg-year').textContent = p.year;
+        document.getElementById('dlg-scope').textContent = p.scope;
+        document.getElementById('dlg-note').textContent = p.note;
+        if (typeof dialog.showModal === 'function') {
+          if (!dialog.open) dialog.showModal();
+        } else {
+          dialog.setAttribute('open', '');
+        }
+      }
+      document.querySelectorAll('.js-open').forEach(function (el) {
+        el.addEventListener('click', function () {
+          openProject(el.getAttribute('data-project'));
+        });
+      });
+      dialogClose.addEventListener('click', function () { dialog.close(); });
+      dialog.addEventListener('click', function (e) {
+        if (e.target === dialog) dialog.close();
+      });
+    })();
+  </script>
+</body>
+</html>

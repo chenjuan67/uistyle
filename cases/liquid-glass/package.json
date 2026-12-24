@@ -1,0 +1,18 @@
+{
+  "name": "ui-style-atlas-liquid-glass-case",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.15.0",
+    "liquid-glass-react": "1.1.1",
+    "lucide-react": "^1.96.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0"
+  }
+}

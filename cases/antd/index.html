@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>审批中心 · 云枢工作台</title>
+<link rel="stylesheet" href="./vendor/reset.css">
+<style>
+  html, body, #root { min-height: 100%; }
+  body { background: #F0F2F5; }
+  .app-layout { min-height: 100vh; }
+  .app-layout > .ant-layout { min-width: 0; }
+  .app-sider { position: sticky !important; top: 0; height: 100vh; overflow: hidden; }
+  .app-sider .ant-layout-sider-children { position: relative; }
+  .brand { height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 20px; color: #fff; font-size: 16px; font-weight: 600; white-space: nowrap; }
+  .brand-mark { width: 28px; height: 28px; border-radius: 6px; background: #1677FF; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; color: #fff; flex: none; }
+  .sider-foot { position: absolute; left: 20px; bottom: 18px; font-size: 12px; color: rgba(255,255,255,.35); white-space: nowrap; }
+  .app-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; line-height: normal; padding: 0 20px; background: #fff; border-bottom: 1px solid #F0F0F0; position: sticky; top: 0; z-index: 20; }
+  .header-side { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .header-title { font-size: 16px; font-weight: 600; color: #1F1F1F; }
+  .header-search { width: 220px; }
+  .user-chip { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+  .page-title { font-size: 20px; font-weight: 600; color: #1F1F1F; line-height: 28px; margin: 0; }
+  .page-desc { font-size: 14px; color: #8C8C8C; margin: 4px 0 0; }
+  .page-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .stat-card .ant-card-body { padding: 20px 24px; }
+  .stat-flex { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .stat-icon { width: 44px; height: 44px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; flex: none; }
+  .stat-trend { margin-top: 4px; font-size: 12px; color: #8C8C8C; }
+  .table-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #F0F0F0; }
+  .table-title { font-size: 16px; font-weight: 600; color: #1F1F1F; }
+  .id-link { font-variant-numeric: tabular-nums; }
+  .approval-table .ant-table-thead > tr > th { font-weight: 500; }
+  .detail-body { padding: 20px 24px; }
+  .detail-title { margin: 0 0 6px; font-size: 18px; font-weight: 600; color: #1F1F1F; }
+  .detail-meta { font-size: 13px; color: #8C8C8C; }
+  @media (max-width: 991px) {
+    .header-search { display: none; }
+  }
+  @media (max-width: 767px) {
+    .app-header { padding: 0 12px; }
+    .user-name { display: none; }
+    .page-title { font-size: 18px; }
+    .stat-card .ant-card-body { padding: 14px 16px; }
+    .stat-icon { display: none; }
+    .table-toolbar { padding: 12px 16px; }
+    .detail-body { padding: 16px; }
+  }
+  @media (max-width: 420px) {
+    .stat-card .ant-statistic-content { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="./vendor/dayjs.min.js"></script>
+<script src="./vendor/react.production.min.js"></script>
+<script src="./vendor/react-dom.production.min.js"></script>
+<script src="./vendor/antd.min.js"></script>
+<script src="./vendor/antd-icons.min.js"></script>
+<script src="./vendor/htm.umd.js"></script>
+<script>
+(function () {
+  const { useState, useMemo, useEffect, useRef } = React;
+  const {
+    Layout, Menu, Breadcrumb, Card, Row, Col, Statistic, Form, Input, InputNumber,
+    Select, Radio, Button, Table, Tag, Badge, Avatar, Modal, Drawer, Descriptions,
+    Timeline, Divider, Popconfirm, Segmented, ConfigProvider, Grid, Empty, App: AntApp
+  } = antd;
+  const I = window.icons;
+  const {
+    AppstoreOutlined, AuditOutlined, ShoppingCartOutlined, TeamOutlined, BarChartOutlined,
+    SettingOutlined, MenuFoldOutlined, MenuUnfoldOutlined, MenuOutlined, SearchOutlined,
+    BellOutlined, PlusOutlined, DownloadOutlined, ClockCircleOutlined, CheckCircleOutlined,
+    CloseCircleOutlined, HourglassOutlined, ReloadOutlined, DownOutlined, ThunderboltFilled
+  } = I;
+  const { Sider, Header, Content } = Layout;
+  const html = htm.bind(React.createElement);
+
+  const PAGE_SIZE = 5;
+  const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif";
+
+  const theme = {
+    token: {
+      colorPrimary: '#1677FF',
+      colorInfo: '#1677FF',
+      colorSuccess: '#52C41A',
+      colorWarning: '#FAAD14',
+      colorError: '#FF4D4F',
+      colorBgLayout: '#F0F2F5',
+      colorText: '#1F1F1F',
+      colorTextSecondary: '#8C8C8C',
+      colorBorderSecondary: '#F0F0F0',
+      borderRadius: 6,
+      borderRadiusLG: 6,
+      fontSize: 14,
+      fontFamily: FONT
+    },
+    components: {
+      Layout: { siderBg: '#001529', headerBg: '#FFFFFF', bodyBg: '#F0F2F5' },
+      Menu: {
+        darkItemBg: '#001529',
+        darkPopupBg: '#001529',
+        darkSubMenuItemBg: '#000C17',
+        darkItemSelectedBg: '#1677FF',
+        darkItemSelectedColor: '#FFFFFF',
+        darkItemHoverBg: 'rgba(255,255,255,0.08)',
+        itemBorderRadius: 6,
+        itemMarginInline: 8
+      },
+      Card: { colorBorderSecondary: '#F0F0F0' },
+      Table: { headerBg: '#FAFAFA', headerColor: '#1F1F1F', cellPaddingBlockMD: 12 }
+    }
+  };
+
+  const zhCN = {
+    locale: 'zh_CN',
+    Pagination: {
+      items_per_page: '条/页', jump_to: '跳至', page: '页',
+      prev_page: '上一页', next_page: '下一页',
+      prev_5: '向前 5 页', next_5: '向后 5 页', prev_3: '向前 3 页', next_3: '向后 3 页'
+    },
+    Modal: { okText: '确定', cancelText: '取消' },
+    Popconfirm: { okText: '确定', cancelText: '取消' },
+    Empty: { description: '暂无数据' }
+  };
+
+  const TYPES = ['采购', '报销', '用印', '合同', '付款'];
+  const TYPE_COLOR = { '采购': 'blue', '报销': 'cyan', '用印': 'purple', '合同': 'geekblue', '付款': 'gold' };
+  const STATUS = {
+    pending: { text: '待审批', color: 'processing', icon: html`<${ClockCircleOutlined} />` },
+    approved: { text: '已通过', color: 'success', icon: html`<${CheckCircleOutlined} />` },
+    rejected: { text: '已驳回', color: 'error', icon: html`<${CloseCircleOutlined} />` }
+  };
+  const STATUS_PATTERN = ['pending', 'approved', 'pending', 'approved', 'rejected', 'approved', 'pending'];
+  const TITLES = [
+    '华东区门店物料采购申请', '12 月差旅费用报销', '年度框架合同用印申请', '云服务续费合同签署',
+    '供应商货款支付申请', '市场活动物料采购', '研发测试设备补充采购', '客户答谢会费用报销',
+    '行政办公物资采购', '保密协议用印申请', '仓储外包服务合同', 'Q4 渠道返利付款申请'
+  ];
+  const NAMES = ['周予安', '陈嘉禾', '苏念', '顾清和', '沈墨', '白露', '程野', '许知意'];
+  const DEPTS = ['供应链中心', '财务部', '市场部', '行政部', '研发中心', '客户成功部'];
+  const REASONS = [
+    '按季度补货计划提交，已附供应商报价单与比价记录。',
+    '11 月客户拜访行程费用，票据齐全，按公司差旅标准报销。',
+    '合同已完成法务审核，申请加盖合同专用章。',
+    '服务周期一年，费用分期支付，需在月底前完成签署。'
+  ];
+  const pad = (n) => String(n).padStart(2, '0');
+  const fmtTime = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const money = (n) => `¥ ${Number(n).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const BASE_DATE = new Date(2026, 11, 24, 15, 40);
+
+  function makeRows() {
+    return Array.from({ length: 26 }, function (_, i) {
+      const status = STATUS_PATTERN[i % STATUS_PATTERN.length];
+      const submitted = new Date(BASE_DATE.getTime() - (i * 7 + 2) * 3600 * 1000 - (i % 4) * 23 * 60000);
+      return {
+        id: 'SP-2026-' + String(1280 - i).padStart(4, '0'),
+        title: TITLES[i % TITLES.length],
+        type: TYPES[i % TYPES.length],
+        submitter: NAMES[i % NAMES.length],
+        dept: DEPTS[i % DEPTS.length],
+        amount: 1280.5 + ((i * 7357 + 3311) % 46000),
+        priority: i % 6 === 2 ? 'urgent' : 'normal',
+        status: status,
+        time: fmtTime(submitted),
+        reason: REASONS[i % REASONS.length]
+      };
+    });
+  }
+
+  const MENU_ITEMS = [
+    { key: 'workbench', icon: html`<${AppstoreOutlined} />`, label: '工作台' },
+    { key: 'approvals', icon: html`<${AuditOutlined} />`, label: '审批中心' },
+    { key: 'orders', icon: html`<${ShoppingCartOutlined} />`, label: '订单管理' },
+    { key: 'customers', icon: html`<${TeamOutlined} />`, label: '客户管理' },
+    { key: 'analytics', icon: html`<${BarChartOutlined} />`, label: '数据分析' },
+    { type: 'divider', style: { margin: '8px 0', background: 'rgba(255,255,255,0.12)' } },
+    { key: 'settings', icon: html`<${SettingOutlined} />`, label: '系统设置' }
+  ];
+
+  function Shell() {
+    const { message } = AntApp.useApp();
+    const screens = Grid.useBreakpoint();
+    const isMobile = !screens.md;
+
+    const [collapsed, setCollapsed] = useState(false);
+    const [drawerOpen, setDrawerOpen] = useState(false);
+    const [rows, setRows] = useState(makeRows);
+    const [scope, setScope] = useState('all');
+    const [filters, setFilters] = useState({});
+    const [page, setPage] = useState(1);
+    const [loading, setLoading] = useState(false);
+    const [createOpen, setCreateOpen] = useState(false);
+    const [activeId, setActiveId] = useState(null);
+    const [filterForm] = Form.useForm();
+    const [createForm] = Form.useForm();
+    const seqRef = useRef(1301);
+    const timerRef = useRef(null);
+
+    useEffect(() => () => clearTimeout(timerRef.current), []);
+
+    const filtered = useMemo(function () {
+      return rows.filter(function (r) {
+        if (scope === 'urgent' && r.priority !== 'urgent') return false;
+        const kw = String(filters.keyword || '').trim().toLowerCase();
+        if (kw && `${r.id} ${r.title} ${r.submitter} ${r.dept}`.toLowerCase().indexOf(kw) === -1) return false;
+        if (filters.type && r.type !== filters.type) return false;
+        if (filters.status && r.status !== filters.status) return false;
+        return true;
+      });
+    }, [rows, filters, scope]);
+
+    useEffect(function () {
+      const max = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (page > max) setPage(max);
+    }, [filtered.length, page]);
+
+    const active = rows.filter(function (r) { return r.id === activeId; })[0] || null;
+    const pendingCount = rows.filter(function (r) { return r.status === 'pending'; }).length;
+    const approvedCount = rows.filter(function (r) { return r.status === 'approved'; }).length;
+    const rejectedCount = rows.filter(function (r) { return r.status === 'rejected'; }).length;
+
+    function onFilter(values) {
+      setFilters({ keyword: values.keyword || '', type: values.type, status: values.status });
+      setPage(1);
+      message.success('已按筛选条件更新列表');
+    }
+
+    function onReset() {
+      filterForm.resetFields();
+      setFilters({});
+      setScope('all');
+      setPage(1);
+    }
+
+    function approve(id) {
+      setRows(function (prev) {
+        return prev.map(function (r) { return r.id === id ? Object.assign({}, r, { status: 'approved' }) : r; });
+      });
+      message.success('审批单 ' + id + ' 已通过');
+    }
+
+    function reject(id) {
+      setRows(function (prev) {
+        return prev.map(function (r) { return r.id === id ? Object.assign({}, r, { status: 'rejected' }) : r; });
+      });
+      message.warning('审批单 ' + id + ' 已驳回');
+    }
+
+    function remove(id) {
+      setRows(function (prev) { return prev.filter(function (r) { return r.id !== id; }); });
+      if (activeId === id) setActiveId(null);
+      message.success('审批单 ' + id + ' 已删除');
+    }
+
+    function refresh() {
+      setLoading(true);
+      clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(function () {
+        setLoading(false);
+        message.success('审批列表已刷新');
+      }, 600);
+    }
+
+    function onCreate(values) {
+      const now = new Date();
+      const row = {
+        id: 'SP-2026-' + String(seqRef.current++).padStart(4, '0'),
+        title: values.title.trim(),
+        type: values.type,
+        submitter: '林知远',
+        dept: '运营中心',
+        amount: Number(values.amount),
+        priority: values.priority || 'normal',
+        status: 'pending',
+        time: fmtTime(now),
+        reason: values.reason ? values.reason.trim() : '—'
+      };
+      setRows(function (prev) { return [row].concat(prev); });
+      setScope('all');
+      setFilters({});
+      filterForm.resetFields();
+      setPage(1);
+      setCreateOpen(false);
+      createForm.resetFields();
+      message.success('审批单 ' + row.id + ' 已提交，等待部门负责人处理');
+    }
+
+    function onMenuClick(info) {
+      if (isMobile) setDrawerOpen(false);
+      if (info.key !== 'approvals') message.info('演示环境仅开放「审批中心」页面');
+    }
+
+    const brand = html`
+      <div className="brand">
+        <span className="brand-mark"><${ThunderboltFilled} /></span>
+        ${!collapsed && html`<span>云枢工作台</span>`}
+      </div>`;
+
+    const menu = html`
+      <${Menu}
+        theme="dark"
+        mode="inline"
+        selectedKeys=${['approvals']}
+        items=${MENU_ITEMS}
+        onClick=${onMenuClick}
+        style=${{ background: 'transparent', borderInlineEnd: 0, paddingTop: 8 }}
+      />`;
+
+    const columns = [
+      {
+        title: '审批单号', dataIndex: 'id', key: 'id', width: 128,
+        render: function (id) {
+          return html`<a className="id-link" onClick=${function () { setActiveId(id); }}>${id}</a>`;
+        }
+      },
+      {
+        title: '审批标题', dataIndex: 'title', key: 'title', width: 240, ellipsis: true,
+        render: function (title, r) {
+          return html`<span>${r.priority === 'urgent' && html`<${Tag} color="red" bordered=${false} style=${{ marginInlineEnd: 6 }}>加急<//>`}${title}</span>`;
+        }
+      },
+      {
+        title: '类型', dataIndex: 'type', key: 'type', width: 80,
+        render: function (t) { return html`<${Tag} color=${TYPE_COLOR[t]}>${t}<//>`; }
+      },
+      {
+        title: '提交人', dataIndex: 'submitter', key: 'submitter', width: 142,
+        render: function (name, r) {
+          return html`
+            <div style=${{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <${Avatar} size=${26} style=${{ background: '#E6F4FF', color: '#1677FF', fontSize: 12, flex: 'none' }}>${name.slice(0, 1)}<//>
+              <div style=${{ lineHeight: '18px', minWidth: 0 }}>
+                <div>${name}</div>
+                <div style=${{ fontSize: 12, color: '#8C8C8C' }}>${r.dept}<//>
+              <//>
+            <//>`;
+        }
+      },
+      {
+        title: '金额', dataIndex: 'amount', key: 'amount', width: 122, align: 'right',
+        render: function (v) { return html`<span style=${{ fontVariantNumeric: 'tabular-nums' }}>${money(v)}</span>`; }
+      },
+      {
+        title: '状态', dataIndex: 'status', key: 'status', width: 104,
+        render: function (s) {
+          const cfg = STATUS[s];
+          return html`<${Tag} color=${cfg.color} icon=${cfg.icon} style=${{ marginInlineEnd: 0 }}>${cfg.text}<//>`;
+        }
+      },
+      {
+        title: '提交时间', dataIndex: 'time', key: 'time', width: 146,
+        render: function (t) { return html`<span style=${{ color: '#595959', fontVariantNumeric: 'tabular-nums' }}>${t}</span>`; }
+      },
+      {
+        title: '操作', key: 'actions', width: 156,
+        render: function (_, r) {
+          return html`
+            <div style=${{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <a onClick=${function () { setActiveId(r.id); }}>详情</a>
+              ${r.status === 'pending' && html`
+                <${Popconfirm}
+                  title="确认通过该审批？"
+                  description=${'通过后流转至下一审批节点：' + r.id}
+                  okText="通过" cancelText="取消"
+                  onConfirm=${function () { approve(r.id); }}
+                ><a>通过</a><//>`}
+              <${Popconfirm}
+                title="确认删除该审批单？"
+                description="删除后不可恢复，请谨慎操作。"
+                okText="删除" cancelText="取消"
+                okButtonProps=${{ danger: true }}
+                onConfirm=${function () { remove(r.id); }}
+              ><a style=${{ color: '#FF4D4F' }}>删除</a><//>
+            <//>`;
+        }
+      }
+    ];
+
+    const stats = [
+      { title: '待我审批', value: pendingCount, suffix: '单', icon: html`<${ClockCircleOutlined} />`, color: '#1677FF', bg: '#E6F4FF', trend: '较昨日 +3' },
+      { title: '本月已通过', value: approvedCount, suffix: '单', icon: html`<${CheckCircleOutlined} />`, color: '#52C41A', bg: '#F6FFED', trend: '通过率 82%' },
+      { title: '已驳回', value: rejectedCount, suffix: '单', icon: html`<${CloseCircleOutlined} />`, color: '#FF4D4F', bg: '#FFF2F0', trend: '较上周 -1' },
+      { title: '平均处理时长', value: '2.4', suffix: '小时', icon: html`<${HourglassOutlined} />`, color: '#FAAD14', bg: '#FFFBE6', trend: '目标 ≤ 4 小时' }
+    ];
+
+    return html`
+      <${Layout} className="app-layout">
+        ${!isMobile && html`
+          <${Sider}
+            width=${208}
+            collapsedWidth=${64}
+            collapsed=${collapsed}
+            trigger=${null}
+            theme="dark"
+            className="app-sider"
+          >
+            ${brand}
+            ${menu}
+            ${!collapsed && html`<div className="sider-foot">v2.8.0 · 云枢工作台<//>`}
+          <//>`}
+
+        <${Layout}>
+          <${Header} className="app-header">
+            <div className="header-side">
+              <${Button}
+                type="text"
+                aria-label="切换导航"
+                icon=${isMobile ? html`<${MenuOutlined} />` : (collapsed ? html`<${MenuUnfoldOutlined} />` : html`<${MenuFoldOutlined} />`)}
+                onClick=${function () { if (isMobile) setDrawerOpen(true); else setCollapsed(!collapsed); }}
+              />
+              ${isMobile
+                ? html`<span className="header-title">审批中心</span>`
+                : html`<${Breadcrumb} items=${[{ title: '首页' }, { title: '审批管理' }, { title: '审批中心' }]} />`}
+            </div>
+            <div className="header-side">
+              <div className="header-search">
+                <${Input} prefix=${html`<${SearchOutlined} />`} placeholder="搜索审批、订单…" allowClear=${false} />
+              </div>
+              <${Badge} count=${3} size="small">
+                <${Button} type="text" shape="circle" aria-label="消息通知" icon=${html`<${BellOutlined} />`} onClick=${function () { message.info('你有 3 条待读消息'); }} />
+              <//>
+              <div className="user-chip">
+                <${Avatar} size=${28} style=${{ background: '#1677FF' }}>林<//>
+                <span className="user-name">林知远</span>
+                <${DownOutlined} style=${{ fontSize: 10, color: '#8C8C8C' }} />
+              </div>
+            </div>
+          <//>
+
+          <${Content} style=${{ padding: isMobile ? 12 : 24, background: '#F0F2F5', minWidth: 0 }}>
+            <div className="page-head">
+              <div>
+                <h1 className="page-title">审批中心</h1>
+                <p className="page-desc">统一处理采购、报销、用印与合同审批，当前有 ${pendingCount} 项等待处理。</p>
+              </div>
+              <div className="page-actions">
+                <${Button}
+                  icon=${html`<${DownloadOutlined} />`}
+                  onClick=${function () { message.success('已导出 ' + filtered.length + ' 条审批记录'); }}
+                >导出<//>
+                <${Button}
+                  type="primary"
+                  icon=${html`<${PlusOutlined} />`}
+                  onClick=${function () { setCreateOpen(true); }}
+                >新建审批<//>
+              </div>
+            </div>
+
+            <${Row} gutter=${[16, 16]} style=${{ marginBottom: 0 }}>
+              ${stats.map(function (s) {
+                return html`
+                  <${Col} key=${s.title} xs=${12} sm=${12} lg=${6}>
+                    <${Card} className="stat-card" styles=${{ body: { padding: isMobile ? '14px 16px' : '20px 24px' } }}>
+                      <div className="stat-flex">
+                        <${Statistic}
+                          title=${s.title}
+                          value=${s.value}
+                          suffix=${s.suffix}
+                          valueStyle=${{ fontSize: 24, fontWeight: 600, color: '#1F1F1F' }}
+                        />
+                        <span className="stat-icon" style=${{ background: s.bg, color: s.color }}>${s.icon}<//>
+                      </div>
+                      <div className="stat-trend">${s.trend}<//>
+                    <//>
+                  <//>`;
+              })}
+            <//>
+
+            <${Card}
+              style=${{ marginTop: 12 }}
+              styles=${{ body: { padding: '20px 24px 4px' } }}
+            >
+              <${Form} form=${filterForm} layout="vertical" onFinish=${onFilter} initialValues=${{ keyword: '', type: undefined, status: undefined }}>
+                <${Row} gutter=${[16, 0]}>
+                  <${Col} xs=${24} sm=${12} lg=${6}>
+                    <${Form.Item} name="keyword" label="关键词">
+                      <${Input} allowClear placeholder="审批单号 / 标题 / 提交人" prefix=${html`<${SearchOutlined} />`} />
+                    <//>
+                  <//>
+                  <${Col} xs=${24} sm=${12} lg=${6}>
+                    <${Form.Item} name="type" label="审批类型">
+                      <${Select}
+                        allowClear
+                        placeholder="全部类型"
+                        options=${TYPES.map(function (t) { return { value: t, label: t }; })}
+                      />
+                    <//>
+                  <//>
+                  <${Col} xs=${24} sm=${12} lg=${6}>
+                    <${Form.Item} name="status" label="处理状态">
+                      <${Select}
+                        allowClear
+                        placeholder="全部状态"
+                        options=${Object.keys(STATUS).map(function (k) { return { value: k, label: STATUS[k].text }; })}
+                      />
+                    <//>
+                  <//>
+                  <${Col} xs=${24} sm=${12} lg=${6}>
+                    <${Form.Item} label="操作">
+                      <div style=${{ display: 'flex', gap: 8 }}>
+                        <${Button} type="primary" htmlType="submit" icon=${html`<${SearchOutlined} />`}>查询<//>
+                        <${Button} onClick=${onReset}>重置<//>
+                      </div>
+                    <//>
+                  <//>
+                <//>
+              <//>
+            <//>
+
+            <${Card}
+              style=${{ marginTop: 12 }}
+              styles=${{ body: { padding: 0 } }}
+            >
+              <div className="table-toolbar">
+                <div style=${{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span className="table-title">审批列表</span>
+                  <${Tag} color="blue" bordered=${false}>${filtered.length} 条<//>
+                </div>
+                <div style=${{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <${Segmented}
+                    value=${scope}
+                    onChange=${setScope}
+                    size=${isMobile ? 'small' : 'middle'}
+                    options=${[{ label: '全部', value: 'all' }, { label: '加急', value: 'urgent' }]}
+                  />
+                  <${Button}
+                    size=${isMobile ? 'small' : 'middle'}
+                    icon=${html`<${ReloadOutlined} />`}
+                    loading=${loading}
+                    onClick=${refresh}
+                  >刷新<//>
+                </div>
+              </div>
+
+              <${Table}
+                className="approval-table"
+                rowKey="id"
+                size=${isMobile ? 'small' : 'middle'}
+                columns=${columns}
+                dataSource=${filtered}
+                loading=${loading}
+                scroll=${{ x: 1076 }}
+                locale=${{
+                  emptyText: html`<${Empty} image=${Empty.PRESENTED_IMAGE_SIMPLE} description="没有匹配的审批单" />`
+                }}
+                pagination=${{
+                  current: page,
+                  pageSize: PAGE_SIZE,
+                  total: filtered.length,
+                  onChange: function (p) { setPage(p); },
+                  showSizeChanger: false,
+                  showLessItems: isMobile,
+                  showTotal: isMobile ? undefined : function (t) { return '共 ' + t + ' 条'; },
+                  size: isMobile ? 'small' : 'default'
+                }}
+              />
+            <//>
+          <//>
+        <//>
+      <//>
+
+      <${Drawer}
+        open=${drawerOpen}
+        onClose=${function () { setDrawerOpen(false); }}
+        placement="left"
+        width=${232}
+        closable=${false}
+        styles=${{ body: { padding: 0, background: '#001529' }, header: { display: 'none' } }}
+      >
+        <div className="brand">
+          <span className="brand-mark"><${ThunderboltFilled} /></span>
+          <span>云枢工作台</span>
+        </div>
+        ${menu}
+      <//>
+
+      <${Modal}
+        title="新建审批"
+        open=${createOpen}
+        onOk=${function () { createForm.submit(); }}
+        onCancel=${function () { setCreateOpen(false); createForm.resetFields(); }}
+        okText="提交审批"
+        cancelText="取消"
+        width=${isMobile ? '92vw' : 560}
+        centered
+      >
+        <${Form} form=${createForm} layout="vertical" onFinish=${onCreate} style=${{ marginTop: 8 }} initialValues=${{ priority: 'normal' }}>
+          <${Form.Item} name="title" label="审批标题" rules=${[{ required: true, message: '请输入审批标题' }, { max: 40, message: '标题不超过 40 个字符' }]}>
+            <${Input} placeholder="例如：华东区门店物料采购申请" maxLength=${40} showCount />
+          <//>
+          <${Row} gutter=${12}>
+            <${Col} xs=${24} sm=${12}>
+              <${Form.Item} name="type" label="审批类型" rules=${[{ required: true, message: '请选择审批类型' }]}>
+                <${Select} placeholder="请选择" options=${TYPES.map(function (t) { return { value: t, label: t }; })} />
+              <//>
+            <//>
+            <${Col} xs=${24} sm=${12}>
+              <${Form.Item} name="amount" label="申请金额（元）" rules=${[{ required: true, message: '请输入申请金额' }]}>
+                <${InputNumber} min=${0} max=${9999999} precision=${2} placeholder="0.00" prefix="¥" style=${{ width: '100%' }} />
+              <//>
+            <//>
+          <//>
+          <${Form.Item} name="priority" label="优先级">
+            <${Radio.Group}
+              optionType="button"
+              buttonStyle="solid"
+              options=${[{ label: '普通', value: 'normal' }, { label: '加急', value: 'urgent' }]}
+            />
+          <//>
+          <${Form.Item} name="reason" label="申请说明">
+            <${Input.TextArea} rows=${3} maxLength=${200} showCount placeholder="简要说明申请背景与用途" />
+          <//>
+        <//>
+      <//>
+
+      <${Drawer}
+        title="审批详情"
+        open=${!!active}
+        onClose=${function () { setActiveId(null); }}
+        width=${isMobile ? '100%' : 440}
+        extra=${active && html`<${Tag} color=${STATUS[active.status].color}>${STATUS[active.status].text}<//>`}
+        styles=${{ body: { padding: 0 } }}
+      >
+        ${active && html`
+          <div className="detail-body">
+            <h2 className="detail-title">${active.title}</h2>
+            <div className="detail-meta">${active.id} · ${active.type} · ${active.priority === 'urgent' ? '加急' : '普通'}</div>
+            <${Divider} style=${{ margin: '16px 0' }} />
+            <${Descriptions}
+              column=${1}
+              size="small"
+              labelStyle=${{ color: '#8C8C8C', width: 96 }}
+              items=${[
+                { key: 'submitter', label: '提交人', children: active.submitter + '（' + active.dept + '）' },
+                { key: 'amount', label: '申请金额', children: money(active.amount) },
+                { key: 'time', label: '提交时间', children: active.time },
+                { key: 'reason', label: '申请说明', children: active.reason }
+              ]}
+            />
+            <${Divider} style=${{ margin: '16px 0' }} />
+            <div style=${{ fontWeight: 600, marginBottom: 16 }}>审批流程</div>
+            <${Timeline}
+              items=${[
+                {
+                  color: 'green',
+                  children: html`<div><b>提交申请</b><div style=${{ fontSize: 12, color: '#8C8C8C' }}>${active.submitter} · ${active.time}</div></div>`
+                },
+                {
+                  color: active.status === 'pending' ? 'blue' : active.status === 'approved' ? 'green' : 'red',
+                  children: html`<div><b>部门负责人审批</b><div style=${{ fontSize: 12, color: '#8C8C8C' }}>${active.status === 'pending' ? '待处理' : active.status === 'approved' ? '已通过' : '已驳回'}</div></div>`
+                },
+                {
+                  color: active.status === 'approved' ? 'green' : active.status === 'rejected' ? 'red' : 'gray',
+                  children: html`<div><b>财务复核</b><div style=${{ fontSize: 12, color: '#8C8C8C' }}>${active.status === 'approved' ? '已通过' : active.status === 'rejected' ? '已驳回' : '等待前序节点'}</div></div>`
+                }
+              ]}
+            />
+            ${active.status === 'pending' && html`
+              <div style=${{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 8 }}>
+                <${Button} danger onClick=${function () { reject(active.id); setActiveId(null); }}>驳回<//>
+                <${Button} type="primary" onClick=${function () { approve(active.id); setActiveId(null); }}>通过审批<//>
+              </div>`}
+          <//>`}
+      <//>
+    `;
+  }
+
+  function Root() {
+    return html`
+      <${ConfigProvider} locale=${zhCN} theme=${theme}>
+        <${AntApp}>
+          <${Shell} />
+        <//>
+      <//>`;
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(html`<${Root} />`);
+})();
+</script>
+</body>
+</html>

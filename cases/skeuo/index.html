@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Aurelia Hi-Fi — The Listening Desk. A skeuomorphic retro desktop interface built with 98.css, Phosphor icons and self-hosted fonts.">
+  <title>Aurelia Hi-Fi — The Listening Desk</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/98.css">
+  <link rel="stylesheet" href="vendor/phosphor/fill/style.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="desk">
+
+    <!-- ================================================================
+         Menu bar — tooled leather strip with stitched edge
+         ================================================================ -->
+    <header class="menubar">
+      <div class="brand" aria-label="Aurelia Hi-Fi">AURELIA <span>HI-FI</span></div>
+
+      <nav class="menus" aria-label="Desk menu">
+        <div class="menu" data-menu="file">
+          <button class="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-file">File</button>
+          <div class="menu-drop" id="menu-file" role="menu" aria-label="File">
+            <button class="menu-cmd" type="button" role="menuitem" data-cmd="new-note"><i class="ph-fill ph-notebook" aria-hidden="true"></i>New page</button>
+            <button class="menu-cmd" type="button" role="menuitem" data-cmd="save-note"><i class="ph-fill ph-floppy-disk" aria-hidden="true"></i>Save liner notes<kbd>Ctrl S</kbd></button>
+            <div class="menu-sep" role="separator"></div>
+            <button class="menu-cmd" type="button" role="menuitem" data-cmd="close-side"><i class="ph-fill ph-x" aria-hidden="true"></i>Close side windows</button>
+            <button class="menu-cmd" type="button" role="menuitem" data-cmd="hints"><i class="ph-fill ph-question" aria-hidden="true"></i>Keyboard hints</button>
+            <div class="menu-sep" role="separator"></div>
+            <button class="menu-cmd" type="button" role="menuitem" data-cmd="about"><i class="ph-fill ph-info" aria-hidden="true"></i>About the desk</button>
+          </div>
+        </div>
+
+        <div class="menu" data-menu="playback">
+          <button class="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-playback">Playback</button>
+          <div class="menu-drop" id="menu-playback" role="menu" aria-label="Playback">
+            <button class="menu-cmd" type="button" role="menuitem" data-cmd="toggle-play"><i class="ph-fill ph-play" aria-hidden="true"></i>Play / Pause<kbd>Space</kbd></button>
+            <button class="menu-cmd" type="button" role="menuitem" data-cmd="next"><i class="ph-fill ph-skip-forward" aria-hidden="true"></i>Next track</button>
+            <button class="menu-cmd" type="button" role="menuitem" data-cmd="prev"><i class="ph-fill ph-skip-back" aria-hidden="true"></i>Previous track</button>
+            <div class="menu-sep" role="separator"></div>
+            <button class="menu-cmd" type="button" role="menuitem" data-cmd="vol-up"><i class="ph-fill ph-speaker-high" aria-hidden="true"></i>Volume up<kbd>Arrow up</kbd></button>
+            <button class="menu-cmd" type="button" role="menuitem" data-cmd="vol-down"><i class="ph-fill ph-speaker-high" aria-hidden="true"></i>Volume down<kbd>Arrow down</kbd></button>
+          </div>
+        </div>
+
+        <div class="menu menu--optional" data-menu="window">
+          <button class="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-window">Window</button>
+          <div class="menu-drop" id="menu-window" role="menu" aria-label="Window">
+            <button class="menu-cmd" type="button" role="menuitem" data-cmd="win-player"><i class="ph-fill ph-vinyl-record" aria-hidden="true"></i>Now Playing</button>
+            <button class="menu-cmd" type="button" role="menuitem" data-cmd="win-notes"><i class="ph-fill ph-notebook" aria-hidden="true"></i>Liner Notes</button>
+            <button class="menu-cmd" type="button" role="menuitem" data-cmd="win-calc"><i class="ph-fill ph-calculator" aria-hidden="true"></i>Calculator</button>
+            <div class="menu-sep" role="separator"></div>
+            <button class="menu-cmd" type="button" role="menuitem" data-cmd="restore-all"><i class="ph-fill ph-arrow-counter-clockwise" aria-hidden="true"></i>Restore all windows</button>
+          </div>
+        </div>
+
+        <div class="menu menu--optional" data-menu="help">
+          <button class="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-help">Help</button>
+          <div class="menu-drop" id="menu-help" role="menu" aria-label="Help">
+            <button class="menu-cmd" type="button" role="menuitem" data-cmd="hints"><i class="ph-fill ph-question" aria-hidden="true"></i>Keyboard hints</button>
+            <button class="menu-cmd" type="button" role="menuitem" data-cmd="about"><i class="ph-fill ph-info" aria-hidden="true"></i>About the desk</button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="menubar-status">
+        <span class="power-dot" id="power-dot" title="Standby"></span>
+        <span class="icons" aria-hidden="true"><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-full"></i></span>
+        <span class="clock"><span id="clock-time">--:--</span> <span class="clock-date" id="clock-date"></span></span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         Desktop
+         ================================================================ -->
+    <main class="desktop" id="desktop">
+
+      <section class="window player-win" id="win-player" aria-labelledby="player-title">
+        <div class="title-bar" data-drag>
+          <div class="title-bar-text" id="player-title"><i class="ph-fill ph-vinyl-record" aria-hidden="true"></i>Aurelia Hi-Fi - Now Playing</div>
+          <div class="title-bar-controls">
+            <button type="button" aria-label="Minimize" data-win="minimize"></button>
+            <button type="button" aria-label="Maximize" data-win="maximize"></button>
+            <button type="button" aria-label="Close" data-win="close"></button>
+          </div>
+        </div>
+
+        <div class="window-body leather player" id="player-panel">
+          <div class="deck">
+            <div class="sleeve" aria-hidden="true">
+              <span class="sleeve-tag">AURELIA LP · 021</span>
+              <div class="vinyl" id="vinyl">
+                <div class="vinyl-label">
+                  <span class="label-top">AURELIA</span>
+                  <span class="label-bottom">33 RPM · SIDE A</span>
+                </div>
+              </div>
+              <div class="sleeve-glare"></div>
+            </div>
+
+            <div class="now">
+              <p class="eyebrow">NOW PLAYING · TRACK <span id="track-no">01</span> / 05</p>
+              <h1 id="track-title">Amber Dusk</h1>
+              <p class="artist"><span id="track-artist">The Marlowe Quartet</span> · <em id="track-album">Nocturnes for a Long Drive</em></p>
+              <div class="progress-row">
+                <span id="time-now">0:00</span>
+                <input class="seek" id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Playback position">
+                <span id="time-dur">3:42</span>
+              </div>
+              <div class="transport">
+                <button class="gloss-btn" id="btn-prev" type="button" aria-label="Previous track"><i class="ph-fill ph-skip-back" aria-hidden="true"></i></button>
+                <button class="gloss-btn play" id="btn-play" type="button" aria-label="Play" aria-pressed="false"><i class="ph-fill ph-play" id="play-icon" aria-hidden="true"></i></button>
+                <button class="gloss-btn" id="btn-next" type="button" aria-label="Next track"><i class="ph-fill ph-skip-forward" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <div class="console">
+              <div class="knob-wrap">
+                <span class="panel-label" id="vol-label">VOLUME</span>
+                <div class="knob" id="knob" role="slider" tabindex="0" aria-labelledby="vol-label" aria-valuemin="0" aria-valuemax="11" aria-valuenow="6" aria-valuetext="Volume 6 of 11">
+                  <div class="knob-face"></div>
+                </div>
+                <div class="ticks" aria-hidden="true"><span>0</span><span>5</span><span>10</span></div>
+                <p class="knob-read"><b id="vol-val">6</b><small id="vol-db">-30 dB</small></p>
+              </div>
+              <div class="meter" id="meter" aria-hidden="true">
+                <span class="panel-label">OUTPUT</span>
+                <div class="leds" id="leds">
+                  <span class="led"></span><span class="led"></span><span class="led"></span><span class="led"></span>
+                  <span class="led"></span><span class="led"></span><span class="led"></span><span class="led"></span>
+                  <span class="led"></span><span class="led"></span><span class="led"></span><span class="led"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rack">
+            <div class="tracklist">
+              <div class="paper-head">
+                <span>SIDE A</span>
+                <span class="paper-sub">NOCTURNES FOR A LONG DRIVE · 33 RPM · STEREO</span>
+              </div>
+              <ol id="track-list" aria-label="Side A track list">
+                <li><button class="track-row" type="button" data-index="0" aria-current="true"><span class="tno">01</span><span class="tname">Amber Dusk</span><span class="tdur">3:42</span><i class="ph-fill ph-play" aria-hidden="true"></i></button></li>
+                <li><button class="track-row" type="button" data-index="1"><span class="tno">02</span><span class="tname">Brass &amp; Rain</span><span class="tdur">3:18</span><i class="ph-fill ph-play" aria-hidden="true"></i></button></li>
+                <li><button class="track-row" type="button" data-index="2"><span class="tno">03</span><span class="tname">Midnight Ledger</span><span class="tdur">4:05</span><i class="ph-fill ph-play" aria-hidden="true"></i></button></li>
+                <li><button class="track-row" type="button" data-index="3"><span class="tno">04</span><span class="tname">Slow Turntable</span><span class="tdur">2:56</span><i class="ph-fill ph-play" aria-hidden="true"></i></button></li>
+                <li><button class="track-row" type="button" data-index="4"><span class="tno">05</span><span class="tname">Last Light on Walnut</span><span class="tdur">4:20</span><i class="ph-fill ph-play" aria-hidden="true"></i></button></li>
+              </ol>
+              <div class="stamp" aria-hidden="true"><span>AURELIA<br>PRESSING CO.<br>APPROVED</span></div>
+              <p class="paper-foot">500 HAND-NUMBERED COPIES · AURELIA PRESSING CO. · LPS-021</p>
+            </div>
+          </div>
+
+          <div class="status-bar">
+            <p class="status-bar-field" id="status-main">READY · PRESS PLAY</p>
+            <p class="status-bar-field">44.1 kHz / 16-bit</p>
+            <p class="status-bar-field">SIDE A · 18:21</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side" aria-label="Desk side windows">
+
+        <section class="window notes-win" id="win-notes" aria-labelledby="notes-title">
+          <div class="title-bar" data-drag>
+            <div class="title-bar-text" id="notes-title"><i class="ph-fill ph-notebook" aria-hidden="true"></i>Liner Notes - Side A</div>
+            <div class="title-bar-controls">
+              <button type="button" aria-label="Minimize" data-win="minimize"></button>
+              <button type="button" aria-label="Maximize" data-win="maximize"></button>
+              <button type="button" aria-label="Close" data-win="close"></button>
+            </div>
+          </div>
+          <div class="window-body leather notes-body">
+            <div class="note-head">
+              <span class="panel-label">LINER NOTES</span>
+              <span class="note-serial">SIDE A · PAGE 01</span>
+            </div>
+            <div class="paper-note">
+              <textarea id="note" aria-label="Liner notes" spellcheck="false">Side A was cut live to tape in one evening — lights low, windows open to the rain.
+
+Track two was a rehearsal take. The tape hiss stayed in because nobody wanted to lose the room.</textarea>
+            </div>
+            <div class="note-foot">
+              <span class="note-count" id="note-count">0 words</span>
+              <button class="gloss-btn small" id="save-note" type="button"><i class="ph-fill ph-floppy-disk" aria-hidden="true"></i>SAVE PAGE</button>
+            </div>
+          </div>
+          <div class="status-bar">
+            <p class="status-bar-field" id="note-status">UNSAVED DRAFT</p>
+          </div>
+        </section>
+
+        <section class="window calc-win" id="win-calc" aria-labelledby="calc-title">
+          <div class="title-bar" data-drag>
+            <div class="title-bar-text" id="calc-title"><i class="ph-fill ph-calculator" aria-hidden="true"></i>Desk Calculator - 12 Digit</div>
+            <div class="title-bar-controls">
+              <button type="button" aria-label="Minimize" data-win="minimize"></button>
+              <button type="button" aria-label="Maximize" data-win="maximize"></button>
+              <button type="button" aria-label="Close" data-win="close"></button>
+            </div>
+          </div>
+          <div class="window-body calc">
+            <div class="calc-top">
+              <span class="panel-label">LCD · 12 DIGIT</span>
+              <span class="note-serial">AURELIA</span>
+            </div>
+            <output class="calc-screen" id="calc-display" aria-live="polite">0</output>
+            <div class="calc-grid" id="calc-grid">
+              <button class="calc-key" type="button" data-key="C">C</button>
+              <button class="calc-key" type="button" data-key="±">±</button>
+              <button class="calc-key" type="button" data-key="%">%</button>
+              <button class="calc-key" type="button" data-key="÷">÷</button>
+              <button class="calc-key" type="button" data-key="7">7</button>
+              <button class="calc-key" type="button" data-key="8">8</button>
+              <button class="calc-key" type="button" data-key="9">9</button>
+              <button class="calc-key" type="button" data-key="×">×</button>
+              <button class="calc-key" type="button" data-key="4">4</button>
+              <button class="calc-key" type="button" data-key="5">5</button>
+              <button class="calc-key" type="button" data-key="6">6</button>
+              <button class="calc-key" type="button" data-key="−">−</button>
+              <button class="calc-key" type="button" data-key="1">1</button>
+              <button class="calc-key" type="button" data-key="2">2</button>
+              <button class="calc-key" type="button" data-key="3">3</button>
+              <button class="calc-key" type="button" data-key="+">+</button>
+              <button class="calc-key zero" type="button" data-key="0">0</button>
+              <button class="calc-key" type="button" data-key=".">.</button>
+              <button class="calc-key equals" type="button" data-key="=">=</button>
+            </div>
+          </div>
+        </section>
+
+      </aside>
+    </main>
+
+    <!-- ================================================================
+         Taskbar
+         ================================================================ -->
+    <footer class="taskbar" aria-label="Desk taskbar">
+      <button class="task-btn is-active" type="button" data-window="win-player"><i class="ph-fill ph-vinyl-record" aria-hidden="true"></i>PLAYER</button>
+      <button class="task-btn" type="button" data-window="win-notes"><i class="ph-fill ph-notebook" aria-hidden="true"></i>NOTES</button>
+      <button class="task-btn" type="button" data-window="win-calc"><i class="ph-fill ph-calculator" aria-hidden="true"></i>CALC</button>
+      <span class="task-spacer"></span>
+      <span class="task-tag">AURELIA PRESSING CO. · DESK 04</span>
+      <span class="task-clock" id="task-clock">--:--</span>
+    </footer>
+  </div>
+
+  <!-- About dialog -->
+  <dialog class="about" id="about-dialog" aria-labelledby="about-title">
+    <div class="about-inner">
+      <p class="about-kicker">AURELIA HI-FI · LISTENING DESK · EST. 1974</p>
+      <h2 id="about-title">The Listening Desk</h2>
+      <p>A fictional all-in-one hi-fi console: walnut desk, tooled leather panels, kraft-paper track list, a brass volume knob and black vinyl. It is a skeuomorphic concept piece for the UI Style Atlas, built with 98.css window chrome, Phosphor icons and self-hosted fonts.</p>
+      <p>No audio is loaded. Transport, meters and the calculator are simulated locally, and the liner notes are saved in this browser only.</p>
+      <div class="about-kbd">Space — play / pause<br>Arrow left / right — seek 5 s<br>Arrow up / down — nudge the volume knob<br>Ctrl / Cmd + S — save the liner notes<br>Drag a title bar to move a window</div>
+      <div class="about-actions">
+        <button type="button" id="about-close">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

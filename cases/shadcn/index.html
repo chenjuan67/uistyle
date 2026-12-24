@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview · Kestrel — AI Gateway</title>
+  <meta name="description" content="Kestrel AI Gateway console — traffic, spend and reliability across every model provider.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181b'/%3E%3Cpath d='M10 21V11h3v10h-3zm6-10v10h3v-6h4v-3h-4v-1h-3z' fill='%23fafafa'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/fonts/geist.css">
+  <script>
+    try { if (localStorage.getItem('kestrel-theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
+  </script>
+  <script src="vendor/tailwind.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            border: 'hsl(var(--border) / <alpha-value>)',
+            input: 'hsl(var(--input) / <alpha-value>)',
+            ring: 'hsl(var(--ring) / <alpha-value>)',
+            background: 'hsl(var(--background) / <alpha-value>)',
+            foreground: 'hsl(var(--foreground) / <alpha-value>)',
+            primary: { DEFAULT: 'hsl(var(--primary) / <alpha-value>)', foreground: 'hsl(var(--primary-foreground) / <alpha-value>)' },
+            secondary: { DEFAULT: 'hsl(var(--secondary) / <alpha-value>)', foreground: 'hsl(var(--secondary-foreground) / <alpha-value>)' },
+            muted: { DEFAULT: 'hsl(var(--muted) / <alpha-value>)', foreground: 'hsl(var(--muted-foreground) / <alpha-value>)' },
+            accent: { DEFAULT: 'hsl(var(--accent) / <alpha-value>)', foreground: 'hsl(var(--accent-foreground) / <alpha-value>)' },
+            destructive: { DEFAULT: 'hsl(var(--destructive) / <alpha-value>)', foreground: 'hsl(var(--destructive-foreground) / <alpha-value>)' },
+            popover: { DEFAULT: 'hsl(var(--popover) / <alpha-value>)', foreground: 'hsl(var(--popover-foreground) / <alpha-value>)' },
+            card: { DEFAULT: 'hsl(var(--card) / <alpha-value>)', foreground: 'hsl(var(--card-foreground) / <alpha-value>)' },
+            sidebar: {
+              DEFAULT: 'hsl(var(--sidebar) / <alpha-value>)',
+              foreground: 'hsl(var(--sidebar-foreground) / <alpha-value>)',
+              accent: { DEFAULT: 'hsl(var(--sidebar-accent) / <alpha-value>)', foreground: 'hsl(var(--sidebar-accent-foreground) / <alpha-value>)' },
+              border: 'hsl(var(--sidebar-border) / <alpha-value>)'
+            }
+          },
+          borderRadius: {
+            lg: 'var(--radius)',
+            md: 'calc(var(--radius) - 2px)',
+            sm: 'calc(var(--radius) - 4px)',
+            xl: 'calc(var(--radius) + 2px)'
+          },
+          fontFamily: {
+            sans: ['Geist', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'Liberation Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* shadcn/ui zinc design tokens */
+    :root {
+      color-scheme: light;
+      --background: 0 0% 100%;
+      --foreground: 240 10% 3.9%;
+      --card: 0 0% 100%;
+      --card-foreground: 240 10% 3.9%;
+      --popover: 0 0% 100%;
+      --popover-foreground: 240 10% 3.9%;
+      --primary: 240 5.9% 10%;
+      --primary-foreground: 0 0% 98%;
+      --secondary: 240 4.8% 95.9%;
+      --secondary-foreground: 240 5.9% 10%;
+      --muted: 240 4.8% 95.9%;
+      --muted-foreground: 240 3.8% 46.1%;
+      --accent: 240 4.8% 95.9%;
+      --accent-foreground: 240 5.9% 10%;
+      --destructive: 0 72% 51%;
+      --destructive-foreground: 0 0% 98%;
+      --border: 240 5.9% 90%;
+      --input: 240 5.9% 90%;
+      --ring: 240 5.9% 10%;
+      --sidebar: 0 0% 98%;
+      --sidebar-foreground: 240 10% 3.9%;
+      --sidebar-accent: 240 4.8% 95.9%;
+      --sidebar-accent-foreground: 240 5.9% 10%;
+      --sidebar-border: 240 5.9% 90%;
+      --radius: 0.625rem;
+    }
+    .dark {
+      color-scheme: dark;
+      --background: 240 10% 3.9%;
+      --foreground: 0 0% 98%;
+      --card: 240 10% 3.9%;
+      --card-foreground: 0 0% 98%;
+      --popover: 240 10% 3.9%;
+      --popover-foreground: 0 0% 98%;
+      --primary: 0 0% 98%;
+      --primary-foreground: 240 5.9% 10%;
+      --secondary: 240 3.7% 15.9%;
+      --secondary-foreground: 0 0% 98%;
+      --muted: 240 3.7% 15.9%;
+      --muted-foreground: 240 5% 64.9%;
+      --accent: 240 3.7% 15.9%;
+      --accent-foreground: 0 0% 98%;
+      --destructive: 0 62.8% 30.6%;
+      --destructive-foreground: 0 0% 98%;
+      --border: 240 3.7% 15.9%;
+      --input: 240 3.7% 15.9%;
+      --ring: 240 4.9% 83.9%;
+      --sidebar: 240 5.9% 10%;
+      --sidebar-foreground: 0 0% 98%;
+      --sidebar-accent: 240 3.7% 15.9%;
+      --sidebar-accent-foreground: 0 0% 98%;
+      --sidebar-border: 240 3.7% 15.9%;
+    }
+    *, ::before, ::after { border-color: hsl(var(--border)); }
+    html { -webkit-text-size-adjust: 100%; }
+    body { font-feature-settings: "cv11", "calt", "rlig"; }
+    :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+      outline: 2px solid hsl(var(--ring)); outline-offset: 2px;
+    }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 9999px; border: 2px solid transparent; background-clip: content-box; }
+    ::-webkit-scrollbar-track { background: transparent; }
+
+    /* component primitives in the shadcn/ui neutral language */
+    .card { border-radius: calc(var(--radius) + 2px); border: 1px solid hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--card-foreground)); box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; white-space: nowrap; height: 2.25rem; padding: 0 .9rem; border: 1px solid transparent; border-radius: calc(var(--radius) - 2px); font-size: .875rem; font-weight: 500; line-height: 1; cursor: pointer; transition: background-color .15s, color .15s, border-color .15s, box-shadow .15s; }
+    .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05); }
+    .btn-primary:hover { background: hsl(var(--primary) / .9); }
+    .btn-outline { border-color: hsl(var(--input)); background: hsl(var(--background)); color: hsl(var(--foreground)); box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05); }
+    .btn-outline:hover { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
+    .btn-ghost { background: transparent; color: hsl(var(--foreground)); }
+    .btn-ghost:hover { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
+    .btn-sm { height: 2rem; padding: 0 .75rem; font-size: .8125rem; }
+    .btn-icon { width: 2rem; padding: 0; color: hsl(var(--muted-foreground)); }
+    .btn-icon:hover { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
+    .input { height: 2.25rem; width: 100%; border-radius: calc(var(--radius) - 2px); border: 1px solid hsl(var(--input)); background: hsl(var(--background)); padding: 0 .75rem; font-size: .875rem; color: hsl(var(--foreground)); box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05); transition: border-color .15s, box-shadow .15s; }
+    .input::placeholder { color: hsl(var(--muted-foreground)); }
+    .input:focus, .input:focus-visible { outline: none; border-color: hsl(var(--ring)); box-shadow: 0 0 0 3px hsl(var(--ring) / .2); }
+    select.input { appearance: none; padding-right: 2.25rem; cursor: pointer; }
+    .checkbox { height: 1rem; width: 1rem; cursor: pointer; accent-color: hsl(var(--primary)); }
+    .nav-item { display: flex; align-items: center; gap: .625rem; height: 2.25rem; padding: 0 .625rem; border-radius: calc(var(--radius) - 2px); font-size: .875rem; color: hsl(var(--muted-foreground)); transition: background-color .15s, color .15s; }
+    .nav-item:hover, .nav-item.is-active { background: hsl(var(--sidebar-accent)); color: hsl(var(--sidebar-accent-foreground)); }
+    .nav-item.is-active { font-weight: 500; }
+    .nav-badge { margin-left: auto; border-radius: 6px; background: hsl(var(--muted)); padding: .1rem .4rem; font-size: 10px; font-weight: 500; color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; }
+    .nav-label { padding: .5rem .5rem .375rem; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+    .menu-item { display: flex; width: 100%; align-items: center; gap: .5rem; border-radius: calc(var(--radius) - 4px); padding: .4rem .5rem; text-align: left; font-size: .875rem; color: hsl(var(--popover-foreground)); cursor: pointer; transition: background-color .12s, color .12s; }
+    .menu-item:hover, .menu-item:focus-visible { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); outline: none; }
+    .palette-item { display: flex; width: 100%; align-items: center; gap: .625rem; border-radius: calc(var(--radius) - 4px); padding: .5rem .625rem; text-align: left; font-size: .875rem; color: hsl(var(--popover-foreground)); cursor: pointer; transition: background-color .12s; }
+    .palette-item:hover, .palette-item.is-active { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
+    .th { height: 2.75rem; padding: 0 1rem; text-align: left; font-size: .75rem; font-weight: 500; color: hsl(var(--muted-foreground)); white-space: nowrap; }
+    .tab-btn { display: inline-flex; align-items: center; gap: .375rem; height: 1.75rem; padding: 0 .75rem; border-radius: calc(var(--radius) - 4px); font-size: .875rem; font-weight: 500; color: hsl(var(--muted-foreground)); cursor: pointer; transition: background-color .15s, color .15s, box-shadow .15s; }
+    .tab-btn:hover { color: hsl(var(--foreground)); }
+    .tab-btn.is-active { background: hsl(var(--background)); color: hsl(var(--foreground)); box-shadow: 0 1px 2px 0 rgb(0 0 0 / .06); }
+    .status { display: inline-flex; align-items: center; gap: .375rem; white-space: nowrap; border: 1px solid transparent; border-radius: 9999px; padding: .125rem .5rem; font-size: .75rem; font-weight: 500; line-height: 1rem; }
+    .status::before { content: ""; height: .375rem; width: .375rem; border-radius: 9999px; background: currentColor; opacity: .9; }
+    .status-success { border-color: #a7f3d0; background: #ecfdf5; color: #047857; }
+    .status-warning { border-color: #fde68a; background: #fffbeb; color: #b45309; }
+    .status-danger { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+    .status-muted { border-color: hsl(var(--border)); background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
+    .dark .status-success { border-color: rgb(16 185 129 / .3); background: rgb(16 185 129 / .1); color: #34d399; }
+    .dark .status-warning { border-color: rgb(245 158 11 / .3); background: rgb(245 158 11 / .1); color: #fbbf24; }
+    .dark .status-danger { border-color: rgb(239 68 68 / .3); background: rgb(239 68 68 / .1); color: #f87171; }
+    .dark .status-muted { border-color: hsl(var(--border)); background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); }
+    [data-row].is-selected { background-color: hsl(var(--muted) / .6); }
+    [data-bar] { transition: height .45s cubic-bezier(.4, 0, .2, 1); }
+    kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes popover-in { from { opacity: 0; transform: translateY(-3px) scale(.98); } to { opacity: 1; transform: none; } }
+    @keyframes dialog-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+    .overlay-in { animation: fade-in .15s ease-out; }
+    .popover-in { animation: popover-in .12s ease-out; }
+    .dialog-panel { animation: dialog-in .18s cubic-bezier(.16, 1, .3, 1); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-background font-sans text-sm text-foreground antialiased">
+  <!-- runtime safelist for tone-switching classes -->
+  <div class="hidden bg-emerald-50 bg-red-50 bg-muted text-emerald-700 text-red-700 text-muted-foreground dark:bg-emerald-500/10 dark:bg-red-500/10 dark:text-emerald-400 dark:text-red-400" aria-hidden="true"></div>
+
+  <div class="flex min-h-screen">
+    <!-- ============ Sidebar ============ -->
+    <aside id="sidebar" aria-label="Primary navigation" class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-transform duration-200 ease-out lg:z-30 lg:translate-x-0">
+      <div class="flex h-14 shrink-0 items-center px-4">
+        <a href="#overview" class="flex items-center gap-2 rounded-md py-1 pr-2">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm"><i data-lucide="waypoints" class="h-4 w-4"></i></span>
+          <span class="text-[15px] font-semibold tracking-tight">Kestrel</span>
+          <span class="rounded-md border border-sidebar-border bg-background px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">v2.14</span>
+        </a>
+      </div>
+
+      <div class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 pb-3">
+        <!-- workspace switcher -->
+        <div class="relative">
+          <button type="button" data-menu-trigger="ws-menu" aria-haspopup="menu" aria-expanded="false" class="flex w-full items-center gap-2.5 rounded-lg border border-sidebar-border bg-background p-2 text-left shadow-sm transition-colors hover:bg-sidebar-accent">
+            <span class="ws-short flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-[11px] font-semibold text-primary-foreground">AC</span>
+            <span class="min-w-0 flex-1">
+              <span class="ws-name block truncate text-sm font-medium leading-tight">Acme Labs</span>
+              <span class="ws-plan block truncate text-xs text-muted-foreground">Pro plan · 8 seats</span>
+            </span>
+            <i data-lucide="chevrons-up-down" class="h-4 w-4 shrink-0 text-muted-foreground"></i>
+          </button>
+          <div id="ws-menu" data-menu role="menu" aria-label="Workspaces" class="popover-in absolute inset-x-0 top-full z-50 mt-1.5 hidden rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md">
+            <div class="px-2 py-1.5 text-xs font-medium text-muted-foreground">Workspaces</div>
+            <button type="button" role="menuitem" data-ws="Acme Labs" data-ws-short="AC" data-ws-plan="Pro plan · 8 seats" class="menu-item">
+              <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary text-[10px] font-semibold text-primary-foreground">AC</span>
+              <span class="truncate">Acme Labs</span>
+              <i data-lucide="check" class="check-icon ml-auto hidden h-4 w-4"></i>
+            </button>
+            <button type="button" role="menuitem" data-ws="Northwind Studio" data-ws-short="NS" data-ws-plan="Team plan · 4 seats" class="menu-item">
+              <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-[10px] font-semibold text-muted-foreground">NS</span>
+              <span class="truncate">Northwind Studio</span>
+              <i data-lucide="check" class="check-icon ml-auto hidden h-4 w-4"></i>
+            </button>
+            <button type="button" role="menuitem" data-ws="Personal sandbox" data-ws-short="PS" data-ws-plan="Free plan · 1 seat" class="menu-item">
+              <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-[10px] font-semibold text-muted-foreground">PS</span>
+              <span class="truncate">Personal sandbox</span>
+              <i data-lucide="check" class="check-icon ml-auto hidden h-4 w-4"></i>
+            </button>
+            <div class="-mx-1 my-1 h-px bg-border"></div>
+            <button type="button" role="menuitem" data-ws="New workspace" data-ws-short="NW" data-ws-plan="Free plan · 1 seat" class="menu-item">
+              <i data-lucide="plus" class="h-4 w-4 text-muted-foreground"></i>Create workspace
+            </button>
+          </div>
+        </div>
+
+        <button type="button" data-open-palette class="mt-1 flex h-9 w-full items-center gap-2 rounded-md border border-sidebar-border bg-background px-2.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent">
+          <i data-lucide="search" class="h-4 w-4"></i><span>Search</span>
+          <kbd class="ml-auto inline-flex h-5 items-center rounded border border-sidebar-border bg-muted px-1.5 text-[10px] font-medium text-muted-foreground">⌘K</kbd>
+        </button>
+
+        <div class="mt-3">
+          <div class="nav-label">Platform</div>
+          <nav class="flex flex-col gap-0.5" aria-label="Platform">
+            <a href="#overview" aria-current="page" class="nav-item is-active"><i data-lucide="layout-dashboard" class="h-4 w-4"></i>Overview</a>
+            <a href="#" class="nav-item"><i data-lucide="activity" class="h-4 w-4"></i>Requests<span class="nav-badge">2.4k</span></a>
+            <a href="#" class="nav-item"><i data-lucide="boxes" class="h-4 w-4"></i>Models</a>
+            <a href="#" class="nav-item"><i data-lucide="key-round" class="h-4 w-4"></i>API keys<span class="nav-badge">3</span></a>
+            <a href="#" class="nav-item"><i data-lucide="credit-card" class="h-4 w-4"></i>Usage &amp; billing</a>
+          </nav>
+        </div>
+
+        <div class="mt-3">
+          <div class="nav-label">Workspace</div>
+          <nav class="flex flex-col gap-0.5" aria-label="Workspace">
+            <a href="#" class="nav-item"><i data-lucide="users" class="h-4 w-4"></i>Members</a>
+            <a href="#" class="nav-item"><i data-lucide="settings" class="h-4 w-4"></i>Settings</a>
+            <a href="#" class="nav-item"><i data-lucide="book-open" class="h-4 w-4"></i>Docs<i data-lucide="external-link" class="ml-auto h-3.5 w-3.5 text-muted-foreground"></i></a>
+          </nav>
+        </div>
+
+        <div class="mt-4 rounded-lg border border-sidebar-border bg-background p-3 shadow-sm">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-xs font-medium">Monthly usage</span>
+            <span class="text-xs tabular-nums text-muted-foreground">72%</span>
+          </div>
+          <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+            <div class="h-full w-[72%] rounded-full bg-primary"></div>
+          </div>
+          <p class="mt-2 text-xs text-muted-foreground">724k of 1M tokens</p>
+          <p class="mt-3 text-xs text-muted-foreground">Resets on Jan 1 · <a href="#" class="font-medium text-foreground underline underline-offset-2">Manage plan</a></p>
+        </div>
+      </div>
+
+      <div class="relative shrink-0 border-t border-sidebar-border p-3">
+        <button type="button" data-menu-trigger="user-menu" aria-haspopup="menu" aria-expanded="false" class="flex w-full items-center gap-2.5 rounded-lg p-2 text-left transition-colors hover:bg-sidebar-accent">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-xs font-semibold">AL</span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-sm font-medium leading-tight">Ada Lovelace</span>
+            <span class="block truncate text-xs text-muted-foreground">ada@acme.dev</span>
+          </span>
+          <i data-lucide="chevrons-up-down" class="h-4 w-4 shrink-0 text-muted-foreground"></i>
+        </button>
+        <div id="user-menu" data-menu role="menu" aria-label="Account" class="popover-in absolute inset-x-3 bottom-full z-50 mb-1.5 hidden rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md">
+          <div class="px-2 py-1.5 text-xs font-medium text-muted-foreground">Quick actions</div>
+          <button type="button" role="menuitem" data-toggle-theme class="menu-item"><i data-lucide="sun-moon" class="h-4 w-4 text-muted-foreground"></i>Toggle theme</button>
+          <button type="button" role="menuitem" data-copy-endpoint class="menu-item"><i data-lucide="copy" class="h-4 w-4 text-muted-foreground"></i>Copy API endpoint</button>
+          <button type="button" role="menuitem" data-clear-filters class="menu-item"><i data-lucide="list-filter" class="h-4 w-4 text-muted-foreground"></i>Clear table filters</button>
+        </div>
+      </div>
+    </aside>
+    <div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-[2px] lg:hidden"></div>
+
+    <!-- ============ Main column ============ -->
+    <div class="flex min-h-screen w-full min-w-0 flex-col lg:pl-64">
+      <header class="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-background/80 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:px-6">
+        <button type="button" id="sidebar-open" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false" class="btn btn-icon -ml-1 lg:hidden">
+          <i data-lucide="menu" class="h-4 w-4"></i>
+        </button>
+        <nav aria-label="Breadcrumb" class="hidden min-w-0 items-center gap-1.5 text-sm sm:flex">
+          <span class="truncate text-muted-foreground" data-workspace-label>Acme Labs</span>
+          <i data-lucide="chevron-right" class="h-3.5 w-3.5 shrink-0 text-muted-foreground"></i>
+          <span class="font-medium">Overview</span>
+        </nav>
+        <div class="ml-auto flex items-center gap-1">
+          <button type="button" data-open-palette class="hidden h-8 w-60 items-center gap-2 rounded-md border border-input bg-background px-2.5 text-sm text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground md:inline-flex">
+            <i data-lucide="search" class="h-4 w-4"></i><span>Search…</span>
+            <kbd class="ml-auto text-[10px] text-muted-foreground">⌘K</kbd>
+          </button>
+          <button type="button" data-open-palette aria-label="Search" class="btn btn-icon md:hidden"><i data-lucide="search" class="h-4 w-4"></i></button>
+          <button type="button" data-toggle-theme aria-label="Toggle theme" class="btn btn-icon">
+            <i data-lucide="sun" class="h-4 w-4 dark:hidden"></i>
+            <i data-lucide="moon" class="hidden h-4 w-4 dark:block"></i>
+          </button>
+          <div class="relative">
+            <button type="button" data-menu-trigger="notif-menu" aria-haspopup="true" aria-expanded="false" aria-label="Notifications" class="btn btn-icon relative">
+              <i data-lucide="bell" class="h-4 w-4"></i>
+              <span class="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-primary"></span>
+            </button>
+            <div id="notif-menu" data-menu class="popover-in absolute right-0 top-full z-40 mt-1.5 hidden w-[320px] max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-md">
+              <div class="flex items-center justify-between px-2 py-1.5">
+                <span class="text-sm font-medium">Notifications</span>
+                <span class="text-xs text-muted-foreground">2 new</span>
+              </div>
+              <div class="space-y-0.5">
+                <div class="flex items-start gap-2.5 rounded-md p-2 hover:bg-accent">
+                  <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400"><i data-lucide="triangle-alert" class="h-3.5 w-3.5"></i></span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-medium leading-snug">Rate limit spike on nova-2-pro</p>
+                    <p class="mt-0.5 text-xs text-muted-foreground">318 requests were throttled in the last 7 days.</p>
+                    <p class="mt-1 text-[11px] text-muted-foreground">14 minutes ago</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2.5 rounded-md p-2 hover:bg-accent">
+                  <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"><i data-lucide="credit-card" class="h-3.5 w-3.5"></i></span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-medium leading-snug">Monthly spend reached 72%</p>
+                    <p class="mt-0.5 text-xs text-muted-foreground">$360 of your $500 budget is used.</p>
+                    <p class="mt-1 text-[11px] text-muted-foreground">2 hours ago</p>
+                  </div>
+                </div>
+              </div>
+              <div class="-mx-1.5 my-1 h-px bg-border"></div>
+              <div class="px-2 py-1.5 text-xs text-muted-foreground">Alert thresholds live in Settings → Notifications.</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="overview" class="flex-1">
+        <div class="mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+          <!-- page header -->
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h1 class="text-2xl font-semibold tracking-tight">Overview</h1>
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                  <span class="relative flex h-1.5 w-1.5">
+                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60"></span>
+                    <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                  </span>Live
+                </span>
+              </div>
+              <p class="mt-1 max-w-xl text-sm text-muted-foreground">Traffic, spend and reliability across every provider — updated every 30 seconds.</p>
+            </div>
+            <div class="flex shrink-0 flex-wrap items-center gap-2">
+              <div class="relative">
+                <button type="button" data-menu-trigger="range-menu" aria-haspopup="menu" aria-expanded="false" class="btn btn-outline">
+                  <i data-lucide="calendar" class="h-4 w-4 text-muted-foreground"></i>
+                  <span id="range-label">Last 7 days</span>
+                  <i data-lucide="chevron-down" class="h-3.5 w-3.5 text-muted-foreground"></i>
+                </button>
+                <div id="range-menu" data-menu role="menu" aria-label="Date range" class="popover-in absolute right-0 top-full z-40 mt-1.5 hidden w-44 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md">
+                  <button type="button" role="menuitem" data-range="24h" class="menu-item">Last 24 hours<i data-lucide="check" class="check-icon ml-auto hidden h-4 w-4"></i></button>
+                  <button type="button" role="menuitem" data-range="7d" class="menu-item">Last 7 days<i data-lucide="check" class="check-icon ml-auto h-4 w-4"></i></button>
+                  <button type="button" role="menuitem" data-range="30d" class="menu-item">Last 30 days<i data-lucide="check" class="check-icon ml-auto hidden h-4 w-4"></i></button>
+                </div>
+              </div>
+              <button type="button" data-open-key-dialog class="btn btn-primary">
+                <i data-lucide="plus" class="h-4 w-4"></i>Create API key
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI cards -->
+          <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="card p-5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-medium text-muted-foreground">Requests</span>
+                <i data-lucide="activity" class="h-4 w-4 text-muted-foreground"></i>
+              </div>
+              <div id="stat-requests" class="mt-2 text-2xl font-semibold tracking-tight tabular-nums">128,420</div>
+              <div class="mt-3 flex items-end justify-between gap-3">
+                <span id="chip-requests" class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400" title="Change vs previous period">
+                  <i data-lucide="trending-up" class="chip-up h-3 w-3"></i>
+                  <i data-lucide="trending-down" class="chip-down hidden h-3 w-3"></i>
+                  <span class="chip-value">+12.4%</span>
+                </span>
+                <div class="flex h-8 w-20 shrink-0 items-end gap-0.5" aria-hidden="true">
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:34%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:42%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:38%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:50%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:46%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:58%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:54%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:66%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:62%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:74%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:70%"></span>
+                  <span class="w-full rounded-sm bg-primary/70" style="height:82%"></span>
+                </div>
+              </div>
+            </div>
+            <div class="card p-5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-medium text-muted-foreground">Spend</span>
+                <i data-lucide="credit-card" class="h-4 w-4 text-muted-foreground"></i>
+              </div>
+              <div id="stat-spend" class="mt-2 text-2xl font-semibold tracking-tight tabular-nums">$184.20</div>
+              <div class="mt-3 flex items-end justify-between gap-3">
+                <span id="chip-spend" class="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground" title="Change vs previous period">
+                  <i data-lucide="trending-up" class="chip-up h-3 w-3"></i>
+                  <i data-lucide="trending-down" class="chip-down hidden h-3 w-3"></i>
+                  <span class="chip-value">+4.1%</span>
+                </span>
+                <div class="flex h-8 w-20 shrink-0 items-end gap-0.5" aria-hidden="true">
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:44%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:40%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:48%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:44%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:52%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:50%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:60%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:56%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:64%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:60%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:70%"></span>
+                  <span class="w-full rounded-sm bg-primary/70" style="height:74%"></span>
+                </div>
+              </div>
+            </div>
+            <div class="card p-5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-medium text-muted-foreground">Avg latency</span>
+                <i data-lucide="timer" class="h-4 w-4 text-muted-foreground"></i>
+              </div>
+              <div id="stat-latency" class="mt-2 text-2xl font-semibold tracking-tight tabular-nums">842 ms</div>
+              <div class="mt-3 flex items-end justify-between gap-3">
+                <span id="chip-latency" class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400" title="Change vs previous period">
+                  <i data-lucide="trending-up" class="chip-up hidden h-3 w-3"></i>
+                  <i data-lucide="trending-down" class="chip-down h-3 w-3"></i>
+                  <span class="chip-value">-6.8%</span>
+                </span>
+                <div class="flex h-8 w-20 shrink-0 items-end gap-0.5" aria-hidden="true">
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:82%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:74%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:78%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:66%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:70%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:58%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:62%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:52%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:56%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:46%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:42%"></span>
+                  <span class="w-full rounded-sm bg-primary/70" style="height:36%"></span>
+                </div>
+              </div>
+            </div>
+            <div class="card p-5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-medium text-muted-foreground">Error rate</span>
+                <i data-lucide="triangle-alert" class="h-4 w-4 text-muted-foreground"></i>
+              </div>
+              <div id="stat-errors" class="mt-2 text-2xl font-semibold tracking-tight tabular-nums">0.42%</div>
+              <div class="mt-3 flex items-end justify-between gap-3">
+                <span id="chip-errors" class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400" title="Change vs previous period">
+                  <i data-lucide="trending-up" class="chip-up hidden h-3 w-3"></i>
+                  <i data-lucide="trending-down" class="chip-down h-3 w-3"></i>
+                  <span class="chip-value">-0.08%</span>
+                </span>
+                <div class="flex h-8 w-20 shrink-0 items-end gap-0.5" aria-hidden="true">
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:40%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:52%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:46%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:60%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:54%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:48%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:64%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:56%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:50%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:44%"></span>
+                  <span class="w-full rounded-sm bg-primary/15 dark:bg-primary/20" style="height:42%"></span>
+                  <span class="w-full rounded-sm bg-primary/70" style="height:36%"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- tabs -->
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <div role="tablist" aria-label="Usage breakdown" class="inline-flex h-9 items-center gap-1 rounded-lg bg-muted p-1 text-muted-foreground">
+              <button type="button" role="tab" id="tab-traffic" aria-selected="true" aria-controls="panel-traffic" data-tab="traffic" tabindex="0" class="tab-btn is-active">Traffic</button>
+              <button type="button" role="tab" id="tab-spend" aria-selected="false" aria-controls="panel-spend" data-tab="spend" tabindex="-1" class="tab-btn">Spend</button>
+              <button type="button" role="tab" id="tab-errors" aria-selected="false" aria-controls="panel-errors" data-tab="errors" tabindex="-1" class="tab-btn">Errors</button>
+            </div>
+            <button type="button" data-export-csv class="btn btn-outline btn-sm">
+              <i data-lucide="download" class="h-3.5 w-3.5"></i>Export CSV
+            </button>
+          </div>
+
+          <div class="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <section class="card lg:col-span-2" aria-label="Usage charts">
+              <!-- Traffic panel -->
+              <div id="panel-traffic" role="tabpanel" aria-labelledby="tab-traffic" data-panel="traffic" class="p-5 sm:p-6">
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <h2 class="text-base font-semibold tracking-tight" data-chart-title>Requests per day</h2>
+                    <p class="mt-0.5 text-sm text-muted-foreground" data-range-subtitle>Successful and failed calls across all keys · last 7 days</p>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-4 text-xs text-muted-foreground sm:mt-1">
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-primary"></span>Successful</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-red-500"></span>Errors</span>
+                  </div>
+                </div>
+                <div class="mt-8">
+                  <div class="relative flex gap-3 sm:gap-4">
+                    <div class="flex h-[190px] w-9 shrink-0 flex-col justify-between text-right text-[11px] leading-none tabular-nums text-muted-foreground" aria-hidden="true">
+                      <span data-y="0">40k</span><span data-y="1">30k</span><span data-y="2">20k</span><span data-y="3">10k</span><span data-y="4">0</span>
+                    </div>
+                    <div class="relative h-[190px] flex-1">
+                      <div class="pointer-events-none absolute inset-0 flex flex-col justify-between" aria-hidden="true">
+                        <span class="h-px w-full bg-border"></span>
+                        <span class="h-px w-full bg-border"></span>
+                        <span class="h-px w-full bg-border"></span>
+                        <span class="h-px w-full bg-border"></span>
+                        <span class="h-px w-full bg-border"></span>
+                      </div>
+                      <div class="absolute inset-0 flex items-end gap-1.5 px-1 sm:gap-4 sm:px-3">
+                        <div class="group flex h-full flex-1 flex-col justify-end">
+                          <div data-bar class="relative mx-auto w-full max-w-[40px] rounded-t-md bg-primary/85 transition-colors group-hover:bg-primary" style="height:58%">
+                            <div class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-[11px] font-medium text-popover-foreground shadow-md group-hover:block"><span data-tip>32,480 requests</span></div>
+                          </div>
+                        </div>
+                        <div class="group flex h-full flex-1 flex-col justify-end">
+                          <div data-bar class="relative mx-auto w-full max-w-[40px] rounded-t-md bg-primary/85 transition-colors group-hover:bg-primary" style="height:74%">
+                            <div class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-[11px] font-medium text-popover-foreground shadow-md group-hover:block"><span data-tip>29,640 requests</span></div>
+                          </div>
+                        </div>
+                        <div class="group flex h-full flex-1 flex-col justify-end">
+                          <div data-bar class="relative mx-auto w-full max-w-[40px] rounded-t-md bg-primary/85 transition-colors group-hover:bg-primary" style="height:66%">
+                            <div class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-[11px] font-medium text-popover-foreground shadow-md group-hover:block"><span data-tip>26,420 requests</span></div>
+                          </div>
+                        </div>
+                        <div class="group flex h-full flex-1 flex-col justify-end">
+                          <div data-bar class="relative mx-auto w-full max-w-[40px] rounded-t-md bg-primary/85 transition-colors group-hover:bg-primary" style="height:88%">
+                            <div class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-[11px] font-medium text-popover-foreground shadow-md group-hover:block"><span data-tip>35,210 requests</span></div>
+                          </div>
+                        </div>
+                        <div class="group flex h-full flex-1 flex-col justify-end">
+                          <div data-bar class="relative mx-auto w-full max-w-[40px] rounded-t-md bg-primary/85 transition-colors group-hover:bg-primary" style="height:95%">
+                            <div class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-[11px] font-medium text-popover-foreground shadow-md group-hover:block"><span data-tip>38,040 requests</span></div>
+                          </div>
+                        </div>
+                        <div class="group flex h-full flex-1 flex-col justify-end">
+                          <div data-bar class="relative mx-auto w-full max-w-[40px] rounded-t-md bg-primary/85 transition-colors group-hover:bg-primary" style="height:46%">
+                            <div class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-[11px] font-medium text-popover-foreground shadow-md group-hover:block"><span data-tip>18,420 requests</span></div>
+                          </div>
+                        </div>
+                        <div class="group flex h-full flex-1 flex-col justify-end">
+                          <div data-bar class="relative mx-auto w-full max-w-[40px] rounded-t-md bg-primary/85 transition-colors group-hover:bg-primary" style="height:38%">
+                            <div class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-[11px] font-medium text-popover-foreground shadow-md group-hover:block"><span data-tip>15,220 requests</span></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-2.5 flex pl-[48px] sm:pl-[52px]" aria-hidden="true">
+                    <div class="flex flex-1 justify-between gap-1.5 px-1 sm:gap-4 sm:px-3">
+                      <span class="flex-1 text-center text-[11px] text-muted-foreground" data-label>Mon</span>
+                      <span class="flex-1 text-center text-[11px] text-muted-foreground" data-label>Tue</span>
+                      <span class="flex-1 text-center text-[11px] text-muted-foreground" data-label>Wed</span>
+                      <span class="flex-1 text-center text-[11px] text-muted-foreground" data-label>Thu</span>
+                      <span class="flex-1 text-center text-[11px] text-muted-foreground" data-label>Fri</span>
+                      <span class="flex-1 text-center text-[11px] text-muted-foreground" data-label>Sat</span>
+                      <span class="flex-1 text-center text-[11px] text-muted-foreground" data-label>Sun</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Spend panel -->
+              <div id="panel-spend" role="tabpanel" aria-labelledby="tab-spend" data-panel="spend" class="hidden p-5 sm:p-6">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <h2 class="text-base font-semibold tracking-tight">Spend by provider</h2>
+                    <p class="mt-0.5 text-sm text-muted-foreground">Metered at list price · last 7 days</p>
+                  </div>
+                  <div class="shrink-0 text-right">
+                    <div class="text-xl font-semibold tracking-tight tabular-nums">$184.20</div>
+                    <div class="text-xs text-muted-foreground">of $500 budget</div>
+                  </div>
+                </div>
+                <div class="mt-6 space-y-4">
+                  <div>
+                    <div class="flex items-center justify-between gap-3 text-sm"><span class="font-medium">Nova Labs</span><span class="tabular-nums text-muted-foreground">$104.60 · 57%</span></div>
+                    <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted"><div class="h-full rounded-full bg-primary" style="width:57%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between gap-3 text-sm"><span class="font-medium">Alba AI</span><span class="tabular-nums text-muted-foreground">$48.10 · 26%</span></div>
+                    <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted"><div class="h-full rounded-full bg-primary/70" style="width:26%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between gap-3 text-sm"><span class="font-medium">Forge Compute</span><span class="tabular-nums text-muted-foreground">$21.30 · 12%</span></div>
+                    <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted"><div class="h-full rounded-full bg-primary/45" style="width:12%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between gap-3 text-sm"><span class="font-medium">Embeddings (self-hosted)</span><span class="tabular-nums text-muted-foreground">$10.20 · 5%</span></div>
+                    <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted"><div class="h-full rounded-full bg-primary/30" style="width:5%"></div></div>
+                  </div>
+                </div>
+                <p class="mt-6 text-xs text-muted-foreground">Budget alerts are sent to workspace admins at 80% and 100% of the monthly limit.</p>
+              </div>
+
+              <!-- Errors panel -->
+              <div id="panel-errors" role="tabpanel" aria-labelledby="tab-errors" data-panel="errors" class="hidden p-5 sm:p-6">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <h2 class="text-base font-semibold tracking-tight">Errors by status</h2>
+                    <p class="mt-0.5 text-sm text-muted-foreground">Last 7 days · 540 failed requests</p>
+                  </div>
+                  <div class="shrink-0 text-right">
+                    <div class="text-xl font-semibold tracking-tight tabular-nums">0.42%</div>
+                    <div class="text-xs text-muted-foreground">of all requests</div>
+                  </div>
+                </div>
+                <div class="mt-6 space-y-4">
+                  <div>
+                    <div class="flex items-center justify-between gap-3 text-sm"><span class="font-medium">429 · Rate limit</span><span class="tabular-nums text-muted-foreground">318 · 59%</span></div>
+                    <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted"><div class="h-full rounded-full bg-primary" style="width:59%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between gap-3 text-sm"><span class="font-medium">500 · Upstream timeout</span><span class="tabular-nums text-muted-foreground">142 · 26%</span></div>
+                    <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted"><div class="h-full rounded-full bg-primary/70" style="width:26%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between gap-3 text-sm"><span class="font-medium">401 · Invalid API key</span><span class="tabular-nums text-muted-foreground">54 · 10%</span></div>
+                    <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted"><div class="h-full rounded-full bg-primary/45" style="width:10%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between gap-3 text-sm"><span class="font-medium">400 · Context length exceeded</span><span class="tabular-nums text-muted-foreground">26 · 5%</span></div>
+                    <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted"><div class="h-full rounded-full bg-primary/30" style="width:5%"></div></div>
+                  </div>
+                </div>
+                <p class="mt-6 text-xs text-muted-foreground">Top culprit: nova-2-pro hit 118 rate limits during the morning peak (08:00–10:00 UTC).</p>
+              </div>
+            </section>
+
+            <!-- Top models -->
+            <section class="card flex flex-col p-5 sm:p-6" aria-label="Top models">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-semibold tracking-tight">Top models</h2>
+                  <p class="mt-0.5 text-sm text-muted-foreground">By request volume · last 7 days</p>
+                </div>
+                <i data-lucide="sparkles" class="mt-1 h-4 w-4 shrink-0 text-muted-foreground"></i>
+              </div>
+              <ul class="mt-5 space-y-4">
+                <li>
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex min-w-0 items-center gap-2.5">
+                      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50"><i data-lucide="bot" class="h-4 w-4 text-muted-foreground"></i></span>
+                      <div class="min-w-0">
+                        <div class="truncate font-mono text-xs font-medium">nova-2-pro</div>
+                        <div class="text-xs text-muted-foreground">Nova Labs</div>
+                      </div>
+                    </div>
+                    <div class="shrink-0 text-right">
+                      <div class="text-sm font-medium tabular-nums">54,120</div>
+                      <div class="text-xs text-muted-foreground">42%</div>
+                    </div>
+                  </div>
+                  <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-muted"><div class="h-full rounded-full bg-primary/85" style="width:42%"></div></div>
+                </li>
+                <li>
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex min-w-0 items-center gap-2.5">
+                      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50"><i data-lucide="bot" class="h-4 w-4 text-muted-foreground"></i></span>
+                      <div class="min-w-0">
+                        <div class="truncate font-mono text-xs font-medium">nova-2-mini</div>
+                        <div class="text-xs text-muted-foreground">Nova Labs</div>
+                      </div>
+                    </div>
+                    <div class="shrink-0 text-right">
+                      <div class="text-sm font-medium tabular-nums">38,904</div>
+                      <div class="text-xs text-muted-foreground">30%</div>
+                    </div>
+                  </div>
+                  <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-muted"><div class="h-full rounded-full bg-primary/65" style="width:30%"></div></div>
+                </li>
+                <li>
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex min-w-0 items-center gap-2.5">
+                      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50"><i data-lucide="bot" class="h-4 w-4 text-muted-foreground"></i></span>
+                      <div class="min-w-0">
+                        <div class="truncate font-mono text-xs font-medium">alba-1-turbo</div>
+                        <div class="text-xs text-muted-foreground">Alba AI</div>
+                      </div>
+                    </div>
+                    <div class="shrink-0 text-right">
+                      <div class="text-sm font-medium tabular-nums">22,180</div>
+                      <div class="text-xs text-muted-foreground">17%</div>
+                    </div>
+                  </div>
+                  <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-muted"><div class="h-full rounded-full bg-primary/45" style="width:17%"></div></div>
+                </li>
+                <li>
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex min-w-0 items-center gap-2.5">
+                      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50"><i data-lucide="boxes" class="h-4 w-4 text-muted-foreground"></i></span>
+                      <div class="min-w-0">
+                        <div class="truncate font-mono text-xs font-medium">embed-v3</div>
+                        <div class="text-xs text-muted-foreground">Nova Labs</div>
+                      </div>
+                    </div>
+                    <div class="shrink-0 text-right">
+                      <div class="text-sm font-medium tabular-nums">13,216</div>
+                      <div class="text-xs text-muted-foreground">10%</div>
+                    </div>
+                  </div>
+                  <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-muted"><div class="h-full rounded-full bg-primary/30" style="width:10%"></div></div>
+                </li>
+              </ul>
+              <div class="mt-auto flex items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
+                <span>4 models active</span>
+                <span class="inline-flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>All providers healthy</span>
+              </div>
+            </section>
+          </div>
+
+          <!-- Recent requests -->
+          <section class="card mt-4 overflow-hidden" aria-label="Recent requests">
+            <div class="flex flex-col gap-3 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+              <div class="min-w-0">
+                <h2 class="text-base font-semibold tracking-tight">Recent requests</h2>
+                <p class="mt-0.5 text-sm text-muted-foreground">Live stream of the last 500 API calls.</p>
+              </div>
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div class="relative">
+                  <i data-lucide="search" class="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"></i>
+                  <input id="table-search" type="search" placeholder="Search requests…" autocomplete="off" aria-label="Search requests" class="input pl-8 sm:w-56">
+                </div>
+                <div class="relative">
+                  <button type="button" data-menu-trigger="status-menu" aria-haspopup="menu" aria-expanded="false" class="btn btn-outline w-full justify-between sm:w-auto">
+                    <span class="inline-flex items-center gap-2"><i data-lucide="list-filter" class="h-4 w-4 text-muted-foreground"></i><span id="status-label">All statuses</span></span>
+                    <i data-lucide="chevron-down" class="h-3.5 w-3.5 text-muted-foreground"></i>
+                  </button>
+                  <div id="status-menu" data-menu role="menu" aria-label="Filter by status" class="popover-in absolute right-0 top-full z-40 mt-1.5 hidden w-48 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md">
+                    <button type="button" role="menuitem" data-status-filter="all" class="menu-item">All statuses<i data-lucide="check" class="check-icon ml-auto h-4 w-4"></i></button>
+                    <button type="button" role="menuitem" data-status-filter="success" class="menu-item">Success<i data-lucide="check" class="check-icon ml-auto hidden h-4 w-4"></i></button>
+                    <button type="button" role="menuitem" data-status-filter="rate-limited" class="menu-item">Rate limited<i data-lucide="check" class="check-icon ml-auto hidden h-4 w-4"></i></button>
+                    <button type="button" role="menuitem" data-status-filter="failed" class="menu-item">Failed<i data-lucide="check" class="check-icon ml-auto hidden h-4 w-4"></i></button>
+                    <button type="button" role="menuitem" data-status-filter="pending" class="menu-item">Pending<i data-lucide="check" class="check-icon ml-auto hidden h-4 w-4"></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="selection-bar" class="hidden items-center gap-2 border-b border-border bg-muted/50 px-4 py-2 text-sm sm:px-6">
+              <span id="selection-count" class="font-medium">0 selected</span>
+              <button type="button" id="clear-selection" class="rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground">Clear</button>
+              <button type="button" data-export-csv class="btn btn-outline btn-sm ml-auto">
+                <i data-lucide="download" class="h-3.5 w-3.5"></i>Export selected
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[820px] caption-bottom text-sm">
+                <thead>
+                  <tr class="border-b border-border">
+                    <th scope="col" class="h-11 w-10 px-4 pr-0 text-left">
+                      <input id="check-all" type="checkbox" aria-label="Select all visible requests" class="checkbox align-middle">
+                    </th>
+                    <th scope="col" class="th">Request</th>
+                    <th scope="col" class="th">Model</th>
+                    <th scope="col" class="th">Status</th>
+                    <th scope="col" class="th text-right">Latency</th>
+                    <th scope="col" class="th text-right">Tokens</th>
+                    <th scope="col" class="th text-right">Cost</th>
+                    <th scope="col" class="th text-right">Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-row data-status="success" data-id="req_9f2c1a" data-model="nova-2-pro" data-status-label="Success" data-latency="842 ms" data-tokens="1,204" data-cost="$0.0042" data-time="12s ago" data-search="req_9f2c1a nova-2-pro success" class="border-b border-border transition-colors last:border-0 hover:bg-muted/50">
+                    <td class="px-4 py-3 pr-0"><input type="checkbox" class="row-check checkbox align-middle" aria-label="Select req_9f2c1a"></td>
+                    <td class="px-4 py-3 font-mono text-xs">req_9f2c1a</td>
+                    <td class="px-4 py-3 whitespace-nowrap"><span class="rounded-md border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-xs">nova-2-pro</span></td>
+                    <td class="px-4 py-3"><span class="status status-success">Success</span></td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">842 ms</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">1,204</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">$0.0042</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-right tabular-nums text-muted-foreground">12s ago</td>
+                  </tr>
+                  <tr data-row data-status="success" data-id="req_7b41d0" data-model="nova-2-mini" data-status-label="Success" data-latency="318 ms" data-tokens="642" data-cost="$0.0009" data-time="48s ago" data-search="req_7b41d0 nova-2-mini success" class="border-b border-border transition-colors last:border-0 hover:bg-muted/50">
+                    <td class="px-4 py-3 pr-0"><input type="checkbox" class="row-check checkbox align-middle" aria-label="Select req_7b41d0"></td>
+                    <td class="px-4 py-3 font-mono text-xs">req_7b41d0</td>
+                    <td class="px-4 py-3 whitespace-nowrap"><span class="rounded-md border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-xs">nova-2-mini</span></td>
+                    <td class="px-4 py-3"><span class="status status-success">Success</span></td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">318 ms</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">642</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">$0.0009</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-right tabular-nums text-muted-foreground">48s ago</td>
+                  </tr>
+                  <tr data-row data-status="rate-limited" data-id="req_3c90e2" data-model="alba-1-turbo" data-status-label="Rate limited" data-latency="—" data-tokens="—" data-cost="—" data-time="2m ago" data-search="req_3c90e2 alba-1-turbo rate limited" class="border-b border-border transition-colors last:border-0 hover:bg-muted/50">
+                    <td class="px-4 py-3 pr-0"><input type="checkbox" class="row-check checkbox align-middle" aria-label="Select req_3c90e2"></td>
+                    <td class="px-4 py-3 font-mono text-xs">req_3c90e2</td>
+                    <td class="px-4 py-3 whitespace-nowrap"><span class="rounded-md border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-xs">alba-1-turbo</span></td>
+                    <td class="px-4 py-3"><span class="status status-warning">Rate limited</span></td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">—</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">—</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">—</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-right tabular-nums text-muted-foreground">2m ago</td>
+                  </tr>
+                  <tr data-row data-status="success" data-id="req_a18f55" data-model="nova-2-pro" data-status-label="Success" data-latency="1,204 ms" data-tokens="2,918" data-cost="$0.0091" data-time="3m ago" data-search="req_a18f55 nova-2-pro success" class="border-b border-border transition-colors last:border-0 hover:bg-muted/50">
+                    <td class="px-4 py-3 pr-0"><input type="checkbox" class="row-check checkbox align-middle" aria-label="Select req_a18f55"></td>
+                    <td class="px-4 py-3 font-mono text-xs">req_a18f55</td>
+                    <td class="px-4 py-3 whitespace-nowrap"><span class="rounded-md border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-xs">nova-2-pro</span></td>
+                    <td class="px-4 py-3"><span class="status status-success">Success</span></td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">1,204 ms</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">2,918</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">$0.0091</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-right tabular-nums text-muted-foreground">3m ago</td>
+                  </tr>
+                  <tr data-row data-status="success" data-id="req_5d0c7b" data-model="embed-v3" data-status-label="Success" data-latency="96 ms" data-tokens="512" data-cost="$0.0001" data-time="4m ago" data-search="req_5d0c7b embed-v3 success" class="border-b border-border transition-colors last:border-0 hover:bg-muted/50">
+                    <td class="px-4 py-3 pr-0"><input type="checkbox" class="row-check checkbox align-middle" aria-label="Select req_5d0c7b"></td>
+                    <td class="px-4 py-3 font-mono text-xs">req_5d0c7b</td>
+                    <td class="px-4 py-3 whitespace-nowrap"><span class="rounded-md border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-xs">embed-v3</span></td>
+                    <td class="px-4 py-3"><span class="status status-success">Success</span></td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">96 ms</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">512</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">$0.0001</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-right tabular-nums text-muted-foreground">4m ago</td>
+                  </tr>
+                  <tr data-row data-status="failed" data-id="req_e4b2a6" data-model="alba-1-turbo" data-status-label="Failed" data-latency="2,840 ms" data-tokens="—" data-cost="—" data-time="6m ago" data-search="req_e4b2a6 alba-1-turbo failed" class="border-b border-border transition-colors last:border-0 hover:bg-muted/50">
+                    <td class="px-4 py-3 pr-0"><input type="checkbox" class="row-check checkbox align-middle" aria-label="Select req_e4b2a6"></td>
+                    <td class="px-4 py-3 font-mono text-xs">req_e4b2a6</td>
+                    <td class="px-4 py-3 whitespace-nowrap"><span class="rounded-md border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-xs">alba-1-turbo</span></td>
+                    <td class="px-4 py-3"><span class="status status-danger">Failed</span></td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">2,840 ms</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">—</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">—</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-right tabular-nums text-muted-foreground">6m ago</td>
+                  </tr>
+                  <tr data-row data-status="success" data-id="req_0f7a93" data-model="nova-2-mini" data-status-label="Success" data-latency="402 ms" data-tokens="880" data-cost="$0.0012" data-time="8m ago" data-search="req_0f7a93 nova-2-mini success" class="border-b border-border transition-colors last:border-0 hover:bg-muted/50">
+                    <td class="px-4 py-3 pr-0"><input type="checkbox" class="row-check checkbox align-middle" aria-label="Select req_0f7a93"></td>
+                    <td class="px-4 py-3 font-mono text-xs">req_0f7a93</td>
+                    <td class="px-4 py-3 whitespace-nowrap"><span class="rounded-md border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-xs">nova-2-mini</span></td>
+                    <td class="px-4 py-3"><span class="status status-success">Success</span></td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">402 ms</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">880</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">$0.0012</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-right tabular-nums text-muted-foreground">8m ago</td>
+                  </tr>
+                  <tr data-row data-status="pending" data-id="req_c6d812" data-model="nova-2-pro" data-status-label="Pending" data-latency="—" data-tokens="—" data-cost="—" data-time="9m ago" data-search="req_c6d812 nova-2-pro pending" class="border-b border-border transition-colors last:border-0 hover:bg-muted/50">
+                    <td class="px-4 py-3 pr-0"><input type="checkbox" class="row-check checkbox align-middle" aria-label="Select req_c6d812"></td>
+                    <td class="px-4 py-3 font-mono text-xs">req_c6d812</td>
+                    <td class="px-4 py-3 whitespace-nowrap"><span class="rounded-md border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-xs">nova-2-pro</span></td>
+                    <td class="px-4 py-3"><span class="status status-muted">Pending</span></td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">—</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">—</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-muted-foreground">—</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-right tabular-nums text-muted-foreground">9m ago</td>
+                  </tr>
+                  <tr id="empty-row" class="hidden">
+                    <td colspan="8" class="px-4 py-14 text-center">
+                      <div class="mx-auto flex max-w-xs flex-col items-center gap-2">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-muted/50"><i data-lucide="search" class="h-4 w-4 text-muted-foreground"></i></span>
+                        <p class="text-sm font-medium">No matching requests</p>
+                        <p class="text-xs text-muted-foreground">Try a different request ID, model or status filter.</p>
+                        <button type="button" id="empty-clear" class="btn btn-outline btn-sm mt-2">Clear filters</button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex flex-col gap-1 border-t border-border px-4 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+              <span>Showing <span id="visible-count" class="font-medium tabular-nums text-foreground">8</span> of 8 requests</span>
+              <span>Retention: 30 days · Updated 12s ago</span>
+            </div>
+          </section>
+
+          <!-- Quick start + regions -->
+          <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <section class="card p-5 sm:p-6 lg:col-span-2" aria-label="Quick start">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h2 class="text-base font-semibold tracking-tight">Quick start</h2>
+                  <p class="mt-0.5 text-sm text-muted-foreground">Point any OpenAI-compatible client at your gateway.</p>
+                </div>
+                <button type="button" data-copy-endpoint class="btn btn-outline btn-sm shrink-0"><i data-lucide="copy" class="h-3.5 w-3.5"></i>Copy endpoint</button>
+              </div>
+              <pre class="mt-4 overflow-x-auto rounded-lg border border-border bg-muted/50 p-4 font-mono text-xs leading-relaxed text-foreground"><code>curl https://api.kestrel.dev/v1/chat/completions \
+  -H "Authorization: Bearer $KESTREL_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "nova-2-pro",
+    "messages": [{"role": "user", "content": "Hello"}]
+  }'</code></pre>
+              <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+                <span class="inline-flex items-center gap-1.5"><i data-lucide="terminal" class="h-3.5 w-3.5"></i>OpenAI SDK compatible</span>
+                <span class="inline-flex items-center gap-1.5"><i data-lucide="globe" class="h-3.5 w-3.5"></i>EU &amp; US data residency</span>
+                <span class="inline-flex items-center gap-1.5"><i data-lucide="clock" class="h-3.5 w-3.5"></i>Streaming supported</span>
+              </div>
+            </section>
+            <section class="card flex flex-col p-5 sm:p-6" aria-label="Gateway regions">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-semibold tracking-tight">Gateway regions</h2>
+                  <p class="mt-0.5 text-sm text-muted-foreground">Edge latency from your workspace.</p>
+                </div>
+                <i data-lucide="globe" class="mt-1 h-4 w-4 shrink-0 text-muted-foreground"></i>
+              </div>
+              <ul class="mt-4 space-y-3 text-sm">
+                <li class="flex items-center justify-between gap-3">
+                  <span class="inline-flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span><span class="font-mono text-xs">us-east-1</span></span>
+                  <span class="tabular-nums text-muted-foreground">84 ms</span>
+                </li>
+                <li class="flex items-center justify-between gap-3">
+                  <span class="inline-flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span><span class="font-mono text-xs">eu-west-1</span></span>
+                  <span class="tabular-nums text-muted-foreground">96 ms</span>
+                </li>
+                <li class="flex items-center justify-between gap-3">
+                  <span class="inline-flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span><span class="font-mono text-xs">ap-south-1</span></span>
+                  <span class="tabular-nums text-muted-foreground">142 ms</span>
+                </li>
+              </ul>
+              <div class="mt-auto flex items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
+                <span class="inline-flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>All systems operational</span>
+                <a href="#" class="font-medium text-foreground underline-offset-2 hover:underline">Status page</a>
+              </div>
+            </section>
+          </div>
+
+          <footer class="mt-8 flex flex-col gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+            <p>© 2026 Kestrel Labs, Inc. · Gateway v2.14.0</p>
+            <div class="flex gap-4">
+              <a href="#" class="hover:text-foreground">Docs</a>
+              <a href="#" class="hover:text-foreground">Changelog</a>
+              <a href="#" class="hover:text-foreground">Status</a>
+            </div>
+          </footer>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ Create API key dialog ============ -->
+  <div id="key-dialog" class="fixed inset-0 z-[70] hidden" role="dialog" aria-modal="true" aria-labelledby="key-dialog-title">
+    <div class="overlay-in absolute inset-0 bg-black/60 backdrop-blur-[2px]" data-dialog-overlay></div>
+    <div class="absolute inset-0 flex items-start justify-center overflow-y-auto p-4 sm:items-center">
+      <div class="dialog-panel relative my-8 w-full max-w-[460px] rounded-xl border border-border bg-background p-6 text-foreground shadow-2xl sm:my-0">
+        <button type="button" data-close-key-dialog aria-label="Close dialog" class="btn btn-icon absolute right-4 top-4">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+
+        <div id="key-step-form">
+          <div class="flex items-center gap-3 pr-8">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted"><i data-lucide="key-round" class="h-4 w-4"></i></span>
+            <div>
+              <h2 id="key-dialog-title" class="text-base font-semibold tracking-tight">Create API key</h2>
+              <p class="text-sm text-muted-foreground">Keys grant access to every model in this workspace.</p>
+            </div>
+          </div>
+          <form id="key-form" class="mt-5 space-y-4">
+            <div class="space-y-1.5">
+              <label for="key-name" class="text-sm font-medium">Key name</label>
+              <input id="key-name" name="key-name" type="text" value="Production" autocomplete="off" required class="input">
+              <p class="text-xs text-muted-foreground">Used to identify this key in logs and usage reports.</p>
+            </div>
+            <div class="space-y-1.5">
+              <label for="key-env" class="text-sm font-medium">Environment</label>
+              <div class="relative">
+                <select id="key-env" name="key-env" class="input">
+                  <option value="live">Production</option>
+                  <option value="test">Staging</option>
+                  <option value="dev">Development</option>
+                </select>
+                <i data-lucide="chevron-down" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"></i>
+              </div>
+            </div>
+            <fieldset class="space-y-2">
+              <legend class="mb-1.5 text-sm font-medium">Scopes</legend>
+              <label class="flex cursor-pointer items-start gap-2.5 rounded-md border border-border bg-background p-2.5 transition-colors hover:bg-accent/50">
+                <input type="checkbox" name="scope" value="chat" checked class="checkbox mt-0.5">
+                <span><span class="block text-sm font-medium">Chat completions</span><span class="block font-mono text-xs text-muted-foreground">POST /v1/chat/completions</span></span>
+              </label>
+              <label class="flex cursor-pointer items-start gap-2.5 rounded-md border border-border bg-background p-2.5 transition-colors hover:bg-accent/50">
+                <input type="checkbox" name="scope" value="embeddings" checked class="checkbox mt-0.5">
+                <span><span class="block text-sm font-medium">Embeddings</span><span class="block font-mono text-xs text-muted-foreground">POST /v1/embeddings</span></span>
+              </label>
+              <label class="flex cursor-pointer items-start gap-2.5 rounded-md border border-border bg-background p-2.5 transition-colors hover:bg-accent/50">
+                <input type="checkbox" name="scope" value="usage" class="checkbox mt-0.5">
+                <span><span class="block text-sm font-medium">Usage read</span><span class="block font-mono text-xs text-muted-foreground">GET /v1/usage</span></span>
+              </label>
+            </fieldset>
+            <div class="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
+              <button type="button" data-close-key-dialog class="btn btn-outline">Cancel</button>
+              <button type="submit" class="btn btn-primary"><i data-lucide="key-round" class="h-4 w-4"></i>Create key</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="key-step-result" class="hidden">
+          <div class="flex items-center gap-3 pr-8">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400"><i data-lucide="check" class="h-4 w-4"></i></span>
+            <div>
+              <h2 class="text-base font-semibold tracking-tight">Key created</h2>
+              <p class="text-sm text-muted-foreground">Copy it now — you won’t see it again.</p>
+            </div>
+          </div>
+          <div class="mt-5 flex items-center gap-2 rounded-lg border border-border bg-muted/50 p-2 pl-3">
+            <code id="key-value" class="min-w-0 flex-1 truncate font-mono text-xs">sk_live_…</code>
+            <button type="button" id="copy-key" class="btn btn-outline btn-sm shrink-0"><i data-lucide="copy" class="h-3.5 w-3.5"></i>Copy</button>
+          </div>
+          <div class="mt-4 flex items-start gap-2 rounded-lg border border-border bg-background p-3 text-xs text-muted-foreground">
+            <i data-lucide="circle-alert" class="mt-0.5 h-4 w-4 shrink-0"></i>
+            <span>Store this key in your secret manager. It cannot be recovered later, only rotated.</span>
+          </div>
+          <div class="mt-6 flex justify-end">
+            <button type="button" data-close-key-dialog class="btn btn-primary">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Command palette ============ -->
+  <div id="palette" class="fixed inset-0 z-[80] hidden" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="overlay-in absolute inset-0 bg-black/50 backdrop-blur-[2px]" data-palette-overlay></div>
+    <div class="dialog-panel relative mx-auto mt-[14vh] w-[calc(100%-2rem)] max-w-[540px] overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl">
+      <div class="flex items-center gap-2.5 border-b border-border px-4">
+        <i data-lucide="search" class="h-4 w-4 shrink-0 text-muted-foreground"></i>
+        <input id="palette-input" type="text" placeholder="Type a command…" autocomplete="off" aria-label="Search commands" class="h-12 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground">
+        <kbd class="shrink-0 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">esc</kbd>
+      </div>
+      <div id="palette-list" role="listbox" aria-label="Commands" class="max-h-[320px] overflow-y-auto p-1.5">
+        <div class="px-2 py-1.5 text-xs font-medium text-muted-foreground">Actions</div>
+        <button type="button" role="option" aria-selected="true" data-command="create-key" data-keywords="create api key new secret" class="palette-item is-active">
+          <i data-lucide="plus" class="h-4 w-4 text-muted-foreground"></i><span>Create API key</span><span class="ml-auto text-xs text-muted-foreground">Keys</span>
+        </button>
+        <button type="button" role="option" aria-selected="false" data-command="toggle-theme" data-keywords="toggle theme light dark appearance" class="palette-item">
+          <i data-lucide="sun-moon" class="h-4 w-4 text-muted-foreground"></i><span>Toggle theme</span><span class="ml-auto text-xs text-muted-foreground">Appearance</span>
+        </button>
+        <button type="button" role="option" aria-selected="false" data-command="copy-endpoint" data-keywords="copy api endpoint base url clipboard" class="palette-item">
+          <i data-lucide="copy" class="h-4 w-4 text-muted-foreground"></i><span>Copy API endpoint</span><span class="ml-auto text-xs text-muted-foreground">Clipboard</span>
+        </button>
+        <button type="button" role="option" aria-selected="false" data-command="export-csv" data-keywords="export requests csv download data" class="palette-item">
+          <i data-lucide="download" class="h-4 w-4 text-muted-foreground"></i><span>Export requests to CSV</span><span class="ml-auto text-xs text-muted-foreground">Data</span>
+        </button>
+        <button type="button" role="option" aria-selected="false" data-command="clear-filters" data-keywords="clear table filters search status reset" class="palette-item">
+          <i data-lucide="list-filter" class="h-4 w-4 text-muted-foreground"></i><span>Clear table filters</span><span class="ml-auto text-xs text-muted-foreground">Table</span>
+        </button>
+        <div id="palette-empty" class="hidden px-3 py-8 text-center text-sm text-muted-foreground">No commands match your search.</div>
+      </div>
+      <div class="flex items-center gap-4 border-t border-border px-4 py-2.5 text-[11px] text-muted-foreground">
+        <span class="inline-flex items-center gap-1"><kbd class="rounded border border-border bg-muted px-1">↑</kbd><kbd class="rounded border border-border bg-muted px-1">↓</kbd> navigate</span>
+        <span class="inline-flex items-center gap-1"><kbd class="rounded border border-border bg-muted px-1">↵</kbd> run</span>
+        <span class="inline-flex items-center gap-1"><kbd class="rounded border border-border bg-muted px-1">esc</kbd> close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- toast -->
+  <div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-4 right-4 z-[90] hidden max-w-[calc(100%-2rem)] items-center gap-2 rounded-lg border border-border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-lg">
+    <i data-lucide="circle-check" class="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"></i>
+    <span id="toast-text">Copied</span>
+  </div>
+
+  <script src="vendor/lucide.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var $ = function (sel, root) { return (root || document).querySelector(sel); };
+      var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+      var root = document.documentElement;
+
+      /* ---------- theme ---------- */
+      var THEME_KEY = 'kestrel-theme';
+      function applyTheme(theme) { root.classList.toggle('dark', theme === 'dark'); }
+      function toggleTheme() {
+        var next = root.classList.contains('dark') ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+        return next;
+      }
+      try { applyTheme(localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'); } catch (e) { applyTheme('light'); }
+
+      /* ---------- toast ---------- */
+      var toastTimer;
+      function toast(message) {
+        var t = $('#toast');
+        $('#toast-text').textContent = message;
+        t.classList.remove('hidden'); t.classList.add('flex');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.add('hidden'); t.classList.remove('flex'); }, 2600);
+      }
+
+      /* ---------- clipboard ---------- */
+      function copyText(text, okMessage) {
+        var done = function (ok) { toast(ok ? okMessage : 'Copy failed — select the text manually'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { legacyCopy(text, done); });
+        } else {
+          legacyCopy(text, done);
+        }
+      }
+      function legacyCopy(text, done) {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        ta.remove(); done(ok);
+      }
+
+      /* ---------- dropdown menus ---------- */
+      function closeMenus(except) {
+        $$('[data-menu]').forEach(function (menu) {
+          if (menu === except) return;
+          menu.classList.add('hidden');
+          var trigger = $('[data-menu-trigger="' + menu.id + '"]');
+          if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        });
+      }
+      $$('[data-menu-trigger]').forEach(function (trigger) {
+        trigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var menu = document.getElementById(trigger.dataset.menuTrigger);
+          if (!menu) return;
+          var willOpen = menu.classList.contains('hidden');
+          closeMenus(menu);
+          menu.classList.toggle('hidden', !willOpen);
+          trigger.setAttribute('aria-expanded', String(willOpen));
+        });
+      });
+      document.addEventListener('click', function (e) { if (!e.target.closest('[data-menu]')) closeMenus(); });
+      $$('[data-menu] [role="menuitem"]').forEach(function (item) {
+        item.addEventListener('click', function () { closeMenus(); });
+      });
+
+      /* ---------- scroll lock ---------- */
+      var sidebar = $('#sidebar'), sidebarBackdrop = $('#sidebar-backdrop');
+      var palette = $('#palette'), keyDialog = $('#key-dialog');
+      function syncScrollLock() {
+        var locked = !sidebarBackdrop.classList.contains('hidden') || !keyDialog.classList.contains('hidden') || !palette.classList.contains('hidden');
+        document.body.classList.toggle('overflow-hidden', locked);
+      }
+
+      /* ---------- mobile sidebar ---------- */
+      function setSidebar(open) {
+        sidebar.style.transform = open ? 'translateX(0)' : '';
+        sidebarBackdrop.classList.toggle('hidden', !open);
+        $('#sidebar-open').setAttribute('aria-expanded', String(open));
+        syncScrollLock();
+      }
+      $('#sidebar-open').addEventListener('click', function () { setSidebar(true); });
+      sidebarBackdrop.addEventListener('click', function () { setSidebar(false); });
+      $$('#sidebar a').forEach(function (a) {
+        a.addEventListener('click', function () { if (window.innerWidth < 1024) setSidebar(false); });
+      });
+
+      /* ---------- range data + stats ---------- */
+      var CHIP_TONES = {
+        good: ['bg-emerald-50', 'text-emerald-700', 'dark:bg-emerald-500/10', 'dark:text-emerald-400'],
+        bad: ['bg-red-50', 'text-red-700', 'dark:bg-red-500/10', 'dark:text-red-400'],
+        neutral: ['bg-muted', 'text-muted-foreground']
+      };
+      var CHARTS = {
+        '24h': {
+          label: 'Last 24 hours', title: 'Requests per hour',
+          subtitle: 'Successful and failed calls across all keys · last 24 hours',
+          y: ['8k', '6k', '4k', '2k', '0'],
+          labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', 'Now'],
+          heights: [32, 21, 27, 62, 91, 74, 58],
+          tips: ['1,240 requests', '820 requests', '1,060 requests', '2,420 requests', '3,560 requests', '2,890 requests', '2,270 requests'],
+          stats: {
+            requests: { value: '18,240', delta: '+6.2%', dir: 'up', tone: 'good' },
+            spend: { value: '$26.40', delta: '+1.8%', dir: 'up', tone: 'neutral' },
+            latency: { value: '796 ms', delta: '-3.1%', dir: 'down', tone: 'good' },
+            errors: { value: '0.31%', delta: '-0.05%', dir: 'down', tone: 'good' }
+          }
+        },
+        '7d': {
+          label: 'Last 7 days', title: 'Requests per day',
+          subtitle: 'Successful and failed calls across all keys · last 7 days',
+          y: ['40k', '30k', '20k', '10k', '0'],
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          heights: [58, 74, 66, 88, 95, 46, 38],
+          tips: ['32,480 requests', '29,640 requests', '26,420 requests', '35,210 requests', '38,040 requests', '18,420 requests', '15,220 requests'],
+          stats: {
+            requests: { value: '128,420', delta: '+12.4%', dir: 'up', tone: 'good' },
+            spend: { value: '$184.20', delta: '+4.1%', dir: 'up', tone: 'neutral' },
+            latency: { value: '842 ms', delta: '-6.8%', dir: 'down', tone: 'good' },
+            errors: { value: '0.42%', delta: '-0.08%', dir: 'down', tone: 'good' }
+          }
+        },
+        '30d': {
+          label: 'Last 30 days', title: 'Requests per week',
+          subtitle: 'Successful and failed calls across all keys · last 30 days',
+          y: ['200k', '150k', '100k', '50k', '0'],
+          labels: ['Oct 28', 'Nov 2', 'Nov 9', 'Nov 16', 'Nov 23', 'Nov 30', 'Now'],
+          heights: [52, 61, 57, 70, 66, 83, 74],
+          tips: ['74,120 requests', '78,540 requests', '76,200 requests', '82,940 requests', '80,610 requests', '88,320 requests', '70,410 requests'],
+          stats: {
+            requests: { value: '512,940', delta: '+18.9%', dir: 'up', tone: 'good' },
+            spend: { value: '$742.80', delta: '+11.2%', dir: 'up', tone: 'neutral' },
+            latency: { value: '868 ms', delta: '+2.4%', dir: 'up', tone: 'bad' },
+            errors: { value: '0.58%', delta: '+0.11%', dir: 'up', tone: 'bad' }
+          }
+        }
+      };
+      function setRange(range) {
+        var c = CHARTS[range];
+        if (!c) return;
+        $('#range-label').textContent = c.label;
+        $('[data-chart-title]').textContent = c.title;
+        $('[data-range-subtitle]').textContent = c.subtitle;
+        $$('[data-bar]').forEach(function (bar, i) {
+          bar.style.height = c.heights[i] + '%';
+          var tip = bar.querySelector('[data-tip]');
+          if (tip) tip.textContent = c.tips[i];
+        });
+        $$('[data-label]').forEach(function (el, i) { el.textContent = c.labels[i]; });
+        $$('[data-y]').forEach(function (el, i) { el.textContent = c.y[i]; });
+        Object.keys(c.stats).forEach(function (key) {
+          var s = c.stats[key];
+          var valueEl = $('#stat-' + key);
+          if (valueEl) valueEl.textContent = s.value;
+          var chip = $('#chip-' + key);
+          if (!chip) return;
+          chip.classList.remove.apply(chip.classList, CHIP_TONES.good.concat(CHIP_TONES.bad, CHIP_TONES.neutral));
+          chip.classList.add.apply(chip.classList, CHIP_TONES[s.tone]);
+          var up = chip.querySelector('.chip-up'), down = chip.querySelector('.chip-down');
+          var isUp = s.dir === 'up';
+          if (up) up.classList.toggle('hidden', !isUp);
+          if (down) down.classList.toggle('hidden', isUp);
+          var val = chip.querySelector('.chip-value');
+          if (val) val.textContent = s.delta;
+        });
+        $$('[data-range]').forEach(function (btn) {
+          var check = btn.querySelector('.check-icon');
+          if (check) check.classList.toggle('hidden', btn.dataset.range !== range);
+        });
+      }
+      $$('[data-range]').forEach(function (btn) {
+        btn.addEventListener('click', function () { setRange(btn.dataset.range); });
+      });
+
+      /* ---------- workspace switch ---------- */
+      $$('[data-ws]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var name = btn.dataset.ws;
+          $$('[data-workspace-label], .ws-name').forEach(function (el) { el.textContent = name; });
+          $$('.ws-short').forEach(function (el) { el.textContent = btn.dataset.wsShort || name.slice(0, 2).toUpperCase(); });
+          $$('.ws-plan').forEach(function (el) { el.textContent = btn.dataset.wsPlan || ''; });
+          $$('[data-ws] .check-icon').forEach(function (c) { c.classList.toggle('hidden', c.closest('[data-ws]') !== btn); });
+          toast('Switched to ' + name);
+        });
+      });
+
+      /* ---------- tabs ---------- */
+      var tabButtons = $$('[data-tab]');
+      function setTab(name) {
+        tabButtons.forEach(function (btn) {
+          var active = btn.dataset.tab === name;
+          btn.setAttribute('aria-selected', String(active));
+          btn.tabIndex = active ? 0 : -1;
+          btn.classList.toggle('is-active', active);
+        });
+        $$('[data-panel]').forEach(function (panel) { panel.classList.toggle('hidden', panel.dataset.panel !== name); });
+      }
+      tabButtons.forEach(function (btn, idx) {
+        btn.addEventListener('click', function () { setTab(btn.dataset.tab); });
+        btn.addEventListener('keydown', function (e) {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          e.preventDefault();
+          var next = tabButtons[(idx + (e.key === 'ArrowRight' ? 1 : -1) + tabButtons.length) % tabButtons.length];
+          next.focus(); setTab(next.dataset.tab);
+        });
+      });
+
+      /* ---------- request table ---------- */
+      var searchInput = $('#table-search');
+      var rows = $$('tr[data-row]');
+      var checkAll = $('#check-all');
+      var selectionBar = $('#selection-bar');
+      var emptyRow = $('#empty-row');
+      var STATUS_LABELS = { all: 'All statuses', success: 'Success', 'rate-limited': 'Rate limited', failed: 'Failed', pending: 'Pending' };
+      var state = { query: '', status: 'all' };
+
+      function visibleRows() { return rows.filter(function (r) { return !r.classList.contains('hidden'); }); }
+      function applyFilters() {
+        var q = state.query.trim().toLowerCase();
+        rows.forEach(function (row) {
+          var matches = (state.status === 'all' || row.dataset.status === state.status) && (!q || row.dataset.search.toLowerCase().indexOf(q) !== -1);
+          row.classList.toggle('hidden', !matches);
+          if (!matches) {
+            var cb = row.querySelector('.row-check');
+            if (cb) cb.checked = false;
+            row.classList.remove('is-selected');
+          }
+        });
+        var vis = visibleRows();
+        emptyRow.classList.toggle('hidden', vis.length > 0);
+        $('#visible-count').textContent = String(vis.length);
+        updateSelection();
+      }
+      function updateSelection() {
+        var vis = visibleRows();
+        var checked = vis.filter(function (r) { return r.querySelector('.row-check').checked; });
+        vis.forEach(function (r) { r.classList.toggle('is-selected', r.querySelector('.row-check').checked); });
+        selectionBar.classList.toggle('hidden', checked.length === 0);
+        selectionBar.classList.toggle('flex', checked.length > 0);
+        $('#selection-count').textContent = checked.length + ' selected';
+        checkAll.checked = vis.length > 0 && checked.length === vis.length;
+        checkAll.indeterminate = checked.length > 0 && checked.length < vis.length;
+        checkAll.disabled = vis.length === 0;
+      }
+      rows.forEach(function (row) {
+        row.querySelector('.row-check').addEventListener('change', updateSelection);
+      });
+      checkAll.addEventListener('change', function () {
+        var on = checkAll.checked;
+        visibleRows().forEach(function (r) { r.querySelector('.row-check').checked = on; });
+        updateSelection();
+      });
+      $('#clear-selection').addEventListener('click', function () {
+        rows.forEach(function (r) { r.querySelector('.row-check').checked = false; });
+        updateSelection();
+      });
+      searchInput.addEventListener('input', function () { state.query = searchInput.value; applyFilters(); });
+      $$('[data-status-filter]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.status = btn.dataset.statusFilter;
+          $('#status-label').textContent = STATUS_LABELS[state.status] || 'All statuses';
+          $$('[data-status-filter]').forEach(function (b) {
+            var c = b.querySelector('.check-icon');
+            if (c) c.classList.toggle('hidden', b !== btn);
+          });
+          applyFilters();
+        });
+      });
+      function clearFilters() {
+        state.query = ''; state.status = 'all';
+        searchInput.value = '';
+        $('#status-label').textContent = STATUS_LABELS.all;
+        $$('[data-status-filter]').forEach(function (b) {
+          var c = b.querySelector('.check-icon');
+          if (c) c.classList.toggle('hidden', b.dataset.statusFilter !== 'all');
+        });
+        applyFilters();
+      }
+      $('#empty-clear').addEventListener('click', clearFilters);
+
+      /* ---------- CSV export ---------- */
+      function csvCell(v) {
+        var s = String(v == null ? '' : v);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }
+      function selectedRows() { return visibleRows().filter(function (r) { return r.querySelector('.row-check').checked; }); }
+      function exportCsv() {
+        var picked = selectedRows();
+        var target = picked.length ? picked : visibleRows();
+        if (!target.length) { toast('Nothing to export — clear your filters first'); return; }
+        var lines = [['Request', 'Model', 'Status', 'Latency', 'Tokens', 'Cost', 'Time'].join(',')];
+        target.forEach(function (r) {
+          lines.push([r.dataset.id, r.dataset.model, r.dataset.statusLabel, r.dataset.latency, r.dataset.tokens, r.dataset.cost, r.dataset.time].map(csvCell).join(','));
+        });
+        var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = 'kestrel-requests.csv';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        toast('Exported ' + target.length + ' request' + (target.length === 1 ? '' : 's') + ' to CSV');
+      }
+      $$('[data-export-csv]').forEach(function (btn) { btn.addEventListener('click', exportCsv); });
+      $$('[data-copy-endpoint]').forEach(function (btn) {
+        btn.addEventListener('click', function () { copyText('https://api.kestrel.dev/v1', 'Endpoint copied to clipboard'); });
+      });
+      $$('[data-clear-filters]').forEach(function (btn) {
+        btn.addEventListener('click', function () { clearFilters(); toast('Table filters cleared'); });
+      });
+
+      /* ---------- API key dialog ---------- */
+      var keyForm = $('#key-form');
+      var keyStepForm = $('#key-step-form');
+      var keyStepResult = $('#key-step-result');
+      var lastKey = '';
+      function openKeyDialog() {
+        keyForm.reset();
+        keyStepForm.classList.remove('hidden');
+        keyStepResult.classList.add('hidden');
+        keyDialog.classList.remove('hidden');
+        syncScrollLock();
+        setTimeout(function () { $('#key-name').focus(); }, 30);
+      }
+      function closeKeyDialog() { keyDialog.classList.add('hidden'); syncScrollLock(); }
+      $$('[data-open-key-dialog]').forEach(function (btn) { btn.addEventListener('click', openKeyDialog); });
+      $$('[data-close-key-dialog]').forEach(function (btn) { btn.addEventListener('click', closeKeyDialog); });
+      $$('[data-dialog-overlay]').forEach(function (el) { el.addEventListener('click', closeKeyDialog); });
+      keyForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = ($('#key-name').value || 'Default').trim();
+        var env = $('#key-env').value;
+        var alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+        var bytes = new Uint8Array(24);
+        (window.crypto || window.msCrypto).getRandomValues(bytes);
+        var token = '';
+        for (var i = 0; i < bytes.length; i++) token += alphabet[bytes[i] % alphabet.length];
+        lastKey = 'sk_' + env + '_' + token;
+        $('#key-value').textContent = lastKey;
+        keyStepForm.classList.add('hidden');
+        keyStepResult.classList.remove('hidden');
+        toast('API key “' + name + '” created');
+      });
+      $('#copy-key').addEventListener('click', function () { if (lastKey) copyText(lastKey, 'API key copied to clipboard'); });
+
+      /* ---------- command palette ---------- */
+      var paletteInput = $('#palette-input');
+      var paletteItems = $$('.palette-item');
+      var paletteEmpty = $('#palette-empty');
+      var activeIndex = 0;
+      function visiblePaletteItems() { return paletteItems.filter(function (i) { return !i.classList.contains('hidden'); }); }
+      function highlight(index) {
+        var items = visiblePaletteItems();
+        if (!items.length) { paletteItems.forEach(function (i) { i.classList.remove('is-active'); i.setAttribute('aria-selected', 'false'); }); activeIndex = 0; return; }
+        activeIndex = Math.max(0, Math.min(index, items.length - 1));
+        paletteItems.forEach(function (i) { i.classList.remove('is-active'); i.setAttribute('aria-selected', 'false'); });
+        items[activeIndex].classList.add('is-active');
+        items[activeIndex].setAttribute('aria-selected', 'true');
+        if (items[activeIndex].scrollIntoView) items[activeIndex].scrollIntoView({ block: 'nearest' });
+      }
+      function filterPalette() {
+        var q = paletteInput.value.trim().toLowerCase();
+        paletteItems.forEach(function (item) {
+          var match = !q || (item.dataset.keywords || '').toLowerCase().indexOf(q) !== -1;
+          item.classList.toggle('hidden', !match);
+        });
+        paletteEmpty.classList.toggle('hidden', visiblePaletteItems().length > 0);
+        highlight(0);
+      }
+      function openPalette() {
+        palette.classList.remove('hidden');
+        paletteInput.value = '';
+        paletteItems.forEach(function (i) { i.classList.remove('hidden'); });
+        paletteEmpty.classList.add('hidden');
+        syncScrollLock();
+        highlight(0);
+        setTimeout(function () { paletteInput.focus(); }, 20);
+      }
+      function closePalette() { palette.classList.add('hidden'); syncScrollLock(); }
+      function runCommand(name) {
+        switch (name) {
+          case 'create-key': closePalette(); openKeyDialog(); break;
+          case 'toggle-theme': var next = toggleTheme(); closePalette(); toast('Switched to ' + next + ' theme'); break;
+          case 'copy-endpoint': closePalette(); copyText('https://api.kestrel.dev/v1', 'Endpoint copied to clipboard'); break;
+          case 'export-csv': closePalette(); exportCsv(); break;
+          case 'clear-filters': closePalette(); clearFilters(); toast('Table filters cleared'); break;
+        }
+      }
+      paletteItems.forEach(function (item) {
+        item.addEventListener('click', function () { runCommand(item.dataset.command); });
+        item.addEventListener('mousemove', function () { highlight(visiblePaletteItems().indexOf(item)); });
+      });
+      paletteInput.addEventListener('input', filterPalette);
+      paletteInput.addEventListener('keydown', function (e) {
+        var items = visiblePaletteItems();
+        if (e.key === 'ArrowDown') { e.preventDefault(); highlight(activeIndex + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(activeIndex - 1); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (items[activeIndex]) runCommand(items[activeIndex].dataset.command); }
+      });
+      $$('[data-open-palette]').forEach(function (btn) { btn.addEventListener('click', openPalette); });
+      $$('[data-palette-overlay]').forEach(function (el) { el.addEventListener('click', closePalette); });
+
+      /* ---------- theme buttons ---------- */
+      $$('[data-toggle-theme]').forEach(function (btn) {
+        btn.addEventListener('click', function () { var next = toggleTheme(); toast('Switched to ' + next + ' theme'); });
+      });
+
+      /* ---------- global keys + misc ---------- */
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (!palette.classList.contains('hidden')) closePalette();
+          else if (!keyDialog.classList.contains('hidden')) closeKeyDialog();
+          else if (!sidebarBackdrop.classList.contains('hidden')) setSidebar(false);
+          else closeMenus();
+        }
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
+      });
+      $$('a[href="#"]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); }); });
+
+      /* ---------- init ---------- */
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      setRange('7d');
+      applyFilters();
+      highlight(0);
+      window.addEventListener('resize', function () {
+        if (window.innerWidth >= 1024 && !sidebarBackdrop.classList.contains('hidden')) setSidebar(false);
+      });
+    })();
+  </script>
+</body>
+</html>

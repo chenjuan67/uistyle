@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LOUDMOUTH — A monthly risograph zine, podcast &amp; print club</title>
+  <meta name="description" content="LOUDMOUTH is a print club: a monthly 48-page risograph zine, a podcast about making things, and hands-on workshops. Printed in Lisbon, read everywhere.">
+  <meta name="theme-color" content="#FFF3C4">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FFF3C4'/%3E%3Crect x='4' y='4' width='24' height='24' fill='%23FF90E8' stroke='%23000' stroke-width='3'/%3E%3Crect x='16' y='16' width='12' height='12' fill='%23FFD43B' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/phosphor/regular.css">
+  <link rel="stylesheet" href="vendor/phosphor/fill.css">
+  <script src="vendor/tailwindcss-play.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: 'var(--paper)',
+            surface: 'var(--surface)',
+            accent: 'var(--accent)',
+            hi: 'var(--hi)',
+            ink: '#111111',
+            muted: '#3F3A2E',
+            pink: '#FF90E8',
+            yellow: '#FFD43B',
+            coral: '#FF6B6B',
+            blue: '#8AD8FF',
+            lime: '#C7F464',
+            cream: '#FFF3C4'
+          },
+          fontFamily: {
+            display: ['"Archivo Black"', '"Arial Black"', 'Arial', 'sans-serif'],
+            sans: ['"Space Grotesk"', 'ui-sans-serif', 'system-ui', 'Arial', 'sans-serif']
+          },
+          boxShadow: {
+            nb: '5px 5px 0 #000',
+            'nb-sm': '3px 3px 0 #000',
+            'nb-md': '4px 4px 0 #000',
+            'nb-lg': '9px 9px 0 #000'
+          },
+          borderRadius: { none: '0' }
+        }
+      }
+    };
+  </script>
+  <style>
+    @font-face {
+      font-family: 'Archivo Black';
+      src: url('vendor/fonts/archivo-black-latin-400-normal.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Space Grotesk';
+      src: url('vendor/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2');
+      font-weight: 300 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    /* Tokens: pale yellow paper (style-data), pink surface, coral accent, 0 radius,
+       3px black borders and hard offset shadows (cf. neobrutalism.com theme). */
+    :root {
+      --paper: #FFF3C4;
+      --surface: #FF90E8;
+      --accent: #FF6B6B;
+      --hi: #FFD43B;
+      --ink: #111111;
+      --muted: #3F3A2E;
+    }
+    body[data-theme="bubblegum"] { --paper: #FFD6F2; --surface: #8AD8FF; --hi: #FFD43B; --accent: #FF6B6B; }
+    body[data-theme="ice"]       { --paper: #BFE9FF; --surface: #FFD43B; --hi: #FFF3C4; --accent: #FF90E8; }
+    body[data-theme="lime"]      { --paper: #D9F99D; --surface: #FF90E8; --hi: #8AD8FF; --accent: #FFD43B; }
+
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { background: var(--paper); color: #111; font-family: 'Space Grotesk', ui-sans-serif, system-ui, Arial, sans-serif; }
+    h1, h2, h3, .font-display { font-family: 'Archivo Black', 'Arial Black', Arial, sans-serif; }
+    ::selection { background: #FFD43B; color: #111; }
+    [hidden] { display: none !important; }
+    .scroll-target { scroll-margin-top: 5.25rem; }
+
+    /* Hard-outline + hard-shadow kit */
+    .nb { border: 3px solid #000; border-radius: 0; box-shadow: 5px 5px 0 #000; }
+    .nb-sm { border: 3px solid #000; border-radius: 0; box-shadow: 3px 3px 0 #000; }
+    .nb-lg { border: 3px solid #000; border-radius: 0; box-shadow: 9px 9px 0 #000; }
+    .nb-hover { transition: transform .14s ease, box-shadow .14s ease; }
+    .nb-hover:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0 #000; }
+
+    .nb-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+      border: 3px solid #000; border-radius: 0; padding: .8rem 1.2rem; background: #fff; color: #111;
+      font-weight: 700; font-size: .9rem; line-height: 1; text-transform: uppercase; letter-spacing: .03em;
+      box-shadow: 5px 5px 0 #000; cursor: pointer; text-decoration: none;
+      transition: transform .12s ease, box-shadow .12s ease, background-color .18s ease;
+    }
+    .nb-btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #000; }
+    .nb-btn:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 #000; }
+
+    .nb-input {
+      display: block; width: 100%; border: 3px solid #000; border-radius: 0; background: #fff; color: #111;
+      padding: .8rem 1rem; font-weight: 600; font-size: .95rem; box-shadow: 3px 3px 0 #000;
+    }
+    .nb-input::placeholder { color: #6b6555; font-weight: 500; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: .4rem; border: 3px solid #000; background: #fff;
+      padding: .3rem .6rem; font-size: .65rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .16em; box-shadow: 3px 3px 0 #000;
+    }
+
+    a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
+      outline: 3px solid #000; outline-offset: 3px;
+    }
+
+    .nav-link {
+      padding: .5rem .7rem; font-weight: 700; font-size: .82rem; text-transform: uppercase;
+      letter-spacing: .04em; border: 2px solid transparent; text-decoration: none;
+    }
+    .nav-link:hover { border-color: #000; background: var(--hi); box-shadow: 3px 3px 0 #000; }
+
+    .tab {
+      display: inline-flex; align-items: center; gap: .45rem; border: 3px solid #000; background: #fff;
+      padding: .65rem 1rem; font-weight: 700; text-transform: uppercase; font-size: .78rem;
+      letter-spacing: .04em; box-shadow: 4px 4px 0 #000; cursor: pointer;
+      transition: transform .12s ease, box-shadow .12s ease, background-color .15s ease;
+    }
+    .tab:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #000; }
+    .tab[aria-selected="true"] { background: #111; color: var(--paper); }
+
+    .seg {
+      border: 2px solid transparent; padding: .45rem .8rem; font-weight: 700; font-size: .72rem;
+      text-transform: uppercase; letter-spacing: .05em; cursor: pointer; background: transparent; color: #111;
+    }
+    .seg[aria-pressed="true"] { background: #111; color: var(--paper); }
+    .seg:hover { border-color: #000; }
+
+    .swatch {
+      width: 26px; height: 26px; border: 3px solid #000; border-radius: 0; box-shadow: 2px 2px 0 #000;
+      cursor: pointer; transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .swatch:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #000; }
+    .swatch[aria-pressed="true"] { outline: 2px solid #000; outline-offset: 3px; }
+
+    .faq { transition: background-color .18s ease; }
+    .faq summary { list-style: none; cursor: pointer; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq .faq-icon i { transition: transform .2s ease; }
+    .faq[open] .faq-icon i { transform: rotate(45deg); }
+    .faq[open] { background: var(--hi); }
+
+    .link-arrow {
+      display: inline-flex; align-items: center; gap: .5rem; align-self: flex-start; border: 0;
+      border-bottom: 3px solid #000; background: transparent; padding: 0 0 .15rem; cursor: pointer;
+      font-weight: 700; font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; color: #111;
+    }
+    .link-arrow:hover { background: var(--hi); }
+
+    /* Ticker */
+    .marquee-wrap:hover .marquee { animation-play-state: paused; }
+    .marquee { animation: marquee 28s linear infinite; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* Stickers: slight tilt + hover wobble */
+    .wiggle { transform: rotate(var(--rot, 0deg)); }
+    .wiggle:hover { animation: wobble .55s ease; }
+    @keyframes wobble {
+      0%, 100% { transform: rotate(var(--rot, 0deg)); }
+      25% { transform: rotate(calc(var(--rot, 0deg) - 6deg)) scale(1.05); }
+      75% { transform: rotate(calc(var(--rot, 0deg) + 6deg)) scale(1.05); }
+    }
+
+    .burst {
+      clip-path: polygon(50% 0%, 62% 14%, 79% 6%, 80% 24%, 97% 30%, 90% 47%, 100% 62%, 84% 71%, 86% 89%, 68% 86%, 56% 100%, 43% 87%, 26% 96%, 22% 78%, 4% 73%, 12% 56%, 0% 42%, 15% 33%, 14% 14%, 32% 18%);
+      display: grid; place-items: center;
+    }
+
+    /* Join dialog */
+    dialog#join-dialog {
+      width: min(92vw, 30rem); max-height: 90vh; overflow: auto; padding: 0;
+      border: 3px solid #000; border-radius: 0; box-shadow: 9px 9px 0 #000;
+      background: var(--paper); color: #111;
+    }
+    dialog#join-dialog::backdrop { background: rgba(17, 17, 17, .55); }
+    dialog#join-dialog[open] { animation: pop .18s ease-out; }
+    @keyframes pop { from { transform: translateY(10px); opacity: .5; } to { transform: none; opacity: 1; } }
+    body:has(dialog[open]) { overflow: hidden; }
+
+    .barcode { display: flex; align-items: stretch; gap: 3px; height: 2rem; }
+    .barcode span { display: block; background: #111; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .marquee { animation: none; }
+      .wiggle:hover { animation: none; }
+      .nb-hover:hover, .nb-btn:hover, .tab:hover, .swatch:hover { transform: none; }
+      dialog#join-dialog[open] { animation: none; }
+    }
+  </style>
+  <noscript><style>[data-panel] { display: block !important; }</style></noscript>
+</head>
+<body id="top" class="font-sans text-ink antialiased overflow-x-clip">
+
+  <!-- Top ticker -->
+  <div class="marquee-wrap overflow-hidden border-b-[3px] border-black bg-ink py-2 text-paper">
+    <div class="marquee flex w-max text-[11px] font-bold uppercase tracking-[0.18em] sm:text-xs" aria-hidden="true">
+      <div class="flex shrink-0 items-center gap-8 pr-8">
+        <span class="inline-flex items-center gap-8">Issue 24 — Night Shift is out now <i class="ph-fill ph-star text-yellow"></i></span>
+        <span class="inline-flex items-center gap-8">Free worldwide shipping for club members <i class="ph-fill ph-star text-yellow"></i></span>
+        <span class="inline-flex items-center gap-8">Risographed in Lisbon on recycled stock <i class="ph-fill ph-star text-yellow"></i></span>
+        <span class="inline-flex items-center gap-8">New podcast every other Thursday <i class="ph-fill ph-star text-yellow"></i></span>
+      </div>
+      <div class="flex shrink-0 items-center gap-8 pr-8">
+        <span class="inline-flex items-center gap-8">Issue 24 — Night Shift is out now <i class="ph-fill ph-star text-yellow"></i></span>
+        <span class="inline-flex items-center gap-8">Free worldwide shipping for club members <i class="ph-fill ph-star text-yellow"></i></span>
+        <span class="inline-flex items-center gap-8">Risographed in Lisbon on recycled stock <i class="ph-fill ph-star text-yellow"></i></span>
+        <span class="inline-flex items-center gap-8">New podcast every other Thursday <i class="ph-fill ph-star text-yellow"></i></span>
+      </div>
+    </div>
+    <span class="sr-only">Issue 24, Night Shift, is out now. Free worldwide shipping for club members. New podcast every other Thursday.</span>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b-[3px] border-black bg-paper">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <a href="#top" class="nb-sm inline-flex items-center gap-2 bg-surface px-3 py-2 text-base font-display uppercase leading-none tracking-tight no-underline text-ink sm:text-lg">
+        <i class="ph-fill ph-megaphone text-xl" aria-hidden="true"></i>
+        Loudmouth
+      </a>
+
+      <nav class="hidden items-center gap-1 lg:flex" aria-label="Primary">
+        <a class="nav-link" href="#inside">Inside</a>
+        <a class="nav-link" href="#drops">Latest drops</a>
+        <a class="nav-link" href="#pricing">Membership</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5" role="group" aria-label="Theme colour">
+          <button type="button" class="swatch" style="background:#FFF3C4" data-theme-btn="cream" aria-pressed="true" aria-label="Cream theme" title="Cream"></button>
+          <button type="button" class="swatch" style="background:#FFD6F2" data-theme-btn="bubblegum" aria-pressed="false" aria-label="Bubblegum theme" title="Bubblegum"></button>
+          <button type="button" class="swatch" style="background:#BFE9FF" data-theme-btn="ice" aria-pressed="false" aria-label="Ice theme" title="Ice"></button>
+          <button type="button" class="swatch" style="background:#D9F99D" data-theme-btn="lime" aria-pressed="false" aria-label="Lime theme" title="Lime"></button>
+        </div>
+        <button type="button" class="nb-btn hidden bg-yellow md:inline-flex" data-open-join>
+          Join the club <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+        </button>
+        <button type="button" id="menu-toggle" class="nb-btn bg-white px-3 py-2 lg:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+          <i id="menu-icon" class="ph ph-list text-xl" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden border-t-[3px] border-black bg-paper px-4 pb-5 pt-2 lg:hidden">
+      <nav aria-label="Mobile">
+        <a class="block border-b-2 border-black/15 py-3 font-bold uppercase tracking-wide" href="#inside">Inside every issue</a>
+        <a class="block border-b-2 border-black/15 py-3 font-bold uppercase tracking-wide" href="#drops">Latest drops</a>
+        <a class="block border-b-2 border-black/15 py-3 font-bold uppercase tracking-wide" href="#pricing">Membership</a>
+        <a class="block border-b-2 border-black/15 py-3 font-bold uppercase tracking-wide" href="#faq">FAQ</a>
+      </nav>
+      <button type="button" class="nb-btn mt-4 w-full bg-yellow" data-open-join>
+        Join the club <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="scroll-target">
+      <div class="mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 sm:pt-14 lg:pb-20">
+        <div class="grid items-center gap-12 lg:grid-cols-[1.1fr_.9fr] lg:gap-10">
+          <div>
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="eyebrow"><i class="ph-fill ph-printer text-sm" aria-hidden="true"></i> Print club · est. 2021</span>
+              <span class="eyebrow bg-hi"><i class="ph-fill ph-star text-sm" aria-hidden="true"></i> Issue 24 out now</span>
+            </div>
+
+            <h1 class="mt-6 font-display text-[clamp(2.9rem,9.2vw,5.4rem)] uppercase leading-[0.9] tracking-[-0.02em]">
+              Print loud.<br>
+              <span class="mt-3 inline-block border-[3px] border-black bg-hi px-3 pb-1.5 pt-1 shadow-[6px_6px_0_#000]">Ship weird.</span>
+            </h1>
+
+            <p class="mt-6 max-w-xl text-base font-medium leading-relaxed text-muted sm:text-lg">
+              A monthly 48-page risograph zine, a podcast about making things, and workshops where you leave with ink under your fingernails. Printed in Lisbon. Read everywhere.
+            </p>
+
+            <div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+              <button type="button" class="nb-btn bg-yellow text-base" data-open-join>
+                <i class="ph-fill ph-rocket-launch" aria-hidden="true"></i> Join the club
+              </button>
+              <a class="nb-btn bg-white text-base" href="#drops">
+                <i class="ph-fill ph-play" aria-hidden="true"></i> Browse issue 24
+              </a>
+            </div>
+
+            <ul class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold">
+              <li class="flex items-center gap-2"><span class="nb-sm grid h-5 w-5 place-items-center bg-lime"><i class="ph ph-check text-[11px]" aria-hidden="true"></i></span> Ships worldwide</li>
+              <li class="flex items-center gap-2"><span class="nb-sm grid h-5 w-5 place-items-center bg-lime"><i class="ph ph-check text-[11px]" aria-hidden="true"></i></span> Cancel any time</li>
+              <li class="flex items-center gap-2"><span class="nb-sm grid h-5 w-5 place-items-center bg-lime"><i class="ph ph-check text-[11px]" aria-hidden="true"></i></span> 12,480 members</li>
+            </ul>
+          </div>
+
+          <!-- Zine cover mock -->
+          <div class="relative mx-auto w-full max-w-[330px] px-3 pb-10 pt-7 sm:max-w-[380px]">
+            <div class="nb absolute inset-x-7 inset-y-10 rotate-3 bg-lime" aria-hidden="true"></div>
+            <div class="nb-lg relative bg-surface p-4 [-rotate-2] sm:p-5">
+              <div class="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[0.14em]">
+                <span class="inline-flex items-center gap-1.5"><i class="ph-fill ph-printer text-sm" aria-hidden="true"></i> Issue 24</span>
+                <span class="border-2 border-black bg-white px-2 py-0.5">£6 / $8</span>
+              </div>
+              <div class="mt-3 border-t-[3px] border-black pt-3">
+                <p class="text-[10px] font-bold uppercase leading-snug tracking-[0.14em]">A zine about the people who work while you sleep</p>
+                <p class="mt-2 font-display text-[3.3rem] uppercase leading-[0.82] tracking-[-0.03em] sm:text-[3.9rem]">Night<br>Shift</p>
+              </div>
+              <div class="mt-4 grid grid-cols-[1fr_auto] items-stretch gap-3">
+                <div class="nb-sm bg-blue p-3">
+                  <i class="ph-fill ph-moon-stars text-3xl" aria-hidden="true"></i>
+                  <p class="mt-2 text-[11px] font-bold uppercase leading-tight">Bakers, nurses, DJs and one very tired delivery rider.</p>
+                </div>
+                <div class="nb-sm flex w-[5.4rem] flex-col items-center justify-center gap-1 bg-white p-2 text-center">
+                  <i class="ph-fill ph-sticker text-2xl" aria-hidden="true"></i>
+                  <span class="text-[9px] font-extrabold uppercase leading-tight">Sticker sheet inside</span>
+                </div>
+              </div>
+              <div class="mt-4 flex items-end justify-between gap-3 pr-24">
+                <div class="barcode" aria-hidden="true">
+                  <span class="w-[3px]"></span><span class="w-[1px]"></span><span class="w-[4px]"></span><span class="w-[2px]"></span><span class="w-[1px]"></span><span class="w-[3px]"></span><span class="w-[2px]"></span><span class="w-[4px]"></span><span class="w-[1px]"></span><span class="w-[2px]"></span><span class="w-[3px]"></span><span class="w-[1px]"></span><span class="w-[4px]"></span><span class="w-[2px]"></span>
+                </div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider">loudmouth.club</span>
+              </div>
+            </div>
+
+            <span class="wiggle nb-sm absolute -top-1 right-0 z-10 bg-yellow px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider" style="--rot:7deg">48 pages · 2 inks</span>
+            <span class="wiggle nb-sm absolute bottom-16 -left-1 z-10 bg-coral px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider" style="--rot:-6deg">Riso only</span>
+            <div class="wiggle burst absolute -bottom-1 right-1 z-10 h-24 w-24 bg-yellow" style="--rot:8deg" aria-hidden="true">
+              <span class="text-center font-display text-xs uppercase leading-[0.9]">New<br>issue!</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="nb-lg mt-16 grid grid-cols-2 bg-white lg:mt-20 lg:grid-cols-4">
+          <div class="border-b-[3px] border-r-[3px] border-black p-5 sm:p-6">
+            <span class="nb-sm grid h-10 w-10 place-items-center bg-surface"><i class="ph-fill ph-users-three text-lg" aria-hidden="true"></i></span>
+            <div class="mt-4 font-display text-4xl leading-none tracking-tight sm:text-5xl"><span data-count="12480">12,480</span></div>
+            <div class="mt-2 text-[11px] font-extrabold uppercase tracking-[0.12em]">Club members</div>
+          </div>
+          <div class="border-b-[3px] border-black p-5 sm:p-6 lg:border-b-0 lg:border-r-[3px]">
+            <span class="nb-sm grid h-10 w-10 place-items-center bg-yellow"><i class="ph-fill ph-newspaper text-lg" aria-hidden="true"></i></span>
+            <div class="mt-4 font-display text-4xl leading-none tracking-tight sm:text-5xl"><span data-count="24">24</span></div>
+            <div class="mt-2 text-[11px] font-extrabold uppercase tracking-[0.12em]">Issues shipped</div>
+          </div>
+          <div class="border-r-[3px] border-black p-5 sm:p-6">
+            <span class="nb-sm grid h-10 w-10 place-items-center bg-blue"><i class="ph-fill ph-microphone text-lg" aria-hidden="true"></i></span>
+            <div class="mt-4 font-display text-4xl leading-none tracking-tight sm:text-5xl"><span data-count="96">96</span></div>
+            <div class="mt-2 text-[11px] font-extrabold uppercase tracking-[0.12em]">Podcast episodes</div>
+          </div>
+          <div class="p-5 sm:p-6">
+            <span class="nb-sm grid h-10 w-10 place-items-center bg-lime"><i class="ph-fill ph-ticket text-lg" aria-hidden="true"></i></span>
+            <div class="mt-4 font-display text-4xl leading-none tracking-tight sm:text-5xl"><span data-count="38">38</span></div>
+            <div class="mt-2 text-[11px] font-extrabold uppercase tracking-[0.12em]">Workshops run</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inside every issue -->
+    <section id="inside" class="scroll-target border-t-[3px] border-black">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <span class="eyebrow"><i class="ph-fill ph-star text-sm" aria-hidden="true"></i> What's inside</span>
+            <h2 class="mt-4 max-w-2xl font-display text-4xl uppercase leading-[0.95] tracking-tight sm:text-5xl">Every issue is a small, loud object.</h2>
+          </div>
+          <p class="max-w-sm text-sm font-medium leading-relaxed text-muted lg:text-right">No app to install, no algorithmic feed. Just 48 pages you can spill coffee on — and keep.</p>
+        </div>
+
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <article class="nb nb-hover flex flex-col bg-white p-5">
+            <span class="nb-sm grid h-12 w-12 place-items-center bg-yellow"><i class="ph-fill ph-printer text-2xl" aria-hidden="true"></i></span>
+            <h3 class="mt-4 font-display text-xl uppercase leading-none">48 riso pages</h3>
+            <p class="mt-3 flex-1 text-sm font-medium leading-relaxed text-muted">Two ink drums, 100gsm recycled stock, and the pleasant smell of a pulpy bookshop. Every spread is drawn by a different contributor.</p>
+            <span class="mt-4 inline-block w-fit border-2 border-black bg-cream px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest">100gsm · recycled</span>
+          </article>
+
+          <article class="nb nb-hover flex flex-col bg-white p-5">
+            <span class="nb-sm grid h-12 w-12 place-items-center bg-blue"><i class="ph-fill ph-frame-corners text-2xl" aria-hidden="true"></i></span>
+            <h3 class="mt-4 font-display text-xl uppercase leading-none">A fold-out poster</h3>
+            <p class="mt-3 flex-1 text-sm font-medium leading-relaxed text-muted">Stapled into the centre: a 50 × 70 cm poster by a guest illustrator, printed on the same run so the colours actually match.</p>
+            <span class="mt-4 inline-block w-fit border-2 border-black bg-cream px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest">50 × 70 cm</span>
+          </article>
+
+          <article class="nb nb-hover flex flex-col bg-white p-5">
+            <span class="nb-sm grid h-12 w-12 place-items-center bg-surface"><i class="ph-fill ph-sticker text-2xl" aria-hidden="true"></i></span>
+            <h3 class="mt-4 font-display text-xl uppercase leading-none">Sticker sheet, obviously</h3>
+            <p class="mt-3 flex-1 text-sm font-medium leading-relaxed text-muted">Twelve die-cut slogans for your laptop, water bottle and that one landlord who deserves it. Slightly off-register on purpose.</p>
+            <span class="mt-4 inline-block w-fit border-2 border-black bg-cream px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest">12 stickers</span>
+          </article>
+
+          <article class="nb nb-hover flex flex-col bg-white p-5">
+            <span class="nb-sm grid h-12 w-12 place-items-center bg-lime"><i class="ph-fill ph-headphones text-2xl" aria-hidden="true"></i></span>
+            <h3 class="mt-4 font-display text-xl uppercase leading-none">Podcast unlock</h3>
+            <p class="mt-3 flex-1 text-sm font-medium leading-relaxed text-muted">Every issue carries a code for the private feed: two extra episodes a month with the printers, illustrators and people who stayed up all night.</p>
+            <span class="mt-4 inline-block w-fit border-2 border-black bg-cream px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest">2 extra eps / mo</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Latest drops (tabs) -->
+    <section id="drops" class="scroll-target border-y-[3px] border-black bg-surface">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <span class="eyebrow"><i class="ph-fill ph-lightning text-sm" aria-hidden="true"></i> Fresh off the drum</span>
+            <h2 class="mt-4 font-display text-4xl uppercase leading-[0.95] tracking-tight sm:text-5xl">Latest drops</h2>
+          </div>
+          <div class="flex flex-wrap gap-3" role="tablist" aria-label="Latest drops">
+            <button type="button" role="tab" id="tab-issues" class="tab" aria-controls="panel-issues" aria-selected="true" data-tab="issues"><i class="ph-fill ph-newspaper" aria-hidden="true"></i> Issues</button>
+            <button type="button" role="tab" id="tab-podcast" class="tab" aria-controls="panel-podcast" aria-selected="false" tabindex="-1" data-tab="podcast"><i class="ph-fill ph-microphone" aria-hidden="true"></i> Podcast</button>
+            <button type="button" role="tab" id="tab-workshops" class="tab" aria-controls="panel-workshops" aria-selected="false" tabindex="-1" data-tab="workshops"><i class="ph-fill ph-scissors" aria-hidden="true"></i> Workshops</button>
+          </div>
+        </div>
+
+        <div id="panel-issues" role="tabpanel" aria-labelledby="tab-issues" data-panel="issues" class="mt-8 grid gap-5 md:grid-cols-3">
+          <article class="nb nb-hover flex h-full flex-col bg-white p-5">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em]">
+              <span class="nb-sm inline-block bg-yellow px-2 py-1">Issue 24</span>
+              <span>December</span>
+            </div>
+            <h3 class="mt-4 font-display text-2xl uppercase leading-[0.95]">Night Shift</h3>
+            <p class="mt-3 flex-1 text-sm font-medium leading-relaxed text-muted">The people who work while you sleep: night bakers, A&amp;E nurses, a radio DJ who has never seen the sunrise from the right side. Interviews, 12 illustrations, one very tired delivery rider.</p>
+            <button type="button" class="link-arrow mt-5" data-open-join>Read issue 24 <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          </article>
+          <article class="nb nb-hover flex h-full flex-col bg-white p-5">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em]">
+              <span class="nb-sm inline-block bg-cream px-2 py-1">Issue 23</span>
+              <span>November</span>
+            </div>
+            <h3 class="mt-4 font-display text-2xl uppercase leading-[0.95]">Secondhand</h3>
+            <p class="mt-3 flex-1 text-sm font-medium leading-relaxed text-muted">Flea markets, hand-me-down typewriters and the weird economy of things that already had a life. We spent a month in six secondhand shops and came back with ink on everything.</p>
+            <button type="button" class="link-arrow mt-5" data-open-join>Read issue 23 <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          </article>
+          <article class="nb nb-hover flex h-full flex-col bg-white p-5">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em]">
+              <span class="nb-sm inline-block bg-cream px-2 py-1">Issue 22</span>
+              <span>October</span>
+            </div>
+            <h3 class="mt-4 font-display text-2xl uppercase leading-[0.95]">Wet Paint</h3>
+            <p class="mt-3 flex-1 text-sm font-medium leading-relaxed text-muted">A whole issue made in one weekend with four guest artists and an unreasonable amount of turquoise. Contains the pull-out poster you can currently see on our studio wall.</p>
+            <button type="button" class="link-arrow mt-5" data-open-join>Read issue 22 <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          </article>
+        </div>
+
+        <div id="panel-podcast" role="tabpanel" aria-labelledby="tab-podcast" data-panel="podcast" hidden class="mt-8 grid gap-5 md:grid-cols-3">
+          <article class="nb nb-hover flex h-full flex-col bg-white p-5">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em]">
+              <span class="nb-sm inline-block bg-hi px-2 py-1"><i class="ph-fill ph-play" aria-hidden="true"></i> Ep. 96</span>
+              <span>42 min</span>
+            </div>
+            <h3 class="mt-4 font-display text-2xl uppercase leading-[0.95]">The printer is the instrument</h3>
+            <p class="mt-3 flex-1 text-sm font-medium leading-relaxed text-muted">Riso printmaker Inês Carvalho on misregistration as a design choice, why she names her drums after people, and the one sound a risograph should never make.</p>
+            <button type="button" class="link-arrow mt-5" data-open-join>Listen to ep. 96 <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          </article>
+          <article class="nb nb-hover flex h-full flex-col bg-white p-5">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em]">
+              <span class="nb-sm inline-block bg-cream px-2 py-1">Ep. 95</span>
+              <span>38 min</span>
+            </div>
+            <h3 class="mt-4 font-display text-2xl uppercase leading-[0.95]">Why everything looks the same</h3>
+            <p class="mt-3 flex-1 text-sm font-medium leading-relaxed text-muted">Three designers, one shared frustration and zero answers. We argue about templates, default fonts and the slow death of the weird poster.</p>
+            <button type="button" class="link-arrow mt-5" data-open-join>Listen to ep. 95 <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          </article>
+          <article class="nb nb-hover flex h-full flex-col bg-white p-5">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em]">
+              <span class="nb-sm inline-block bg-cream px-2 py-1">Ep. 94</span>
+              <span>51 min</span>
+            </div>
+            <h3 class="mt-4 font-display text-2xl uppercase leading-[0.95]">A poster for a band nobody knows</h3>
+            <p class="mt-3 flex-1 text-sm font-medium leading-relaxed text-muted">How to make a gig poster with two colours, a photocopier and absolutely no budget. Recorded in a basement, obviously — you can hear the kettle.</p>
+            <button type="button" class="link-arrow mt-5" data-open-join>Listen to ep. 94 <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          </article>
+        </div>
+
+        <div id="panel-workshops" role="tabpanel" aria-labelledby="tab-workshops" data-panel="workshops" hidden class="mt-8 grid gap-5 md:grid-cols-3">
+          <article class="nb nb-hover flex h-full flex-col bg-white p-5">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em]">
+              <span class="nb-sm inline-block bg-lime px-2 py-1">14 Jan · Lisbon</span>
+              <span>3 hours</span>
+            </div>
+            <h3 class="mt-4 font-display text-2xl uppercase leading-[0.95]">Riso 101</h3>
+            <p class="mt-3 flex-1 text-sm font-medium leading-relaxed text-muted">Learn to separate colour, feed the drum and curse the registration marks. You leave with a 16-page zine you printed yourself. 12 seats, no experience needed.</p>
+            <button type="button" class="link-arrow mt-5" data-open-join>Book a seat <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          </article>
+          <article class="nb nb-hover flex h-full flex-col bg-white p-5">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em]">
+              <span class="nb-sm inline-block bg-cream px-2 py-1">8 Feb · Porto</span>
+              <span>4 hours</span>
+            </div>
+            <h3 class="mt-4 font-display text-2xl uppercase leading-[0.95]">Hand-bound &amp; loud</h3>
+            <p class="mt-3 flex-1 text-sm font-medium leading-relaxed text-muted">Coptic stitch, exposed spines, covers made from cereal boxes. Bring a printed A4 stack and a willingness to poke your thumb with a needle at least once.</p>
+            <button type="button" class="link-arrow mt-5" data-open-join>Book a seat <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          </article>
+          <article class="nb nb-hover flex h-full flex-col bg-white p-5">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.12em]">
+              <span class="nb-sm inline-block bg-cream px-2 py-1">21 Feb · Online</span>
+              <span>2 hours</span>
+            </div>
+            <h3 class="mt-4 font-display text-2xl uppercase leading-[0.95]">Poster night</h3>
+            <p class="mt-3 flex-1 text-sm font-medium leading-relaxed text-muted">A fast, friendly live brief: one word, two colours, ninety minutes. We print the best ten at the studio and mail you a copy, wherever you are.</p>
+            <button type="button" class="link-arrow mt-5" data-open-join>Book a seat <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- House rules band -->
+    <section class="border-b-[3px] border-black bg-ink py-10 text-paper sm:py-12" aria-label="House rules">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6">
+        <p class="max-w-5xl font-display text-3xl uppercase leading-[0.95] tracking-tight sm:text-5xl">
+          No gradients. No beige. <span class="mt-2 inline-block bg-yellow px-2 text-ink">Just ink, paper &amp; opinions.</span>
+        </p>
+        <div class="mt-6 flex flex-wrap gap-2 text-[11px] font-bold uppercase tracking-[0.14em]">
+          <span class="nb-sm bg-paper px-2.5 py-1 text-ink">3 inks max</span>
+          <span class="nb-sm bg-paper px-2.5 py-1 text-ink">0px radius</span>
+          <span class="nb-sm bg-paper px-2.5 py-1 text-ink">Recycled stock</span>
+          <span class="nb-sm bg-paper px-2.5 py-1 text-ink">No stock photos</span>
+          <span class="nb-sm bg-paper px-2.5 py-1 text-ink">Hand-stamped envelopes</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing" class="scroll-target">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <span class="eyebrow"><i class="ph-fill ph-percent text-sm" aria-hidden="true"></i> Membership</span>
+            <h2 class="mt-4 font-display text-4xl uppercase leading-[0.95] tracking-tight sm:text-5xl">Pick your loud.</h2>
+            <p class="mt-4 max-w-xl text-sm font-medium leading-relaxed text-muted sm:text-base">One membership, three volumes. Change or cancel whenever — we're printers, not a gym.</p>
+          </div>
+          <div class="flex flex-col items-start gap-2 lg:items-end">
+            <div class="nb-sm inline-flex bg-white p-1" role="group" aria-label="Billing period">
+              <button type="button" class="seg" data-billing="monthly" aria-pressed="true">Monthly</button>
+              <button type="button" class="seg" data-billing="yearly" aria-pressed="false">Yearly · −20%</button>
+            </div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Free worldwide shipping on Club</p>
+          </div>
+        </div>
+
+        <div class="mt-12 grid items-stretch gap-6 lg:grid-cols-3">
+          <!-- Reader -->
+          <div class="nb flex flex-col bg-white p-6 sm:p-7">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="font-display text-2xl uppercase leading-none">Reader</h3>
+              <span class="nb-sm grid h-10 w-10 place-items-center bg-cream"><i class="ph-fill ph-book-open text-lg" aria-hidden="true"></i></span>
+            </div>
+            <p class="mt-3 text-sm font-medium leading-relaxed text-muted">For the curious. Sample spreads, the public podcast and a newsletter that shows up whenever we finish an issue.</p>
+            <p class="mt-6 flex items-end gap-1">
+              <span class="font-display text-5xl leading-none">$<span data-price data-monthly="0" data-yearly="0">0</span></span>
+              <span class="pb-1 text-sm font-bold uppercase">/mo</span>
+            </p>
+            <p class="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-muted" data-billing-note>Free forever · no card</p>
+            <ul class="mt-6 flex-1 space-y-2.5 text-sm font-semibold">
+              <li class="flex gap-2"><i class="ph-fill ph-check-circle mt-0.5 shrink-0 text-base" aria-hidden="true"></i> Monthly free wallpaper pack</li>
+              <li class="flex gap-2"><i class="ph-fill ph-check-circle mt-0.5 shrink-0 text-base" aria-hidden="true"></i> Public podcast feed</li>
+              <li class="flex gap-2"><i class="ph-fill ph-check-circle mt-0.5 shrink-0 text-base" aria-hidden="true"></i> Previews of every issue</li>
+              <li class="flex gap-2 text-muted"><i class="ph-fill ph-x-circle mt-0.5 shrink-0 text-base" aria-hidden="true"></i> No print zine</li>
+            </ul>
+            <button type="button" class="nb-btn mt-7 w-full bg-white" data-open-join>Start reading</button>
+          </div>
+
+          <!-- Club -->
+          <div class="nb-lg relative flex flex-col bg-surface p-6 sm:p-7">
+            <span class="wiggle nb-sm absolute -top-4 right-4 bg-yellow px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-widest" style="--rot:3deg">Most loud</span>
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="font-display text-2xl uppercase leading-none">Club</h3>
+              <span class="nb-sm grid h-10 w-10 place-items-center bg-white"><i class="ph-fill ph-envelope-simple text-lg" aria-hidden="true"></i></span>
+            </div>
+            <p class="mt-3 text-sm font-medium leading-relaxed">The whole thing, on your doormat: print + digital zine, poster, stickers and the private podcast feed.</p>
+            <p class="mt-6 flex items-end gap-1">
+              <span class="font-display text-5xl leading-none">$<span data-price data-monthly="12" data-yearly="9">12</span></span>
+              <span class="pb-1 text-sm font-bold uppercase">/mo</span>
+            </p>
+            <p class="mt-1 text-[11px] font-bold uppercase tracking-[0.12em]" data-billing-note>Billed monthly · cancel any time</p>
+            <ul class="mt-6 flex-1 space-y-2.5 text-sm font-semibold">
+              <li class="flex gap-2"><i class="ph-fill ph-check-circle mt-0.5 shrink-0 text-base" aria-hidden="true"></i> 48-page riso zine in print + PDF</li>
+              <li class="flex gap-2"><i class="ph-fill ph-check-circle mt-0.5 shrink-0 text-base" aria-hidden="true"></i> Fold-out poster &amp; sticker sheet</li>
+              <li class="flex gap-2"><i class="ph-fill ph-check-circle mt-0.5 shrink-0 text-base" aria-hidden="true"></i> Private podcast feed (2 extra eps/mo)</li>
+              <li class="flex gap-2"><i class="ph-fill ph-check-circle mt-0.5 shrink-0 text-base" aria-hidden="true"></i> Free worldwide shipping</li>
+              <li class="flex gap-2"><i class="ph-fill ph-check-circle mt-0.5 shrink-0 text-base" aria-hidden="true"></i> 15% off everything in the shop</li>
+            </ul>
+            <button type="button" class="nb-btn mt-7 w-full bg-yellow" data-open-join>Join the club <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          </div>
+
+          <!-- Studio -->
+          <div class="nb flex flex-col bg-white p-6 sm:p-7">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="font-display text-2xl uppercase leading-none">Studio</h3>
+              <span class="nb-sm grid h-10 w-10 place-items-center bg-lime"><i class="ph-fill ph-buildings text-lg" aria-hidden="true"></i></span>
+            </div>
+            <p class="mt-3 text-sm font-medium leading-relaxed text-muted">For shops, classrooms and very excitable teams. Five copies of everything, every month.</p>
+            <p class="mt-6 flex items-end gap-1">
+              <span class="font-display text-5xl leading-none">$<span data-price data-monthly="39" data-yearly="31">39</span></span>
+              <span class="pb-1 text-sm font-bold uppercase">/mo</span>
+            </p>
+            <p class="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-muted" data-billing-note>Billed monthly · cancel any time</p>
+            <ul class="mt-6 flex-1 space-y-2.5 text-sm font-semibold">
+              <li class="flex gap-2"><i class="ph-fill ph-check-circle mt-0.5 shrink-0 text-base" aria-hidden="true"></i> 5 print copies of every issue</li>
+              <li class="flex gap-2"><i class="ph-fill ph-check-circle mt-0.5 shrink-0 text-base" aria-hidden="true"></i> 20% off wholesale restocks</li>
+              <li class="flex gap-2"><i class="ph-fill ph-check-circle mt-0.5 shrink-0 text-base" aria-hidden="true"></i> Two workshop seats each season</li>
+              <li class="flex gap-2"><i class="ph-fill ph-check-circle mt-0.5 shrink-0 text-base" aria-hidden="true"></i> Internal licence for the artwork</li>
+              <li class="flex gap-2"><i class="ph-fill ph-check-circle mt-0.5 shrink-0 text-base" aria-hidden="true"></i> Your logo in the credits</li>
+            </ul>
+            <button type="button" class="nb-btn mt-7 w-full bg-white" data-open-join>Talk to us</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="border-y-[3px] border-black bg-yellow">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <h2 class="max-w-xl font-display text-4xl uppercase leading-[0.95] tracking-tight sm:text-5xl">Loud people, kind words.</h2>
+          <span class="eyebrow w-fit"><i class="ph-fill ph-smiley text-sm" aria-hidden="true"></i> 4.9 average · 512 reviews</span>
+        </div>
+        <div class="mt-10 grid gap-5 md:grid-cols-3">
+          <figure class="nb nb-hover flex h-full flex-col bg-white p-5">
+            <i class="ph-fill ph-quotes text-3xl" aria-hidden="true"></i>
+            <blockquote class="mt-3 flex-1 text-base font-semibold leading-relaxed">“I joined for the stickers and stayed for the essays. My letterbox has never been this loud.”</blockquote>
+            <figcaption class="mt-5 flex items-center gap-3">
+              <span class="nb-sm grid h-10 w-10 place-items-center bg-blue font-display text-sm" aria-hidden="true">MO</span>
+              <span><span class="block text-sm font-extrabold uppercase">Mira Okafor</span><span class="block text-xs font-medium text-muted">Illustrator, Lagos</span></span>
+            </figcaption>
+          </figure>
+          <figure class="nb nb-hover flex h-full flex-col bg-surface p-5">
+            <i class="ph-fill ph-quotes text-3xl" aria-hidden="true"></i>
+            <blockquote class="mt-3 flex-1 text-base font-semibold leading-relaxed">“We hand out LOUDMOUTH in the studio waiting room. Clients keep stealing it. I have stopped being angry.”</blockquote>
+            <figcaption class="mt-5 flex items-center gap-3">
+              <span class="nb-sm grid h-10 w-10 place-items-center bg-yellow font-display text-sm" aria-hidden="true">TV</span>
+              <span><span class="block text-sm font-extrabold uppercase">Theo Varga</span><span class="block text-xs font-medium text-muted">Tattoo studio owner, Budapest</span></span>
+            </figcaption>
+          </figure>
+          <figure class="nb nb-hover flex h-full flex-col bg-white p-5">
+            <i class="ph-fill ph-quotes text-3xl" aria-hidden="true"></i>
+            <blockquote class="mt-3 flex-1 text-base font-semibold leading-relaxed">“It's the only subscription that has survived two house moves. I would fight a printer for it.”</blockquote>
+            <figcaption class="mt-5 flex items-center gap-3">
+              <span class="nb-sm grid h-10 w-10 place-items-center bg-lime font-display text-sm" aria-hidden="true">JP</span>
+              <span><span class="block text-sm font-extrabold uppercase">Jun Park</span><span class="block text-xs font-medium text-muted">Librarian, Melbourne</span></span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="scroll-target">
+      <div class="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[.8fr_1.2fr] lg:gap-14">
+        <div class="lg:sticky lg:top-28 lg:self-start">
+          <span class="eyebrow"><i class="ph-fill ph-question text-sm" aria-hidden="true"></i> FAQ</span>
+          <h2 class="mt-4 font-display text-4xl uppercase leading-[0.95] tracking-tight sm:text-5xl">Questions, answered loudly.</h2>
+          <p class="mt-4 max-w-md text-sm font-medium leading-relaxed text-muted sm:text-base">Still stuck? We answer email within two working days, usually with too many exclamation marks.</p>
+          <a class="nb-btn mt-6 bg-white" href="mailto:hello@loudmouth.club"><i class="ph ph-envelope-simple" aria-hidden="true"></i> Email the humans</a>
+        </div>
+
+        <div class="space-y-4">
+          <details class="faq nb bg-white" open>
+            <summary class="flex items-center justify-between gap-4 p-5">
+              <span class="font-display text-lg uppercase leading-tight sm:text-xl">What actually arrives each month?</span>
+              <span class="faq-icon nb-sm grid h-8 w-8 shrink-0 place-items-center bg-yellow"><i class="ph ph-plus" aria-hidden="true"></i></span>
+            </summary>
+            <div class="px-5 pb-5 text-sm font-medium leading-relaxed text-muted sm:text-base">A 48-page risograph zine, a fold-out poster, a sticker sheet and a card with the private podcast code. It ships in a recycled paper envelope with a hand-stamped address and absolutely no plastic.</div>
+          </details>
+
+          <details class="faq nb bg-white">
+            <summary class="flex items-center justify-between gap-4 p-5">
+              <span class="font-display text-lg uppercase leading-tight sm:text-xl">Where do you ship?</span>
+              <span class="faq-icon nb-sm grid h-8 w-8 shrink-0 place-items-center bg-yellow"><i class="ph ph-plus" aria-hidden="true"></i></span>
+            </summary>
+            <div class="px-5 pb-5 text-sm font-medium leading-relaxed text-muted sm:text-base">Everywhere the post reaches. Club members get free worldwide shipping; Reader and Studio members pay the actual postage, shown at checkout before you commit. European orders usually land in 3–5 days, the rest of the world in 7–12.</div>
+          </details>
+
+          <details class="faq nb bg-white">
+            <summary class="flex items-center justify-between gap-4 p-5">
+              <span class="font-display text-lg uppercase leading-tight sm:text-xl">Can I cancel or pause?</span>
+              <span class="faq-icon nb-sm grid h-8 w-8 shrink-0 place-items-center bg-yellow"><i class="ph ph-plus" aria-hidden="true"></i></span>
+            </summary>
+            <div class="px-5 pb-5 text-sm font-medium leading-relaxed text-muted sm:text-base">Yes — two clicks in your member page, no phone call and no “are you sure?” maze. Paused memberships keep your archive access and resume whenever you like.</div>
+          </details>
+
+          <details class="faq nb bg-white">
+            <summary class="flex items-center justify-between gap-4 p-5">
+              <span class="font-display text-lg uppercase leading-tight sm:text-xl">Is it really printed on paper?</span>
+              <span class="faq-icon nb-sm grid h-8 w-8 shrink-0 place-items-center bg-yellow"><i class="ph ph-plus" aria-hidden="true"></i></span>
+            </summary>
+            <div class="px-5 pb-5 text-sm font-medium leading-relaxed text-muted sm:text-base">Yes. Every issue is risographed in Lisbon on 100gsm recycled stock with two ink drums. Because of how the process works, no two copies are identical and colours sit slightly off-register — that is the point. A PDF is included for screen readers and impatient people.</div>
+          </details>
+
+          <details class="faq nb bg-white">
+            <summary class="flex items-center justify-between gap-4 p-5">
+              <span class="font-display text-lg uppercase leading-tight sm:text-xl">Do I need the back issues?</span>
+              <span class="faq-icon nb-sm grid h-8 w-8 shrink-0 place-items-center bg-yellow"><i class="ph ph-plus" aria-hidden="true"></i></span>
+            </summary>
+            <div class="px-5 pb-5 text-sm font-medium leading-relaxed text-muted sm:text-base">No. Every issue is a self-contained collection of stories and drawings. If you fall in love, Club members can grab the full 24-issue archive as a PDF bundle for $19, and printed back issues are restocked every quarter.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Free sample CTA -->
+    <section id="sample" class="scroll-target">
+      <div class="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
+        <div class="nb-lg grid items-center gap-10 bg-blue p-6 sm:p-10 lg:grid-cols-[1.2fr_.8fr] lg:p-12">
+          <div>
+            <span class="eyebrow"><i class="ph-fill ph-mailbox text-sm" aria-hidden="true"></i> Free sample</span>
+            <h2 class="mt-5 max-w-2xl font-display text-4xl uppercase leading-[0.92] tracking-tight sm:text-5xl">Not ready to commit? Take issue 00.</h2>
+            <p class="mt-4 max-w-xl text-base font-medium leading-relaxed text-muted">We'll email you a 16-page PDF sample, one full podcast episode and a printable sticker sheet. One email, no drip campaign.</p>
+
+            <form id="sample-form" class="mt-7 flex max-w-xl flex-col gap-3 sm:flex-row sm:items-end" novalidate>
+              <div class="flex-1">
+                <label class="mb-2 block text-[11px] font-extrabold uppercase tracking-[0.12em]" for="sample-email">Your email</label>
+                <input class="nb-input" id="sample-email" name="email" type="email" autocomplete="email" placeholder="reader@example.com" required>
+              </div>
+              <button type="submit" class="nb-btn bg-yellow sm:mb-[3px]">Send the sample <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+            </form>
+            <p id="sample-success" class="nb-sm mt-5 hidden items-center gap-2 bg-lime px-4 py-3 text-sm font-bold" role="status">
+              <i class="ph-fill ph-check-circle text-xl" aria-hidden="true"></i>
+              <span>Sample on its way. Check <span id="sample-email-value" class="underline"></span>.</span>
+            </p>
+          </div>
+
+          <div class="relative mx-auto w-full max-w-[280px] pb-8 pr-4 pt-6">
+            <div class="nb absolute inset-x-6 inset-y-8 rotate-3 bg-yellow" aria-hidden="true"></div>
+            <div class="nb relative bg-white p-4 [-rotate-3]">
+              <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.14em]">
+                <span>Issue 00</span><span class="border-2 border-black bg-cream px-1.5 py-0.5">PDF</span>
+              </div>
+              <div class="mt-3 border-t-[3px] border-black pt-3">
+                <p class="font-display text-4xl uppercase leading-[0.85] tracking-tight">The<br>Taster</p>
+                <p class="mt-2 text-[11px] font-bold uppercase leading-tight">16 pages · 1 podcast · 1 sticker sheet</p>
+              </div>
+              <div class="barcode mt-4" aria-hidden="true">
+                <span class="w-[3px]"></span><span class="w-[1px]"></span><span class="w-[4px]"></span><span class="w-[2px]"></span><span class="w-[1px]"></span><span class="w-[3px]"></span><span class="w-[2px]"></span><span class="w-[4px]"></span><span class="w-[1px]"></span><span class="w-[2px]"></span>
+              </div>
+            </div>
+            <div class="wiggle burst absolute -bottom-1 right-0 z-10 h-24 w-24 bg-surface" style="--rot:-8deg" aria-hidden="true">
+              <span class="text-center font-display text-lg uppercase leading-[0.9]">Free</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t-[3px] border-black bg-ink text-paper">
+    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+      <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_.8fr_.8fr]">
+        <div>
+          <a href="#top" class="nb-sm inline-flex items-center gap-2 bg-surface px-3 py-2 font-display text-lg uppercase leading-none tracking-tight text-ink no-underline">
+            <i class="ph-fill ph-megaphone text-xl" aria-hidden="true"></i> Loudmouth
+          </a>
+          <p class="mt-4 max-w-sm text-sm font-medium leading-relaxed text-paper/80">A print club for people who still like paper. 48 pages a month, printed in Lisbon, posted to your doormat.</p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <a class="nb-sm grid h-10 w-10 place-items-center bg-paper text-ink no-underline" href="#top" aria-label="LOUDMOUTH on Instagram"><i class="ph-fill ph-instagram-logo text-xl" aria-hidden="true"></i></a>
+            <a class="nb-sm grid h-10 w-10 place-items-center bg-paper text-ink no-underline" href="#top" aria-label="LOUDMOUTH on YouTube"><i class="ph-fill ph-youtube-logo text-xl" aria-hidden="true"></i></a>
+            <a class="nb-sm grid h-10 w-10 place-items-center bg-paper text-ink no-underline" href="#top" aria-label="LOUDMOUTH on Discord"><i class="ph-fill ph-discord-logo text-xl" aria-hidden="true"></i></a>
+            <a class="nb-sm grid h-10 w-10 place-items-center bg-paper text-ink no-underline" href="#top" aria-label="LOUDMOUTH RSS feed"><i class="ph-fill ph-rss-simple text-xl" aria-hidden="true"></i></a>
+          </div>
+        </div>
+        <nav aria-label="Read">
+          <h3 class="font-display text-sm uppercase tracking-widest text-yellow">Read</h3>
+          <ul class="mt-4 space-y-2.5 text-sm font-semibold">
+            <li><a class="text-paper underline-offset-4 hover:underline" href="#inside">Inside every issue</a></li>
+            <li><a class="text-paper underline-offset-4 hover:underline" href="#drops">Latest drops</a></li>
+            <li><a class="text-paper underline-offset-4 hover:underline" href="#pricing">Membership</a></li>
+            <li><a class="text-paper underline-offset-4 hover:underline" href="#sample">Free sample</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Club">
+          <h3 class="font-display text-sm uppercase tracking-widest text-yellow">Club</h3>
+          <ul class="mt-4 space-y-2.5 text-sm font-semibold">
+            <li><a class="text-paper underline-offset-4 hover:underline" href="#faq">FAQ</a></li>
+            <li><a class="text-paper underline-offset-4 hover:underline" href="#pricing">Gift a membership</a></li>
+            <li><a class="text-paper underline-offset-4 hover:underline" href="#pricing">Studio licences</a></li>
+            <li><a class="text-paper underline-offset-4 hover:underline" href="mailto:hello@loudmouth.club">hello@loudmouth.club</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="mt-12 flex flex-col gap-3 border-t-[3px] border-paper/20 pt-6 text-xs font-semibold text-paper/70 sm:flex-row sm:items-center sm:justify-between">
+        <p>© 2026 LOUDMOUTH Print Club. Fictional studio, real ink.</p>
+        <p>Set in Archivo Black &amp; Space Grotesk · No gradients were harmed.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Join dialog -->
+  <dialog id="join-dialog" aria-labelledby="join-title">
+    <div class="p-6 sm:p-7">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="eyebrow bg-hi"><i class="ph-fill ph-rocket-launch text-sm" aria-hidden="true"></i> Membership</span>
+          <h2 id="join-title" class="mt-3 font-display text-3xl uppercase leading-none tracking-tight">Join the club</h2>
+        </div>
+        <button type="button" class="nb-sm grid h-10 w-10 shrink-0 place-items-center bg-white" data-close-join aria-label="Close dialog">
+          <i class="ph ph-x text-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p class="mt-4 text-sm font-medium leading-relaxed text-muted">A new 48-page riso zine on your mat every month, plus the private podcast feed and free worldwide shipping. Cancel whenever.</p>
+
+      <form id="join-form" class="mt-5 space-y-4" novalidate>
+        <div>
+          <label class="mb-2 block text-[11px] font-extrabold uppercase tracking-[0.12em]" for="join-email">Email</label>
+          <input class="nb-input" id="join-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <label class="flex items-start gap-3 text-sm font-medium leading-snug" for="join-ok">
+          <input class="mt-0.5 h-5 w-5 shrink-0 accent-[#111]" id="join-ok" name="ok" type="checkbox" required>
+          <span>Send me the monthly zine and the occasional studio letter. No spam, no drip campaign.</span>
+        </label>
+        <p id="join-error" class="hidden text-sm font-bold text-[#B00020]" role="alert">Add a valid email and tick the box first.</p>
+        <button type="submit" class="nb-btn w-full bg-yellow">Start my membership <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      </form>
+
+      <div id="join-success" class="nb-sm mt-5 hidden bg-lime p-4" role="status">
+        <p class="flex items-center gap-2 font-display text-lg uppercase leading-none"><i class="ph-fill ph-check-circle text-xl" aria-hidden="true"></i> You're in!</p>
+        <p class="mt-2 text-sm font-medium leading-relaxed">Issue 24 ships Monday. We sent the details to <span id="join-success-email" class="font-bold break-all"></span>.</p>
+        <button type="button" class="nb-btn mt-4 bg-white" data-close-join>Back to the zine</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      /* Theme colour */
+      var themeButtons = Array.prototype.slice.call(document.querySelectorAll('[data-theme-btn]'));
+      function setTheme(name) {
+        if (name === 'cream') document.body.removeAttribute('data-theme');
+        else document.body.setAttribute('data-theme', name);
+        themeButtons.forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-btn') === name));
+        });
+        try { localStorage.setItem('loudmouth-theme', name); } catch (e) {}
+      }
+      themeButtons.forEach(function (b) {
+        b.addEventListener('click', function () { setTheme(b.getAttribute('data-theme-btn')); });
+      });
+      try {
+        var saved = localStorage.getItem('loudmouth-theme');
+        if (saved && themeButtons.some(function (b) { return b.getAttribute('data-theme-btn') === saved; })) setTheme(saved);
+      } catch (e) {}
+
+      /* Mobile menu */
+      var menuToggle = document.getElementById('menu-toggle');
+      var mobileMenu = document.getElementById('mobile-menu');
+      var menuIcon = document.getElementById('menu-icon');
+      function setMenu(open) {
+        mobileMenu.classList.toggle('hidden', !open);
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        menuIcon.className = 'ph ' + (open ? 'ph-x' : 'ph-list') + ' text-xl';
+      }
+      menuToggle.addEventListener('click', function () {
+        setMenu(mobileMenu.classList.contains('hidden'));
+      });
+      mobileMenu.querySelectorAll('a, button').forEach(function (el) {
+        el.addEventListener('click', function () { setMenu(false); });
+      });
+
+      /* Tabs */
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+      var panels = Array.prototype.slice.call(document.querySelectorAll('[data-panel]'));
+      function selectTab(tab) {
+        var id = tab.getAttribute('data-tab');
+        tabs.forEach(function (t) {
+          var on = t === tab;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+        });
+        panels.forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== id; });
+      }
+      tabs.forEach(function (tab, i) {
+        tab.addEventListener('click', function () { selectTab(tab); });
+        tab.addEventListener('keydown', function (e) {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          e.preventDefault();
+          var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+          selectTab(next);
+          next.focus();
+        });
+      });
+
+      /* Billing toggle */
+      var billButtons = Array.prototype.slice.call(document.querySelectorAll('[data-billing]'));
+      function setBilling(mode) {
+        billButtons.forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-billing') === mode));
+        });
+        document.querySelectorAll('[data-price]').forEach(function (el) {
+          el.textContent = el.getAttribute('data-' + mode);
+        });
+        document.querySelectorAll('[data-billing-note]').forEach(function (el) {
+          el.textContent = mode === 'yearly' ? 'Billed yearly · save 20%' : 'Billed monthly · cancel any time';
+        });
+      }
+      billButtons.forEach(function (b) {
+        b.addEventListener('click', function () { setBilling(b.getAttribute('data-billing')); });
+      });
+
+      /* Count-up stats */
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var counters = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
+      function animateCount(el) {
+        var target = Number(el.getAttribute('data-count')) || 0;
+        if (reduceMotion || !window.requestAnimationFrame) return;
+        var duration = 1300;
+        var start = null;
+        el.textContent = '0';
+        function frame(now) {
+          if (start === null) start = now;
+          var p = Math.min(1, (now - start) / duration);
+          var eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * eased).toLocaleString('en-US');
+          if (p < 1) requestAnimationFrame(frame);
+          else el.textContent = target.toLocaleString('en-US');
+        }
+        requestAnimationFrame(frame);
+      }
+      if (counters.length && 'IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              animateCount(entry.target);
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.4 });
+        counters.forEach(function (el) { io.observe(el); });
+      }
+
+      /* Join dialog */
+      var dialog = document.getElementById('join-dialog');
+      var joinForm = document.getElementById('join-form');
+      var joinSuccess = document.getElementById('join-success');
+      var joinError = document.getElementById('join-error');
+      function openJoin() {
+        if (!dialog) return;
+        if (joinForm) joinForm.classList.remove('hidden');
+        if (joinSuccess) joinSuccess.classList.add('hidden');
+        if (joinError) joinError.classList.add('hidden');
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.setAttribute('open', '');
+        var email = document.getElementById('join-email');
+        if (email) setTimeout(function () { email.focus(); }, 30);
+      }
+      function closeJoin() {
+        if (!dialog) return;
+        if (typeof dialog.close === 'function') dialog.close();
+        else dialog.removeAttribute('open');
+      }
+      document.querySelectorAll('[data-open-join]').forEach(function (b) {
+        b.addEventListener('click', openJoin);
+      });
+      document.querySelectorAll('[data-close-join]').forEach(function (b) {
+        b.addEventListener('click', closeJoin);
+      });
+      if (dialog) {
+        dialog.addEventListener('click', function (e) {
+          if (e.target === dialog) closeJoin();
+        });
+      }
+      if (joinForm) {
+        joinForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!joinForm.checkValidity()) {
+            joinError.classList.remove('hidden');
+            joinForm.reportValidity();
+            return;
+          }
+          joinError.classList.add('hidden');
+          var value = document.getElementById('join-email').value.trim();
+          document.getElementById('join-success-email').textContent = value;
+          joinForm.classList.add('hidden');
+          joinSuccess.classList.remove('hidden');
+        });
+      }
+
+      /* Free sample form */
+      var sampleForm = document.getElementById('sample-form');
+      if (sampleForm) {
+        sampleForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var input = document.getElementById('sample-email');
+          if (!input.checkValidity()) { input.reportValidity(); return; }
+          document.getElementById('sample-email-value').textContent = input.value.trim();
+          var ok = document.getElementById('sample-success');
+          ok.classList.remove('hidden');
+          ok.classList.add('flex');
+          sampleForm.classList.add('hidden');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

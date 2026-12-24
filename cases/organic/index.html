@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loam — Botanical body care, grown slowly</title>
+<meta name="description" content="Small-batch botanical body care grown, pressed and bottled on our Willamette Valley farm. Refillable glass, plant-derived formulas, unhurried rituals.">
+<meta name="theme-color" content="#F1EBDD">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23233D2C'/%3E%3Cpath d='M18 42c0-14 10-24 30-24 0 20-10 30-24 30-3 0-5-2-6-6z' fill='%238FA37E'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/phosphor/regular/style.css">
+<link rel="stylesheet" href="vendor/phosphor/fill/style.css">
+<script src="vendor/tailwind.min.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: { cream:'#F1EBDD', surface:'#FAF6EC', ink:'#233D2C', clay:'#C96F4A', sage:'#8FA37E', moss:'#4F6B54', sand:'#E3D3B6', muted:'#7A6B4F' },
+        fontFamily: { serif:['Fraunces Variable','Georgia','serif'], sans:['Inter Variable','system-ui','sans-serif'] }
+      }
+    }
+  };
+</script>
+<style>
+/* ---------- Fonts (local, Fontsource variable files) ---------- */
+@font-face{font-family:'Fraunces Variable';font-style:normal;font-weight:100 900;font-display:swap;src:url('vendor/fonts/fraunces-latin-full-normal.woff2') format('woff2')}
+@font-face{font-family:'Fraunces Variable';font-style:italic;font-weight:100 900;font-display:swap;src:url('vendor/fonts/fraunces-latin-full-italic.woff2') format('woff2')}
+@font-face{font-family:'Inter Variable';font-style:normal;font-weight:100 900;font-display:swap;src:url('vendor/fonts/inter-latin-wght-normal.woff2') format('woff2')}
+
+/* ---------- Tokens & base ---------- */
+:root{
+  --cream:#F1EBDD; --surface:#FAF6EC; --ink:#233D2C; --muted:#7A6B4F; --clay:#C96F4A;
+  --sage:#8FA37E; --moss:#4F6B54; --sand:#E3D3B6; --line:rgba(35,61,44,.14);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:100px;-webkit-text-size-adjust:100%}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:'Inter Variable',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body::before{content:"";position:fixed;inset:0;z-index:999;pointer-events:none;opacity:.055;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px 200px}
+::selection{background:var(--clay);color:#FAF6EC}
+h1,h2,h3,h4,.font-serif{font-family:'Fraunces Variable',Georgia,'Times New Roman',serif}
+h1,h2,h3{margin:0;font-weight:520;letter-spacing:-.022em;line-height:1.05;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 120}
+p{margin:0}
+a{color:inherit}
+button,input{font-family:inherit}
+img,svg{max-width:100%}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:fixed;left:16px;top:-70px;z-index:200;background:var(--ink);color:#FAF6EC;padding:10px 18px;border-radius:14px;text-decoration:none;font-size:14px;transition:top .3s}
+.skip-link:focus{top:14px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+
+/* ---------- Layout helpers ---------- */
+.wrap{width:100%;max-width:1200px;margin-inline:auto;padding-inline:22px}
+@media (min-width:768px){.wrap{padding-inline:40px}}
+.section{padding-block:clamp(64px,7.4vw,108px)}
+.section--tint{background:linear-gradient(180deg,rgba(143,163,126,.13),rgba(143,163,126,.04));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.section--flush-top{padding-top:0}
+.h2{font-size:clamp(2.1rem,4.2vw,3.45rem);line-height:1.04}
+.lede{font-size:17px;line-height:1.7;color:rgba(35,61,44,.78);max-width:56ch}
+.eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 20px;font-size:12px;letter-spacing:.17em;text-transform:uppercase;color:var(--muted);font-weight:560;line-height:1.4}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--clay);display:block;flex:none}
+.eyebrow--center{justify-content:center}
+.eyebrow--light{color:rgba(250,246,236,.68)}
+.eyebrow--light::before{background:#E0A184}
+.eyebrow--clay{color:rgba(250,246,236,.85)}
+.eyebrow--clay::before{background:rgba(250,246,236,.55)}
+
+/* ---------- Buttons & controls ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid transparent;border-radius:28px 14px 30px 16px;padding:14px 24px;font-size:14.5px;font-weight:560;line-height:1.2;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .35s cubic-bezier(.2,.8,.2,1),background-color .3s,color .3s,border-color .3s,box-shadow .35s}
+.btn i{font-size:17px;transition:transform .35s}
+.btn:hover i{transform:translateX(3px)}
+.btn--clay{background:var(--clay);color:#FAF6EC;box-shadow:0 16px 30px -18px rgba(201,111,74,.9)}
+.btn--clay:hover{background:#B86240;transform:translateY(-2px)}
+.btn--ink{background:var(--ink);color:#FAF6EC}
+.btn--ink:hover{background:#182C20;transform:translateY(-2px)}
+.btn--ghost{background:transparent;color:var(--ink);border-color:rgba(35,61,44,.28)}
+.btn--ghost:hover{background:rgba(35,61,44,.06);border-color:var(--ink)}
+.btn--light{background:#FAF6EC;color:var(--ink)}
+.btn--light:hover{background:#fff;transform:translateY(-2px)}
+.btn--outline-light{background:transparent;color:#FAF6EC;border-color:rgba(250,246,236,.34)}
+.btn--outline-light:hover{border-color:#FAF6EC;background:rgba(250,246,236,.08)}
+.icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid transparent;background:transparent;color:var(--ink);font-size:21px;cursor:pointer;transition:background-color .3s,border-color .3s,transform .3s}
+.icon-btn:hover{background:rgba(35,61,44,.07)}
+.icon-btn--bordered{border-color:rgba(35,61,44,.2)}
+.icon-btn--bordered:hover{border-color:var(--ink);background:transparent}
+.link-arrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:560;color:var(--ink);text-decoration:none;padding-bottom:3px;border-bottom:1px solid rgba(35,61,44,.25);transition:color .3s,border-color .3s}
+.link-arrow:hover{color:var(--clay);border-color:var(--clay)}
+.link-arrow i{transition:transform .3s}
+.link-arrow:hover i{transform:translateX(3px)}
+
+/* ---------- Announce + header ---------- */
+.announce{background:var(--ink);color:#F1EBDD}
+.announce-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;min-height:38px;padding:6px 18px;font-size:12.5px;letter-spacing:.02em;text-align:center}
+.announce i{font-size:15px;color:#E0A184}
+.announce a{color:#E0A184;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(224,161,132,.4)}
+.announce .announce-sep{opacity:.4}
+.site-header{position:sticky;top:0;z-index:70;background:rgba(241,235,221,.84);backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s,background-color .3s,box-shadow .3s}
+.site-header.is-scrolled,.site-header.menu-open{border-bottom-color:var(--line);background:rgba(250,246,236,.92);box-shadow:0 14px 34px -28px rgba(35,61,44,.55)}
+.logo{display:inline-flex;align-items:center;gap:9px;font-family:'Fraunces Variable',Georgia,serif;font-size:30px;font-weight:600;letter-spacing:-.035em;line-height:1;color:var(--ink);text-decoration:none;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 120}
+.logo-mark{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:52% 48% 58% 42%/48% 56% 44% 52%;background:var(--ink);color:#DDE3CC;font-size:18px;transform:rotate(-8deg);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.logo:hover .logo-mark{transform:rotate(8deg) scale(1.06)}
+.logo-dot{color:var(--clay);margin-left:-3px}
+.navlink{position:relative;padding:6px 0;font-size:14.5px;color:var(--ink);text-decoration:none;opacity:.86;transition:opacity .3s}
+.navlink::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;border-radius:2px;background:var(--clay);transform:scaleX(0);transform-origin:right;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.navlink:hover{opacity:1}
+.navlink:hover::after{transform:scaleX(1);transform-origin:left}
+.bag-count{position:absolute;top:2px;right:0;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--ink);color:#FAF6EC;font-size:10.5px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center;transition:background-color .3s}
+.bag-count.is-filled{background:var(--clay)}
+.bag-count.is-bump{animation:bump .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.mobile-menu{position:absolute;left:0;right:0;top:100%;display:grid;grid-template-rows:0fr;opacity:0;overflow:hidden;background:#FAF6EC;border-bottom:1px solid transparent;box-shadow:0 30px 50px -34px rgba(35,61,44,.55);transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1),opacity .3s,border-color .3s}
+.mobile-menu>div{overflow:hidden}
+.mobile-menu.is-open{grid-template-rows:1fr;opacity:1;border-bottom-color:var(--line)}
+.mobile-link{display:flex;align-items:center;justify-content:space-between;padding:13px 2px;font-family:'Fraunces Variable',Georgia,serif;font-size:25px;letter-spacing:-.02em;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.mobile-link i{font-size:17px;color:var(--muted)}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;padding-top:clamp(32px,5vw,62px);padding-bottom:clamp(44px,6vw,86px)}
+.hero-glow{position:absolute;border-radius:50%;filter:blur(18px);pointer-events:none;z-index:0}
+.hero-glow--1{width:640px;height:640px;left:-260px;top:-240px;background:radial-gradient(closest-side,rgba(143,163,126,.42),rgba(143,163,126,0))}
+.hero-glow--2{width:560px;height:560px;right:-220px;bottom:-320px;background:radial-gradient(closest-side,rgba(201,111,74,.2),rgba(201,111,74,0))}
+.hero-title{font-size:clamp(2.7rem,6.1vw,5.05rem);line-height:.99;letter-spacing:-.036em;font-weight:540}
+.hero-em{font-style:italic;color:var(--clay);font-weight:460;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 140}
+.hero-lede{margin-top:24px;font-size:clamp(15.5px,1.32vw,18px);line-height:1.68;color:rgba(35,61,44,.78);max-width:49ch}
+.hero-cta{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px}
+.hero-trust{margin:32px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:9px 22px;font-size:12.5px;color:rgba(35,61,44,.76)}
+.hero-trust li{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.hero-trust i{font-size:17px;color:var(--clay)}
+.hero-stage{position:relative;width:100%;max-width:600px;margin-inline:auto}
+.hero-art{display:block;width:100%;height:auto}
+.chip{position:absolute;z-index:2;display:flex;align-items:center;gap:11px;padding:11px 15px;background:rgba(250,246,236,.95);backdrop-filter:blur(8px);border:1px solid rgba(35,61,44,.1);border-radius:20px 12px 22px 14px;box-shadow:0 20px 36px -22px rgba(35,61,44,.5);line-height:1.25}
+.chip-ic{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;background:rgba(201,111,74,.14);color:var(--clay);font-size:17px}
+.chip strong{display:block;font-family:'Fraunces Variable',Georgia,serif;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.chip-sub{display:block;margin-top:1px;font-size:11px;color:var(--muted)}
+.chip-rating{top:5%;right:-2%}
+.chip-refill{bottom:8%;left:-3%}
+.chip-refill .chip-ic{background:rgba(143,163,126,.24);color:var(--moss)}
+.badge-spin{position:absolute;z-index:2;left:0;top:0;width:118px;height:118px;border-radius:50%;background:rgba(250,246,236,.94);border:1px solid rgba(35,61,44,.08);box-shadow:0 20px 36px -24px rgba(35,61,44,.5);display:flex;align-items:center;justify-content:center}
+.badge-spin>svg{position:absolute;inset:0;width:100%;height:100%}
+.badge-core{position:relative;font-size:24px;color:var(--clay)}
+@media (max-width:640px){
+  .chip{padding:8px 11px;gap:8px;border-radius:16px 10px 18px 12px}
+  .chip-ic{width:28px;height:28px;font-size:14px}
+  .chip strong{font-size:14px}
+  .chip-sub{font-size:10px}
+  .chip-rating{top:1%;right:0}
+  .chip-refill{bottom:3%;left:0}
+  .badge-spin{width:86px;height:86px}
+  .badge-core{font-size:18px}
+}
+
+/* ---------- Marquee ---------- */
+.marquee-band{padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(250,246,236,.55);overflow:hidden}
+.marquee{display:flex;width:max-content;will-change:transform}
+.marquee-half{display:flex;align-items:center;flex:none}
+.m-item{font-family:'Fraunces Variable',Georgia,serif;font-size:clamp(1.12rem,1.75vw,1.5rem);font-style:italic;font-weight:420;letter-spacing:-.01em;color:rgba(35,61,44,.82);white-space:nowrap}
+.m-leaf{flex:none;color:var(--clay);font-size:19px;margin:0 clamp(22px,3vw,42px)}
+
+/* ---------- Product cards ---------- */
+.filter-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.filter-tab{display:inline-flex;align-items:center;gap:7px;padding:9px 17px;border-radius:22px 12px 24px 14px;border:1px solid rgba(35,61,44,.16);background:transparent;color:var(--ink);font-size:13.5px;font-weight:500;cursor:pointer;transition:background-color .3s,color .3s,border-color .3s}
+.filter-tab span{font-size:11px;opacity:.55}
+.filter-tab:hover{border-color:rgba(35,61,44,.4)}
+.filter-tab.is-active{background:var(--ink);color:#FAF6EC;border-color:var(--ink)}
+#productGrid{display:grid;grid-template-columns:1fr;gap:20px}
+@media (min-width:640px){#productGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){#productGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}}
+.card{position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:26px 14px 30px 16px;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s,border-color .45s}
+.card:nth-child(even){border-radius:16px 28px 14px 30px}
+.card:hover{transform:translateY(-6px);box-shadow:0 30px 48px -30px rgba(35,61,44,.45);border-color:rgba(35,61,44,.22)}
+.card-art{position:relative;padding:14px 14px 0}
+.art-svg{display:block;width:100%;height:auto;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.card:hover .art-svg{transform:scale(1.04) rotate(-1deg)}
+.tag{position:absolute;z-index:2;top:16px;left:16px;padding:5px 10px;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);background:rgba(250,246,236,.92);border:1px solid rgba(35,61,44,.12);border-radius:12px 8px 14px 9px}
+.card-body{display:flex;flex-direction:column;flex:1;padding:4px 18px 18px}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.card-name{font-family:'Fraunces Variable',Georgia,serif;font-size:20px;font-weight:560;line-height:1.15;letter-spacing:-.012em;margin:0}
+.card-notes{margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.add-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid rgba(35,61,44,.22);background:transparent;color:var(--ink);font-size:17px;cursor:pointer;transition:background-color .3s,color .3s,border-color .3s,transform .4s cubic-bezier(.2,1.3,.4,1)}
+.add-btn:hover{background:var(--clay);border-color:var(--clay);color:#FAF6EC;transform:rotate(90deg)}
+.card-foot{margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between}
+.card-price{font-size:15px;font-weight:560;letter-spacing:.01em}
+.card-rate{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.card-rate i{font-size:13px;color:var(--clay)}
+
+/* ---------- Botanical index ---------- */
+.index-tabs{display:flex;flex-direction:column;gap:8px}
+.index-tab{display:flex;align-items:center;gap:14px;width:100%;padding:13px 16px;text-align:left;font-family:inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:20px 12px 22px 14px;cursor:pointer;transition:background-color .35s,border-color .35s,box-shadow .35s,transform .35s}
+.index-tab:hover{background:rgba(250,246,236,.7)}
+.index-tab.is-active{background:var(--surface);border-color:var(--line);box-shadow:0 18px 36px -26px rgba(35,61,44,.4);transform:translateX(4px)}
+.tab-ic{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:52% 48% 46% 54%/48% 46% 54% 52%;background:rgba(143,163,126,.24);color:var(--moss);font-size:20px;transition:background-color .35s,color .35s,transform .4s}
+.index-tab.is-active .tab-ic{background:var(--clay);color:#FAF6EC;transform:rotate(-6deg)}
+.tab-name{display:block;font-family:'Fraunces Variable',Georgia,serif;font-size:20px;font-weight:560;line-height:1.2;letter-spacing:-.012em}
+.tab-sub{display:block;margin-top:2px;font-size:12px;letter-spacing:.02em;color:var(--muted)}
+.tab-arrow{margin-left:auto;font-size:17px;color:var(--clay);opacity:0;transform:translateX(-6px);transition:opacity .3s,transform .3s}
+.index-tab.is-active .tab-arrow{opacity:1;transform:none}
+.ing-panel{position:relative;overflow:hidden;padding:clamp(22px,3vw,40px);background:var(--surface);border:1px solid var(--line);border-radius:34px 20px 38px 22px;box-shadow:0 36px 64px -44px rgba(35,61,44,.45)}
+.ing-panel::before{content:"";position:absolute;right:-90px;top:-110px;width:260px;height:260px;border-radius:50%;background:radial-gradient(closest-side,rgba(143,163,126,.3),transparent);pointer-events:none}
+.ing-head{display:flex;align-items:center;gap:18px}
+.ing-art{flex:none;display:inline-flex;align-items:center;justify-content:center;width:96px;height:96px;border-radius:54% 46% 50% 50%/48% 52% 48% 52%;color:var(--moss);font-size:44px;transform:rotate(-6deg)}
+.ing-head .eyebrow{margin-bottom:8px;font-size:11px}
+.ing-name{margin:0;font-size:clamp(2rem,3.4vw,2.9rem);font-weight:540;line-height:1;letter-spacing:-.025em}
+.ing-origin{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+.ing-origin i{font-size:15px;color:var(--clay)}
+.ing-desc{margin:22px 0 0;font-size:16px;line-height:1.75;color:rgba(35,61,44,.8)}
+.ing-facts{margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.ing-facts div{padding:16px 14px 0 0}
+.ing-facts div+div{padding-left:16px;border-left:1px solid var(--line)}
+.ing-facts dt{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.ing-facts dd{margin:6px 0 0;font-family:'Fraunces Variable',Georgia,serif;font-size:16px;font-weight:500;line-height:1.3}
+.ing-note{display:inline-flex;align-items:center;gap:8px;margin-top:24px;padding:8px 14px;border-radius:16px 10px 18px 12px;background:rgba(201,111,74,.12);color:#A9552F;font-size:12.5px;font-weight:560}
+.ing-note i{font-size:15px}
+.ing-used{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.ing-used>span:first-child{margin-right:4px;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.ing-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:12px;font-weight:560;color:var(--ink);background:rgba(143,163,126,.16);border:1px solid rgba(35,61,44,.1);border-radius:14px 8px 16px 10px;transition:background-color .3s,border-color .3s}
+.ing-chip:hover{background:rgba(201,111,74,.14);border-color:rgba(201,111,74,.3)}
+.ing-chip i{font-size:13px;color:var(--clay)}
+@media (max-width:560px){
+  .ing-head{gap:14px}
+  .ing-art{width:72px;height:72px;font-size:32px}
+  .ing-facts{grid-template-columns:1fr}
+  .ing-facts div{padding:14px 0 0}
+  .ing-facts div+div{padding-left:0;border-left:0}
+}
+
+/* ---------- Ritual ---------- */
+.ritual-grid{position:relative;display:grid;grid-template-columns:1fr;gap:22px}
+@media (min-width:960px){.ritual-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}}
+.ritual-wave{position:absolute;left:0;top:34px;width:100%;height:64px;z-index:0;pointer-events:none}
+.step{position:relative;z-index:1;padding:30px 28px 32px;background:var(--surface);border:1px solid var(--line);border-radius:30px 16px 34px 18px;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
+.step:nth-of-type(2){border-radius:16px 32px 18px 36px}
+.step:hover{transform:translateY(-6px);box-shadow:0 30px 48px -34px rgba(35,61,44,.4)}
+@media (min-width:960px){
+  .step:nth-of-type(2){transform:translateY(26px)}
+  .step:nth-of-type(2):hover{transform:translateY(20px)}
+}
+.step-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.step-num{font-family:'Fraunces Variable',Georgia,serif;font-style:italic;font-size:2.6rem;font-weight:420;line-height:1;color:rgba(201,111,74,.85)}
+.step-ic{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50% 46% 54% 48%/48% 54% 46% 52%;background:rgba(143,163,126,.22);color:var(--moss);font-size:24px}
+.step-title{font-size:1.6rem;font-weight:540;letter-spacing:-.02em}
+.step-text{margin:12px 0 0;font-size:15px;line-height:1.7;color:rgba(35,61,44,.78)}
+.step-meta{margin:18px 0 0;font-size:11.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- Soil band ---------- */
+.soil-band{position:relative;overflow:hidden;margin:clamp(18px,3vw,34px) clamp(10px,1.6vw,22px);padding:clamp(52px,7vw,92px) 0;border-radius:46px 24px 50px 28px;background:#233D2C;color:#F1EBDD}
+.soil-band::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(600px 420px at 88% 8%,rgba(143,163,126,.3),transparent 65%),radial-gradient(520px 380px at 4% 98%,rgba(201,111,74,.24),transparent 65%)}
+.soil-band .h2{color:#FAF6EC;font-size:clamp(2rem,4vw,3.4rem);line-height:1.03}
+.soil-band .lede{color:rgba(250,246,236,.72)}
+.stats{display:grid;grid-template-columns:1fr;border:1px solid rgba(250,246,236,.16);border-radius:26px 14px 30px 18px;overflow:hidden;background:rgba(250,246,236,.03)}
+@media (min-width:600px){
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat+.stat{border-left:1px solid rgba(250,246,236,.16)}
+}
+.stat{padding:26px 24px 24px}
+.stat+.stat{border-top:1px solid rgba(250,246,236,.16)}
+@media (min-width:600px){.stat+.stat{border-top:0}}
+.stat-value{display:block;font-family:'Fraunces Variable',Georgia,serif;font-size:clamp(2.2rem,4vw,3.3rem);font-weight:480;line-height:1;letter-spacing:-.03em;color:#FAF6EC;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 140}
+.stat-num{font:inherit;letter-spacing:inherit}
+.stat-unit{margin-left:3px;font-size:.52em;color:#E0A184}
+.stat-label{display:block;max-width:17ch;margin-top:10px;font-size:12.5px;line-height:1.5;color:rgba(250,246,236,.68)}
+.soil-note{display:flex;align-items:flex-start;gap:10px;margin:20px 0 0;font-size:13px;line-height:1.6;color:rgba(250,246,236,.62)}
+.soil-note i{flex:none;margin-top:2px;font-size:17px;color:#E0A184}
+
+/* ---------- Testimonials ---------- */
+.quote-card{position:relative;overflow:hidden;margin:0;padding:clamp(26px,4vw,52px) clamp(22px,4.5vw,60px);background:var(--surface);border:1px solid var(--line);border-radius:40px 22px 44px 26px;box-shadow:0 40px 70px -52px rgba(35,61,44,.5)}
+.quote-card::before{content:"";position:absolute;right:-120px;bottom:-170px;width:340px;height:340px;border-radius:50%;background:radial-gradient(closest-side,rgba(201,111,74,.15),transparent);pointer-events:none}
+.quote-inner{position:relative}
+.quote-mark{display:block;font-size:42px;line-height:1;color:rgba(201,111,74,.85)}
+.stars{display:inline-flex;gap:3px;margin-top:12px;font-size:15px;color:var(--clay)}
+.quote-text{margin:16px 0 0;max-width:24em;font-family:'Fraunces Variable',Georgia,serif;font-size:clamp(1.5rem,2.7vw,2.25rem);font-weight:440;line-height:1.32;letter-spacing:-.018em;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 120;color:var(--ink)}
+.quote-author{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:28px}
+.avatar{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50% 46% 54% 50%;background:var(--sage);color:#FAF6EC;font-family:'Fraunces Variable',Georgia,serif;font-size:20px;font-weight:600}
+.quote-who strong{display:block;font-size:14.5px;font-weight:600}
+.quote-who .who-sub{display:block;margin-top:1px;font-size:12.5px;color:var(--muted)}
+.quote-product{margin-left:auto;padding:7px 14px;border-radius:16px 10px 18px 12px;background:rgba(143,163,126,.2);color:var(--moss);font-size:12px;font-weight:560;white-space:nowrap}
+@media (max-width:640px){.quote-product{margin-left:0}}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:24px}
+.dot{width:8px;height:8px;padding:0;border:0;border-radius:6px;background:rgba(35,61,44,.18);cursor:pointer;transition:width .35s,background-color .35s}
+.dot.is-active{width:26px;background:var(--clay)}
+
+/* ---------- FAQ ---------- */
+.faq-list{border-top:1px solid var(--line)}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-q{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;padding:22px 2px;text-align:left;font-family:'Fraunces Variable',Georgia,serif;font-size:clamp(1.1rem,1.7vw,1.35rem);font-weight:500;letter-spacing:-.012em;line-height:1.25;color:var(--ink);background:none;border:0;cursor:pointer}
+.faq-icon{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(35,61,44,.2);font-size:15px;transition:transform .4s cubic-bezier(.2,.8,.2,1),background-color .3s,color .3s,border-color .3s}
+.faq-item.is-open .faq-icon{transform:rotate(135deg);background:var(--ink);color:#FAF6EC;border-color:var(--ink)}
+.faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}
+.faq-a>div{overflow:hidden}
+.faq-a p{margin:0 0 24px;padding-right:44px;max-width:62ch;font-size:15px;line-height:1.75;color:rgba(35,61,44,.78)}
+.faq-item.is-open .faq-a{grid-template-rows:1fr}
+
+/* ---------- Newsletter ---------- */
+.news-card{position:relative;overflow:hidden;isolation:isolate;padding:clamp(30px,5vw,64px);border-radius:44px 24px 48px 28px;background:linear-gradient(135deg,#CE7650,#B45C3B);color:#FAF6EC}
+.news-card::before,.news-card::after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
+.news-card::before{right:-140px;top:-210px;width:470px;height:470px;background:radial-gradient(closest-side,rgba(250,246,236,.24),transparent)}
+.news-card::after{right:-70px;bottom:-190px;width:330px;height:330px;background:radial-gradient(closest-side,rgba(35,61,44,.36),transparent)}
+.news-card .h2{color:#FAF6EC;font-size:clamp(2rem,4vw,3.3rem)}
+.news-art{position:absolute;right:clamp(8px,4vw,56px);bottom:-34px;z-index:0;width:min(330px,30vw);height:auto;pointer-events:none}
+@media (max-width:900px){.news-art{display:none}}
+.news-form{display:flex;flex-wrap:wrap;gap:10px}
+.news-input{flex:1 1 240px;min-width:0;height:54px;padding:0 20px;font-size:15px;color:var(--ink);background:#FAF6EC;border:1px solid rgba(35,61,44,.1);border-radius:24px 14px 26px 16px;outline:none;transition:box-shadow .3s}
+.news-input::placeholder{color:rgba(122,107,79,.72)}
+.news-input:focus-visible{box-shadow:0 0 0 3px rgba(250,246,236,.55);outline:none}
+.news-msg{min-height:21px;margin:12px 0 0;font-size:13.5px;font-weight:500;color:#FBE7C7}
+.news-msg.is-error{color:#FFE3D2}
+
+/* ---------- Footer ---------- */
+.site-footer{position:relative;overflow:hidden;margin-top:clamp(30px,5vw,70px);background:#1F3627;color:#E9E4D3}
+.footer-word{position:absolute;left:50%;bottom:-4.8vw;z-index:0;transform:translateX(-50%);font-family:'Fraunces Variable',Georgia,serif;font-size:25vw;font-weight:600;line-height:.8;letter-spacing:-.04em;color:rgba(241,235,221,.05);white-space:nowrap;pointer-events:none;user-select:none}
+.site-footer h4{margin:0 0 16px;font-family:'Inter Variable',sans-serif;font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(241,235,221,.5)}
+.footer-link{display:block;width:fit-content;padding:5px 0;font-size:14px;color:rgba(241,235,221,.86);text-decoration:none;transition:color .3s,transform .3s}
+.footer-link:hover{color:#E0A184;transform:translateX(3px)}
+.social-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid rgba(241,235,221,.2);color:#E9E4D3;font-size:18px;text-decoration:none;transition:background-color .3s,color .3s,border-color .3s}
+.social-btn:hover{background:#E9E4D3;color:#1F3627;border-color:#E9E4D3}
+.footer-bottom{border-top:1px solid rgba(241,235,221,.14);font-size:12.5px;color:rgba(241,235,221,.6)}
+.footer-bottom a{text-decoration:none;color:inherit}
+.footer-bottom a:hover{color:#E0A184}
+
+/* ---------- Cart drawer + toast ---------- */
+.cart-backdrop{position:fixed;inset:0;z-index:80;background:rgba(35,61,44,.36);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .4s}
+.cart-backdrop.is-open{opacity:1;pointer-events:auto}
+.cart-drawer{position:fixed;top:0;right:0;bottom:0;z-index:90;display:flex;flex-direction:column;width:min(420px,100vw);background:var(--surface);border-left:1px solid var(--line);box-shadow:-30px 0 60px -40px rgba(35,61,44,.5);transform:translateX(105%);visibility:hidden;transition:transform .5s cubic-bezier(.2,.85,.2,1),visibility 0s .5s}
+.cart-drawer.is-open{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.2,.85,.2,1),visibility 0s}
+.cart-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--line)}
+.cart-title{margin:0;font-family:'Fraunces Variable',Georgia,serif;font-size:26px;font-weight:560;letter-spacing:-.02em}
+.cart-count-label{margin-left:6px;font-family:'Inter Variable',sans-serif;font-size:13px;font-weight:400;color:var(--muted)}
+.cart-items{flex:1;overflow-y:auto;padding:8px 24px;scrollbar-width:thin}
+.cart-item{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.cart-swatch{flex:none;display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:18px 10px 20px 12px;font-family:'Fraunces Variable',Georgia,serif;font-size:22px;font-weight:600;color:rgba(250,246,236,.92)}
+.cart-item-main{flex:1;min-width:0}
+.cart-item-name{margin:0;font-family:'Fraunces Variable',Georgia,serif;font-size:17px;font-weight:540;line-height:1.2}
+.cart-item-meta{margin-top:3px;font-size:11.5px;line-height:1.45;color:var(--muted)}
+.cart-item-controls{display:flex;align-items:center;gap:10px;margin-top:8px}
+.qty-btn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1px solid rgba(35,61,44,.2);background:transparent;color:var(--ink);font-size:12px;cursor:pointer;transition:background-color .25s}
+.qty-btn:hover{background:rgba(35,61,44,.08)}
+.qty-val{min-width:14px;text-align:center;font-size:13px;font-weight:560}
+.cart-item-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:none}
+.cart-item-price{font-family:'Fraunces Variable',Georgia,serif;font-size:17px;font-weight:540}
+.cart-remove{padding:4px;border:0;background:none;font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cart-remove:hover{color:var(--clay)}
+.cart-empty{padding:56px 10px;text-align:center;color:var(--muted)}
+.cart-empty i{display:block;margin-bottom:14px;font-size:44px;color:rgba(35,61,44,.25)}
+.cart-empty p{margin:0 0 20px;font-family:'Fraunces Variable',Georgia,serif;font-size:22px;color:var(--ink)}
+.cart-foot{padding:18px 24px 24px;border-top:1px solid var(--line);background:rgba(241,235,221,.5)}
+.cart-subtotal{display:flex;align-items:baseline;justify-content:space-between;font-size:14px}
+.cart-subtotal strong{font-family:'Fraunces Variable',Georgia,serif;font-size:24px;font-weight:560}
+.cart-ship{margin:6px 0 14px;font-size:12px;color:var(--muted)}
+.cart-foot .btn{width:100%}
+.toast{position:fixed;left:20px;bottom:20px;z-index:95;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 40px);padding:13px 18px;text-align:left;font-size:13.5px;color:#FAF6EC;background:var(--ink);border:0;border-radius:22px 12px 24px 14px;box-shadow:0 24px 44px -22px rgba(35,61,44,.6);opacity:0;pointer-events:none;transform:translateY(14px);transition:opacity .35s,transform .35s}
+.toast.is-visible{opacity:1;pointer-events:auto;transform:none}
+.toast>i{flex:none;font-size:18px;color:#E0A184}
+.toast-more{margin-left:6px;font-weight:600;color:#E0A184;white-space:nowrap}
+
+/* ---------- Motion preferences ---------- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#shelf">Skip to the shelf</a>
+
+<!-- Shared botanical marks (decorative illustration, not UI icons) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="leaf">
+      <path d="M1 15 C 15 1, 41 -1, 59 15 C 41 31, 15 29, 1 15 Z"/>
+      <path d="M8 15 C 22 12.5, 38 12.5, 52 15" fill="none" stroke="rgba(250,246,236,.55)" stroke-width="1.6"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="announce">
+  <div class="announce-inner">
+    <i class="ph ph-truck" aria-hidden="true"></i>
+    <span>Complimentary carbon-neutral shipping over $60</span>
+    <span class="announce-sep hidden sm:inline" aria-hidden="true">·</span>
+    <a class="hidden sm:inline" href="#newsletter">Refill any bottle for 20% less</a>
+  </div>
+</div>
+
+<header id="siteHeader" class="site-header">
+  <div class="wrap flex h-[74px] items-center justify-between gap-4">
+    <a href="#top" class="logo" aria-label="Loam — home">
+      <span class="logo-mark" aria-hidden="true"><i class="ph-fill ph-leaf"></i></span>
+      <span>loam</span><span class="logo-dot">.</span>
+    </a>
+    <nav class="hidden items-center gap-7 lg:flex" aria-label="Primary">
+      <a class="navlink" href="#shelf">Shop</a>
+      <a class="navlink" href="#botanicals">Ingredients</a>
+      <a class="navlink" href="#ritual">Rituals</a>
+      <a class="navlink" href="#field-notes">Field notes</a>
+      <a class="navlink" href="#soil">Our soil</a>
+    </nav>
+    <div class="flex items-center gap-1 sm:gap-2">
+      <button id="bagBtn" class="icon-btn" type="button" aria-label="Open shopping bag, empty" aria-controls="cartDrawer" aria-expanded="false">
+        <i class="ph ph-shopping-bag" aria-hidden="true"></i>
+        <span id="bagCount" class="bag-count" aria-hidden="true">0</span>
+      </button>
+      <a href="#shelf" class="btn btn--ink hidden !px-5 !py-2.5 text-[13.5px] md:inline-flex">Shop the shelf</a>
+      <button id="menuBtn" class="icon-btn lg:hidden" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">
+        <i id="menuIcon" class="ph ph-list" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+  <div id="mobileMenu" class="mobile-menu lg:hidden" inert>
+    <div>
+      <nav class="wrap pb-7 pt-2" aria-label="Mobile">
+        <a class="mobile-link" href="#shelf">Shop <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
+        <a class="mobile-link" href="#botanicals">Ingredients <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
+        <a class="mobile-link" href="#ritual">Rituals <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
+        <a class="mobile-link" href="#field-notes">Field notes <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
+        <a class="mobile-link" href="#soil">Our soil <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
+        <a href="#shelf" class="btn btn--ink mt-5 w-full justify-center">Shop the shelf <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-glow hero-glow--1" aria-hidden="true"></div>
+    <div class="hero-glow hero-glow--2" aria-hidden="true"></div>
+    <div class="wrap relative grid items-center gap-10 lg:grid-cols-2 lg:gap-6">
+      <div class="relative z-10 max-w-[600px]">
+        <p class="eyebrow">Botanical body care · small-batch since 2016</p>
+        <h1 id="heroTitle" class="hero-title">Good skin starts<br>in the <em class="hero-em">soil.</em></h1>
+        <p class="hero-lede">We grow, press and bottle every formula within sixty miles of our farm in the Willamette Valley — so what touches your skin stays close to the earth.</p>
+        <div class="hero-cta">
+          <a href="#shelf" class="btn btn--clay">Shop the collection <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+          <a href="#ritual" class="btn btn--ghost">Find your ritual</a>
+        </div>
+        <ul class="hero-trust">
+          <li><i class="ph ph-leaf" aria-hidden="true"></i>100% plant-derived actives</li>
+          <li><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>Refillable glass, always</li>
+          <li><i class="ph ph-heart" aria-hidden="true"></i>Cruelty-free, always</li>
+        </ul>
+      </div>
+
+      <div class="hero-stage">
+        <div class="badge-spin" aria-hidden="true">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <defs><path id="badgePath" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+            <text font-family="Inter Variable, sans-serif" font-size="8" font-weight="600" letter-spacing=".9" fill="#233D2C">
+              <textPath href="#badgePath">SMALL-BATCH · WILLAMETTE VALLEY · EST. 2016 ·</textPath>
+            </text>
+          </svg>
+          <i class="ph-fill ph-leaf badge-core"></i>
+        </div>
+
+        <svg class="hero-art" viewBox="0 0 560 600" role="img" aria-label="An amber glass bottle of Sierra Sage body oil, labelled loam, standing among sage leaves on a soft sage-green pebble shape">
+          <defs>
+            <linearGradient id="amberG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#E3A277"/><stop offset=".52" stop-color="#C97A4C"/><stop offset="1" stop-color="#9A4C2B"/>
+            </linearGradient>
+            <linearGradient id="capG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3A5A45"/><stop offset="1" stop-color="#1B3124"/>
+            </linearGradient>
+            <linearGradient id="blobG" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#94A880"/><stop offset=".55" stop-color="#BAC5A5"/><stop offset="1" stop-color="#DDD6B5"/>
+            </linearGradient>
+          </defs>
+
+          <path d="M92 316 C 82 196, 182 78, 306 84 C 430 90, 512 178, 494 306 C 476 434, 366 540, 246 526 C 146 514, 102 424, 92 316 Z" fill="url(#blobG)"/>
+          <path d="M126 420 C 176 384, 372 372, 458 430 C 452 492, 366 556, 268 554 C 186 552, 128 492, 126 420 Z" fill="#FAF6EC" opacity=".28"/>
+          <circle cx="428" cy="172" r="44" fill="#C96F4A"/>
+          <circle cx="428" cy="172" r="44" fill="none" stroke="#FAF6EC" stroke-opacity=".3" stroke-dasharray="2 6"/>
+          <ellipse cx="286" cy="514" rx="118" ry="17" fill="#233D2C" opacity=".16"/>
+
+          <!-- left sage sprig -->
+          <path d="M214 500 C 186 426, 200 342, 246 258" fill="none" stroke="#4F6B54" stroke-width="4" stroke-linecap="round"/>
+          <use href="#leaf" transform="translate(200 456) rotate(-52) scale(1.85)" fill="#5F7C63"/>
+          <use href="#leaf" transform="translate(206 404) rotate(34) scale(1.9)" fill="#7E9273"/>
+          <use href="#leaf" transform="translate(208 360) rotate(-48) scale(1.65)" fill="#6C8769"/>
+          <use href="#leaf" transform="translate(222 312) rotate(36) scale(1.6)" fill="#8FA37E"/>
+          <use href="#leaf" transform="translate(236 274) rotate(-42) scale(1.25)" fill="#5F7C63"/>
+
+          <!-- right sage sprig -->
+          <path d="M362 500 C 392 430, 410 348, 438 270" fill="none" stroke="#4F6B54" stroke-width="4" stroke-linecap="round"/>
+          <use href="#leaf" transform="translate(368 458) rotate(-24) scale(1.8)" fill="#8FA37E"/>
+          <use href="#leaf" transform="translate(386 408) rotate(50) scale(1.8)" fill="#6C8769"/>
+          <use href="#leaf" transform="translate(400 358) rotate(-26) scale(1.55)" fill="#7E9273"/>
+          <use href="#leaf" transform="translate(416 312) rotate(52) scale(1.45)" fill="#9CAF88"/>
+          <use href="#leaf" transform="translate(432 278) rotate(4) scale(1.1)" fill="#5F7C63"/>
+
+          <!-- amber bottle -->
+          <rect x="256" y="140" width="56" height="26" rx="13" fill="#3E5B47"/>
+          <rect x="264" y="164" width="40" height="34" rx="8" fill="url(#capG)"/>
+          <rect x="252" y="196" width="64" height="34" rx="8" fill="url(#capG)"/>
+          <path d="M256 224 C 250 224, 246 230, 244 240 L 224 452 C 221 484, 246 506, 276 506 L 296 506 C 326 506, 351 484, 348 452 L 328 240 C 326 230, 322 224, 316 224 Z" fill="url(#amberG)"/>
+          <rect x="238" y="250" width="16" height="198" rx="8" fill="#fff" opacity=".2"/>
+          <rect x="242" y="300" width="88" height="140" rx="10" fill="#FAF6EC"/>
+          <text x="286" y="336" text-anchor="middle" font-family="Fraunces Variable, Georgia, serif" font-size="30" font-weight="600" letter-spacing="-.5" fill="#233D2C">loam</text>
+          <line x1="258" y1="348" x2="314" y2="348" stroke="#233D2C" stroke-opacity=".2"/>
+          <text x="286" y="368" text-anchor="middle" font-family="Inter Variable, sans-serif" font-size="8.6" font-weight="600" letter-spacing="1.6" fill="#233D2C">SIERRA SAGE</text>
+          <text x="286" y="386" text-anchor="middle" font-family="Fraunces Variable, Georgia, serif" font-style="italic" font-size="14" fill="#7A6B4F">body oil</text>
+          <text x="286" y="420" text-anchor="middle" font-family="Inter Variable, sans-serif" font-size="7.4" letter-spacing=".8" fill="#7A6B4F">100 ml · 3.4 fl oz</text>
+        </svg>
+
+        <div class="chip chip-rating">
+          <span class="chip-ic" aria-hidden="true"><i class="ph-fill ph-star"></i></span>
+          <span><strong>4.9</strong><span class="chip-sub">from 2,300+ field notes</span></span>
+        </div>
+        <div class="chip chip-refill">
+          <span class="chip-ic" aria-hidden="true"><i class="ph ph-arrows-clockwise"></i></span>
+          <span><strong>Refill &amp; save</strong><span class="chip-sub">20% off every return</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquee-band" aria-hidden="true">
+    <div class="marquee">
+      <div class="marquee-track flex w-max" id="marqueeTrack">
+        <div class="marquee-half">
+          <span class="m-item">Grown, not manufactured</span><i class="ph-fill ph-leaf m-leaf"></i>
+          <span class="m-item">Pressed in small batches</span><i class="ph-fill ph-leaf m-leaf"></i>
+          <span class="m-item">Refillable by design</span><i class="ph-fill ph-leaf m-leaf"></i>
+          <span class="m-item">Sixty miles from field to bottle</span><i class="ph-fill ph-leaf m-leaf"></i>
+        </div>
+        <div class="marquee-half">
+          <span class="m-item">Grown, not manufactured</span><i class="ph-fill ph-leaf m-leaf"></i>
+          <span class="m-item">Pressed in small batches</span><i class="ph-fill ph-leaf m-leaf"></i>
+          <span class="m-item">Refillable by design</span><i class="ph-fill ph-leaf m-leaf"></i>
+          <span class="m-item">Sixty miles from field to bottle</span><i class="ph-fill ph-leaf m-leaf"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SHELF ============ -->
+  <section id="shelf" class="section" aria-labelledby="shelfTitle">
+    <div class="wrap">
+      <div class="reveal mb-9 flex flex-col justify-between gap-6 md:mb-11 md:flex-row md:items-end">
+        <div>
+          <p class="eyebrow">The shelf</p>
+          <h2 id="shelfTitle" class="h2">Everyday rituals,<br>rooted in plants.</h2>
+        </div>
+        <div id="filterTabs" class="filter-tabs" role="group" aria-label="Filter products by ritual">
+          <button class="filter-tab is-active" type="button" data-filter="all" aria-pressed="true">All <span>8</span></button>
+          <button class="filter-tab" type="button" data-filter="body" aria-pressed="false">Body <span>3</span></button>
+          <button class="filter-tab" type="button" data-filter="face" aria-pressed="false">Face <span>3</span></button>
+          <button class="filter-tab" type="button" data-filter="home" aria-pressed="false">Home <span>2</span></button>
+        </div>
+      </div>
+      <div id="productGrid" aria-live="polite"></div>
+      <div class="mt-10 flex flex-wrap items-center justify-between gap-4">
+        <p class="max-w-[44ch] text-[13px] text-muted">Every glass bottle is refillable, every label is compostable, and every batch is pressed in Oregon.</p>
+        <a class="link-arrow" href="#botanicals">See what&rsquo;s inside <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BOTANICAL INDEX ============ -->
+  <section id="botanicals" class="section section--tint" aria-labelledby="botTitle">
+    <div class="wrap grid gap-10 lg:grid-cols-[.92fr_1.08fr] lg:gap-16">
+      <div class="reveal">
+        <p class="eyebrow">Botanical index</p>
+        <h2 id="botTitle" class="h2">Four plants do<br>most of the work.</h2>
+        <p class="lede mt-5">No filler, no mystery fragrance. Each formula is built around one hero botanical, grown a short walk from the press.</p>
+        <div id="ingTabs" class="index-tabs mt-8" role="tablist" aria-label="Hero botanicals">
+          <button class="index-tab is-active" id="tab-sage" type="button" role="tab" aria-selected="true" aria-controls="ingPanel" data-index="0">
+            <span class="tab-ic" aria-hidden="true"><i class="ph ph-leaf"></i></span>
+            <span><span class="tab-name">Clary Sage</span><span class="tab-sub">Calm · comfort</span></span>
+            <i class="ph ph-arrow-right tab-arrow" aria-hidden="true"></i>
+          </button>
+          <button class="index-tab" id="tab-calendula" type="button" role="tab" aria-selected="false" aria-controls="ingPanel" tabindex="-1" data-index="1">
+            <span class="tab-ic" aria-hidden="true"><i class="ph ph-flower-lotus"></i></span>
+            <span><span class="tab-name">Calendula</span><span class="tab-sub">Soothe · soften</span></span>
+            <i class="ph ph-arrow-right tab-arrow" aria-hidden="true"></i>
+          </button>
+          <button class="index-tab" id="tab-oat" type="button" role="tab" aria-selected="false" aria-controls="ingPanel" tabindex="-1" data-index="2">
+            <span class="tab-ic" aria-hidden="true"><i class="ph ph-plant"></i></span>
+            <span><span class="tab-name">Oat Straw</span><span class="tab-sub">Restore · protect</span></span>
+            <i class="ph ph-arrow-right tab-arrow" aria-hidden="true"></i>
+          </button>
+          <button class="index-tab" id="tab-rosehip" type="button" role="tab" aria-selected="false" aria-controls="ingPanel" tabindex="-1" data-index="3">
+            <span class="tab-ic" aria-hidden="true"><i class="ph ph-drop"></i></span>
+            <span><span class="tab-name">Rosehip</span><span class="tab-sub">Renew · brighten</span></span>
+            <i class="ph ph-arrow-right tab-arrow" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+      <div id="ingPanel" class="ing-panel reveal" role="tabpanel" aria-labelledby="tab-sage" tabindex="0" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ============ RITUAL ============ -->
+  <section id="ritual" class="section" aria-labelledby="ritualTitle">
+    <div class="wrap">
+      <div class="reveal mx-auto mb-12 max-w-[640px] text-center md:mb-16">
+        <p class="eyebrow eyebrow--center">The evening ritual</p>
+        <h2 id="ritualTitle" class="h2">Three slow minutes,<br>then let it go.</h2>
+        <p class="lede mx-auto mt-5">A ritual doesn&rsquo;t need incense or an app. It needs three unhurried minutes and something kind to put on your skin.</p>
+      </div>
+      <div class="ritual-grid">
+        <svg class="ritual-wave hidden lg:block" viewBox="0 0 1000 64" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M20 34 C 180 2, 330 62, 500 32 C 670 4, 820 60, 980 28" fill="none" stroke="rgba(35,61,44,.26)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 11"/>
+        </svg>
+        <article class="step reveal">
+          <div class="step-top">
+            <span class="step-num">01</span>
+            <span class="step-ic" aria-hidden="true"><i class="ph ph-drop"></i></span>
+          </div>
+          <h3 class="step-title">Warm &amp; cleanse</h3>
+          <p class="step-text">Massage a pea-sized amount of cleansing balm over dry skin. Let the warmth of your hands do the work for sixty seconds, then rinse with a soft cloth.</p>
+          <p class="step-meta">60 seconds · dry skin</p>
+        </article>
+        <article class="step reveal">
+          <div class="step-top">
+            <span class="step-num">02</span>
+            <span class="step-ic" aria-hidden="true"><i class="ph ph-hand-heart"></i></span>
+          </div>
+          <h3 class="step-title">Press &amp; nourish</h3>
+          <p class="step-text">Mist damp skin, then press in three pumps of body oil — starting at the ankles and working up. Never rub; the oil knows where it wants to go.</p>
+          <p class="step-meta">3 pumps · damp skin</p>
+        </article>
+        <article class="step reveal">
+          <div class="step-top">
+            <span class="step-num">03</span>
+            <span class="step-ic" aria-hidden="true"><i class="ph ph-moon-stars"></i></span>
+          </div>
+          <h3 class="step-title">Breathe &amp; restore</h3>
+          <p class="step-text">Once or twice a week, press the clay mask over the T-zone. Wait until it is barely dry, rinse with lukewarm water and exhale slowly.</p>
+          <p class="step-meta">2× weekly · 6 minutes</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SOIL / IMPACT ============ -->
+  <section id="soil" class="soil-band reveal" aria-labelledby="soilTitle">
+    <div class="wrap relative grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
+      <div>
+        <p class="eyebrow eyebrow--light">Our soil</p>
+        <h2 id="soilTitle" class="h2">A bottle that<br>outlives its label.</h2>
+        <p class="lede mt-5">Glass comes back to us, gets washed, sterilised and refilled; the mailer it travels in is grown from mushroom fibre. Return six empties and your next refill is on the house.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="#newsletter" class="btn btn--light">Join the refill program <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+          <a href="#field-notes" class="btn btn--outline-light">Read the field report</a>
+        </div>
+      </div>
+      <div>
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-value"><span class="stat-num" data-count="18400">0</span></span>
+            <span class="stat-label">bottles washed, refilled and returned</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value"><span class="stat-num" data-count="31">0</span></span>
+            <span class="stat-label">acres farmed regeneratively since 2019</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value"><span class="stat-num" data-count="96">0</span><span class="stat-unit">%</span></span>
+            <span class="stat-label">of our packaging is plastic-free</span>
+          </div>
+        </div>
+        <p class="soil-note"><i class="ph ph-recycle" aria-hidden="true"></i><span>Refills arrive in returnable glass with a compostable label. Nothing to rinse, nothing to landfill.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TESTIMONIALS ============ -->
+  <section id="field-notes" class="section" aria-labelledby="notesTitle">
+    <div class="wrap">
+      <div class="reveal mb-9 flex flex-col justify-between gap-6 md:mb-11 md:flex-row md:items-end">
+        <div>
+          <p class="eyebrow">Field notes</p>
+          <h2 id="notesTitle" class="h2">Loved, slowly.</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="tCounter" class="font-serif text-sm italic text-muted">01 / 03</span>
+          <button id="tPrev" class="icon-btn icon-btn--bordered" type="button" aria-label="Previous testimonial"><i class="ph ph-arrow-left" aria-hidden="true"></i></button>
+          <button id="tNext" class="icon-btn icon-btn--bordered" type="button" aria-label="Next testimonial"><i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <figure class="quote-card reveal" aria-live="polite">
+        <div id="tBody" class="quote-inner">
+          <i class="ph-fill ph-quotes quote-mark" aria-hidden="true"></i>
+          <span class="stars" aria-label="Rated five out of five">
+            <i class="ph-fill ph-star" aria-hidden="true"></i><i class="ph-fill ph-star" aria-hidden="true"></i><i class="ph-fill ph-star" aria-hidden="true"></i><i class="ph-fill ph-star" aria-hidden="true"></i><i class="ph-fill ph-star" aria-hidden="true"></i>
+          </span>
+          <blockquote id="tQuote" class="quote-text"></blockquote>
+          <figcaption class="quote-author">
+            <span id="tAvatar" class="avatar" aria-hidden="true">N</span>
+            <span class="quote-who">
+              <strong id="tName">Naomi R.</strong>
+              <span class="who-sub" id="tPlace">Portland, Oregon</span>
+            </span>
+            <span class="quote-product" id="tProduct">Sierra Sage Body Oil</span>
+          </figcaption>
+        </div>
+      </figure>
+      <div id="tDots" class="dots" role="group" aria-label="Choose testimonial"></div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section id="faq" class="section section--flush-top" aria-labelledby="faqTitle">
+    <div class="wrap grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-16">
+      <div class="reveal">
+        <p class="eyebrow">Questions</p>
+        <h2 id="faqTitle" class="h2">From the field.</h2>
+        <p class="lede mt-5">Still wondering something? <a class="underline decoration-clay/50 underline-offset-4 hover:decoration-clay" href="#newsletter">Write to us</a> — a person answers, usually within a day.</p>
+      </div>
+      <div id="faqList" class="faq-list reveal">
+        <div class="faq-item is-open">
+          <button class="faq-q" type="button" id="faqQ1" aria-expanded="true" aria-controls="faqA1">
+            <span>Where is everything made?</span>
+            <span class="faq-icon" aria-hidden="true"><i class="ph ph-plus"></i></span>
+          </button>
+          <div class="faq-a" id="faqA1" role="region" aria-labelledby="faqQ1">
+            <div><p>Every formula is grown, pressed and bottled at our farm in the Willamette Valley, Oregon. The glass is blown in Portland, the labels are printed on seed paper in Eugene, and the whole journey from field to bottle covers fewer than sixty miles.</p></div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" id="faqQ2" aria-expanded="false" aria-controls="faqA2">
+            <span>What does &ldquo;refillable&rdquo; actually mean?</span>
+            <span class="faq-icon" aria-hidden="true"><i class="ph ph-plus"></i></span>
+          </button>
+          <div class="faq-a" id="faqA2" role="region" aria-labelledby="faqQ2">
+            <div><p>Order a refill, and a prepaid return label arrives with it. Pack your empties in any box, hand them to the courier, and we wash, sterilise and refill them. You get 20% off every refill, and the sixth one is free.</p></div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" id="faqQ3" aria-expanded="false" aria-controls="faqA3">
+            <span>Is it suitable for sensitive skin?</span>
+            <span class="faq-icon" aria-hidden="true"><i class="ph ph-plus"></i></span>
+          </button>
+          <div class="faq-a" id="faqA3" role="region" aria-labelledby="faqQ3">
+            <div><p>We keep formulas short — usually nine ingredients or fewer — and add no synthetic fragrance. The only scent comes from whole botanicals. Patch-test new products on your inner forearm for two days before using them on your face.</p></div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" id="faqQ4" aria-expanded="false" aria-controls="faqA4">
+            <span>Do you ship outside the United States?</span>
+            <span class="faq-icon" aria-hidden="true"><i class="ph ph-plus"></i></span>
+          </button>
+          <div class="faq-a" id="faqA4" role="region" aria-labelledby="faqQ4">
+            <div><p>Yes — to Canada and the European Union, with duties and taxes included at checkout. Orders leave the farm twice a week, travel carbon-neutral, and usually arrive within four to eight working days.</p></div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" id="faqQ5" aria-expanded="false" aria-controls="faqA5">
+            <span>How do I recycle the packaging?</span>
+            <span class="faq-icon" aria-hidden="true"><i class="ph ph-plus"></i></span>
+          </button>
+          <div class="faq-a" id="faqA5" role="region" aria-labelledby="faqQ5">
+            <div><p>Return glass to us or place it in your kerbside glass bin. Peel the label off and compost it. The mailer is grown from mushroom fibre and breaks down in a home compost heap in about six weeks.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NEWSLETTER ============ -->
+  <section id="newsletter" class="section section--flush-top" aria-labelledby="newsTitle">
+    <div class="wrap">
+      <div class="news-card reveal">
+        <svg class="news-art" viewBox="0 0 320 420" aria-hidden="true">
+          <circle cx="196" cy="168" r="126" fill="rgba(250,246,236,.13)"/>
+          <path d="M196 424 C 180 316, 200 206, 250 96" fill="none" stroke="rgba(250,246,236,.5)" stroke-width="5" stroke-linecap="round"/>
+          <use href="#leaf" transform="translate(188 340) rotate(-56) scale(2.2)" fill="rgba(250,246,236,.4)"/>
+          <use href="#leaf" transform="translate(196 268) rotate(28) scale(2.35)" fill="rgba(250,246,236,.3)"/>
+          <use href="#leaf" transform="translate(210 198) rotate(-48) scale(2.1)" fill="rgba(250,246,236,.42)"/>
+          <use href="#leaf" transform="translate(232 132) rotate(22) scale(1.8)" fill="rgba(250,246,236,.32)"/>
+        </svg>
+        <div class="relative z-10 max-w-[560px]">
+          <p class="eyebrow eyebrow--clay">The slow letter</p>
+          <h2 id="newsTitle" class="h2">A letter from the farm,<br>once a month.</h2>
+          <p class="mt-4 mb-7 text-[15.5px] leading-[1.7] text-cream/80">What&rsquo;s blooming, what&rsquo;s being pressed, and first access to seasonal batches — written by whoever is covered in soil that week.</p>
+          <form id="newsForm" class="news-form" novalidate>
+            <label class="sr-only" for="newsEmail">Email address</label>
+            <input id="newsEmail" class="news-input" type="email" name="email" placeholder="you@somewhere.com" autocomplete="email" required>
+            <button class="btn btn--light" type="submit">Subscribe <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          </form>
+          <p id="newsMsg" class="news-msg" role="status" aria-live="polite"></p>
+          <p class="mt-1 text-[12px] text-cream/60">One email a month. No noise, unsubscribe whenever.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="footer-word" aria-hidden="true">loam</div>
+  <div class="wrap relative z-10 grid grid-cols-2 gap-x-6 gap-y-10 pt-14 pb-12 md:grid-cols-12 md:pt-16 md:pb-14">
+    <div class="col-span-2 md:col-span-4">
+      <a href="#top" class="logo !text-cream" aria-label="Loam — back to top">
+        <span class="logo-mark !bg-cream !text-ink" aria-hidden="true"><i class="ph-fill ph-leaf"></i></span>
+        <span>loam</span><span class="logo-dot !text-[#E0A184]">.</span>
+      </a>
+      <p class="mt-5 max-w-[34ch] text-[14px] leading-[1.7] text-cream/65">Botanical body care grown, pressed and bottled on 31 acres of Willamette Valley soil since 2016.</p>
+      <div class="mt-6 flex gap-2.5">
+        <a class="social-btn" href="#top" aria-label="Loam on Instagram"><i class="ph ph-instagram-logo" aria-hidden="true"></i></a>
+        <a class="social-btn" href="#top" aria-label="Loam on Pinterest"><i class="ph ph-pinterest-logo" aria-hidden="true"></i></a>
+        <a class="social-btn" href="#top" aria-label="Loam on YouTube"><i class="ph ph-youtube-logo" aria-hidden="true"></i></a>
+      </div>
+    </div>
+    <nav class="md:col-span-2" aria-label="Shop">
+      <h4>Shop</h4>
+      <a class="footer-link" href="#shelf">Bestsellers</a>
+      <a class="footer-link" href="#shelf">Body</a>
+      <a class="footer-link" href="#shelf">Face</a>
+      <a class="footer-link" href="#shelf">Home</a>
+      <a class="footer-link" href="#newsletter">Refill program</a>
+    </nav>
+    <nav class="md:col-span-2" aria-label="Learn">
+      <h4>Learn</h4>
+      <a class="footer-link" href="#soil">Our soil</a>
+      <a class="footer-link" href="#botanicals">Botanical index</a>
+      <a class="footer-link" href="#ritual">The ritual</a>
+      <a class="footer-link" href="#field-notes">Field notes</a>
+    </nav>
+    <nav class="md:col-span-2" aria-label="Visit">
+      <h4>Visit</h4>
+      <a class="footer-link" href="#top">The farm shop</a>
+      <a class="footer-link" href="#top">Farm tours</a>
+      <a class="footer-link" href="#top">Stockists</a>
+    </nav>
+    <div class="col-span-2 md:col-span-2">
+      <h4>Find us</h4>
+      <p class="text-[14px] leading-[1.7] text-cream/75">4410 Willow Creek Road<br>Corvallis, Oregon 97333</p>
+      <p class="mt-3 text-[13px] text-cream/55">Thu–Sun, 10am–5pm<br>hello@loam.example</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="wrap flex flex-col justify-between gap-3 py-6 sm:flex-row sm:items-center">
+      <p>© 2026 Loam Botanicals · Willamette Valley, Oregon</p>
+      <div class="flex gap-5">
+        <a href="#top">Privacy</a><a href="#top">Terms</a><a href="#top">Accessibility</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ CART DRAWER + TOAST ============ -->
+<button id="toast" class="toast" type="button" aria-live="polite" aria-hidden="true" tabindex="-1"></button>
+<div id="cartBackdrop" class="cart-backdrop" aria-hidden="true"></div>
+<aside id="cartDrawer" class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true" inert>
+  <div class="cart-head">
+    <h2 id="cartTitle" class="cart-title">Your bag<span id="cartCountLabel" class="cart-count-label">(0)</span></h2>
+    <button id="cartClose" class="icon-btn" type="button" aria-label="Close bag"><i class="ph ph-x" aria-hidden="true"></i></button>
+  </div>
+  <div id="cartItems" class="cart-items"></div>
+  <div class="cart-foot">
+    <div class="cart-subtotal"><span>Subtotal</span><strong id="cartSubtotal">$0</strong></div>
+    <p id="cartShip" class="cart-ship">Complimentary shipping over $60.</p>
+    <button class="btn btn--ink" type="button">Checkout <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+  </div>
+</aside>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.from((c || document).querySelectorAll(s)); };
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var motion = !reduceMotion && typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
+  if (motion) { gsap.registerPlugin(ScrollTrigger); }
+
+  /* ---------------- Data ---------------- */
+  var PRODUCTS = [
+    { id:'sierra-sage-oil', name:'Sierra Sage Body Oil', cat:'body', price:46, rating:'4.9', tag:'Bestseller', notes:'Clary sage · sweet almond · 100 ml', vessel:'bottle', short:'BODY OIL', body:['#E09A6E','#A85430'], cap:'#2B4636', bg:['#E4E8D3','#CBD5B7'], sprig:'#6C8769' },
+    { id:'terracotta-clay-mask', name:'Terracotta Clay Mask', cat:'face', price:34, rating:'4.8', tag:'', notes:'Red clay · calendula · 75 g', vessel:'jar', short:'CLAY MASK', body:['#E2A68C','#C16A47'], cap:'#8E4A30', bg:['#F1DFD2','#E4C3AE'], sprig:'#8FA37E' },
+    { id:'wild-oat-balm', name:'Wild Oat Cleansing Balm', cat:'face', price:32, rating:'4.9', tag:'', notes:'Oat straw · shea · 60 g', vessel:'jar', short:'CLEANSER', body:['#F0E5CE','#D2BC92'], cap:'#233D2C', bg:['#EDE5D0','#DACBA9'], sprig:'#9CAA83' },
+    { id:'riverstone-wash', name:'Riverstone Hand Wash', cat:'body', price:28, rating:'4.8', tag:'', notes:'Cedar leaf · soap bark · 250 ml', vessel:'bottle', short:'HAND WASH', body:['#A9B99C','#6E8768'], cap:'#233D2C', bg:['#E4E8D3','#CBD5B7'], sprig:'#7E9273' },
+    { id:'fig-leaf-soap', name:'Fig Leaf Bar Soap', cat:'body', price:16, rating:'4.7', tag:'New', notes:'Fig leaf · olive oil · 120 g', vessel:'bar', short:'', body:['#7E9273','#3F5A45'], cap:'#233D2C', bg:['#E7E9D6','#D2DABE'], sprig:'#5F7C63' },
+    { id:'hearth-candle', name:'Hearth Candle', cat:'home', price:42, rating:'4.9', tag:'', notes:'Woodsmoke · vetiver · 40 hr burn', vessel:'candle', short:'CANDLE', body:['#D99167','#A85430'], cap:'#2B4636', bg:['#EDE3CE','#DCCAA8'], sprig:'#8FA37E' },
+    { id:'rosehip-serum', name:'Rosehip Renewal Serum', cat:'face', price:54, rating:'5.0', tag:'Cult fave', notes:'Rosehip · sea buckthorn · 30 ml', vessel:'bottle', short:'SERUM', body:['#E5A587','#B85F48'], cap:'#233D2C', bg:['#F1DACD','#E5BCA6'], sprig:'#B65C4A' },
+    { id:'cedar-linen-mist', name:'Cedar & Moss Linen Mist', cat:'home', price:30, rating:'4.7', tag:'', notes:'Cedarwood · moss · 200 ml', vessel:'bottle', short:'LINEN MIST', body:['#8FA37E','#4F6B54'], cap:'#233D2C', bg:['#E4E8D3','#CBD5B7'], sprig:'#6C8769' }
+  ];
+
+  var BOTANICALS = [
+    { id:'sage', name:'Clary Sage', icon:'ph-leaf', origin:'Our north field — twelve miles from the press', desc:'Distilled the morning of harvest, the leaf gives a soft, green oil rich in linalyl acetate. It is the quiet backbone of the body oil and the hand wash: steadying, never sharp.', facts:[['Harvest','June, at dawn'],['Extraction','Steam-distilled'],['Blends with','Sweet almond, cedar']], note:'In 6 of our 8 formulas', used:['Sierra Sage Body Oil','Riverstone Hand Wash'], tint:['#DDE3CC','#BCC9A6'], color:'#4F6B54' },
+    { id:'calendula', name:'Calendula', icon:'ph-flower-lotus', origin:'Two rows over, tended by the Okafor family', desc:'Whole petals are dried slowly in the barn loft, then infused in sunflower oil for six weeks. The result is a golden, gentle oil we reach for whenever skin is tired or windburnt — or simply asking for less.', facts:[['Harvest','July–September'],['Extraction','Six-week solar infusion'],['Blends with','Oat straw, shea']], note:'In our balm and clay mask', used:['Terracotta Clay Mask','Wild Oat Cleansing Balm'], tint:['#F1E0C4','#E4C89C'], color:'#A9753F' },
+    { id:'oat', name:'Oat Straw', icon:'ph-plant', origin:'Dry-farmed on the eastern edge of the farm', desc:'Oat straw is the quiet soother. We steep cut stems into a silky brew rich in beta-glucans, then fold it into the cleansing balm so skin feels cushioned rather than stripped.', facts:[['Harvest','Late August'],['Extraction','Low-heat decoction'],['Blends with','Calendula, shea']], note:'In our cleansing balm', used:['Wild Oat Cleansing Balm'], tint:['#EAE2CC','#D6C7A5'], color:'#7A6B4F' },
+    { id:'rosehip', name:'Rosehip', icon:'ph-drop', origin:'Foraged along the hedgerow we planted in 2011', desc:'Pressed cold from late-summer hips, this is the brightest oil we make — vivid with carotenoids and linoleic acid. A few drops at night is the whole ritual; we add nothing but a whisper of vitamin E.', facts:[['Harvest','September, first frost'],['Extraction','Cold-pressed, unfiltered'],['Blends with','Sea buckthorn, jojoba']], note:'In our renewal serum', used:['Rosehip Renewal Serum'], tint:['#F0D3C2','#DFA98E'], color:'#B65C4A' }
+  ];
+
+  var TESTIMONIALS = [
+    { quote:'The body oil smells like rain on warm stone — I have genuinely stopped wearing perfume.', name:'Naomi R.', place:'Portland, Oregon', product:'Sierra Sage Body Oil', initial:'N', tint:'#8FA37E' },
+    { quote:'My skin has never been calmer. I finished the balm in six weeks, then sent the jar back for a refill.', name:'Marguerite T.', place:'Ashland, Oregon', product:'Wild Oat Cleansing Balm', initial:'M', tint:'#C96F4A' },
+    { quote:'It is the first subscription I have kept past month two. The ritual, it turns out, is the point.', name:'Theo L.', place:'Seattle, Washington', product:'Rosehip Renewal Serum', initial:'T', tint:'#5F7C63' }
+  ];
+
+  /* ---------------- Product illustration + cards ---------------- */
+  function artSVG(p) {
+    var u = p.id, b = p.body, g = p.bg;
+    var defs = '<linearGradient id="body-' + u + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="' + b[0] + '"/><stop offset="1" stop-color="' + b[1] + '"/></linearGradient>' +
+      '<radialGradient id="bg-' + u + '" cx=".32" cy=".26" r=".9"><stop offset="0" stop-color="' + g[0] + '"/>' +
+      '<stop offset="1" stop-color="' + g[1] + '"/></radialGradient>';
+    function label(x, y, w, h, big) {
+      big = big || 15;
+      return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="7" fill="#FAF6EC"/>' +
+        '<text x="' + (x + w / 2) + '" y="' + (y + big + 9) + '" text-anchor="middle" font-family="Fraunces Variable, Georgia, serif" font-size="' + big + '" font-weight="600" letter-spacing="-.2" fill="#233D2C">loam</text>' +
+        '<line x1="' + (x + 10) + '" y1="' + (y + big + 16) + '" x2="' + (x + w - 10) + '" y2="' + (y + big + 16) + '" stroke="#233D2C" stroke-opacity=".18"/>' +
+        (p.short ? '<text x="' + (x + w / 2) + '" y="' + (y + big + 30) + '" text-anchor="middle" font-family="Inter Variable, sans-serif" font-size="5.6" font-weight="600" letter-spacing="1.2" fill="#7A6B4F">' + p.short + '</text>' : '');
+    }
+    var vessel = '';
+    if (p.vessel === 'bottle') {
+      vessel = '<rect x="144" y="56" width="30" height="14" rx="7" fill="' + p.cap + '"/>' +
+        '<rect x="172" y="58" width="20" height="8" rx="4" fill="' + p.cap + '"/>' +
+        '<rect x="150" y="68" width="20" height="32" rx="6" fill="' + p.cap + '"/>' +
+        '<rect x="116" y="94" width="88" height="146" rx="26" fill="url(#body-' + u + ')"/>' +
+        '<rect x="128" y="110" width="10" height="112" rx="5" fill="#fff" opacity=".18"/>' +
+        label(134, 138, 52, 76, 15);
+    } else if (p.vessel === 'jar') {
+      vessel = '<rect x="100" y="100" width="120" height="36" rx="14" fill="' + p.cap + '"/>' +
+        '<rect x="102" y="132" width="116" height="110" rx="28" fill="url(#body-' + u + ')"/>' +
+        '<rect x="114" y="146" width="11" height="82" rx="5.5" fill="#fff" opacity=".18"/>' +
+        label(126, 160, 68, 58, 15);
+    } else if (p.vessel === 'candle') {
+      vessel = '<line x1="160" y1="140" x2="160" y2="122" stroke="#4A4233" stroke-width="3" stroke-linecap="round"/>' +
+        '<rect x="108" y="136" width="104" height="100" rx="18" fill="url(#body-' + u + ')"/>' +
+        '<rect x="114" y="140" width="92" height="34" rx="12" fill="#F3E7D3"/>' +
+        '<rect x="118" y="152" width="9" height="70" rx="4.5" fill="#fff" opacity=".18"/>' +
+        label(128, 180, 64, 46, 14);
+    } else if (p.vessel === 'bar') {
+      vessel = '<g transform="rotate(-6 160 200)">' +
+        '<rect x="92" y="172" width="136" height="58" rx="28" fill="url(#body-' + u + ')"/>' +
+        '<rect x="106" y="180" width="108" height="8" rx="4" fill="#fff" opacity=".22"/>' +
+        '<text x="160" y="216" text-anchor="middle" font-family="Fraunces Variable, Georgia, serif" font-size="17" font-weight="600" letter-spacing="-.2" fill="#FAF6EC">loam</text></g>';
+    }
+    return '<svg class="art-svg" viewBox="0 0 320 280" role="img" aria-label="' + p.name + ' illustration">' +
+      '<defs>' + defs + '</defs>' +
+      '<path d="M52 146 C 54 82, 118 49, 178 62 C 238 75, 272 112, 266 162 C 260 214, 214 241, 156 236 C 98 231, 50 204, 52 146 Z" fill="url(#bg-' + u + ')"/>' +
+      '<use href="#leaf" transform="translate(62 186) rotate(-34) scale(.96)" fill="' + p.sprig + '" opacity=".85"/>' +
+      '<use href="#leaf" transform="translate(214 196) rotate(28) scale(.9)" fill="' + p.sprig + '" opacity=".7"/>' +
+      '<ellipse cx="160" cy="243" rx="78" ry="10" fill="#233D2C" opacity=".12"/>' + vessel + '</svg>';
+  }
+
+  function cardHTML(p) {
+    return '<article class="card" data-cat="' + p.cat + '" data-id="' + p.id + '">' +
+      '<div class="card-art">' + (p.tag ? '<span class="tag">' + p.tag + '</span>' : '') + artSVG(p) + '</div>' +
+      '<div class="card-body">' +
+        '<div class="card-top"><div><h3 class="card-name">' + p.name + '</h3><p class="card-notes">' + p.notes + '</p></div>' +
+        '<button class="add-btn" type="button" data-add="' + p.id + '" aria-label="Add ' + p.name + ' to bag"><i class="ph ph-plus" aria-hidden="true"></i></button></div>' +
+        '<div class="card-foot"><span class="card-price">$' + p.price + '</span><span class="card-rate"><i class="ph-fill ph-star" aria-hidden="true"></i>' + p.rating + '<span class="sr-only"> out of 5</span></span></div>' +
+      '</div></article>';
+  }
+
+  var productGrid = $('#productGrid');
+  var currentFilter = 'all';
+  function visibleProducts() {
+    return PRODUCTS.filter(function (p) { return currentFilter === 'all' || p.cat === currentFilter; });
+  }
+  function renderGrid() {
+    productGrid.innerHTML = visibleProducts().map(cardHTML).join('');
+  }
+  function applyFilter(name) {
+    currentFilter = name;
+    $$('#filterTabs .filter-tab').forEach(function (b) {
+      var on = b.dataset.filter === name;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    var swap = function () {
+      renderGrid();
+      if (motion) {
+        gsap.from('#productGrid .card', { opacity: 0, y: 22, duration: .55, stagger: .055, ease: 'power2.out', clearProps: 'opacity,transform' });
+      }
+    };
+    if (motion) {
+      gsap.to(productGrid, { opacity: 0, y: 8, duration: .16, ease: 'power1.in', overwrite: true, onComplete: function () { swap(); gsap.to(productGrid, { opacity: 1, y: 0, duration: .22, clearProps: 'opacity,transform' }); } });
+    } else { swap(); }
+  }
+  renderGrid();
+
+  /* ---------------- Cart ---------------- */
+  var cart = new Map();
+  var bagBtn = $('#bagBtn'), bagCount = $('#bagCount'), drawer = $('#cartDrawer'), backdrop = $('#cartBackdrop');
+  var cartItemsEl = $('#cartItems'), cartSubtotalEl = $('#cartSubtotal'), cartCountLabel = $('#cartCountLabel'), cartShipEl = $('#cartShip');
+  var toast = $('#toast'), toastTimer = null;
+
+  function byId(id) { return PRODUCTS.find(function (p) { return p.id === id; }); }
+  function cartQty() { var n = 0; cart.forEach(function (q) { n += q; }); return n; }
+  function cartSub() { var s = 0; cart.forEach(function (q, id) { s += q * byId(id).price; }); return s; }
+
+  function updateBadge() {
+    var n = cartQty();
+    bagCount.textContent = n;
+    bagCount.classList.toggle('is-filled', n > 0);
+    bagBtn.setAttribute('aria-label', n ? 'Open shopping bag, ' + n + ' item' + (n > 1 ? 's' : '') : 'Open shopping bag, empty');
+  }
+  function bumpBadge() {
+    bagCount.classList.remove('is-bump');
+    void bagCount.offsetWidth;
+    if (cartQty()) bagCount.classList.add('is-bump');
+  }
+  function renderCart() {
+    var entries = Array.from(cart.entries());
+    cartCountLabel.textContent = '(' + cartQty() + ')';
+    if (!entries.length) {
+      cartItemsEl.innerHTML = '<div class="cart-empty"><i class="ph ph-shopping-bag" aria-hidden="true"></i><p>Your bag is empty — for now.</p>' +
+        '<button class="btn btn--ghost" type="button" data-close-cart>Browse the shelf</button></div>';
+      cartSubtotalEl.textContent = '$0';
+      cartShipEl.textContent = 'Complimentary shipping over $60.';
+      return;
+    }
+    cartItemsEl.innerHTML = entries.map(function (entry) {
+      var p = byId(entry[0]), qty = entry[1];
+      return '<div class="cart-item">' +
+        '<span class="cart-swatch" aria-hidden="true" style="background:linear-gradient(135deg,' + p.body[0] + ',' + p.body[1] + ')">' + p.name.charAt(0) + '</span>' +
+        '<div class="cart-item-main">' +
+          '<p class="cart-item-name">' + p.name + '</p>' +
+          '<p class="cart-item-meta">' + p.notes + '</p>' +
+          '<div class="cart-item-controls">' +
+            '<button class="qty-btn" type="button" data-cart="dec" data-id="' + p.id + '" aria-label="Decrease ' + p.name + ' quantity"><i class="ph ph-minus" aria-hidden="true"></i></button>' +
+            '<span class="qty-val">' + qty + '</span>' +
+            '<button class="qty-btn" type="button" data-cart="inc" data-id="' + p.id + '" aria-label="Increase ' + p.name + ' quantity"><i class="ph ph-plus" aria-hidden="true"></i></button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cart-item-side"><span class="cart-item-price">$' + (p.price * qty) + '</span>' +
+          '<button class="cart-remove" type="button" data-cart="remove" data-id="' + p.id + '">Remove</button></div>' +
+      '</div>';
+    }).join('');
+    var sub = cartSub();
+    cartSubtotalEl.textContent = '$' + sub;
+    cartShipEl.textContent = sub >= 60 ? 'Carbon-neutral shipping is on us.' : 'You are $' + (60 - sub) + ' away from complimentary shipping.';
+  }
+
+  function openCart() {
+    hideToast();
+    drawer.classList.add('is-open');
+    drawer.removeAttribute('inert');
+    drawer.setAttribute('aria-hidden', 'false');
+    backdrop.classList.add('is-open');
+    backdrop.removeAttribute('aria-hidden');
+    bagBtn.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    $('#cartClose').focus();
+  }
+  function closeCart() {
+    drawer.classList.remove('is-open');
+    drawer.setAttribute('inert', '');
+    drawer.setAttribute('aria-hidden', 'true');
+    backdrop.classList.remove('is-open');
+    backdrop.setAttribute('aria-hidden', 'true');
+    bagBtn.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    bagBtn.focus();
+  }
+  function hideToast() {
+    toast.classList.remove('is-visible');
+    toast.setAttribute('aria-hidden', 'true');
+    toast.tabIndex = -1;
+  }
+  function showToast(name) {
+    toast.innerHTML = '<i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>' + name + ' added to your bag</span><span class="toast-more">View bag</span>';
+    toast.classList.add('is-visible');
+    toast.setAttribute('aria-hidden', 'false');
+    toast.tabIndex = 0;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 3600);
+  }
+  function addToCart(id) {
+    var p = byId(id);
+    if (!p) return;
+    cart.set(id, (cart.get(id) || 0) + 1);
+    updateBadge();
+    bumpBadge();
+    renderCart();
+    showToast(p.name);
+  }
+  toast.addEventListener('click', function () { hideToast(); openCart(); });
+  bagBtn.addEventListener('click', openCart);
+  $('#cartClose').addEventListener('click', closeCart);
+  backdrop.addEventListener('click', closeCart);
+  drawer.addEventListener('click', function (e) {
+    if (e.target.closest('[data-close-cart]')) { closeCart(); return; }
+    var btn = e.target.closest('[data-cart]');
+    if (!btn) return;
+    var id = btn.dataset.id, action = btn.dataset.cart;
+    if (action === 'inc') cart.set(id, cart.get(id) + 1);
+    if (action === 'dec') { var q = cart.get(id) - 1; if (q <= 0) cart.delete(id); else cart.set(id, q); }
+    if (action === 'remove') cart.delete(id);
+    updateBadge();
+    renderCart();
+    if (!cart.size) { $('#cartClose').focus(); }
+  });
+  productGrid.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-add]');
+    if (btn) addToCart(btn.dataset.add);
+  });
+  $('#filterTabs').addEventListener('click', function (e) {
+    var b = e.target.closest('.filter-tab');
+    if (b) applyFilter(b.dataset.filter);
+  });
+  updateBadge();
+  renderCart();
+
+  /* ---------------- Header + mobile menu ---------------- */
+  var header = $('#siteHeader'), menuBtn = $('#menuBtn'), menuIcon = $('#menuIcon'), mobileMenu = $('#mobileMenu');
+  function onScroll() { header.classList.toggle('is-scrolled', window.scrollY > 10); }
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  function setMenu(open) {
+    mobileMenu.classList.toggle('is-open', open);
+    header.classList.toggle('menu-open', open);
+    if (open) { mobileMenu.removeAttribute('inert'); } else { mobileMenu.setAttribute('inert', ''); }
+    menuIcon.className = open ? 'ph ph-x' : 'ph ph-list';
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+  menuBtn.addEventListener('click', function () { setMenu(!mobileMenu.classList.contains('is-open')); });
+  mobileMenu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (drawer.classList.contains('is-open')) closeCart();
+    if (mobileMenu.classList.contains('is-open')) { setMenu(false); menuBtn.focus(); }
+  });
+
+  /* ---------------- Botanical index tabs ---------------- */
+  var ingPanel = $('#ingPanel');
+  var ingTabs = $('#ingTabs');
+  function renderIngredient(i) {
+    var b = BOTANICALS[i];
+    ingPanel.setAttribute('aria-labelledby', 'tab-' + b.id);
+    ingPanel.innerHTML =
+      '<div class="ing-head">' +
+        '<span class="ing-art" aria-hidden="true" style="background:linear-gradient(140deg,' + b.tint[0] + ',' + b.tint[1] + ');color:' + b.color + '"><i class="ph ' + b.icon + '"></i></span>' +
+        '<div><p class="eyebrow">Hero botanical · 0' + (i + 1) + '</p><h3 class="ing-name">' + b.name + '</h3>' +
+        '<p class="ing-origin"><i class="ph ph-map-pin" aria-hidden="true"></i>' + b.origin + '</p></div>' +
+      '</div>' +
+      '<p class="ing-desc">' + b.desc + '</p>' +
+      '<dl class="ing-facts">' + b.facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>'; }).join('') + '</dl>' +
+      '<p class="ing-note"><i class="ph ph-sparkle" aria-hidden="true"></i>' + b.note + '</p>' +
+      '<div class="ing-used"><span>Found in</span>' +
+        b.used.map(function (u) { return '<span class="ing-chip"><i class="ph ph-leaf" aria-hidden="true"></i>' + u + '</span>'; }).join('') +
+      '</div>';
+    if (motion) {
+      gsap.from(ingPanel.children, { opacity: 0, y: 16, duration: .55, stagger: .07, ease: 'power2.out', clearProps: 'opacity,transform' });
+    }
+  }
+  function selectIngredient(i) {
+    $$('.index-tab', ingTabs).forEach(function (t) {
+      var on = Number(t.dataset.index) === i;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+    });
+    renderIngredient(i);
+  }
+  ingTabs.addEventListener('click', function (e) {
+    var t = e.target.closest('.index-tab');
+    if (t) selectIngredient(Number(t.dataset.index));
+  });
+  ingTabs.addEventListener('keydown', function (e) {
+    var keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+    if (!(e.key in keys)) return;
+    var tabs = $$('.index-tab', ingTabs);
+    var cur = tabs.findIndex(function (t) { return t.classList.contains('is-active'); });
+    var next = (cur + keys[e.key] + tabs.length) % tabs.length;
+    e.preventDefault();
+    selectIngredient(next);
+    tabs[next].focus();
+  });
+  renderIngredient(0);
+
+  /* ---------------- Testimonial carousel ---------------- */
+  var tIndex = 0;
+  var tQuote = $('#tQuote'), tName = $('#tName'), tPlace = $('#tPlace'), tProduct = $('#tProduct'), tAvatar = $('#tAvatar'), tCounter = $('#tCounter'), tDots = $('#tDots');
+  tDots.innerHTML = TESTIMONIALS.map(function (_, i) {
+    return '<button class="dot" type="button" data-dot="' + i + '" aria-label="Show testimonial ' + (i + 1) + '"></button>';
+  }).join('');
+  function renderTestimonial(i, animate) {
+    var t = TESTIMONIALS[i];
+    tQuote.textContent = '\u201C' + t.quote + '\u201D';
+    tName.textContent = t.name;
+    tPlace.textContent = t.place;
+    tProduct.textContent = t.product;
+    tAvatar.textContent = t.initial;
+    tAvatar.style.background = t.tint;
+    tCounter.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(TESTIMONIALS.length).padStart(2, '0');
+    $$('.dot', tDots).forEach(function (d, di) { d.classList.toggle('is-active', di === i); });
+    if (animate && motion) {
+      gsap.fromTo('#tBody > *', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .5, stagger: .05, ease: 'power2.out', overwrite: true });
+    }
+  }
+  function stepTestimonial(dir) {
+    tIndex = (tIndex + dir + TESTIMONIALS.length) % TESTIMONIALS.length;
+    renderTestimonial(tIndex, true);
+  }
+  $('#tPrev').addEventListener('click', function () { stepTestimonial(-1); });
+  $('#tNext').addEventListener('click', function () { stepTestimonial(1); });
+  tDots.addEventListener('click', function (e) {
+    var d = e.target.closest('[data-dot]');
+    if (!d) return;
+    tIndex = Number(d.dataset.dot);
+    renderTestimonial(tIndex, true);
+  });
+  renderTestimonial(0, false);
+
+  /* ---------------- FAQ accordion ---------------- */
+  var faqList = $('#faqList');
+  faqList.addEventListener('click', function (e) {
+    var btn = e.target.closest('.faq-q');
+    if (!btn) return;
+    var item = btn.closest('.faq-item');
+    var wasOpen = item.classList.contains('is-open');
+    $$('.faq-item.is-open', faqList).forEach(function (other) {
+      if (other !== item) {
+        other.classList.remove('is-open');
+        $('.faq-q', other).setAttribute('aria-expanded', 'false');
+      }
+    });
+    item.classList.toggle('is-open', !wasOpen);
+    btn.setAttribute('aria-expanded', String(!wasOpen));
+  });
+
+  /* ---------------- Newsletter ---------------- */
+  var newsForm = $('#newsForm'), newsEmail = $('#newsEmail'), newsMsg = $('#newsMsg');
+  var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  newsForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var value = newsEmail.value.trim();
+    var ok = emailPattern.test(value);
+    newsMsg.classList.toggle('is-error', !ok);
+    if (!ok) {
+      newsMsg.textContent = 'That address doesn\u2019t look quite right. Mind checking it?';
+      newsEmail.focus();
+      return;
+    }
+    newsMsg.textContent = 'Welcome to the field — a note from the farm is on its way.';
+    newsEmail.value = '';
+  });
+  newsEmail.addEventListener('input', function () {
+    if (newsMsg.textContent) { newsMsg.textContent = ''; newsMsg.classList.remove('is-error'); }
+  });
+
+  /* ---------------- Motion (GSAP) ---------------- */
+  if (motion) {
+    var intro = gsap.timeline({ defaults: { ease: 'power3.out', duration: .9 }, delay: .12 });
+    intro.from('.hero .eyebrow', { opacity: 0, y: 16, duration: .7 })
+      .from('.hero-title', { opacity: 0, y: 36 }, '-=.5')
+      .from('.hero-lede', { opacity: 0, y: 22 }, '-=.62')
+      .from('.hero-cta', { opacity: 0, y: 20 }, '-=.6')
+      .from('.hero-trust', { opacity: 0, y: 16 }, '-=.62')
+      .from('.hero-art', { opacity: 0, scale: .94, y: 24, transformOrigin: '50% 60%', duration: 1.1 }, '-=.9')
+      .from('.chip', { opacity: 0, y: 18, duration: .7, stagger: .12 }, '-=.7')
+      .from('.badge-spin', { opacity: 0, scale: .8, duration: .7 }, '-=.7');
+
+    gsap.to('.hero-art', { y: -10, duration: 4.6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    gsap.to('.chip-rating', { y: -8, duration: 3.6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    gsap.to('.chip-refill', { y: 8, duration: 4.2, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    gsap.to('.badge-spin', { rotation: 360, duration: 28, ease: 'none', repeat: -1 });
+    gsap.to('.hero-glow--1', { x: 40, y: 30, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    gsap.to('.hero-glow--2', { x: -30, y: -20, duration: 11, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    gsap.to('#marqueeTrack', { xPercent: -50, duration: 44, ease: 'none', repeat: -1 });
+
+    ScrollTrigger.batch('.reveal', {
+      start: 'top 88%',
+      onEnter: function (batch) {
+        gsap.fromTo(batch, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: .75, stagger: .08, ease: 'power3.out', overwrite: true, clearProps: 'opacity,transform' });
+      }
+    });
+    gsap.from('#productGrid .card', {
+      opacity: 0, y: 26, duration: .65, stagger: .07, ease: 'power3.out', clearProps: 'opacity,transform',
+      scrollTrigger: { trigger: '#productGrid', start: 'top 85%' }
+    });
+    $$('.stat-num').forEach(function (el) {
+      var end = parseInt(el.dataset.count, 10);
+      var obj = { v: 0 };
+      ScrollTrigger.create({
+        trigger: el, start: 'top 88%', once: true,
+        onEnter: function () {
+          gsap.to(obj, {
+            v: end, duration: 1.9, ease: 'power2.out',
+            onUpdate: function () { el.textContent = Math.round(obj.v).toLocaleString('en-US'); }
+          });
+        }
+      });
+    });
+    window.addEventListener('load', function () { ScrollTrigger.refresh(); });
+  } else {
+    $$('.stat-num').forEach(function (el) {
+      el.textContent = parseInt(el.dataset.count, 10).toLocaleString('en-US');
+    });
+  }
+})();
+</script>
+</body>
+</html>

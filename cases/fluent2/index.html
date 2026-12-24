@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Display – Lumen Settings</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./vendor/phosphor/regular/style.css">
+<style>
+/* ------------------------------------------------------------------
+   Fonts: Selawik (Microsoft's open, metric-compatible Segoe UI) is
+   vendored as the local fallback for Segoe UI Variable.
+------------------------------------------------------------------- */
+@font-face{font-family:"Selawik";src:url("./vendor/fonts/selawik-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Selawik";src:url("./vendor/fonts/selawik-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Selawik";src:url("./vendor/fonts/selawik-latin-700-normal.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+
+/* ---------------------------- tokens ------------------------------ */
+:root{
+  --font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",Selawik,"Noto Sans","Source Han Sans CN",system-ui,sans-serif;
+  --bg:#F3F3F3;
+  --surface:rgba(255,255,255,.72);
+  --surface-strong:rgba(255,255,255,.88);
+  --text:#1B1B1B;
+  --text-soft:#3B3B3B;
+  --muted:#5C6670;
+  --accent:#0067C0;
+  --accent-hover:#005BA8;
+  --accent-press:#004E90;
+  --border:rgba(0,0,0,.07);
+  --divider:rgba(0,0,0,.055);
+  --radius:8px;
+  --radius-sm:4px;
+  --shadow-1:0 1px 2px rgba(0,0,0,.05), 0 2px 6px -4px rgba(0,0,0,.12);
+  --shadow-2:0 0 0 1px rgba(0,0,0,.08), 0 10px 30px rgba(0,0,0,.2), 0 2px 6px rgba(0,0,0,.12);
+
+  /* Fluent 2 design tokens for @fluentui/web-components */
+  --body-font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",Selawik,"Noto Sans",sans-serif;
+  --control-corner-radius:4;
+  --layer-corner-radius:8;
+  --focus-stroke-width:2;
+  --accent-fill-rest:#0067C0;
+  --accent-fill-hover:#005BA8;
+  --accent-fill-active:#004E90;
+  --accent-fill-focus:#0067C0;
+  --accent-foreground-rest:#005BA8;
+  --accent-foreground-hover:#004E90;
+  --accent-foreground-active:#00437C;
+  --accent-foreground-focus:#005BA8;
+  --accent-stroke-control-rest:#0067C0;
+  --accent-stroke-control-hover:#005BA8;
+  --accent-stroke-control-active:#004E90;
+  --accent-stroke-control-focus:#0067C0;
+  --foreground-on-accent-rest:#ffffff;
+  --foreground-on-accent-hover:#ffffff;
+  --foreground-on-accent-active:#ffffff;
+  --foreground-on-accent-focus:#ffffff;
+  --neutral-foreground-rest:#1B1B1B;
+  --neutral-fill-input-rest:#ffffff;
+  --neutral-fill-input-hover:#ffffff;
+  --neutral-fill-input-active:#ffffff;
+  --neutral-fill-input-focus:#ffffff;
+  --neutral-fill-rest:rgba(0,0,0,.04);
+  --neutral-fill-hover:rgba(0,0,0,.06);
+  --focus-stroke-outer:#0067C0;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:var(--font);
+  font-size:14px;
+  line-height:20px;
+  color:var(--text);
+  background:#dfe7f2;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+b,strong{font-weight:600}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ph{font-size:16px;line-height:1;flex:none}
+
+/* --------------------------- wallpaper ----------------------------- */
+.wallpaper{
+  position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--wbase,#e7effa);
+  --wbase:#e7effa;--w1:#2b6fd6;--w2:#8f7ce8;--w3:#1e8fd0;--w4:#f2a4c8;
+  transition:background .4s ease;
+}
+.wallpaper[data-wp="dusk"]{--wbase:#f2e6f5;--w1:#e060a8;--w2:#8e5bd6;--w3:#f39a5b;--w4:#6b7ff0}
+.wallpaper[data-wp="mist"]{--wbase:#e9f2ee;--w1:#3aa696;--w2:#7ec6b4;--w3:#b9c9de;--w4:#f1e4bd}
+.wallpaper[data-wp="ember"]{--wbase:#f6ece4;--w1:#e2693b;--w2:#f2a541;--w3:#c44536;--w4:#8f5bd6}
+.blob{position:absolute;border-radius:50%;filter:blur(72px);opacity:.85;transition:background .4s ease}
+.blob.b1{width:62vw;height:62vw;left:-12vw;top:-30vw;background:var(--w1)}
+.blob.b2{width:44vw;height:44vw;right:-8vw;top:-10vw;background:var(--w2);opacity:.7}
+.blob.b3{width:54vw;height:54vw;left:14vw;bottom:-34vw;background:var(--w3);opacity:.75}
+.blob.b4{width:38vw;height:38vw;right:6vw;bottom:-18vw;background:var(--w4);opacity:.65}
+.wallpaper::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 45%,rgba(255,255,255,.22))}
+
+/* ---------------------------- desktop ------------------------------ */
+.desktop{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:28px}
+.app-window{
+  position:relative;
+  width:100%;max-width:1392px;height:calc(100vh - 56px);min-height:660px;max-height:900px;
+  display:flex;flex-direction:column;overflow:hidden;
+  border-radius:var(--radius);
+  background:linear-gradient(180deg,rgba(250,251,253,.8),rgba(243,243,243,.76));
+  -webkit-backdrop-filter:blur(72px) saturate(170%);
+  backdrop-filter:blur(72px) saturate(170%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.1),0 2px 5px rgba(0,0,0,.08),0 36px 72px -18px rgba(0,0,0,.38);
+  transition:background .3s ease;
+}
+.app-window[data-material="mica-alt"]{background:linear-gradient(180deg,rgba(240,244,250,.88),rgba(232,238,247,.85));-webkit-backdrop-filter:blur(48px) saturate(180%);backdrop-filter:blur(48px) saturate(180%)}
+.app-window[data-material="acrylic"]{background:linear-gradient(180deg,rgba(248,249,252,.62),rgba(240,243,249,.58));-webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%)}
+.app-window[data-material="solid"],.app-window.no-transparency{background:#F3F3F3;-webkit-backdrop-filter:none;backdrop-filter:none}
+.app-window[data-material="solid"] .content,.app-window.no-transparency .content{background:#F7F7F7}
+.app-window[data-material="solid"] .sidebar,.app-window.no-transparency .sidebar{background:#F3F3F3}
+
+/* ---------------------------- title bar ---------------------------- */
+.titlebar{
+  position:relative;z-index:6;flex:0 0 48px;display:flex;align-items:center;gap:10px;
+  padding:0 0 0 14px;min-width:0;
+}
+.titlebar .menu-btn{display:none}
+.titlebar-brand{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600;letter-spacing:.01em;color:#2b2b2b;white-space:nowrap}
+.app-mark{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;color:#fff;font-size:12px;background:linear-gradient(140deg,#2f7fe0,#0067C0);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.app-mark .ph{font-size:12px}
+.titlebar .search{flex:0 1 340px;min-width:0;margin-left:6px}
+.titlebar .search fluent-text-field{width:100%;font-family:var(--font)}
+.titlebar-spacer{flex:1;min-width:0}
+.icon-btn{
+  display:inline-grid;place-items:center;width:34px;height:32px;flex:none;
+  border:0;border-radius:4px;background:transparent;color:#2b2b2b;cursor:pointer;
+  transition:background .12s ease;
+}
+.icon-btn:hover{background:rgba(0,0,0,.055)}
+.icon-btn:active{background:rgba(0,0,0,.09)}
+.icon-btn[aria-expanded="true"]{background:rgba(0,0,0,.07)}
+.caption{display:flex;align-self:stretch;margin-left:2px}
+.caption button{
+  width:46px;height:100%;display:grid;place-items:center;border:0;background:transparent;color:#2b2b2b;cursor:default;
+}
+.caption button .ph{font-size:12px}
+.caption button:hover{background:rgba(0,0,0,.055)}
+.caption button.close:hover{background:#c42b1c;color:#fff}
+
+/* ----------------------------- body -------------------------------- */
+.app-body{position:relative;flex:1;display:flex;min-height:0}
+.scrim{position:absolute;inset:0;z-index:20;background:rgba(20,26,34,.35);display:none}
+
+/* ---------------------------- sidebar ------------------------------ */
+.sidebar{
+  flex:0 0 268px;width:268px;display:flex;flex-direction:column;min-height:0;
+  padding:6px 8px 12px;overflow-y:auto;overflow-x:hidden;
+  background:rgba(243,243,243,.42);
+  border-right:1px solid var(--border);
+  scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.2) transparent;
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border-radius:3px}
+.profile{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:6px;flex:none;
+  border:0;border-radius:6px;background:transparent;text-align:left;cursor:pointer;width:100%;
+  transition:background .12s ease;
+}
+.profile:hover{background:rgba(0,0,0,.04)}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(140deg,#5b8def,#2b5fd0);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+.profile-name{font-size:13px;font-weight:600;line-height:18px;display:block}
+.profile-mail{font-size:12px;color:var(--muted);line-height:16px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:168px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-row{
+  position:relative;display:flex;align-items:center;gap:12px;width:100%;height:36px;flex:none;
+  padding:0 10px;border:0;border-radius:4px;background:transparent;color:var(--text);
+  font-size:14px;line-height:20px;text-align:left;cursor:pointer;transition:background .12s ease;
+}
+.nav-row:hover{background:rgba(0,0,0,.045)}
+.nav-row:active{background:rgba(0,0,0,.07)}
+.nav-row .ph{font-size:16px;color:#3b3b3b}
+.nav-row[aria-current="page"]{background:rgba(0,0,0,.055);font-weight:600}
+.nav-row[aria-current="page"]::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:16px;border-radius:2px;background:var(--accent)}
+.nav-row .caret{margin-left:auto;font-size:12px;color:#5c5c5c;transition:transform .15s ease}
+.nav-row[aria-expanded="true"] .caret{transform:rotate(90deg)}
+.nav-row .nav-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-sub{display:flex;flex-direction:column;gap:2px}
+.nav-sub .nav-row{padding-left:38px;height:32px;font-size:13px}
+.nav-empty{padding:14px 12px;font-size:13px;color:var(--muted)}
+.sidebar-foot{margin-top:auto;padding:14px 10px 2px;font-size:11px;line-height:16px;color:var(--muted);flex:none}
+.sidebar-foot strong{display:block;font-size:12px;font-weight:600;color:var(--text-soft)}
+
+/* ---------------------------- content ------------------------------ */
+.content{
+  flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;padding:22px 30px 32px;
+  background:rgba(255,255,255,.5);
+  scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.22) transparent;
+}
+.content::-webkit-scrollbar{width:8px}
+.content::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border-radius:4px}
+.page-head{max-width:900px}
+.crumb{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--muted);min-height:16px}
+.crumb .ph{font-size:10px;color:#8a8a8a}
+.crumb span:last-child{color:var(--text-soft)}
+h1{font-size:28px;line-height:36px;font-weight:600;letter-spacing:-.015em;margin:6px 0 4px}
+.lede{margin:0 0 18px;color:var(--muted);font-size:13px;line-height:18px;max-width:640px}
+.pane{display:none;max-width:900px}
+.pane.is-active{display:block;animation:paneIn .18s ease-out both}
+@keyframes paneIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.top-grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:stretch}
+
+/* cards */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow-1);padding:4px 18px 6px;min-width:0;
+}
+.card + .card,.top-grid + .card,.card + .top-grid{margin-top:16px}
+.card-title{display:flex;align-items:center;gap:9px;font-size:14px;line-height:20px;font-weight:600;padding:12px 0 4px}
+.card-title .ph{font-size:16px;color:var(--text-soft)}
+.card-foot{display:flex;align-items:center;gap:12px;padding:10px 0 12px;border-top:1px solid var(--divider);flex-wrap:wrap}
+.card-foot .hint{margin:0;font-size:12px;line-height:16px;color:var(--muted);flex:1;min-width:180px}
+
+/* rows */
+.row{display:flex;align-items:center;gap:13px;padding:10px 0;border-top:1px solid var(--divider);min-width:0}
+.card-title + .row,.card-title + .pane-row,.card-title + .display-modes{border-top:0}
+.row-icon{width:22px;height:22px;display:grid;place-items:center;color:#3f3f3f;flex:none}
+.row-icon .ph{font-size:18px}
+.row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.row-label{font-size:14px;line-height:20px;color:var(--text);overflow-wrap:anywhere}
+.row-desc{font-size:12px;line-height:16px;color:var(--muted);overflow-wrap:anywhere}
+.row-control{flex:none;display:flex;align-items:center;gap:10px;min-width:0}
+.row-btn{border:0;background:transparent;width:100%;text-align:left;cursor:pointer;border-radius:4px;font:inherit;color:inherit;transition:background .12s ease}
+.row-btn:hover{background:rgba(0,0,0,.03)}
+.row-chevron{font-size:12px;color:#7a7a7a}
+.value{font-size:12px;line-height:16px;color:var(--text-soft);min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12px;line-height:16px;color:#1f4f23;background:rgba(56,160,74,.12);white-space:nowrap}
+.pill-soft{color:var(--text-soft);background:rgba(0,0,0,.05)}
+.pill-warn{color:#7a4c00;background:rgba(219,150,30,.16)}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8}
+.pill-soft::before{opacity:.45}
+
+/* controls */
+fluent-switch{flex:none}
+fluent-text-field{width:100%}
+.select-wrap{display:block;width:236px;max-width:100%}
+.select-wrap fluent-select{width:100%}
+.has-slider .row-control{width:236px}
+.has-slider fluent-slider{flex:1;min-width:120px}
+.has-select .row-control{align-self:center}
+fluent-radio-group{display:flex;flex-direction:column;gap:2px;padding:4px 0 6px}
+fluent-radio{font-size:13px}
+fluent-button{margin:2px 0}
+
+/* display preview */
+.preview-card{padding-bottom:10px;display:flex;flex-direction:column}
+.preview{
+  flex:1;display:flex;align-items:center;justify-content:center;min-height:150px;padding:6px 0 2px;
+  background:radial-gradient(110% 90% at 50% 0%,rgba(214,229,248,.85),rgba(214,229,248,0) 72%);
+  border-radius:6px;
+}
+.monitor{width:174px}
+.preview-screen{
+  position:relative;width:100%;aspect-ratio:16/10;border-radius:5px;overflow:hidden;
+  box-shadow:0 0 0 5px #242424,0 0 0 6px #4d4d4d,0 10px 22px -8px rgba(0,0,0,.4);
+  --pv-brightness:.92;--pv-sepia:0;--pv-saturate:1;
+  filter:brightness(var(--pv-brightness)) sepia(var(--pv-sepia)) saturate(var(--pv-saturate));
+  transition:filter .22s ease;
+}
+.preview-inner{position:absolute;inset:0;transform:scale(var(--pv-scale,.9));transform-origin:50% 50%;transition:transform .28s cubic-bezier(.2,.7,.3,1);display:flex;align-items:center;justify-content:center}
+.mini-desktop{position:absolute;inset:0;background:
+  radial-gradient(circle at 24% 26%,rgba(84,145,224,.95),transparent 52%),
+  radial-gradient(circle at 76% 28%,rgba(160,140,232,.9),transparent 52%),
+  radial-gradient(circle at 56% 92%,rgba(236,160,205,.85),transparent 58%),#dde8f6}
+.mini-window{position:relative;width:76%;height:66%;border-radius:2px;background:rgba(255,255,255,.86);box-shadow:0 3px 9px rgba(0,0,0,.24);display:grid;grid-template-columns:22% 1fr;grid-template-rows:9px 1fr;overflow:hidden}
+.mini-title{grid-column:1/-1;background:rgba(235,240,248,.92);border-bottom:1px solid rgba(0,0,0,.08)}
+.mini-side{background:rgba(240,243,248,.92);border-right:1px solid rgba(0,0,0,.06)}
+.mini-main{padding:4px;display:flex;flex-direction:column;gap:3px}
+.mini-line{height:3px;border-radius:2px;background:#9ca9ba;flex:none}
+.mini-line.w60{width:60%}.mini-line.w40{width:40%}.mini-line.w50{width:50%}
+.mini-card{flex:1;border-radius:2px;background:#fff;border:1px solid rgba(0,0,0,.07)}
+.mini-card.short{flex:.65}
+.monitor-chin{height:8px;margin:5px 12px 0;background:linear-gradient(#2c2c2c,#1b1b1b);border-radius:0 0 4px 4px}
+.monitor-stand{width:48px;height:15px;margin:0 auto;background:linear-gradient(180deg,#3a3a3a,#2a2a2a);clip-path:polygon(16% 0,84% 0,100% 100%,0 100%)}
+.preview-caption{margin:6px 0 2px;text-align:center;font-size:12px;line-height:16px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* multiple displays */
+.display-modes{padding:2px 0 4px}
+.display-legend{margin:2px 0 10px}
+
+/* walls / materials */
+.wallpapers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:8px 0 12px}
+.wallpaper-option{
+  display:flex;flex-direction:column;gap:6px;padding:6px;border:1px solid var(--border);border-radius:6px;
+  background:rgba(255,255,255,.55);cursor:pointer;font-size:12px;color:var(--text-soft);text-align:left;
+  transition:box-shadow .12s ease,border-color .12s ease,background .12s ease;
+}
+.wallpaper-option:hover{background:rgba(255,255,255,.8)}
+.wallpaper-option[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.wallpaper-option span:last-child{padding:0 2px}
+.wallpaper-thumb{display:block;height:56px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.wp-bloom{background:radial-gradient(circle at 28% 30%,#2b6fd6,transparent 58%),radial-gradient(circle at 75% 32%,#8f7ce8,transparent 58%),radial-gradient(circle at 55% 90%,#f2a4c8,transparent 62%),#e7effa}
+.wp-dusk{background:radial-gradient(circle at 28% 30%,#e060a8,transparent 58%),radial-gradient(circle at 75% 32%,#8e5bd6,transparent 58%),radial-gradient(circle at 55% 90%,#f39a5b,transparent 62%),#f2e6f5}
+.wp-mist{background:radial-gradient(circle at 28% 30%,#3aa696,transparent 58%),radial-gradient(circle at 75% 32%,#7ec6b4,transparent 58%),radial-gradient(circle at 55% 90%,#b9c9de,transparent 62%),#e9f2ee}
+.wp-ember{background:radial-gradient(circle at 28% 30%,#e2693b,transparent 58%),radial-gradient(circle at 75% 32%,#f2a541,transparent 58%),radial-gradient(circle at 55% 90%,#8f5bd6,transparent 62%),#f6ece4}
+
+/* ---------------------------- inspector ---------------------------- */
+.inspector{
+  flex:0 0 288px;width:288px;display:none;flex-direction:column;gap:14px;min-height:0;
+  padding:22px 18px 24px;overflow-y:auto;background:rgba(255,255,255,.28);
+  border-left:1px solid var(--border);
+  scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.18) transparent;
+}
+.app-body[data-pane="display"] .inspector{display:flex}
+.side-card{background:rgba(255,255,255,.66);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow-1)}
+.side-card h2{font-size:14px;line-height:20px;font-weight:600;margin:0 0 2px}
+.side-card .hint{font-size:12px;line-height:16px;color:var(--muted);margin:0 0 10px}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:0;font-size:12px;line-height:16px}
+.dl dt{color:var(--muted)}
+.dl dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.related{display:flex;flex-direction:column;margin:6px -8px -6px}
+.related-row{
+  display:flex;align-items:center;gap:10px;padding:8px;border:0;border-radius:4px;background:transparent;
+  font-size:13px;line-height:18px;color:var(--text);text-align:left;cursor:pointer;transition:background .12s ease;
+}
+.related-row:hover{background:rgba(0,0,0,.04)}
+.related-row .row-icon{width:20px;height:20px}
+.related-row .row-icon .ph{font-size:16px}
+.related-row span:nth-child(2){flex:1;min-width:0}
+.related-row .ph-arrow{font-size:12px;color:#7a7a7a}
+.inspector-note{display:flex;gap:8px;font-size:11px;line-height:15px;color:var(--muted);margin:0;padding:0 2px}
+.inspector-note .ph{font-size:13px;margin-top:1px}
+
+/* ---------------------------- flyout ------------------------------- */
+.flyout{
+  position:absolute;top:44px;right:10px;z-index:30;width:min(344px,calc(100% - 20px));
+  padding:14px 16px 16px;border-radius:var(--radius);
+  background:rgba(246,246,246,.95);
+  -webkit-backdrop-filter:blur(42px) saturate(170%);
+  backdrop-filter:blur(42px) saturate(170%);
+  box-shadow:var(--shadow-2);
+  animation:flyoutIn .16s cubic-bezier(.2,.7,.3,1) both;
+}
+@keyframes flyoutIn{from{opacity:0;transform:translateY(-6px) scale(.99)}to{opacity:1;transform:none}}
+.flyout-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.flyout-head h2{font-size:13px;line-height:18px;font-weight:600;margin:0}
+.flyout-head .icon-btn{width:28px;height:28px}
+.flyout-head .icon-btn .ph{font-size:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+  padding:9px 10px 8px;border-radius:6px;border:1px solid var(--border);background:rgba(255,255,255,.6);
+  color:var(--text);font-size:12px;line-height:16px;cursor:pointer;text-align:left;
+  transition:background .12s ease,color .12s ease,border-color .12s ease;
+}
+.tile .ph{font-size:16px;margin-bottom:3px}
+.tile small{font-size:11px;line-height:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tile:hover{background:rgba(255,255,255,.85)}
+.tile.is-on{background:var(--accent);border-color:transparent;color:#fff}
+.tile.is-on small{color:rgba(255,255,255,.82)}
+.tile.is-on:hover{background:var(--accent-hover)}
+.flyout-slider{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--divider)}
+.flyout-slider .ph{font-size:16px;color:var(--text-soft)}
+.flyout-slider fluent-slider{flex:1;min-width:0}
+.flyout-slider output{font-size:12px;color:var(--text-soft);min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ------------------------- responsive ------------------------------ */
+@media (max-width:1260px){
+  .app-body[data-pane="display"] .inspector{display:none}
+  .titlebar .search{flex-basis:280px}
+}
+@media (max-width:980px){
+  .desktop{padding:0}
+  .app-window{max-width:none;width:100%;height:100vh;height:100dvh;min-height:0;max-height:none;border-radius:0}
+  .titlebar .menu-btn{display:inline-grid}
+  .titlebar{padding-left:6px;gap:6px}
+  .caption{display:none}
+  .sidebar{
+    position:absolute;left:0;top:0;bottom:0;z-index:25;width:284px;flex:0 0 284px;
+    background:rgba(246,246,246,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+    box-shadow:0 0 0 1px rgba(0,0,0,.08),12px 0 32px rgba(0,0,0,.18);
+    transform:translateX(-102%);transition:transform .22s cubic-bezier(.2,.7,.3,1);
+  }
+  .app-body.nav-open .sidebar{transform:none}
+  .app-body.nav-open .scrim{display:block}
+  .content{padding:18px 18px 28px}
+  .top-grid{grid-template-columns:minmax(0,1fr)}
+  .preview-card{order:2}
+  .controls-card{order:1}
+  .titlebar-spacer{display:none}
+  .titlebar .search{flex:1 1 auto;margin-left:2px}
+}
+@media (max-width:560px){
+  .titlebar-brand .brand-text{display:none}
+  .titlebar{gap:4px}
+  h1{font-size:24px;line-height:32px}
+  .content{padding:14px 16px 28px}
+  .card{padding:2px 14px 4px}
+  .row{gap:10px;padding:10px 0}
+  .row-icon{display:none}
+  .has-slider{flex-wrap:wrap}
+  .has-slider .row-control{width:100%;flex-basis:100%;padding-left:2px}
+  .has-slider .row-main{flex-basis:100%}
+  .has-select{flex-wrap:wrap}
+  .has-select .row-control{width:100%;flex-basis:100%}
+  .has-select .row-main{flex-basis:100%}
+  .select-wrap{width:100%}
+  .wallpapers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .preview{min-height:132px}
+  .monitor{width:150px}
+  fluent-radio-group{gap:0}
+  .inspector-note{font-size:11px}
+  .flyout{right:6px;top:42px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<div class="wallpaper" id="wallpaper" data-wp="bloom" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+</div>
+
+<div class="desktop">
+  <div class="app-window" id="appWindow" data-material="mica" role="application" aria-label="Lumen Settings">
+
+    <!-- title bar -->
+    <header class="titlebar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+        <i class="ph ph-list" aria-hidden="true"></i>
+      </button>
+      <div class="titlebar-brand">
+        <span class="app-mark" aria-hidden="true"><i class="ph ph-gear-six"></i></span>
+        <span class="brand-text">Settings</span>
+      </div>
+      <div class="search">
+        <fluent-text-field id="navSearch" appearance="filled" placeholder="Find a setting" aria-label="Find a setting">
+          <i slot="start" class="ph ph-magnifying-glass" aria-hidden="true"></i>
+        </fluent-text-field>
+      </div>
+      <div class="titlebar-spacer"></div>
+      <button class="icon-btn" id="quickBtn" aria-label="Quick settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="quickFlyout">
+        <i class="ph ph-sliders-horizontal" aria-hidden="true"></i>
+      </button>
+      <div class="caption" aria-hidden="true">
+        <button type="button" tabindex="-1" aria-label="Minimize"><i class="ph ph-minus"></i></button>
+        <button type="button" tabindex="-1" aria-label="Maximize"><i class="ph ph-square"></i></button>
+        <button type="button" tabindex="-1" class="close" aria-label="Close"><i class="ph ph-x"></i></button>
+      </div>
+    </header>
+
+    <div class="app-body" id="appBody" data-pane="display">
+      <div class="scrim" id="scrim" aria-hidden="true"></div>
+
+      <!-- navigation -->
+      <nav class="sidebar" id="sidebar" aria-label="Settings categories">
+        <button class="profile" type="button" id="profileBtn" aria-label="Account settings for Avery Lin">
+          <span class="avatar" aria-hidden="true">AL</span>
+          <span>
+            <span class="profile-name">Avery Lin</span>
+            <span class="profile-mail">avery@northwind.example</span>
+          </span>
+        </button>
+        <div class="nav" id="nav">
+          <button class="nav-row" type="button" data-group="system" aria-expanded="true" data-label="System">
+            <i class="ph ph-monitor" aria-hidden="true"></i><span class="nav-label">System</span><i class="ph ph-caret-right caret" aria-hidden="true"></i>
+          </button>
+          <div class="nav-sub" data-group-children="system">
+            <button class="nav-row nav-leaf" type="button" data-pane="display" data-group-child="system" data-label="Display" data-keywords="brightness night light hdr resolution scale orientation monitors" aria-current="page">
+              <span class="nav-label">Display</span>
+            </button>
+            <button class="nav-row nav-leaf" type="button" data-pane="sound" data-group-child="system" data-label="Sound" data-keywords="volume speakers output mono spatial">
+              <span class="nav-label">Sound</span>
+            </button>
+            <button class="nav-row nav-leaf" type="button" data-pane="power" data-group-child="system" data-label="Power &amp; battery" data-keywords="battery saver sleep energy">
+              <span class="nav-label">Power &amp; battery</span>
+            </button>
+            <button class="nav-row nav-leaf" type="button" data-pane="storage" data-group-child="system" data-label="Storage" data-keywords="disk space ssd temporary files">
+              <span class="nav-label">Storage</span>
+            </button>
+          </div>
+
+          <button class="nav-row nav-leaf" type="button" data-pane="bluetooth" data-label="Bluetooth &amp; devices" data-keywords="pair headphones mouse keyboard">
+            <i class="ph ph-bluetooth" aria-hidden="true"></i><span class="nav-label">Bluetooth &amp; devices</span>
+          </button>
+          <button class="nav-row nav-leaf" type="button" data-pane="network" data-label="Network &amp; internet" data-keywords="wifi ethernet vpn proxy dns">
+            <i class="ph ph-wifi-high" aria-hidden="true"></i><span class="nav-label">Network &amp; internet</span>
+          </button>
+          <button class="nav-row nav-leaf" type="button" data-pane="personalization" data-label="Personalization" data-keywords="wallpaper background material mica acrylic transparency">
+            <i class="ph ph-palette" aria-hidden="true"></i><span class="nav-label">Personalization</span>
+          </button>
+          <button class="nav-row nav-leaf" type="button" data-pane="apps" data-label="Apps" data-keywords="installed default startup uninstall">
+            <i class="ph ph-squares-four" aria-hidden="true"></i><span class="nav-label">Apps</span>
+          </button>
+          <button class="nav-row nav-leaf" type="button" data-pane="accounts" data-label="Accounts" data-keywords="profile sign in password hello">
+            <i class="ph ph-user" aria-hidden="true"></i><span class="nav-label">Accounts</span>
+          </button>
+          <button class="nav-row nav-leaf" type="button" data-pane="time" data-label="Time &amp; language" data-keywords="clock date region language timezone">
+            <i class="ph ph-clock" aria-hidden="true"></i><span class="nav-label">Time &amp; language</span>
+          </button>
+          <button class="nav-row nav-leaf" type="button" data-pane="gaming" data-label="Gaming" data-keywords="game mode captures game bar">
+            <i class="ph ph-game-controller" aria-hidden="true"></i><span class="nav-label">Gaming</span>
+          </button>
+          <button class="nav-row nav-leaf" type="button" data-pane="accessibility" data-label="Accessibility" data-keywords="text size contrast narrator captions">
+            <i class="ph ph-wheelchair" aria-hidden="true"></i><span class="nav-label">Accessibility</span>
+          </button>
+          <button class="nav-row nav-leaf" type="button" data-pane="privacy" data-label="Privacy &amp; security" data-keywords="location microphone security encryption">
+            <i class="ph ph-shield-check" aria-hidden="true"></i><span class="nav-label">Privacy &amp; security</span>
+          </button>
+          <button class="nav-row nav-leaf" type="button" data-pane="update" data-label="Lumen Update" data-keywords="updates check pause build">
+            <i class="ph ph-arrows-clockwise" aria-hidden="true"></i><span class="nav-label">Lumen Update</span>
+          </button>
+        </div>
+        <p class="nav-empty" id="navEmpty" hidden></p>
+        <div class="sidebar-foot">
+          <strong>Lumen OS</strong>
+          Preview build 26.2.1184
+        </div>
+      </nav>
+
+      <!-- main content -->
+      <main class="content" id="content">
+        <div class="page-head">
+          <nav class="crumb" id="crumb" aria-label="Breadcrumb"></nav>
+          <h1 id="pageTitle" tabindex="-1">Display</h1>
+          <p class="lede" id="pageLede">Brightness, color, scale, and display arrangements for Lumen Book 14.</p>
+        </div>
+
+        <!-- Display -->
+        <section class="pane is-active" data-pane="display" aria-label="Display settings">
+          <div class="top-grid">
+            <section class="card preview-card" aria-label="Display preview">
+              <div class="card-title"><i class="ph ph-monitor" aria-hidden="true"></i>Preview</div>
+              <div class="preview" aria-hidden="true">
+                <div class="monitor">
+                  <div class="preview-screen" id="previewScreen">
+                    <div class="preview-inner" id="previewInner">
+                      <div class="mini-desktop">
+                        <div class="mini-window">
+                          <div class="mini-title"></div>
+                          <div class="mini-side"></div>
+                          <div class="mini-main">
+                            <div class="mini-line w60"></div>
+                            <div class="mini-line w40"></div>
+                            <div class="mini-card"></div>
+                            <div class="mini-card short"></div>
+                            <div class="mini-line w50"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="monitor-chin"></div>
+                  <div class="monitor-stand"></div>
+                </div>
+              </div>
+              <p class="preview-caption" id="previewCaption">2880 × 1800 · 150%</p>
+            </section>
+
+            <section class="card" aria-label="Brightness and color">
+              <div class="card-title"><i class="ph ph-sun" aria-hidden="true"></i>Brightness &amp; color</div>
+              <div class="row has-slider">
+                <div class="row-icon"><i class="ph ph-sun" aria-hidden="true"></i></div>
+                <div class="row-main">
+                  <label class="row-label" for="brightness">Brightness</label>
+                  <div class="row-desc">Adjust the brightness of the built-in display.</div>
+                </div>
+                <div class="row-control">
+                  <fluent-slider id="brightness" min="0" max="100" step="1" value="62" aria-label="Brightness"></fluent-slider>
+                  <output class="value" id="brightnessOut" for="brightness">62%</output>
+                </div>
+              </div>
+              <div class="row">
+                <div class="row-icon"><i class="ph ph-moon-stars" aria-hidden="true"></i></div>
+                <div class="row-main">
+                  <div class="row-label">Night light</div>
+                  <div class="row-desc">Use warmer colors to help you sleep.</div>
+                </div>
+                <div class="row-control"><fluent-switch id="nightLight" aria-label="Night light"></fluent-switch></div>
+              </div>
+              <div class="row">
+                <div class="row-icon"><i class="ph ph-sparkle" aria-hidden="true"></i></div>
+                <div class="row-main">
+                  <div class="row-label">HDR</div>
+                  <div class="row-desc">Show more detail in highlights and shadows.</div>
+                </div>
+                <div class="row-control"><fluent-switch id="hdr" aria-label="HDR"></fluent-switch></div>
+              </div>
+            </section>
+          </div>
+
+          <section class="card" aria-label="Scale and layout">
+            <div class="card-title"><i class="ph ph-crop" aria-hidden="true"></i>Scale &amp; layout</div>
+            <div class="row has-select">
+              <div class="row-icon"><i class="ph ph-arrows-out" aria-hidden="true"></i></div>
+              <div class="row-main">
+                <label class="row-label" for="scaleSelect">Scale</label>
+                <div class="row-desc">Change the size of text, apps, and other items.</div>
+              </div>
+              <div class="row-control">
+                <span class="select-wrap">
+                  <fluent-select id="scaleSelect" aria-label="Scale" value="150">
+                    <fluent-option value="100">100%</fluent-option>
+                    <fluent-option value="125">125%</fluent-option>
+                    <fluent-option value="150">150% (Recommended)</fluent-option>
+                    <fluent-option value="175">175%</fluent-option>
+                    <fluent-option value="200">200%</fluent-option>
+                  </fluent-select>
+                </span>
+              </div>
+            </div>
+            <div class="row has-select">
+              <div class="row-icon"><i class="ph ph-monitor" aria-hidden="true"></i></div>
+              <div class="row-main">
+                <label class="row-label" for="resSelect">Display resolution</label>
+                <div class="row-desc">Higher resolutions show more detail but use more power.</div>
+              </div>
+              <div class="row-control">
+                <span class="select-wrap">
+                  <fluent-select id="resSelect" aria-label="Display resolution" value="2880x1800">
+                    <fluent-option value="2880x1800">2880 × 1800 (Recommended)</fluent-option>
+                    <fluent-option value="2560x1600">2560 × 1600</fluent-option>
+                    <fluent-option value="1920x1200">1920 × 1200</fluent-option>
+                  </fluent-select>
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" aria-label="Multiple displays">
+            <div class="card-title"><i class="ph ph-desktop" aria-hidden="true"></i>Multiple displays</div>
+            <fluent-radio-group class="display-modes" id="displayModes" name="display-mode" value="extend" aria-label="Multiple displays">
+              <fluent-radio value="extend">Extend these displays</fluent-radio>
+              <fluent-radio value="duplicate">Duplicate these displays</fluent-radio>
+              <fluent-radio value="single">Show only on 1</fluent-radio>
+            </fluent-radio-group>
+            <p class="row-desc display-legend" id="displayModesOut">Two displays detected: Built-in display and Northwind 27″ 4K.</p>
+          </section>
+        </section>
+
+        <!-- Sound -->
+        <section class="pane" data-pane="sound" aria-label="Sound settings">
+          <section class="card">
+            <div class="card-title"><i class="ph ph-speaker-high" aria-hidden="true"></i>Output</div>
+            <fluent-radio-group id="soundOutput" name="sound-output" value="speakers" orientation="vertical" aria-label="Output device">
+              <fluent-radio value="speakers">Speakers (Lumen Audio)</fluent-radio>
+              <fluent-radio value="headphones">Aria Studio Headphones</fluent-radio>
+              <fluent-radio value="hdmi">Northwind 27″ (HDMI)</fluent-radio>
+            </fluent-radio-group>
+            <p class="row-desc display-legend">Default output changes immediately. Some apps keep their own device selection.</p>
+          </section>
+          <section class="card">
+            <div class="card-title"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i>Volume &amp; sound</div>
+            <div class="row has-slider">
+              <div class="row-icon"><i class="ph ph-speaker-high" aria-hidden="true"></i></div>
+              <div class="row-main">
+                <label class="row-label" for="volume">Volume</label>
+                <div class="row-desc">Master volume for the selected output.</div>
+              </div>
+              <div class="row-control">
+                <fluent-slider id="volume" min="0" max="100" step="1" value="48" aria-label="Volume"></fluent-slider>
+                <output class="value" id="volumeOut" for="volume">48%</output>
+              </div>
+            </div>
+            <div class="row">
+              <div class="row-icon"><i class="ph ph-headphones" aria-hidden="true"></i></div>
+              <div class="row-main">
+                <div class="row-label">Mono audio</div>
+                <div class="row-desc">Combine left and right channels into a single channel.</div>
+              </div>
+              <div class="row-control"><fluent-switch id="monoAudio" aria-label="Mono audio"></fluent-switch></div>
+            </div>
+            <div class="row has-select">
+              <div class="row-icon"><i class="ph ph-waveform" aria-hidden="true"></i></div>
+              <div class="row-main">
+                <label class="row-label" for="spatial">Spatial sound</label>
+                <div class="row-desc">Choose how sound is placed around you.</div>
+              </div>
+              <div class="row-control">
+                <span class="select-wrap">
+                  <fluent-select id="spatial" aria-label="Spatial sound" value="off">
+                    <fluent-option value="off">Off</fluent-option>
+                    <fluent-option value="headphones">For headphones</fluent-option>
+                    <fluent-option value="speakers">For speakers</fluent-option>
+                  </fluent-select>
+                </span>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Personalization -->
+        <section class="pane" data-pane="personalization" aria-label="Personalization settings">
+          <section class="card">
+            <div class="card-title"><i class="ph ph-paint-brush" aria-hidden="true"></i>Background</div>
+            <div class="wallpapers" id="wallpapers" role="radiogroup" aria-label="Desktop background">
+              <button class="wallpaper-option" type="button" role="radio" aria-checked="true" data-wallpaper="bloom">
+                <span class="wallpaper-thumb wp-bloom" aria-hidden="true"></span><span>Bloom</span>
+              </button>
+              <button class="wallpaper-option" type="button" role="radio" aria-checked="false" data-wallpaper="dusk">
+                <span class="wallpaper-thumb wp-dusk" aria-hidden="true"></span><span>Dusk</span>
+              </button>
+              <button class="wallpaper-option" type="button" role="radio" aria-checked="false" data-wallpaper="mist">
+                <span class="wallpaper-thumb wp-mist" aria-hidden="true"></span><span>Mist</span>
+              </button>
+              <button class="wallpaper-option" type="button" role="radio" aria-checked="false" data-wallpaper="ember">
+                <span class="wallpaper-thumb wp-ember" aria-hidden="true"></span><span>Ember</span>
+              </button>
+            </div>
+            <p class="row-desc">The desktop background tints the Mica backdrop of every window.</p>
+          </section>
+          <section class="card">
+            <div class="card-title"><i class="ph ph-square-half" aria-hidden="true"></i>Materials</div>
+            <div class="row">
+              <div class="row-icon"><i class="ph ph-square-half" aria-hidden="true"></i></div>
+              <div class="row-main">
+                <div class="row-label">Transparency effects</div>
+                <div class="row-desc">Use Mica and Acrylic to let the desktop show through surfaces.</div>
+              </div>
+              <div class="row-control"><fluent-switch id="transparency" aria-label="Transparency effects" checked></fluent-switch></div>
+            </div>
+            <div class="row has-select">
+              <div class="row-icon"><i class="ph ph-circle-half" aria-hidden="true"></i></div>
+              <div class="row-main">
+                <label class="row-label" for="material">Window material</label>
+                <div class="row-desc">Mica samples the wallpaper once for the window backdrop.</div>
+              </div>
+              <div class="row-control">
+                <span class="select-wrap">
+                  <fluent-select id="material" aria-label="Window material" value="mica">
+                    <fluent-option value="mica">Mica</fluent-option>
+                    <fluent-option value="mica-alt">Mica Alt</fluent-option>
+                    <fluent-option value="acrylic">Acrylic</fluent-option>
+                    <fluent-option value="solid">Solid</fluent-option>
+                  </fluent-select>
+                </span>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <!-- display summary -->
+      <aside class="inspector" aria-label="Display summary">
+        <section class="side-card">
+          <h2>Current display</h2>
+          <p class="hint">Lumen Book 14 · 14.0″ OLED panel</p>
+          <dl class="dl">
+            <dt>Resolution</dt><dd id="sumRes">2880 × 1800</dd>
+            <dt>Refresh rate</dt><dd>120 Hz</dd>
+            <dt>Scale</dt><dd id="sumScale">150%</dd>
+            <dt>Brightness</dt><dd id="sumBright">62%</dd>
+            <dt>Night light</dt><dd id="sumNight">Off</dd>
+            <dt>HDR</dt><dd id="sumHdr">Off</dd>
+            <dt>Multiple displays</dt><dd id="sumMode">Extend</dd>
+          </dl>
+        </section>
+        <section class="side-card">
+          <h2>Related settings</h2>
+          <div class="related">
+            <button class="related-row" type="button"><span class="row-icon"><i class="ph ph-monitor-play" aria-hidden="true"></i></span><span>Advanced display</span><i class="ph ph-caret-right ph-arrow" aria-hidden="true"></i></button>
+            <button class="related-row" type="button" data-goto="personalization"><span class="row-icon"><i class="ph ph-palette" aria-hidden="true"></i></span><span>Color profile</span><i class="ph ph-caret-right ph-arrow" aria-hidden="true"></i></button>
+            <button class="related-row" type="button"><span class="row-icon"><i class="ph ph-moon-stars" aria-hidden="true"></i></span><span>Night light schedule</span><i class="ph ph-caret-right ph-arrow" aria-hidden="true"></i></button>
+            <button class="related-row" type="button" data-goto="accounts"><span class="row-icon"><i class="ph ph-info" aria-hidden="true"></i></span><span>About this device</span><i class="ph ph-caret-right ph-arrow" aria-hidden="true"></i></button>
+          </div>
+        </section>
+        <p class="inspector-note"><i class="ph ph-info" aria-hidden="true"></i>Changes apply to the built-in display and are saved automatically.</p>
+      </aside>
+
+      <!-- quick settings (acrylic flyout) -->
+      <div class="flyout" id="quickFlyout" role="dialog" aria-label="Quick settings" hidden>
+        <div class="flyout-head">
+          <h2>Quick settings</h2>
+          <button class="icon-btn" id="quickClose" aria-label="Close quick settings"><i class="ph ph-x" aria-hidden="true"></i></button>
+        </div>
+        <div class="tiles">
+          <button class="tile is-on" type="button" id="tileWifi" aria-pressed="true">
+            <i class="ph ph-wifi-high" aria-hidden="true"></i><span>Wi-Fi</span><small>Northwind-5G</small>
+          </button>
+          <button class="tile is-on" type="button" id="tileBt" aria-pressed="true">
+            <i class="ph ph-bluetooth" aria-hidden="true"></i><span>Bluetooth</span><small>Aria Studio</small>
+          </button>
+          <button class="tile" type="button" id="tileNight" aria-pressed="false">
+            <i class="ph ph-moon-stars" aria-hidden="true"></i><span>Night light</span><small>Off</small>
+          </button>
+          <button class="tile" type="button" id="tileBattery" aria-pressed="false">
+            <i class="ph ph-battery-full" aria-hidden="true"></i><span>Battery saver</span><small>Off</small>
+          </button>
+        </div>
+        <div class="flyout-slider">
+          <i class="ph ph-sun" aria-hidden="true"></i>
+          <fluent-slider id="brightnessQuick" min="0" max="100" step="1" value="62" aria-label="Brightness"></fluent-slider>
+          <output id="brightnessQuickOut" for="brightnessQuick">62%</output>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<noscript><p style="padding:24px">This settings demo needs JavaScript to register the Fluent components.</p></noscript>
+
+<script type="module">
+/* ------------------------------------------------------------------
+   Microsoft Fluent UI Web Components (@fluentui/web-components 2.6.1)
+   Loaded from the vendored bundle when served over http(s), and from
+   jsDelivr when the file is opened directly through file:// (ES module
+   imports of file:// URLs are blocked by Chromium's CORS rules).
+------------------------------------------------------------------- */
+const FLUENT_LOCAL = './vendor/fluent-web-components.min.js';
+const FLUENT_CDN = 'https://cdn.jsdelivr.net/npm/@fluentui/web-components@2.6.1/dist/web-components.min.js';
+
+const lib = await import(location.protocol === 'file:' ? FLUENT_CDN : FLUENT_LOCAL);
+const {
+  provideFluentDesignSystem,
+  fluentButton, fluentSwitch, fluentSlider, fluentSelect, fluentOption,
+  fluentTextField, fluentRadio, fluentRadioGroup
+} = lib;
+
+provideFluentDesignSystem().register(
+  fluentButton(), fluentSwitch(), fluentSlider(), fluentSelect(), fluentOption(),
+  fluentTextField(), fluentRadio(), fluentRadioGroup()
+);
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+/* ----------------------------- data ------------------------------- */
+const SIMPLE_PANES = {
+  bluetooth: {
+    crumb: ['Home', 'Bluetooth & devices'],
+    title: 'Bluetooth & devices',
+    lede: 'Pair, manage, and remove devices that connect to Lumen Book 14.',
+    sections: [
+      { icon: 'ph-bluetooth', title: 'Bluetooth', rows: [
+        { icon: 'ph-bluetooth', label: 'Bluetooth', desc: 'Discoverable as “Lumen Book 14”', type: 'switch', value: true },
+        { icon: 'ph-headphones', label: 'Aria Studio Headphones', desc: 'Connected · 82% battery', type: 'status', value: 'Connected' },
+        { icon: 'ph-mouse', label: 'Arc Mouse', desc: 'Paired · 96% battery', type: 'status', value: 'Paired' },
+      ] },
+      { icon: 'ph-plus-circle', title: 'Add a device', rows: [
+        { icon: 'ph-magnifying-glass', label: 'Add device', desc: 'Look for a nearby phone, mouse, keyboard, or audio device.', type: 'link' },
+      ] },
+    ],
+  },
+  network: {
+    crumb: ['Home', 'Network & internet'],
+    title: 'Network & internet',
+    lede: 'Connect to the internet, manage Wi-Fi, and control network usage.',
+    sections: [
+      { icon: 'ph-wifi-high', title: 'Wi-Fi', rows: [
+        { icon: 'ph-wifi-high', label: 'Wi-Fi', desc: 'Northwind-5G · Secured', type: 'switch', value: true },
+        { icon: 'ph-wifi-medium', label: 'Northwind-5G', desc: 'Connected · Strong signal · 5 GHz', type: 'status', value: 'Connected' },
+        { icon: 'ph-globe', label: 'Ethernet', desc: 'No cable connected', type: 'status', value: 'Not connected', tone: 'soft' },
+      ] },
+      { icon: 'ph-shield-check', title: 'Network settings', rows: [
+        { icon: 'ph-lock-key', label: 'VPN', desc: 'Add, connect, and manage VPN profiles.', type: 'link' },
+        { icon: 'ph-globe', label: 'Proxy', desc: 'Automatic proxy setup is on.', type: 'link' },
+      ] },
+    ],
+  },
+  apps: {
+    crumb: ['Home', 'Apps'],
+    title: 'Apps',
+    lede: 'Install, uninstall, and manage the apps on this device.',
+    sections: [
+      { icon: 'ph-squares-four', title: 'Installed apps', rows: [
+        { icon: 'ph-note', label: 'Lumen Notes', desc: '32.4 MB · Updated today', type: 'status', value: '1.8.2', tone: 'soft' },
+        { icon: 'ph-play-circle', label: 'Aria Player', desc: '128 MB · Music and podcasts', type: 'status', value: '4.2.0', tone: 'soft' },
+        { icon: 'ph-package', label: 'Crate', desc: '64.9 MB · Archive utility', type: 'status', value: '0.9.4', tone: 'soft' },
+      ] },
+      { icon: 'ph-faders', title: 'App settings', rows: [
+        { icon: 'ph-cursor-click', label: 'Default apps', desc: 'Choose which apps open files and links.', type: 'link' },
+        { icon: 'ph-rocket-launch', label: 'Startup', desc: 'Control which apps start when you sign in.', type: 'link' },
+      ] },
+    ],
+  },
+  accounts: {
+    crumb: ['Home', 'Accounts'],
+    title: 'Accounts',
+    lede: 'Manage your profile, sign-in options, and account security.',
+    sections: [
+      { icon: 'ph-user-circle', title: 'Your info', rows: [
+        { icon: 'ph-user', label: 'Avery Lin', desc: 'avery@northwind.example · Local account', type: 'status', value: 'Administrator' },
+        { icon: 'ph-image', label: 'Profile photo', desc: 'Shown on the sign-in screen and in Settings.', type: 'link' },
+      ] },
+      { icon: 'ph-lock-key', title: 'Sign-in options', rows: [
+        { icon: 'ph-key', label: 'Lumen Hello', desc: 'Face, fingerprint, or PIN sign-in.', type: 'link' },
+        { icon: 'ph-fingerprint', label: 'Fingerprint recognition', desc: 'No fingerprint reader detected', type: 'status', value: 'Unavailable', tone: 'soft' },
+      ] },
+    ],
+  },
+  time: {
+    crumb: ['Home', 'Time & language'],
+    title: 'Time & language',
+    lede: 'Set the clock, language, and region used by apps and the desktop.',
+    sections: [
+      { icon: 'ph-clock', title: 'Date & time', rows: [
+        { icon: 'ph-clock', label: 'Set time automatically', desc: 'Time is synchronized with time.northwind.example.', type: 'switch', value: true },
+        { icon: 'ph-globe-hemisphere-west', label: 'Time zone', desc: '', type: 'select', value: 'pacific', options: [['pacific', '(UTC−08:00) Pacific Time'], ['beijing', '(UTC+08:00) Beijing'], ['berlin', '(UTC+01:00) Central Europe']] },
+      ] },
+      { icon: 'ph-translate', title: 'Language & region', rows: [
+        { icon: 'ph-translate', label: 'Display language', desc: 'Applies to supported apps after you sign out.', type: 'select', value: 'en-us', options: [['en-us', 'English (United States)'], ['zh-cn', '简体中文'], ['ja-jp', '日本語'], ['de-de', 'Deutsch (Deutschland)']] },
+        { icon: 'ph-globe', label: 'Country or region', desc: 'Used for date, currency, and content formats.', type: 'select', value: 'us', options: [['us', 'United States'], ['cn', 'China'], ['jp', 'Japan'], ['de', 'Germany']] },
+      ] },
+    ],
+  },
+  gaming: {
+    crumb: ['Home', 'Gaming'],
+    title: 'Gaming',
+    lede: 'Control Game Mode, captures, and the game bar.',
+    sections: [
+      { icon: 'ph-game-controller', title: 'Gaming', rows: [
+        { icon: 'ph-game-controller', label: 'Game Mode', desc: 'Prioritize gaming performance and reduce background activity.', type: 'switch', value: true },
+        { icon: 'ph-record', label: 'Captures', desc: 'Record and take screenshots of gameplay.', type: 'switch', value: false },
+        { icon: 'ph-app-window', label: 'Game bar', desc: 'Open the overlay with the Lumen key + G.', type: 'link' },
+      ] },
+    ],
+  },
+  accessibility: {
+    crumb: ['Home', 'Accessibility'],
+    title: 'Accessibility',
+    lede: 'Make the device easier to see, hear, and use.',
+    sections: [
+      { icon: 'ph-wheelchair', title: 'Vision', rows: [
+        { icon: 'ph-text-aa', label: 'Text size', desc: '', type: 'select', value: '100', options: [['100', '100% (Recommended)'], ['125', '125%'], ['150', '150%'], ['175', '175%']] },
+        { icon: 'ph-eye', label: 'Visual effects', desc: 'Reduce transparency and animation across the UI.', type: 'switch', value: false },
+        { icon: 'ph-moon', label: 'High contrast', desc: 'Increase contrast for text and controls.', type: 'switch', value: false },
+      ] },
+      { icon: 'ph-ear', title: 'Hearing', rows: [
+        { icon: 'ph-speaker-high', label: 'Mono audio', desc: 'Combine left and right channels into one.', type: 'link' },
+        { icon: 'ph-closed-captioning', label: 'Captions', desc: 'Choose caption style and options.', type: 'link' },
+      ] },
+    ],
+  },
+  privacy: {
+    crumb: ['Home', 'Privacy & security'],
+    title: 'Privacy & security',
+    lede: 'Review permissions and protect this device.',
+    sections: [
+      { icon: 'ph-shield-check', title: 'Security', rows: [
+        { icon: 'ph-shield-check', label: 'Lumen Security', desc: 'No action needed · Last scan today at 09:14', type: 'status', value: 'Protected' },
+        { icon: 'ph-lock-key', label: 'Device encryption', desc: 'Protects your files if the device is lost.', type: 'status', value: 'On' },
+      ] },
+      { icon: 'ph-eye-slash', title: 'Permissions', rows: [
+        { icon: 'ph-map-pin', label: 'Location', desc: 'Allow apps to request your location.', type: 'switch', value: false },
+        { icon: 'ph-microphone', label: 'Microphone', desc: 'Let apps access your microphone.', type: 'switch', value: true },
+        { icon: 'ph-list-checks', label: 'Recent activity', desc: 'See which apps used your data in the last 7 days.', type: 'link' },
+      ] },
+    ],
+  },
+  power: {
+    crumb: ['System', 'Power & battery'],
+    title: 'Power & battery',
+    lede: 'Battery health, power modes, and sleep behavior.',
+    sections: [
+      { icon: 'ph-battery-full', title: 'Battery', rows: [
+        { icon: 'ph-battery-full', label: 'Battery level', desc: 'Estimated 7 hours 20 minutes remaining', type: 'status', value: '82%' },
+        { icon: 'ph-battery-charging', label: 'Battery saver', desc: 'Turn on automatically below 20%.', type: 'switch', value: false },
+      ] },
+      { icon: 'ph-lightning', title: 'Power mode', rows: [
+        { icon: 'ph-gauge', label: 'Power mode', desc: 'Balance performance and battery life.', type: 'select', value: 'balanced', options: [['saver', 'Best power efficiency'], ['balanced', 'Balanced'], ['performance', 'Best performance']] },
+        { icon: 'ph-moon', label: 'Sleep after', desc: '', type: 'select', value: '10', options: [['5', 'After 5 minutes'], ['10', 'After 10 minutes'], ['30', 'After 30 minutes'], ['never', 'Never']] },
+      ] },
+    ],
+  },
+  storage: {
+    crumb: ['System', 'Storage'],
+    title: 'Storage',
+    lede: 'See how storage is used and free up space.',
+    sections: [
+      { icon: 'ph-hard-drive', title: 'Storage', rows: [
+        { icon: 'ph-hard-drive', label: 'Lumen SSD (C:)', desc: '182 GB used of 512 GB', type: 'status', value: '330 GB free' },
+        { icon: 'ph-broom', label: 'Storage Sense', desc: 'Run automatically when disk space is low.', type: 'switch', value: true },
+        { icon: 'ph-file', label: 'Temporary files', desc: 'Error reports, thumbnails, and previous updates.', type: 'status', value: '12.4 GB', tone: 'soft' },
+        { icon: 'ph-folder-open', label: 'Advanced storage settings', desc: 'Storage spaces, backup, and disk health.', type: 'link' },
+      ] },
+    ],
+  },
+  update: {
+    crumb: ['Home', 'Lumen Update'],
+    title: 'Lumen Update',
+    lede: 'Keep Lumen OS and its features up to date.',
+    sections: [
+      { icon: 'ph-arrows-clockwise', title: 'Updates', rows: [
+        { icon: 'ph-check-circle', label: 'Status', desc: 'Last checked today at 09:02 · Build 26.2.1184', type: 'status', value: 'Up to date', id: 'updateStatus' },
+        { icon: 'ph-download-simple', label: 'Get the latest updates as soon as they’re available', desc: 'Priority updates may include features that are still rolling out.', type: 'switch', value: true },
+        { icon: 'ph-pause', label: 'Pause updates', desc: 'Pause for up to 5 weeks.', type: 'select', value: '0', options: [['0', 'Off'], ['1', 'For 1 week'], ['2', 'For 2 weeks'], ['5', 'For 5 weeks']] },
+      ] },
+    ],
+    footer: { button: 'Check for updates', hint: 'Updates are downloaded and installed automatically.' },
+  },
+};
+
+const RICH_META = {
+  display: { crumb: ['System', 'Display'], title: 'Display', lede: 'Brightness, color, scale, and display arrangements for Lumen Book 14.' },
+  sound: { crumb: ['System', 'Sound'], title: 'Sound', lede: 'Choose where sound plays and how it is shaped for the built-in speakers.' },
+  personalization: { crumb: ['Home', 'Personalization'], title: 'Personalization', lede: 'Pick a background and choose the material your windows are made of.' },
+};
+
+/* --------------------------- build panes -------------------------- */
+function rowHtml(r) {
+  const cls = ['row', r.type === 'select' ? 'has-select' : '', r.type === 'link' ? 'row-btn' : ''].filter(Boolean).join(' ');
+  const icon = `<span class="row-icon"><i class="ph ${r.icon || 'ph-info'}" aria-hidden="true"></i></span>`;
+  const main = `<span class="row-main"><span class="row-label">${r.label}</span>${r.desc ? `<span class="row-desc">${r.desc}</span>` : ''}</span>`;
+  let ctrl = '';
+  if (r.type === 'switch') ctrl = `<span class="row-control"><fluent-switch aria-label="${r.label}"${r.value ? ' checked' : ''}></fluent-switch></span>`;
+  else if (r.type === 'select') ctrl = `<span class="row-control"><span class="select-wrap"><fluent-select aria-label="${r.label}" value="${r.value}">${r.options.map(([v, t]) => `<fluent-option value="${v}">${t}</fluent-option>`).join('')}</fluent-select></span></span>`;
+  else if (r.type === 'status') ctrl = `<span class="row-control"><span class="pill${r.tone === 'soft' ? ' pill-soft' : ''}"${r.id ? ` id="${r.id}"` : ''}>${r.value}</span></span>`;
+  else if (r.type === 'link') ctrl = `<span class="row-control"><i class="ph ph-caret-right row-chevron" aria-hidden="true"></i></span>`;
+  const inner = icon + main + ctrl;
+  return r.type === 'link' ? `<button class="${cls}" type="button">${inner}</button>` : `<div class="${cls}">${inner}</div>`;
+}
+
+function buildSimplePanes() {
+  const host = $('#content');
+  for (const [id, pane] of Object.entries(SIMPLE_PANES)) {
+    const section = document.createElement('section');
+    section.className = 'pane';
+    section.dataset.pane = id;
+    section.setAttribute('aria-label', `${pane.title} settings`);
+    section.innerHTML = pane.sections.map((sec) => `
+      <section class="card">
+        <div class="card-title"><i class="ph ${sec.icon}" aria-hidden="true"></i>${sec.title}</div>
+        ${sec.rows.map(rowHtml).join('')}
+      </section>`).join('') + (pane.footer ? `
+      <section class="card card-foot">
+        <p class="hint">${pane.footer.hint}</p>
+        <fluent-button appearance="accent" id="checkUpdates">${pane.footer.button}</fluent-button>
+      </section>` : '');
+    host.appendChild(section);
+  }
+}
+buildSimplePanes();
+
+/* --------------------------- state -------------------------------- */
+const state = {
+  brightness: 62,
+  nightLight: false,
+  hdr: false,
+  scale: 150,
+  resolution: '2880x1800',
+  mode: 'extend',
+};
+const SCALE_ZOOM = { 100: .78, 125: .88, 150: 1, 175: 1.12, 200: 1.26 };
+const RES_LABEL = { '2880x1800': '2880 × 1800', '2560x1600': '2560 × 1600', '1920x1200': '1920 × 1200' };
+const MODE_LABEL = { extend: 'Extend', duplicate: 'Duplicate', single: 'Show only on 1' };
+
+const previewScreen = $('#previewScreen');
+const previewInner = $('#previewInner');
+const brightnessOut = $('#brightnessOut');
+const brightnessQuickOut = $('#brightnessQuickOut');
+const previewCaption = $('#previewCaption');
+
+function renderDisplay() {
+  const b = state.brightness;
+  previewScreen.style.setProperty('--pv-brightness', (0.5 + (b / 100) * 0.62).toFixed(2));
+  previewScreen.style.setProperty('--pv-sepia', state.nightLight ? '.34' : '0');
+  previewScreen.style.setProperty('--pv-saturate', state.nightLight ? '1.06' : '1');
+  previewInner.style.setProperty('--pv-scale', SCALE_ZOOM[state.scale] ?? 1);
+  const pct = `${b}%`;
+  brightnessOut.textContent = pct;
+  brightnessQuickOut.textContent = pct;
+  previewCaption.textContent = `${RES_LABEL[state.resolution]} · ${state.scale}%`;
+  $('#sumRes').textContent = RES_LABEL[state.resolution];
+  $('#sumScale').textContent = `${state.scale}%`;
+  $('#sumBright').textContent = pct;
+  $('#sumNight').textContent = state.nightLight ? 'On' : 'Off';
+  $('#sumHdr').textContent = state.hdr ? 'On' : 'Off';
+  $('#sumMode').textContent = MODE_LABEL[state.mode];
+}
+
+function setBrightness(v, from) {
+  state.brightness = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  if (from !== 'main') $('#brightness').value = state.brightness;
+  if (from !== 'quick') $('#brightnessQuick').value = state.brightness;
+  renderDisplay();
+}
+
+function setNightLight(on) {
+  state.nightLight = !!on;
+  const sw = $('#nightLight');
+  if (sw.checked !== state.nightLight) sw.checked = state.nightLight;
+  const tile = $('#tileNight');
+  tile.classList.toggle('is-on', state.nightLight);
+  tile.setAttribute('aria-pressed', String(state.nightLight));
+  tile.querySelector('small').textContent = state.nightLight ? 'On' : 'Off';
+  renderDisplay();
+}
+
+$('#brightness').addEventListener('input', (e) => setBrightness(e.currentTarget.value, 'main'));
+$('#brightnessQuick').addEventListener('input', (e) => setBrightness(e.currentTarget.value, 'quick'));
+$('#nightLight').addEventListener('change', (e) => setNightLight(e.currentTarget.checked));
+$('#hdr').addEventListener('change', (e) => { state.hdr = e.currentTarget.checked; renderDisplay(); });
+$('#scaleSelect').addEventListener('change', (e) => {
+  const v = Number(e.currentTarget.value);
+  if (v) { state.scale = v; renderDisplay(); }
+});
+$('#resSelect').addEventListener('change', (e) => {
+  if (RES_LABEL[e.currentTarget.value]) { state.resolution = e.currentTarget.value; renderDisplay(); }
+});
+$('#displayModes').addEventListener('change', (e) => {
+  if (MODE_LABEL[e.currentTarget.value]) { state.mode = e.currentTarget.value; renderDisplay(); }
+});
+$('#tileNight').addEventListener('click', () => setNightLight(!state.nightLight));
+
+/* quick settings flyout */
+const quickBtn = $('#quickBtn');
+const quickFlyout = $('#quickFlyout');
+function setFlyout(open) {
+  quickFlyout.hidden = !open;
+  quickBtn.setAttribute('aria-expanded', String(open));
+  if (open) quickFlyout.querySelector('fluent-slider').focus?.();
+}
+quickBtn.addEventListener('click', (e) => { e.stopPropagation(); setFlyout(quickFlyout.hidden); });
+$('#quickClose').addEventListener('click', () => { setFlyout(false); quickBtn.focus(); });
+document.addEventListener('pointerdown', (e) => {
+  if (!quickFlyout.hidden && !quickFlyout.contains(e.target) && !quickBtn.contains(e.target)) setFlyout(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (!quickFlyout.hidden) { setFlyout(false); quickBtn.focus(); }
+    setNavOpen(false);
+  }
+});
+for (const id of ['tileWifi', 'tileBt', 'tileBattery']) {
+  const tile = $('#' + id);
+  tile.addEventListener('click', () => {
+    const on = !tile.classList.contains('is-on');
+    tile.classList.toggle('is-on', on);
+    tile.setAttribute('aria-pressed', String(on));
+    const small = tile.querySelector('small');
+    const offText = { tileWifi: 'Off', tileBt: 'Off', tileBattery: 'On when below 20%' }[id];
+    const onText = { tileWifi: 'Northwind-5G', tileBt: 'Aria Studio', tileBattery: 'Off' }[id];
+    small.textContent = on ? onText : offText;
+  });
+}
+
+/* mobile navigation drawer */
+const appBody = $('#appBody');
+const menuBtn = $('#menuBtn');
+function setNavOpen(open) {
+  appBody.classList.toggle('nav-open', open);
+  menuBtn.setAttribute('aria-expanded', String(open));
+  if (open) ($('.nav-leaf[aria-current="page"]') || $('#nav .nav-row'))?.focus();
+}
+menuBtn.addEventListener('click', () => setNavOpen(!appBody.classList.contains('nav-open')));
+$('#scrim').addEventListener('click', () => setNavOpen(false));
+
+/* sidebar group expand / collapse */
+let systemOpen = true;
+const systemHeader = $('.nav-row[data-group="system"]');
+const systemChildren = $('[data-group-children="system"]');
+function applySystemGroup() {
+  systemHeader.setAttribute('aria-expanded', String(systemOpen));
+  systemChildren.hidden = !systemOpen;
+}
+systemHeader.addEventListener('click', () => {
+  systemOpen = !systemOpen;
+  applySystemGroup();
+});
+applySystemGroup();
+
+/* navigation & panes */
+const content = $('#content');
+function showPane(id) {
+  if (!RICH_META[id] && !SIMPLE_PANES[id]) return;
+  $$('.pane').forEach((p) => p.classList.toggle('is-active', p.dataset.pane === id));
+  $$('.nav-leaf').forEach((b) => {
+    const on = b.dataset.pane === id;
+    b.classList.toggle('is-selected', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  const meta = RICH_META[id] || SIMPLE_PANES[id];
+  if (meta.crumb) {
+    $('#crumb').innerHTML = meta.crumb
+      .map((c, i) => `${i ? '<i class="ph ph-caret-right" aria-hidden="true"></i>' : ''}<span>${c}</span>`).join('');
+  }
+  $('#pageTitle').textContent = meta.title;
+  $('#pageLede').textContent = meta.lede;
+  document.title = `${meta.title} – Lumen Settings`;
+  appBody.dataset.pane = id;
+  content.scrollTop = 0;
+  setNavOpen(false);
+  if (!quickFlyout.hidden) setFlyout(false);
+}
+$$('.nav-leaf').forEach((btn) => btn.addEventListener('click', () => showPane(btn.dataset.pane)));
+$('#profileBtn').addEventListener('click', () => showPane('accounts'));
+$$('.related-row[data-goto]').forEach((btn) => btn.addEventListener('click', () => showPane(btn.dataset.goto)));
+
+/* settings search */
+const navSearch = $('#navSearch');
+const navEmpty = $('#navEmpty');
+function filterNav(raw) {
+  const q = raw.trim().toLowerCase();
+  const leaves = $$('.nav-leaf');
+  let shown = 0;
+  if (!q) {
+    leaves.forEach((b) => { b.hidden = false; });
+    systemHeader.hidden = false;
+    systemChildren.hidden = !systemOpen;
+    navEmpty.hidden = true;
+    return;
+  }
+  const headerMatch = systemHeader.dataset.label.toLowerCase().includes(q);
+  leaves.forEach((b) => {
+    const inGroup = b.dataset.groupChild === 'system';
+    const hay = `${b.dataset.label} ${b.dataset.keywords || ''}`.toLowerCase();
+    const match = hay.includes(q) || (inGroup && headerMatch);
+    b.hidden = !match;
+    if (match) shown++;
+  });
+  const anyGroupChild = $$('.nav-leaf[data-group-child="system"]').some((b) => !b.hidden);
+  systemHeader.hidden = !(anyGroupChild || headerMatch);
+  systemChildren.hidden = !(anyGroupChild || headerMatch);
+  navEmpty.hidden = shown > 0;
+  navEmpty.textContent = shown ? '' : `No settings match “${raw.trim()}”. Try “display”, “battery”, or “wifi”.`;
+}
+navSearch.addEventListener('input', (e) => filterNav(e.currentTarget.value || ''));
+
+/* personalization: wallpaper, material, transparency */
+const wallpaper = $('#wallpaper');
+$$('.wallpaper-option').forEach((opt) => {
+  opt.addEventListener('click', () => {
+    $$('.wallpaper-option').forEach((o) => o.setAttribute('aria-checked', String(o === opt)));
+    wallpaper.dataset.wp = opt.dataset.wallpaper;
+  });
+});
+const appWindow = $('#appWindow');
+$('#material').addEventListener('change', (e) => { appWindow.dataset.material = e.currentTarget.value || 'mica'; });
+$('#transparency').addEventListener('change', (e) => { appWindow.classList.toggle('no-transparency', !e.currentTarget.checked); });
+
+/* sound */
+$('#volume').addEventListener('input', (e) => { $('#volumeOut').textContent = `${e.currentTarget.value}%`; });
+
+/* update check */
+const checkUpdates = $('#checkUpdates');
+checkUpdates?.addEventListener('click', () => {
+  const status = $('#updateStatus');
+  if (!status) return;
+  status.textContent = 'Checking for updates…';
+  status.className = 'pill pill-soft';
+  checkUpdates.disabled = true;
+  setTimeout(() => {
+    status.textContent = 'Up to date';
+    status.className = 'pill';
+    checkUpdates.disabled = false;
+  }, 1400);
+});
+
+/* multiple-displays radios stack on narrow screens */
+const modes = $('#displayModes');
+const modeMq = window.matchMedia('(max-width: 560px)');
+function syncModeOrientation() { modes.setAttribute('orientation', modeMq.matches ? 'vertical' : 'horizontal'); }
+syncModeOrientation();
+modeMq.addEventListener?.('change', syncModeOrientation);
+
+/* initial paint */
+renderDisplay();
+showPane('display');
+</script>
+</body>
+</html>

@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en" class="cds--white">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resource inventory — Vela Cloud console</title>
+<link rel="stylesheet" href="vendor/carbon-styles.css">
+<link rel="stylesheet" href="vendor/fonts.css">
+<style>
+  :root{
+    --c-bg:#f4f4f4; --c-surface:#ffffff; --c-text:#161616; --c-muted:#525252; --c-muted-2:#6f6f6f;
+    --c-border:#e0e0e0; --c-blue:#0f62fe; --c-red:#da1e28; --c-green:#24a148; --c-radius:2px;
+  }
+  html,body{margin:0}
+  body{
+    background:var(--c-bg); color:var(--c-text); font-size:1rem; line-height:1.5;
+    font-family:'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none !important}
+  .icon{display:inline-block;vertical-align:middle;flex:none}
+  .mono{font-family:'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace}
+
+  .skip-link{
+    position:fixed; left:-9999px; top:0; z-index:9999; background:var(--c-blue); color:#fff;
+    padding:12px 16px; text-decoration:none; font-size:.875rem;
+  }
+  .skip-link:focus{left:0; outline:2px solid #fff; outline-offset:-4px}
+
+  /* ---------- UI shell ---------- */
+  cds-header{position:fixed; inset-block-start:0; inset-inline:0; z-index:8000; display:flex}
+  cds-header-nav{display:flex}
+  @media (max-width:1055px){
+    cds-header-nav{display:none}
+  }
+  @media (max-width:480px){
+    #header-help{display:none}
+    cds-header-name{font-size:.875rem}
+  }
+
+  .app-shell{
+    display:grid; grid-template-columns:256px minmax(0,1fr);
+    padding-top:48px; min-height:100vh;
+  }
+  .app-nav{
+    position:sticky; top:48px; height:calc(100vh - 48px); overflow-y:auto;
+    background:var(--c-surface); border-right:1px solid var(--c-border); z-index:20;
+  }
+  .app-nav cds-side-nav{position:static; width:256px; height:auto; min-height:100%; inset:auto}
+
+  .app-main{min-width:0; padding:24px 40px 40px}
+  .app-footer{
+    margin-top:32px; padding-top:16px; border-top:1px solid var(--c-border);
+    font-size:.75rem; line-height:1.33; color:var(--c-muted-2);
+  }
+
+  .nav-scrim{display:none; position:fixed; inset:48px 0 0; background:rgba(22,22,22,.5); z-index:7500}
+  body.nav-open .nav-scrim{display:block}
+  @media (max-width:1055px){
+    .app-shell{grid-template-columns:minmax(0,1fr)}
+    .app-nav{
+      position:fixed; top:48px; left:0; bottom:0; height:auto; width:256px;
+      transform:translateX(-100%); visibility:hidden;
+      transition:transform 200ms cubic-bezier(0.2,0,0.38,0.9), visibility 0s linear 200ms;
+      z-index:7600;
+    }
+    body.nav-open .app-nav{transform:translateX(0); visibility:visible; transition-delay:0s}
+    .app-main{padding:24px 24px 32px}
+  }
+  @media (max-width:671px){
+    .app-main{padding:16px 16px 32px}
+  }
+
+  /* ---------- Page head ---------- */
+  .page-head{margin-bottom:4px}
+  .page-title{
+    margin:6px 0; font-size:2.625rem; line-height:1.2; font-weight:300; letter-spacing:0; color:var(--c-text);
+  }
+  .page-lede{margin:0 0 12px; max-width:62ch; font-size:1rem; line-height:1.5; color:var(--c-muted)}
+  .page-actions{display:flex; flex-wrap:wrap; gap:12px; align-items:center}
+
+  #notification-stack{margin:16px 0 0; display:grid; gap:8px}
+
+  /* ---------- KPI tiles ---------- */
+  .kpi-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin:12px 0 20px}
+  .kpi{
+    display:flex; flex-direction:column; gap:2px; min-height:108px; padding:14px 16px;
+    background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--c-radius);
+  }
+  .kpi__label{margin:0; font-size:.75rem; line-height:1.33; letter-spacing:.32px; color:var(--c-muted-2)}
+  .kpi__value{
+    margin:2px 0 4px; font-size:clamp(1.5rem, 1rem + 1.4vw, 2rem); line-height:1.25; font-weight:300;
+    letter-spacing:0; color:var(--c-text); font-variant-numeric:tabular-nums;
+  }
+  .kpi__meta{
+    margin:0; display:flex; align-items:center; flex-wrap:wrap; gap:6px;
+    font-size:.75rem; line-height:1.33; color:var(--c-muted-2);
+  }
+  @media (max-width:1055px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:420px){.kpi{padding:12px; min-height:108px}}
+
+  /* ---------- Inventory panel ---------- */
+  .surface{
+    background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--c-radius);
+  }
+  .panel{margin-bottom:0; overflow:hidden}
+  .panel cds-tabs{display:block; padding-inline:0}
+  .tab-count{color:var(--c-muted-2)}
+
+  .toolbar{
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px;
+    padding:12px 16px; border-bottom:1px solid var(--c-border);
+  }
+  .toolbar cds-search{width:320px; max-width:100%}
+  .toolbar cds-dropdown{width:176px; max-width:100%}
+  .result-count{margin:0 0 0 auto; font-size:.75rem; line-height:1.33; color:var(--c-muted-2); white-space:nowrap}
+  @media (max-width:671px){
+    .toolbar{padding:12px; gap:8px}
+    .toolbar cds-search{flex:1 1 100%; width:100%; order:-1}
+    .toolbar cds-dropdown{flex:1 1 calc(50% - 4px); width:auto; min-width:0}
+    #clear-filters{flex:0 0 auto}
+    .result-count{flex:1 1 100%; margin:0}
+  }
+
+  .batch-bar{
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+    padding:8px 16px; background:#e8e8e8; border-bottom:1px solid var(--c-border);
+  }
+  .batch-bar__count{font-size:.875rem; font-weight:600; margin-right:8px}
+
+  .table-wrap{overflow-x:auto}
+  #resource-table{width:100%; min-width:860px}
+  #resource-table th, #resource-table td{vertical-align:middle}
+  #resource-table td{font-size:.875rem}
+  .cell-num{text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .row-name{font-weight:500; text-decoration:none}
+  .row-name:hover{text-decoration:underline}
+  .row-sub{display:block; font-family:'IBM Plex Mono', ui-monospace, monospace; font-size:.75rem; line-height:1.33; color:var(--c-muted-2)}
+  .cell-actions{width:48px; padding-inline:4px !important; text-align:center}
+  .resource-row{cursor:pointer}
+  .util{display:flex; align-items:center; gap:8px; min-width:132px}
+  .util__track{position:relative; flex:1; height:6px; background:#e0e0e0}
+  .util__fill{position:absolute; left:0; top:0; bottom:0; background:var(--c-blue)}
+  .util__fill.over{background:var(--c-red)}
+  .util__value{width:34px; text-align:right; font-size:.75rem; color:var(--c-muted); font-variant-numeric:tabular-nums}
+  .empty-row td{padding:32px 16px !important; text-align:center; color:var(--c-muted)}
+
+  .table-footer{overflow-x:auto; padding:0 8px; border-top:1px solid var(--c-border)}
+
+  .create-form{
+    padding:16px; margin-top:16px; background:var(--c-surface);
+    border:1px solid var(--c-border); border-radius:var(--c-radius);
+  }
+  .create-form__title{margin:0 0 12px; font-size:1.125rem; line-height:1.4; font-weight:400}
+  .create-form__grid{display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:12px; align-items:start}
+  .create-form cds-text-input, .create-form cds-dropdown{width:100%}
+  .create-form__actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  @media (max-width:900px){.create-form__grid{grid-template-columns:1fr}}
+
+  @media (max-width:671px){
+    .page-title{font-size:2rem; line-height:1.25}
+    .page-actions cds-button{flex:1 1 auto}
+    .tab-count{display:none}
+    #resource-table{min-width:0}
+    .col-type, .col-region, .col-cpu, .col-cost{display:none}
+  }
+
+  /* ---------- Side panel content ---------- */
+  .panel-sub{margin:0; font-family:'IBM Plex Mono', ui-monospace, monospace; font-size:.75rem; color:var(--c-muted-2)}
+  .panel-section{margin:0 0 24px}
+  .panel-heading{margin:0 0 8px; font-size:.875rem; font-weight:600; line-height:1.4}
+  .kv{display:grid; grid-template-columns:minmax(104px,42%) 1fr; margin:0}
+  .kv dt, .kv dd{margin:0; padding:10px 0; border-bottom:1px solid var(--c-border); font-size:.875rem; line-height:1.4}
+  .kv dt{color:var(--c-muted-2)}
+  .kv dd{color:var(--c-text); word-break:break-word}
+  .kv dd cds-tag{margin:0 4px 4px 0}
+  .activity{list-style:none; margin:0; padding:0}
+  .activity li{position:relative; padding:0 0 16px 20px; font-size:.875rem; line-height:1.4}
+  .activity li::before{content:""; position:absolute; left:4px; top:6px; width:8px; height:8px; border-radius:50%; background:var(--c-blue)}
+  .activity li::after{content:""; position:absolute; left:7px; top:18px; bottom:0; width:1px; background:var(--c-border)}
+  .activity li:last-child{padding-bottom:0}
+  .activity li:last-child::after{display:none}
+  .activity time{display:block; font-size:.75rem; color:var(--c-muted-2); font-family:'IBM Plex Mono', ui-monospace, monospace}
+  #panel-body cds-inline-notification{margin-bottom:16px}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<cds-header aria-label="Vela Cloud console">
+  <cds-header-menu-button button-label-active="Close navigation" button-label-inactive="Open navigation"></cds-header-menu-button>
+  <cds-header-name href="#" prefix="Vela">Cloud console</cds-header-name>
+  <cds-header-nav menu-bar-label="Console sections">
+    <cds-header-nav-item href="#">Catalog</cds-header-nav-item>
+    <cds-header-nav-item href="#" active>Resources</cds-header-nav-item>
+    <cds-header-nav-item href="#">Billing</cds-header-nav-item>
+  </cds-header-nav>
+  <cds-header-global-action id="header-notifications" aria-label="Notifications, 3 unread" text="Notifications"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false" class="icon" slot="icon"><path d="M28.7071,19.293,26,16.5859V13a10.0136,10.0136,0,0,0-9-9.9492V1H15V3.0508A10.0136,10.0136,0,0,0,6,13v3.5859L3.2929,19.293A1,1,0,0,0,3,20v3a1,1,0,0,0,1,1h7v.7768a5.152,5.152,0,0,0,4.5,5.1987A5.0057,5.0057,0,0,0,21,25V24h7a1,1,0,0,0,1-1V20A1,1,0,0,0,28.7071,19.293ZM19,25a3,3,0,0,1-6,0V24h6Zm8-3H5V20.4141L7.707,17.707A1,1,0,0,0,8,17V13a8,8,0,0,1,16,0v4a1,1,0,0,0,.293.707L27,20.4141Z"/></svg></cds-header-global-action>
+  <cds-header-global-action id="header-help" aria-label="Help" text="Help"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false" class="icon" slot="icon"><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z"/><circle cx="16" cy="23.5" r="1.5"/><path d="M17,8H15.5A4.49,4.49,0,0,0,11,12.5V13h2v-.5A2.5,2.5,0,0,1,15.5,10H17a2.5,2.5,0,0,1,0,5H15v4.5h2V17a4.5,4.5,0,0,0,0-9Z"/></svg></cds-header-global-action>
+  <cds-header-global-action id="header-account" aria-label="Account" text="Account"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false" class="icon" slot="icon"><path d="M16,8a5,5,0,1,0,5,5A5,5,0,0,0,16,8Zm0,8a3,3,0,1,1,3-3A3.0034,3.0034,0,0,1,16,16Z"/><path d="M16,2A14,14,0,1,0,30,16,14.0158,14.0158,0,0,0,16,2ZM10,26.3765V25a3.0033,3.0033,0,0,1,3-3h6a3.0033,3.0033,0,0,1,3,3v1.3765a11.8989,11.8989,0,0,1-12,0Zm13.9925-1.4507A5.0016,5.0016,0,0,0,19,20H13a5.0016,5.0016,0,0,0-4.9925,4.9258,12,12,0,1,1,15.985,0Z"/></svg></cds-header-global-action>
+</cds-header>
+
+<div class="app-shell">
+  <nav class="app-nav" id="app-nav" aria-label="Console navigation">
+    <cds-side-nav aria-label="Vela Cloud console">
+      <cds-side-nav-items>
+        <cds-side-nav-link href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon" slot="title-icon"><path d="M24 21H26V26H24z"/><path d="M20 16H22V26H20z"/><path d="M11,26a5.0059,5.0059,0,0,1-5-5H8a3,3,0,1,0,3-3V16a5,5,0,0,1,0,10Z"/><path d="M28,2H4A2.002,2.002,0,0,0,2,4V28a2.0023,2.0023,0,0,0,2,2H28a2.0027,2.0027,0,0,0,2-2V4A2.0023,2.0023,0,0,0,28,2Zm0,9H14V4H28ZM12,4v7H4V4ZM4,28V13H28.0007l.0013,15Z"/></svg>Overview</cds-side-nav-link>
+        <cds-side-nav-link href="#" active aria-current="page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon" slot="title-icon"><path d="M10 6H28V8H10z"/><path d="M10 24H28V26H10z"/><path d="M10 15H28V17H10z"/><path d="M4 15H6V17H4z"/><path d="M4 6H6V8H4z"/><path d="M4 24H6V26H4z"/></svg>Resource inventory</cds-side-nav-link>
+        <cds-side-nav-link href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon" slot="title-icon"><path d="M16,23a1.5,1.5,0,1,0,1.5,1.5A1.5,1.5,0,0,0,16,23Z"/><path d="M15 12H17V21H15z"/><path d="M29,30H3a1,1,0,0,1-.8872-1.4614l13-25a1,1,0,0,1,1.7744,0l13,25A1,1,0,0,1,29,30ZM4.6507,28H27.3493l.002-.0033L16.002,6.1714h-.004L4.6487,27.9967Z"/></svg>Alerts</cds-side-nav-link>
+        <cds-side-nav-link href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon" slot="title-icon"><path d="M14 16.59 11.41 14 10 15.41 14 19.41 22 11.41 20.59 10 14 16.59z"/><path d="M16,30,9.8242,26.7071A10.9818,10.9818,0,0,1,4,17V4A2.0021,2.0021,0,0,1,6,2H26a2.0021,2.0021,0,0,1,2,2V17a10.9818,10.9818,0,0,1-5.8242,9.7071ZM6,4V17a8.9852,8.9852,0,0,0,4.7656,7.9423L16,27.7333l5.2344-2.791A8.9852,8.9852,0,0,0,26,17V4Z"/></svg>Access control</cds-side-nav-link>
+        <cds-side-nav-divider></cds-side-nav-divider>
+        <cds-side-nav-link href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon" slot="title-icon"><path d="M8 18H12V20H8z"/><path d="M14 18H18V20H14z"/><path d="M8 14H12V16H8z"/><path d="M14 22H18V24H14z"/><path d="M20 14H24V16H20z"/><path d="M20 22H24V24H20z"/><path d="M27,3H5A2.0025,2.0025,0,0,0,3,5V27a2.0025,2.0025,0,0,0,2,2H27a2.0025,2.0025,0,0,0,2-2V5A2.0025,2.0025,0,0,0,27,3Zm0,2,0,4H5V5ZM5,27V11H27l0,16Z"/></svg>Activity log</cds-side-nav-link>
+        <cds-side-nav-link href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon" slot="title-icon"><path d="M26,16a9.9283,9.9283,0,0,0-1.1392-4.6182l-1.4961,1.4961A7.9483,7.9483,0,0,1,24,16Z"/><path d="M23.4141,10,22,8.5859l-4.7147,4.7147A2.9659,2.9659,0,0,0,16,13a3,3,0,1,0,3,3,2.9659,2.9659,0,0,0-.3006-1.2853ZM16,17a1,1,0,1,1,1-1A1.0013,1.0013,0,0,1,16,17Z"/><path d="M16,8a7.9515,7.9515,0,0,1,3.1223.6353l1.4961-1.4961A9.9864,9.9864,0,0,0,6,16H8A8.0092,8.0092,0,0,1,16,8Z"/><path d="M16,30A14,14,0,1,1,30,16,14.0158,14.0158,0,0,1,16,30ZM16,4A12,12,0,1,0,28,16,12.0137,12.0137,0,0,0,16,4Z"/></svg>Usage and cost</cds-side-nav-link>
+        <cds-side-nav-divider></cds-side-nav-divider>
+        <cds-side-nav-link href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon" slot="title-icon"><path d="M27,16.76c0-.25,0-.5,0-.76s0-.51,0-.77l1.92-1.68A2,2,0,0,0,29.3,11L26.94,7a2,2,0,0,0-1.73-1,2,2,0,0,0-.64.1l-2.43.82a11.35,11.35,0,0,0-1.31-.75l-.51-2.52a2,2,0,0,0-2-1.61H13.64a2,2,0,0,0-2,1.61l-.51,2.52a11.48,11.48,0,0,0-1.32.75L7.43,6.06A2,2,0,0,0,6.79,6,2,2,0,0,0,5.06,7L2.7,11a2,2,0,0,0,.41,2.51L5,15.24c0,.25,0,.5,0,.76s0,.51,0,.77L3.11,18.45A2,2,0,0,0,2.7,21L5.06,25a2,2,0,0,0,1.73,1,2,2,0,0,0,.64-.1l2.43-.82a11.35,11.35,0,0,0,1.31.75l.51,2.52a2,2,0,0,0,2,1.61h4.72a2,2,0,0,0,2-1.61l.51-2.52a11.48,11.48,0,0,0,1.32-.75l2.42.82a2,2,0,0,0,.64.1,2,2,0,0,0,1.73-1L29.3,21a2,2,0,0,0-.41-2.51ZM25.21,24l-3.43-1.16a8.86,8.86,0,0,1-2.71,1.57L18.36,28H13.64l-.71-3.55a9.36,9.36,0,0,1-2.7-1.57L6.79,24,4.43,20l2.72-2.4a8.9,8.9,0,0,1,0-3.13L4.43,12,6.79,8l3.43,1.16a8.86,8.86,0,0,1,2.71-1.57L13.64,4h4.72l.71,3.55a9.36,9.36,0,0,1,2.7,1.57L25.21,8,27.57,12l-2.72,2.4a8.9,8.9,0,0,1,0,3.13L27.57,20Z"/><path d="M16,22a6,6,0,1,1,6-6A5.94,5.94,0,0,1,16,22Zm0-10a3.91,3.91,0,0,0-4,4,3.91,3.91,0,0,0,4,4,3.91,3.91,0,0,0,4-4A3.91,3.91,0,0,0,16,12Z"/></svg>Settings</cds-side-nav-link>
+      </cds-side-nav-items>
+    </cds-side-nav>
+  </nav>
+  <div class="nav-scrim" id="nav-scrim" hidden></div>
+
+  <main class="app-main" id="main">
+    <header class="page-head">
+      <cds-breadcrumb>
+        <cds-breadcrumb-item href="#">Cloud</cds-breadcrumb-item>
+        <cds-breadcrumb-item href="#">Resources</cds-breadcrumb-item>
+        <cds-breadcrumb-item is-current-page>Resource inventory</cds-breadcrumb-item>
+      </cds-breadcrumb>
+      <h1 class="page-title">Resource inventory</h1>
+      <p class="page-lede">Every compute, storage and network resource in workspace <strong>prod-eu</strong>, with live state and month-to-date cost.</p>
+      <div class="page-actions">
+        <cds-button kind="primary" size="lg" id="create-resource"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon" slot="icon"><path d="M17 15 17 8 15 8 15 15 8 15 8 17 15 17 15 24 17 24 17 17 24 17 24 15z"/></svg>Create resource</cds-button>
+        <cds-button kind="tertiary" size="lg" id="export-csv"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon" slot="icon"><path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/><path d="M26 14 24.59 12.59 17 20.17 17 2 15 2 15 20.17 7.41 12.59 6 14 16 24 26 14z"/></svg>Export CSV</cds-button>
+      </div>
+    </header>
+
+    <section class="create-form" id="create-form" aria-labelledby="create-form-title" hidden>
+      <h2 class="create-form__title" id="create-form-title">Create resource</h2>
+      <div class="create-form__grid">
+        <cds-text-input id="new-name" label="Resource name" placeholder="e.g. web-prod-06" helper-text="Lowercase letters, numbers and hyphens."></cds-text-input>
+        <cds-dropdown id="new-type" title-text="Resource type" label="Choose a type" hide-label value="virtual-server">
+          <cds-dropdown-item value="virtual-server" selected>Virtual server</cds-dropdown-item>
+          <cds-dropdown-item value="object-storage">Object storage</cds-dropdown-item>
+          <cds-dropdown-item value="api-gateway">API gateway</cds-dropdown-item>
+        </cds-dropdown>
+        <cds-dropdown id="new-region" title-text="Region" label="Choose a region" hide-label value="eu-west-1">
+          <cds-dropdown-item value="eu-west-1" selected>eu-west-1</cds-dropdown-item>
+          <cds-dropdown-item value="us-east-1">us-east-1</cds-dropdown-item>
+          <cds-dropdown-item value="ap-south-1">ap-south-1</cds-dropdown-item>
+        </cds-dropdown>
+      </div>
+      <div class="create-form__actions">
+        <cds-button kind="primary" size="md" id="create-submit">Create resource</cds-button>
+        <cds-button kind="secondary" size="md" id="create-cancel">Cancel</cds-button>
+      </div>
+    </section>
+
+    <div id="notification-stack">
+      <cds-inline-notification id="maintenance-notice" kind="info" low-contrast
+        title="Planned maintenance on Sunday, 02:00–04:00 UTC"
+        subtitle="Metrics from eu-west-1 may be delayed by up to 10 minutes."></cds-inline-notification>
+    </div>
+
+    <section class="kpi-grid" aria-label="Workspace summary">
+      <article class="kpi">
+        <h2 class="kpi__label">Resources</h2>
+        <p class="kpi__value" id="kpi-resources">12</p>
+        <p class="kpi__meta"><span id="kpi-resources-meta">Across 3 regions</span></p>
+      </article>
+      <article class="kpi">
+        <h2 class="kpi__label">Month-to-date spend</h2>
+        <p class="kpi__value" id="kpi-spend">$3,571.70</p>
+        <p class="kpi__meta"><cds-tag type="green" size="sm">4.2% lower</cds-tag><span>than last month</span></p>
+      </article>
+      <article class="kpi">
+        <h2 class="kpi__label">Running resources</h2>
+        <p class="kpi__value" id="kpi-running">9</p>
+        <p class="kpi__meta"><span id="kpi-running-meta">2 stopped · 1 degraded</span></p>
+      </article>
+      <article class="kpi">
+        <h2 class="kpi__label">Open alerts</h2>
+        <p class="kpi__value">3</p>
+        <p class="kpi__meta"><cds-tag type="red" size="sm">1 high severity</cds-tag><span>Review before Friday</span></p>
+      </article>
+    </section>
+
+    <section class="panel surface" aria-labelledby="inventory-heading">
+      <h2 class="cds--assistive-text" id="inventory-heading">Resources</h2>
+
+      <cds-tabs id="category-tabs" value="all">
+        <cds-tab value="all" id="tab-all">All <span class="tab-count">(12)</span></cds-tab>
+        <cds-tab value="compute" id="tab-compute">Compute <span class="tab-count">(5)</span></cds-tab>
+        <cds-tab value="storage" id="tab-storage">Storage <span class="tab-count">(4)</span></cds-tab>
+        <cds-tab value="networking" id="tab-networking">Networking <span class="tab-count">(3)</span></cds-tab>
+      </cds-tabs>
+
+      <div class="toolbar">
+        <cds-search id="resource-search" size="lg" placeholder="Search by name, ID or type" label-text="Filter resources" close-button-label-text="Clear search"></cds-search>
+        <cds-dropdown id="status-filter" title-text="Status" label="All statuses" hide-label value="all">
+          <cds-dropdown-item value="all" selected>All statuses</cds-dropdown-item>
+          <cds-dropdown-item value="running">Running</cds-dropdown-item>
+          <cds-dropdown-item value="degraded">Degraded</cds-dropdown-item>
+          <cds-dropdown-item value="stopped">Stopped</cds-dropdown-item>
+        </cds-dropdown>
+        <cds-dropdown id="region-filter" title-text="Region" label="All regions" hide-label value="all">
+          <cds-dropdown-item value="all" selected>All regions</cds-dropdown-item>
+          <cds-dropdown-item value="eu-west-1">eu-west-1</cds-dropdown-item>
+          <cds-dropdown-item value="us-east-1">us-east-1</cds-dropdown-item>
+          <cds-dropdown-item value="ap-south-1">ap-south-1</cds-dropdown-item>
+        </cds-dropdown>
+        <cds-button kind="ghost" size="lg" id="clear-filters" disabled>Clear filters</cds-button>
+        <p class="result-count" id="result-count" role="status" aria-live="polite">12 resources</p>
+      </div>
+
+      <div class="batch-bar" id="batch-bar" hidden>
+        <span class="batch-bar__count" id="batch-count">0 resources selected</span>
+        <cds-button kind="primary" size="sm" data-bulk="start">Start</cds-button>
+        <cds-button kind="secondary" size="sm" data-bulk="stop">Stop</cds-button>
+        <cds-button kind="danger--tertiary" size="sm" data-bulk="delete">Delete</cds-button>
+        <cds-button kind="ghost" size="sm" id="clear-selection">Clear selection</cds-button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="cds--data-table cds--data-table--md cds--data-table--sort" id="resource-table">
+          <thead>
+            <tr>
+              <th class="cds--table-column-checkbox" scope="col">
+                <cds-checkbox id="select-all" hide-label label-text="Select all resources on this page"></cds-checkbox>
+              </th>
+              <th scope="col" aria-sort="ascending">
+                <button type="button" class="cds--table-sort cds--table-sort--active" data-sort="name">
+                  <span class="cds--table-sort__flex">
+                    <span class="cds--table-header-label">Name</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon cds--table-sort__icon"><path d="M16 4 6 14 7.41 15.41 15 7.83 15 28 17 28 17 7.83 24.59 15.41 26 14 16 4z"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon cds--table-sort__icon-unsorted"><path d="M27.6 20.6 24 24.2 24 4 22 4 22 24.2 18.4 20.6 17 22 23 28 29 22z"/><path d="M9 4 3 10 4.4 11.4 8 7.8 8 28 10 28 10 7.8 13.6 11.4 15 10z"/></svg>
+                  </span>
+                </button>
+              </th>
+              <th class="col-type" scope="col" aria-sort="none">
+                <button type="button" class="cds--table-sort" data-sort="type">
+                  <span class="cds--table-sort__flex">
+                    <span class="cds--table-header-label">Type</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon cds--table-sort__icon"><path d="M16 4 6 14 7.41 15.41 15 7.83 15 28 17 28 17 7.83 24.59 15.41 26 14 16 4z"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon cds--table-sort__icon-unsorted"><path d="M27.6 20.6 24 24.2 24 4 22 4 22 24.2 18.4 20.6 17 22 23 28 29 22z"/><path d="M9 4 3 10 4.4 11.4 8 7.8 8 28 10 28 10 7.8 13.6 11.4 15 10z"/></svg>
+                  </span>
+                </button>
+              </th>
+              <th class="col-region" scope="col" aria-sort="none">
+                <button type="button" class="cds--table-sort" data-sort="region">
+                  <span class="cds--table-sort__flex">
+                    <span class="cds--table-header-label">Region</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon cds--table-sort__icon"><path d="M16 4 6 14 7.41 15.41 15 7.83 15 28 17 28 17 7.83 24.59 15.41 26 14 16 4z"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon cds--table-sort__icon-unsorted"><path d="M27.6 20.6 24 24.2 24 4 22 4 22 24.2 18.4 20.6 17 22 23 28 29 22z"/><path d="M9 4 3 10 4.4 11.4 8 7.8 8 28 10 28 10 7.8 13.6 11.4 15 10z"/></svg>
+                  </span>
+                </button>
+              </th>
+              <th scope="col" aria-sort="none">
+                <button type="button" class="cds--table-sort" data-sort="status">
+                  <span class="cds--table-sort__flex">
+                    <span class="cds--table-header-label">Status</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon cds--table-sort__icon"><path d="M16 4 6 14 7.41 15.41 15 7.83 15 28 17 28 17 7.83 24.59 15.41 26 14 16 4z"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon cds--table-sort__icon-unsorted"><path d="M27.6 20.6 24 24.2 24 4 22 4 22 24.2 18.4 20.6 17 22 23 28 29 22z"/><path d="M9 4 3 10 4.4 11.4 8 7.8 8 28 10 28 10 7.8 13.6 11.4 15 10z"/></svg>
+                  </span>
+                </button>
+              </th>
+              <th class="col-cpu" scope="col" aria-sort="none">
+                <button type="button" class="cds--table-sort" data-sort="cpu">
+                  <span class="cds--table-sort__flex">
+                    <span class="cds--table-header-label">CPU utilization</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon cds--table-sort__icon"><path d="M16 4 6 14 7.41 15.41 15 7.83 15 28 17 28 17 7.83 24.59 15.41 26 14 16 4z"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon cds--table-sort__icon-unsorted"><path d="M27.6 20.6 24 24.2 24 4 22 4 22 24.2 18.4 20.6 17 22 23 28 29 22z"/><path d="M9 4 3 10 4.4 11.4 8 7.8 8 28 10 28 10 7.8 13.6 11.4 15 10z"/></svg>
+                  </span>
+                </button>
+              </th>
+              <th class="col-cost cell-num" scope="col">Monthly cost</th>
+              <th class="cell-actions" scope="col"><span class="cds--assistive-text">Details</span></th>
+            </tr>
+          </thead>
+          <tbody id="resource-rows"></tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <cds-pagination id="pagination" total-items="12" page-size="6" page="1"
+          backward-text="Previous page" forward-text="Next page" items-per-page-text="Resources per page">
+          <cds-select-item value="6" selected>6</cds-select-item>
+          <cds-select-item value="12">12</cds-select-item>
+        </cds-pagination>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      Vela Cloud console is a fictional product used to demonstrate the IBM Carbon style language: IBM Plex, the 8px grid, 2px corners, #0F62FE actions and dense data tables.
+    </footer>
+  </main>
+</div>
+
+<cds-side-panel id="resource-panel" size="sm" title="" label-text="" selector-initial-focus="#panel-toggle">
+  <p slot="subtitle" class="panel-sub" id="panel-subtitle"></p>
+  <div id="panel-body"></div>
+  <cds-button slot="actions" id="panel-toggle" kind="secondary" size="md">Stop resource</cds-button>
+</cds-side-panel>
+
+<script src="vendor/carbon-wc.iife.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const ICON_VIEW = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" class="icon"><path d="M30.94,15.66A16.69,16.69,0,0,0,16,5,16.69,16.69,0,0,0,1.06,15.66a1,1,0,0,0,0,.68A16.69,16.69,0,0,0,16,27,16.69,16.69,0,0,0,30.94,16.34,1,1,0,0,0,30.94,15.66ZM16,25c-5.3,0-10.9-3.93-12.93-9C5.1,10.93,10.7,7,16,7s10.9,3.93,12.93,9C26.9,21.07,21.3,25,16,25Z"/><path d="M16,10a6,6,0,1,0,6,6A6,6,0,0,0,16,10Zm0,10a4,4,0,1,1,4-4A4,4,0,0,1,16,20Z"/></svg>`;
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const money = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const DATA = [
+    { id: 'i-0a4f2c8d91e3', n: 'web-prod-04', t: 'Virtual server', cat: 'compute', reg: 'eu-west-1', zone: 'eu-west-1a', st: 'Running', cpu: 68, cost: 412.80, owner: 'Platform team', created: '2026-03-14', tags: ['production', 'web'] },
+    { id: 'i-0b7d9e2f45a6', n: 'web-prod-05', t: 'Virtual server', cat: 'compute', reg: 'eu-west-1', zone: 'eu-west-1b', st: 'Running', cpu: 44, cost: 412.80, owner: 'Platform team', created: '2026-03-14', tags: ['production', 'web'] },
+    { id: 'i-0c1f6a7b30d2', n: 'search-cluster-01', t: 'Search cluster', cat: 'compute', reg: 'eu-west-1', zone: 'eu-west-1a', st: 'Running', cpu: 73, cost: 524.00, owner: 'Search team', created: '2026-04-02', tags: ['production', 'search'] },
+    { id: 'k8s-pool-ingest', n: 'ingest-workers', t: 'Container pool', cat: 'compute', reg: 'us-east-1', zone: 'us-east-1c', st: 'Running', cpu: 57, cost: 318.60, owner: 'Data engineering', created: '2026-05-21', tags: ['production', 'workers'] },
+    { id: 'k8s-pool-build', n: 'build-runners', t: 'Container pool', cat: 'compute', reg: 'ap-south-1', zone: 'ap-south-1a', st: 'Running', cpu: 38, cost: 201.40, owner: 'Developer experience', created: '2026-06-09', tags: ['ci'] },
+    { id: 'pg-01-prod', n: 'pg-primary-01', t: 'PostgreSQL', cat: 'storage', reg: 'us-east-1', zone: 'us-east-1a', st: 'Running', cpu: 82, cost: 980.00, owner: 'Data platform', created: '2025-11-30', tags: ['database', 'production'] },
+    { id: 'redis-0c9b', n: 'cache-session-02', t: 'Redis cache', cat: 'storage', reg: 'ap-south-1', zone: 'ap-south-1b', st: 'Degraded', cpu: 91, cost: 264.00, owner: 'Platform team', created: '2026-02-18', tags: ['cache', 'sessions'] },
+    { id: 's3-vela-archive-eu', n: 'archive-bucket', t: 'Object storage', cat: 'storage', reg: 'eu-west-1', zone: 'eu-west-1c', st: 'Stopped', cpu: 0, cost: 46.20, owner: 'Records team', created: '2025-09-12', tags: ['archive'] },
+    { id: 's3-vela-backups-ap', n: 'nightly-backups', t: 'Object storage', cat: 'storage', reg: 'ap-south-1', zone: 'ap-south-1a', st: 'Running', cpu: 12, cost: 88.50, owner: 'SRE', created: '2025-10-01', tags: ['backup'] },
+    { id: 'gw-8c1d4e2a', n: 'api-gateway-prod', t: 'API gateway', cat: 'networking', reg: 'us-east-1', zone: 'us-east-1b', st: 'Running', cpu: 31, cost: 128.40, owner: 'Integration team', created: '2026-01-22', tags: ['production', 'api'] },
+    { id: 'cdn-52b7f0', n: 'edge-cdn-eu', t: 'CDN distribution', cat: 'networking', reg: 'eu-west-1', zone: 'eu-west-1a', st: 'Running', cpu: 22, cost: 144.00, owner: 'Platform team', created: '2026-07-03', tags: ['edge'] },
+    { id: 'vpn-eu-hub-01', n: 'vpn-hub-eu', t: 'VPN gateway', cat: 'networking', reg: 'eu-west-1', zone: 'eu-west-1b', st: 'Stopped', cpu: 0, cost: 51.00, owner: 'Network team', created: '2025-08-27', tags: ['network'] }
+  ];
+
+  const TYPE_INFO = {
+    'virtual-server': { t: 'Virtual server', cat: 'compute', cost: 412.80, cpu: 6, idPrefix: 'i' },
+    'object-storage': { t: 'Object storage', cat: 'storage', cost: 46.20, cpu: 1, idPrefix: 's3' },
+    'api-gateway': { t: 'API gateway', cat: 'networking', cost: 128.40, cpu: 4, idPrefix: 'gw' }
+  };
+  const CAT_LABELS = { compute: 'Compute', storage: 'Storage', networking: 'Networking' };
+  const TAG_TYPE = { Running: 'green', Degraded: 'red', Stopped: 'gray' };
+  const SORT_FIELD = { name: 'n', type: 't', region: 'reg', status: 'st', cpu: 'cpu' };
+
+  const state = {
+    tab: 'all', query: '', status: 'all', region: 'all',
+    sortKey: 'name', sortDir: 'asc', page: 1, pageSize: 6, selected: new Set()
+  };
+
+  const rowsEl = $('#resource-rows');
+  const tabsEl = $('#category-tabs');
+  const searchEl = $('#resource-search');
+  const statusEl = $('#status-filter');
+  const regionEl = $('#region-filter');
+  const clearEl = $('#clear-filters');
+  const paginationEl = $('#pagination');
+  const selectAll = $('#select-all');
+  const batchBar = $('#batch-bar');
+  const createForm = $('#create-form');
+  const newName = $('#new-name');
+  const newType = $('#new-type');
+  const newRegion = $('#new-region');
+  const panel = $('#resource-panel');
+  const panelBody = $('#panel-body');
+  const panelToggle = $('#panel-toggle');
+  const menuBtn = $('cds-header-menu-button');
+  const scrim = $('#nav-scrim');
+
+  let pageIds = [];
+  let activeId = null;
+
+  /* ---------- data helpers ---------- */
+  const byId = (id) => DATA.find((r) => r.id === id);
+  const statusTag = (st) => `<cds-tag type="${TAG_TYPE[st] || 'gray'}" size="sm">${esc(st)}</cds-tag>`;
+
+  function filteredRows() {
+    const q = state.query;
+    const rows = DATA.filter((r) => {
+      if (state.tab !== 'all' && r.cat !== state.tab) return false;
+      if (state.status !== 'all' && r.st.toLowerCase() !== state.status) return false;
+      if (state.region !== 'all' && r.reg !== state.region) return false;
+      if (q && !(r.n + ' ' + r.id + ' ' + r.t + ' ' + r.reg).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const field = SORT_FIELD[state.sortKey] || 'n';
+    const dir = state.sortDir === 'asc' ? 1 : -1;
+    rows.sort((a, b) => {
+      const av = a[field], bv = b[field];
+      if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+      return String(av).toLowerCase().localeCompare(String(bv).toLowerCase()) * dir;
+    });
+    return rows;
+  }
+
+  /* ---------- rendering ---------- */
+  function rowHtml(r) {
+    const selected = state.selected.has(r.id);
+    return `<tr data-id="${r.id}" class="resource-row${selected ? ' cds--data-table--selected' : ''}">
+      <td class="cds--table-column-checkbox"><cds-checkbox data-id="${r.id}" hide-label label-text="Select ${esc(r.n)}"${selected ? ' checked' : ''}></cds-checkbox></td>
+      <td class="col-name"><a href="#" class="cds--link row-name">${esc(r.n)}</a><span class="row-sub">${esc(r.id)}</span></td>
+      <td class="col-type">${esc(r.t)}</td>
+      <td class="col-region">${esc(r.reg)}</td>
+      <td class="col-status">${statusTag(r.st)}</td>
+      <td class="col-cpu"><div class="util"><div class="util__track"><span class="util__fill${r.cpu >= 85 ? ' over' : ''}" style="width:${Math.max(0, Math.min(100, r.cpu))}%"></span></div><span class="util__value">${r.cpu}%</span></div></td>
+      <td class="col-cost cell-num">${money(r.cost)}</td>
+      <td class="cell-actions"><cds-icon-button kind="ghost" size="sm" label="View details for ${esc(r.n)}">${ICON_VIEW}</cds-icon-button></td>
+    </tr>`;
+  }
+
+  function render() {
+    const rows = filteredRows();
+    const total = rows.length;
+    const pages = Math.max(1, Math.ceil(total / state.pageSize));
+    if (state.page > pages) state.page = pages;
+    const start = (state.page - 1) * state.pageSize;
+    const slice = rows.slice(start, start + state.pageSize);
+    pageIds = slice.map((r) => r.id);
+
+    rowsEl.innerHTML = slice.length
+      ? slice.map(rowHtml).join('')
+      : '<tr class="empty-row"><td colspan="8">No resources match the current filters. Adjust the search or clear the filters.</td></tr>';
+
+    slice.forEach((r) => {
+      const cb = rowsEl.querySelector('cds-checkbox[data-id="' + r.id + '"]');
+      if (cb) cb.checked = state.selected.has(r.id);
+    });
+
+    $('#result-count').textContent = total === 0 ? 'No matching resources'
+      : total + ' resource' + (total === 1 ? '' : 's');
+
+    paginationEl.totalItems = total;
+    paginationEl.pageSize = state.pageSize;
+    paginationEl.page = state.page;
+
+    updateSelectionUi();
+    updateClearButton();
+  }
+
+  function updateSortUi() {
+    document.querySelectorAll('#resource-table .cds--table-sort').forEach((btn) => {
+      const th = btn.closest('th');
+      const active = btn.dataset.sort === state.sortKey;
+      btn.classList.toggle('cds--table-sort--active', active);
+      btn.classList.toggle('cds--table-sort--descending', active && state.sortDir === 'desc');
+      if (th) th.setAttribute('aria-sort', active ? (state.sortDir === 'asc' ? 'ascending' : 'descending') : 'none');
+    });
+  }
+
+  function updateSelectionUi() {
+    const count = state.selected.size;
+    batchBar.hidden = count === 0;
+    $('#batch-count').textContent = count + ' resource' + (count === 1 ? '' : 's') + ' selected';
+    const onPage = pageIds.filter((id) => state.selected.has(id)).length;
+    selectAll.checked = pageIds.length > 0 && onPage === pageIds.length;
+    selectAll.indeterminate = onPage > 0 && onPage < pageIds.length;
+  }
+
+  function updateClearButton() {
+    clearEl.disabled = !(state.query || state.status !== 'all' || state.region !== 'all' || state.tab !== 'all');
+  }
+
+  function updateKpis() {
+    const running = DATA.filter((r) => r.st === 'Running').length;
+    const degraded = DATA.filter((r) => r.st === 'Degraded').length;
+    const stopped = DATA.filter((r) => r.st === 'Stopped').length;
+    const spend = DATA.reduce((sum, r) => sum + r.cost, 0);
+    const regions = new Set(DATA.map((r) => r.reg)).size;
+    $('#kpi-resources').textContent = String(DATA.length);
+    $('#kpi-resources-meta').textContent = 'Across ' + regions + ' region' + (regions === 1 ? '' : 's');
+    $('#kpi-spend').textContent = money(spend);
+    $('#kpi-running').textContent = String(running);
+    $('#kpi-running-meta').textContent = stopped + ' stopped · ' + degraded + ' degraded';
+  }
+
+  function updateTabCounts() {
+    const counts = { all: DATA.length, compute: 0, storage: 0, networking: 0 };
+    DATA.forEach((r) => { counts[r.cat] = (counts[r.cat] || 0) + 1; });
+    Object.keys(counts).forEach((key) => {
+      const tab = $('#tab-' + key);
+      if (tab) tab.innerHTML = (key === 'all' ? 'All' : CAT_LABELS[key]) + ' <span class="tab-count">(' + counts[key] + ')</span>';
+    });
+  }
+
+  /* ---------- notifications ---------- */
+  function toast(kind, title, subtitle) {
+    const el = document.createElement('cds-inline-notification');
+    el.setAttribute('kind', kind);
+    el.setAttribute('low-contrast', '');
+    el.setAttribute('title', title);
+    el.setAttribute('subtitle', subtitle);
+    el.addEventListener('cds-notification-closed', () => el.remove());
+    $('#notification-stack').appendChild(el);
+  }
+
+  $('#maintenance-notice').addEventListener('cds-notification-closed', (e) => e.target.remove());
+
+  /* ---------- filters ---------- */
+  tabsEl.addEventListener('cds-tabs-selected', (e) => {
+    const v = (e.detail && e.detail.item && e.detail.item.value) || tabsEl.value;
+    if (!v) return;
+    state.tab = v; state.page = 1; render();
+  });
+
+  searchEl.addEventListener('cds-search-input', (e) => {
+    state.query = String((e.detail && e.detail.value) || '').trim().toLowerCase();
+    state.page = 1; render();
+  });
+
+  statusEl.addEventListener('cds-dropdown-selected', (e) => {
+    state.status = (e.detail && e.detail.item && e.detail.item.value) || 'all';
+    state.page = 1; render();
+  });
+
+  regionEl.addEventListener('cds-dropdown-selected', (e) => {
+    state.region = (e.detail && e.detail.item && e.detail.item.value) || 'all';
+    state.page = 1; render();
+  });
+
+  clearEl.addEventListener('click', () => {
+    searchEl.value = '';
+    statusEl.value = 'all';
+    regionEl.value = 'all';
+    tabsEl.value = 'all';
+    state.query = ''; state.status = 'all'; state.region = 'all'; state.tab = 'all'; state.page = 1;
+    render();
+  });
+
+  /* ---------- selection ---------- */
+  rowsEl.addEventListener('cds-checkbox-changed', (e) => {
+    const cb = e.target && e.target.closest ? e.target.closest('cds-checkbox') : null;
+    const tr = cb && cb.closest('tr');
+    if (!tr) return;
+    const id = tr.dataset.id;
+    if (e.detail && e.detail.checked) state.selected.add(id); else state.selected.delete(id);
+    tr.classList.toggle('cds--data-table--selected', !!(e.detail && e.detail.checked));
+    updateSelectionUi();
+  });
+
+  selectAll.addEventListener('cds-checkbox-changed', (e) => {
+    const checked = !!(e.detail && e.detail.checked);
+    pageIds.forEach((id) => { if (checked) state.selected.add(id); else state.selected.delete(id); });
+    render();
+  });
+
+  $('#clear-selection').addEventListener('click', () => { state.selected.clear(); render(); });
+
+  batchBar.addEventListener('click', (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('[data-bulk]') : null;
+    if (!btn) return;
+    const action = btn.dataset.bulk;
+    const ids = Array.from(state.selected);
+    if (!ids.length) return;
+    if (action === 'delete') {
+      for (let i = DATA.length - 1; i >= 0; i--) if (state.selected.has(DATA[i].id)) DATA.splice(i, 1);
+      toast('success', ids.length + ' resource' + (ids.length === 1 ? '' : 's') + ' deleted', 'The selected resources were removed from the workspace.');
+    } else {
+      DATA.forEach((r) => {
+        if (!state.selected.has(r.id)) return;
+        if (action === 'stop') { r.st = 'Stopped'; r.cpu = 0; }
+        else { r.st = 'Running'; r.cpu = r.cpu || 24; }
+      });
+      toast('success', ids.length + ' resource' + (ids.length === 1 ? '' : 's') + (action === 'stop' ? ' stopped' : ' started'), 'Status changes are recorded in the activity log.');
+    }
+    state.selected.clear();
+    updateKpis(); updateTabCounts(); render();
+  });
+
+  /* ---------- sorting ---------- */
+  $('#resource-table thead').addEventListener('click', (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('.cds--table-sort') : null;
+    if (!btn) return;
+    const key = btn.dataset.sort;
+    if (state.sortKey === key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+    else { state.sortKey = key; state.sortDir = 'asc'; }
+    state.page = 1;
+    updateSortUi(); render();
+  });
+
+  /* ---------- pagination ---------- */
+  paginationEl.addEventListener('cds-pagination-changed-current', (e) => {
+    const page = e.detail && e.detail.page;
+    if (page && page !== state.page) { state.page = page; render(); }
+  });
+  paginationEl.addEventListener('cds-page-sizes-select-changed', (e) => {
+    const size = Number(e.detail && e.detail.pageSize);
+    if (size && size !== state.pageSize) { state.pageSize = size; state.page = 1; render(); }
+  });
+
+  /* ---------- row click -> side panel ---------- */
+  rowsEl.addEventListener('click', (e) => {
+    const target = e.target instanceof Element ? e.target : null;
+    if (!target) return;
+    if (target.closest('cds-checkbox')) return;
+    const tr = target.closest('tr[data-id]');
+    if (!tr) return;
+    openDetail(tr.dataset.id);
+  });
+
+  function activityFor(r) {
+    if (r.st === 'Degraded') return [
+      ['Today, 06:40', 'Health check failed: response time stayed above 800 ms for 5 minutes.'],
+      ['Today, 06:12', 'CPU utilization crossed the 90% warning threshold.'],
+      ['Yesterday, 22:00', 'Configuration snapshot saved.']
+    ];
+    if (r.st === 'Stopped') return [
+      ['Yesterday, 23:05', 'Stopped by scheduled policy "off-hours".'],
+      ['Yesterday, 18:20', 'Backup completed (12.4 GB).'],
+      ['2026-12-21, 09:15', 'Resource configuration reviewed.']
+    ];
+    return [
+      ['Today, 06:40', 'Health check passed in ' + r.zone + '.'],
+      ['Today, 03:00', 'Daily backup completed.'],
+      ['Yesterday, 22:00', 'Configuration snapshot saved.']
+    ];
+  }
+
+  function panelHtml(r) {
+    const warn = r.st === 'Degraded'
+      ? '<cds-inline-notification kind="warning" low-contrast title="Performance degraded" subtitle="CPU has been above 85% for 45 minutes. Consider resizing this resource."></cds-inline-notification>'
+      : r.st === 'Stopped'
+        ? '<cds-inline-notification kind="info" low-contrast title="Resource stopped" subtitle="Billing paused. No data is served while the resource is stopped."></cds-inline-notification>'
+        : '';
+    const activity = activityFor(r).map(([when, what]) =>
+      '<li><time>' + esc(when) + '</time>' + esc(what) + '</li>').join('');
+    return warn +
+      '<div class="panel-section"><dl class="kv">' +
+      '<dt>Status</dt><dd>' + statusTag(r.st) + '</dd>' +
+      '<dt>Resource ID</dt><dd class="mono">' + esc(r.id) + '</dd>' +
+      '<dt>Type</dt><dd>' + esc(r.t) + '</dd>' +
+      '<dt>Region / zone</dt><dd>' + esc(r.reg) + ' / ' + esc(r.zone) + '</dd>' +
+      '<dt>Owner</dt><dd>' + esc(r.owner) + '</dd>' +
+      '<dt>Created</dt><dd>' + esc(r.created) + '</dd>' +
+      '<dt>Monthly cost</dt><dd class="mono">' + money(r.cost) + '</dd>' +
+      '<dt>CPU utilization</dt><dd>' + r.cpu + '%</dd>' +
+      '<dt>Tags</dt><dd>' + r.tags.map((t) => '<cds-tag size="sm" type="gray">' + esc(t) + '</cds-tag>').join(' ') + '</dd>' +
+      '</dl></div>' +
+      '<div class="panel-section"><h3 class="panel-heading">Recent activity</h3><ul class="activity">' + activity + '</ul></div>';
+  }
+
+  function openDetail(id) {
+    const r = byId(id);
+    if (!r) return;
+    activeId = id;
+    panel.setAttribute('title', r.n);
+    panel.setAttribute('label-text', r.t + ' · ' + r.reg);
+    $('#panel-subtitle').textContent = r.id;
+    panelBody.innerHTML = panelHtml(r);
+    panelToggle.textContent = r.st === 'Stopped' ? 'Start resource' : 'Stop resource';
+    panelToggle.setAttribute('kind', r.st === 'Stopped' ? 'primary' : 'secondary');
+    if (panel.open) panelBody.childNodes.forEach(() => {}); // content already refreshed
+    panel.open = true;
+  }
+
+  panelToggle.addEventListener('click', () => {
+    const r = byId(activeId);
+    if (!r) return;
+    const starting = r.st === 'Stopped';
+    if (starting) { r.st = 'Running'; r.cpu = 24; } else { r.st = 'Stopped'; r.cpu = 0; }
+    updateKpis(); updateTabCounts(); render(); openDetail(activeId);
+    const note = document.createElement('cds-inline-notification');
+    note.setAttribute('kind', 'success');
+    note.setAttribute('low-contrast', '');
+    note.setAttribute('title', starting ? 'Resource started' : 'Resource stopped');
+    note.setAttribute('subtitle', starting ? r.n + ' is running in ' + r.zone + '.' : r.n + ' has been stopped and billing is paused.');
+    note.addEventListener('cds-notification-closed', () => note.remove());
+    panelBody.insertBefore(note, panelBody.firstChild);
+  });
+
+  panel.addEventListener('cds-side-panel-closed', () => { activeId = null; });
+
+  /* ---------- create resource ---------- */
+  $('#create-resource').addEventListener('click', () => {
+    createForm.hidden = !createForm.hidden;
+    if (!createForm.hidden) {
+      newName.invalid = false;
+      newName.invalidText = '';
+      newName.focus();
+    }
+  });
+  $('#create-cancel').addEventListener('click', () => { createForm.hidden = true; });
+  newName.addEventListener('input', () => { if (newName.value.trim()) newName.invalid = false; });
+
+  $('#create-submit').addEventListener('click', () => {
+    const name = String(newName.value || '').trim();
+    if (!name) {
+      newName.invalid = true;
+      newName.invalidText = 'Enter a name for the resource.';
+      return;
+    }
+    const info = TYPE_INFO[newType.value] || TYPE_INFO['virtual-server'];
+    const region = newRegion.value || 'eu-west-1';
+    const rand = Math.floor(Math.random() * 0xfffff).toString(16).padStart(5, '0');
+    const resource = {
+      id: info.idPrefix + '-' + rand,
+      n: name, t: info.t, cat: info.cat, reg: region, zone: region + 'a',
+      st: 'Running', cpu: info.cpu, cost: info.cost, owner: 'You', 
+      created: new Date().toISOString().slice(0, 10), tags: ['new']
+    };
+    DATA.unshift(resource);
+    state.query = ''; searchEl.value = '';
+    state.page = 1;
+    updateKpis(); updateTabCounts(); render();
+    createForm.hidden = true;
+    newName.value = '';
+    toast('success', name + ' created', info.t + ' is provisioning in ' + region + '. Cost estimates include this resource.');
+  });
+
+  /* ---------- export ---------- */
+  $('#export-csv').addEventListener('click', () => {
+    const rows = filteredRows();
+    const head = ['id', 'name', 'type', 'category', 'region', 'status', 'cpu_pct', 'monthly_cost_usd'];
+    const csv = [head.join(',')].concat(rows.map((r) => [r.id, r.n, r.t, r.cat, r.reg, r.st, r.cpu, r.cost]
+      .map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(','))).join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'vela-resources.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('success', 'Export ready', 'vela-resources.csv includes ' + rows.length + ' resource' + (rows.length === 1 ? '' : 's') + '.');
+  });
+
+  /* ---------- navigation / links ---------- */
+  document.addEventListener('click', (e) => {
+    const el = e.target instanceof Element ? e.target : null;
+    if (el && el.closest('a[href="#"], cds-side-nav-link, cds-header-nav-item, cds-header-name, cds-breadcrumb-item, cds-breadcrumb-link')) {
+      e.preventDefault();
+    }
+  });
+
+  const sideNavEl = $('cds-side-nav');
+  function setNav(open) {
+    document.body.classList.toggle('nav-open', open);
+    scrim.hidden = !open;
+    if (menuBtn) menuBtn.active = open;
+    if (sideNavEl) sideNavEl.expanded = open;
+  }
+  if (menuBtn) {
+    menuBtn.addEventListener('cds-header-menu-button-toggled', (e) => setNav(!!(e.detail && e.detail.active)));
+  }
+  scrim.addEventListener('click', () => setNav(false));
+  window.addEventListener('resize', () => {
+    if (!window.matchMedia('(max-width:1055px)').matches && document.body.classList.contains('nav-open')) setNav(false);
+  });
+  $('#app-nav').addEventListener('click', (e) => {
+    if (e.target instanceof Element && e.target.closest('cds-side-nav-link') && window.matchMedia('(max-width:1055px)').matches) setNav(false);
+  });
+
+  /* ---------- init ---------- */
+  tabsEl.value = 'all';
+  statusEl.value = 'all';
+  regionEl.value = 'all';
+  updateKpis();
+  updateTabCounts();
+  updateSortUi();
+  render();
+  setNav(false);
+})();
+</script>
+</body>
+</html>

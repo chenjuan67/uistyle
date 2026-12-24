@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI 风格图鉴 · 28 种界面风格参考</title>
+<style>
+/* ============ page ============ */
+:root{
+  --paper:#F5F3ED; --ink:#191714; --muted:#6E6A61; --line:#E0DCD2;
+  --card:#FFFEFB; --accent:#C94F2B; --soft:#EDE9DF;
+  --sans:-apple-system,"SF Pro Text","PingFang SC","Microsoft YaHei",Inter,system-ui,sans-serif;
+  --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.55}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1420px;margin:0 auto;padding:0 34px}
+@media (max-width:720px){.wrap{padding:0 18px}}
+
+.top{display:flex;align-items:flex-start;gap:22px;padding:42px 0 26px}
+.mark{width:54px;height:54px;flex:none;border-radius:16px;background:var(--ink);display:grid;place-items:center;box-shadow:0 6px 18px rgba(25,23,20,.18)}
+.mark svg{width:30px;height:30px;display:block}
+.top-main{flex:1;min-width:0}
+.eyebrow{margin:2px 0 6px;font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+h1{margin:0;font:700 clamp(32px,4.2vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
+.lede{margin:12px 0 0;max-width:720px;font-size:15px;color:#4B4740}
+.lede b{color:var(--ink);font-weight:600}
+.stat{flex:none;text-align:right;font:500 12px/1.6 var(--mono);color:var(--muted);padding-top:6px}
+.stat strong{display:block;font:700 36px/1 var(--serif);color:var(--ink);letter-spacing:-.02em}
+@media (max-width:760px){.stat{display:none}.top{padding-top:28px}}
+
+.bar{position:sticky;top:0;z-index:20;background:rgba(245,243,237,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:26px}
+.bar-in{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.search{position:relative;flex:0 1 330px;min-width:220px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted)}
+.search input{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px 0 34px;font-size:13px;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+.search input::placeholder{color:#99958B}
+.search input:focus{border-color:#B9B3A6;box-shadow:0 0 0 3px rgba(25,23,20,.06)}
+.chips{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.chip{height:30px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:12.5px;color:#504C44;transition:background .15s,color .15s,border-color .15s;white-space:nowrap}
+.chip:hover{border-color:#BDB7AA;color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#F8F6F0}
+.chip .n{font:500 11px/1 var(--mono);opacity:.55;margin-left:5px}
+.chips .sep{width:1px;height:18px;background:var(--line);margin:0 4px}
+.count{margin-left:auto;font:500 12px/1 var(--mono);color:var(--muted);white-space:nowrap}
+@media (max-width:900px){.count{display:none}.chips .sep{display:none}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(292px,1fr));gap:20px;padding-bottom:20px}
+.card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;padding:0;cursor:pointer;transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s cubic-bezier(.2,.7,.2,1),border-color .22s;outline:none}
+.card:hover,.card:focus-visible{transform:translateY(-3px);border-color:#C9C3B5;box-shadow:0 14px 34px -18px rgba(25,23,20,.35)}
+.card:focus-visible{box-shadow:0 0 0 3px rgba(201,79,43,.3),0 14px 34px -18px rgba(25,23,20,.35)}
+.thumb{position:relative;aspect-ratio:16/10;overflow:hidden;background:#E9E6DF;border-bottom:1px solid var(--line)}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.card:hover .thumb img,.card:focus-visible .thumb img{transform:scale(1.02)}
+.open-hint{position:absolute;right:10px;bottom:10px;padding:5px 9px;border-radius:99px;background:rgba(20,18,15,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:11px;font-weight:600;line-height:1;white-space:nowrap;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none}
+.card:hover .open-hint,.card:focus-visible .open-hint{opacity:1;transform:none}
+.detail-btn{flex:none;height:24px;padding:0 8px;border-radius:7px;border:1px solid var(--line);background:#F4F1E9;color:#4B4740;font-size:11px;line-height:1;transition:background .15s,border-color .15s,color .15s}
+.detail-btn:hover{background:#EDE9DF;border-color:#C9C3B5;color:var(--ink)}
+.badge{position:absolute;left:10px;top:10px;z-index:5;display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:99px;background:rgba(255,254,251,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(25,23,20,.1);font:600 10px/1 var(--sans);letter-spacing:.02em;color:#36332D}
+.badge i{width:6px;height:6px;border-radius:50%;background:#5B8DEF}
+.badge[data-mode="dark"] i{background:#20242C}
+.badge[data-mode="both"] i{background:linear-gradient(90deg,#20242C 50%,#fff 50%);border:1px solid #20242C}
+.cbody{padding:14px 15px 15px;display:flex;flex-direction:column;gap:6px;flex:1}
+.chead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.chead h3{margin:0;font-size:15.5px;font-weight:650;letter-spacing:-.01em;color:#1B1916}
+.chead .cat{font:500 10.5px/1 var(--sans);color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:3px 6px;margin-left:auto;white-space:nowrap}
+.en{margin:0;font:500 11px/1.2 var(--mono);letter-spacing:.02em;color:#8D887C}
+.en .mode{color:#B0AA9D}
+.desc{margin:3px 0 0;font-size:12.5px;color:#5A554C;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cfoot{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:8px}
+.swatches{display:flex;gap:3px;flex:none}
+.swatches i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.12);display:block}
+.refs{flex:1 1 auto;font-size:11px;color:#8A857A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.empty{display:none;padding:70px 20px;text-align:center;color:var(--muted);font-size:14px}
+.empty.on{display:block}
+
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 0 46px;border-top:1px solid var(--line);margin-top:8px;font-size:11.5px;color:#878276}
+.foot b{font-weight:600;color:#5A554C}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:flex-start;justify-content:center;padding:40px 20px;overflow:auto;background:rgba(20,18,15,.42);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.modal.on{display:flex}
+.sheet{position:relative;width:min(880px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 40px 100px -30px rgba(0,0,0,.55);overflow:hidden;animation:pop .22s cubic-bezier(.2,.7,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.m-thumb{position:relative;aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid var(--line);background:#E9E6DF}
+.m-img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+.mclose{position:absolute;right:14px;top:14px;z-index:8;width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:rgba(255,254,251,.9);font-size:18px;line-height:1;color:#2A2723;display:grid;place-items:center;transition:background .15s}
+.mclose:hover{background:#fff}
+.mbody{padding:22px 26px 28px}
+.mtitle{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mtitle h2{margin:0;font:700 26px/1.15 var(--serif);letter-spacing:-.02em}
+.mtitle .en{font-size:12px}
+.mtitle .cat{margin-left:auto;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:4px 9px}
+.mdesc{margin:12px 0 0;font-size:14px;color:#4F4A42;line-height:1.65}
+.case-cta{display:inline-flex;align-items:center;gap:6px;margin-top:14px;height:38px;padding:0 14px;border-radius:10px;background:var(--ink);color:#F8F6F0;font-size:13px;font-weight:600;text-decoration:none;transition:background .15s}
+.case-cta:hover{background:#2C2824}
+.case-cta svg{width:13px;height:13px}
+.msec{margin-top:20px}
+.msec h4{margin:0 0 9px;font:600 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#8B8579}
+.tags{display:flex;gap:7px;flex-wrap:wrap}
+.tag{font-size:12px;color:#3E3A33;background:#F3F0E8;border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+.tokgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tok{background:var(--card);padding:9px 12px;min-width:0}
+.tok span{display:block;font:500 10px/1 var(--mono);letter-spacing:.06em;color:#999386;text-transform:uppercase;margin-bottom:4px}
+.tok code{font:500 12px/1.4 var(--mono);color:#2C2924;word-break:break-word}
+.refrow{display:flex;gap:8px;flex-wrap:wrap}
+.ref{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:#2E2B26;background:#F5F2EA;border:1px solid var(--line);border-radius:9px;padding:6px 10px;text-decoration:none;transition:background .15s,border-color .15s}
+.ref:hover{background:#EFEBE1;border-color:#C9C3B5}
+.ref svg{width:11px;height:11px;opacity:.55}
+.caution{margin-top:16px;padding:11px 13px;border-radius:10px;background:#FBF0E8;border:1px solid #EFD8C6;font-size:12.5px;color:#7A4525;line-height:1.55}
+.caution b{font-weight:650;color:#8F3D10}
+.promptbox{position:relative;background:#191714;color:#EDE9DF;border-radius:12px;padding:14px 16px;padding-right:78px;font:500 12.5px/1.65 var(--mono);white-space:pre-wrap;word-break:break-word}
+.copy{position:absolute;right:10px;top:10px;height:28px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#F1EEE6;font-size:11.5px;transition:background .15s}
+.copy:hover{background:rgba(255,255,255,.18)}
+.copy.done{background:#3E7D4F;border-color:#3E7D4F}
+@media (max-width:640px){.mbody{padding:18px 16px 22px}.m-thumb{aspect-ratio:16/10}.modal{padding:14px}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 30 30" fill="none"><rect x="3" y="3" width="10.5" height="10.5" rx="3" fill="#F5F3ED"/><rect x="16.5" y="3" width="10.5" height="16.5" rx="3" fill="#C94F2B"/><rect x="3" y="16.5" width="10.5" height="10.5" rx="3" fill="#D8D2C4"/><rect x="16.5" y="22.5" width="10.5" height="4.5" rx="2.25" fill="#F5F3ED"/></svg>
+    </div>
+    <div class="top-main">
+      <p class="eyebrow">UI Style Atlas · For Agents</p>
+      <h1>UI 风格图鉴</h1>
+      <p class="lede"><b>28 个可交互案例站点</b>，每个风格都对应一个按真实参考站实现的完整页面。缩略图是案例首屏截图，<b>点击卡片直接打开案例</b>；卡片右下「Prompt」可查看 Token 与可直接交给编码 Agent 的提示词。</p>
+    </div>
+    <div class="stat"><strong>28</strong>live cases<br>4 families<br>1 prompt each</div>
+  </header>
+</div>
+
+<div class="bar">
+  <div class="wrap bar-in">
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="搜索风格、特征、产品…" autocomplete="off">
+    </label>
+    <div class="chips" id="chips"></div>
+    <div class="count" id="count">28 styles</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <main class="grid" id="grid"></main>
+  <div class="empty" id="empty">没有匹配的风格，换个关键词试试。</div>
+  <footer class="foot">
+    <span><b>用法：</b>点击卡片打开该风格的可交互案例站；点「Prompt」复制 Agent Prompt。案例均为虚构产品，参考站点与复用说明记录在每个案例的 notes.md。</span>
+    <span>28 live cases · 2026-12-24</span>
+  </footer>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="风格详情">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script id="style-data" type="application/json">
+[
+  {
+    "id":"macos-light","name":"macOS 分组浅色","en":"macOS Grouped Light","group":"app","mode":"light",
+    "desc":"浅灰画布上放白色圆角分组面板，用发丝边线和极轻阴影分层；信息密度低，颜色只留给状态和操作。",
+    "traits":["浅灰画布 #F5F5F7","白色分组卡片","发丝边线 + 微阴影","SF Pro / Inter","蓝色只用于操作"],
+    "tokens":{"Background":"#F5F5F7","Surface":"#FFFFFF","Text":"#1D1D1F","Muted":"#86868B","Accent":"#007AFF","Radius":"10–12px","Border":"1px #E5E5EA","Shadow":"0 1px 2px rgba(0,0,0,.04)","Font":"SF Pro Text / Inter"},
+    "refs":[{"name":"Apple HIG","url":"https://developer.apple.com/design/human-interface-guidelines/"},{"name":"Things 3","url":"https://culturedcode.com/things/"},{"name":"Craft","url":"https://www.craft.do/"}],
+    "prompt":"macOS System Settings-style light dashboard: #F5F5F7 canvas, white grouped cards with hairline #E5E5EA borders, 12px radius, very subtle shadow, SF Pro/Inter, compact sidebar, restrained #007AFF accents only for actions and selection, calm spacing."
+  },
+  {
+    "id":"dark-dev","name":"暗色开发者工具","en":"Dark Dev-Tool / Linear-style","group":"app","mode":"dark",
+    "desc":"近黑画布 + 炭黑卡片 + 单像素深灰边线，等宽字体承载技术值，绿色只用于在线状态与告警；分栏、列表优先。",
+    "traits":["#0A0A0A 近黑画布","#141414 卡片 + 1px 边线","等宽字体显示技术值","状态色极克制","分栏/列表优先"],
+    "tokens":{"Background":"#09090B","Surface":"#141416","Text":"#EDEDEF","Muted":"#8B8B94","Accent":"#34D399","Radius":"10px","Border":"1px #262626","Font":"Inter + JetBrains Mono"},
+    "refs":[{"name":"Linear","url":"https://linear.app/"},{"name":"Vercel","url":"https://vercel.com/"},{"name":"Raycast","url":"https://www.raycast.com/"}],
+    "prompt":"dark developer-tool dashboard, near-black #0A0A0A canvas, #141414 cards with 1px #262626 borders, 10px radius, zinc neutrals, monospace for technical values, single green status accent, dense three-pane layout, no gradients, crisp hover states."
+  },
+  {
+    "id":"shadcn","name":"shadcn/ui 中性灰","en":"shadcn/ui Neutral (Zinc)","group":"app","mode":"both",
+    "desc":"中性灰 token + 细边框 + 黑白主按钮的 Tailwind 默认审美，无品牌色负担，适合快速搭建后台和 AI 产品。",
+    "traits":["zinc / neutral 中性灰","1px #E4E4E7 边框","黑白主按钮","8–12px 圆角","浅/深主题同构"],
+    "tokens":{"Background":"#FFFFFF","Surface":"#FFFFFF","Text":"#09090B","Muted":"#71717A","Accent":"#18181B","Radius":"10px","Border":"1px #E4E4E7","Font":"Inter / Geist"},
+    "refs":[{"name":"shadcn/ui","url":"https://ui.shadcn.com/"},{"name":"Cal.com","url":"https://cal.com/"}],
+    "prompt":"shadcn/ui neutral zinc theme, white background, #FAFAFA muted panels, 1px #E4E4E7 borders, 10px radius, near-black #18181B primary buttons, muted #71717A text, low elevation, accessible contrast, minimal and systematic."
+  },
+  {
+    "id":"fluent2","name":"Fluent 2","en":"Microsoft Fluent 2","group":"app","mode":"light",
+    "desc":"Windows 11 的 Fluent 语言：Mica 云母与 Acrylic 亚克力材质、4–8px 小圆角、Segoe UI Variable，蓝色主操作，克制而略有材质感。",
+    "traits":["Mica / Acrylic 半透明","4–8px 小圆角","Segoe UI Variable","#0067C0 主操作","轻微分层阴影"],
+    "tokens":{"Background":"#F3F3F3","Surface":"rgba(255,255,255,.72)","Text":"#1B1B1B","Muted":"#5C6670","Accent":"#0067C0","Radius":"4–8px","Border":"1px rgba(0,0,0,.07)","Font":"Segoe UI Variable"},
+    "refs":[{"name":"Fluent 2","url":"https://fluent2.microsoft.design/"},{"name":"Windows 11","url":"https://www.microsoft.com/windows/windows-11"},{"name":"Microsoft 365","url":"https://www.microsoft.com/microsoft-365"}],
+    "prompt":"Microsoft Fluent 2 style app: Windows 11 Mica background, acrylic translucent sidebar, 4–8px radii, Segoe UI Variable, #0067C0 accent, subtle depth layers, clean enterprise layout, accessible focus rings."
+  },
+  {
+    "id":"material3","name":"Material 3 / Material You","en":"Material 3 / Material You","group":"app","mode":"both",
+    "desc":"Material You：从壁纸取色的 tonal surface、大圆角卡片、胶囊按钮与弹性动效，色彩更活泼，层级靠色阶而非描边。",
+    "traits":["动态取色 tonal surface","16–28px 大圆角","胶囊按钮与 FAB","无描边靠色阶分层","弹性强调动效"],
+    "tokens":{"Background":"#FEF7FF","Surface":"#F7F2FA","Text":"#1D1B20","Muted":"#49454F","Accent":"#6750A4","Radius":"20–28px","Border":"none","Font":"Roboto Flex / Google Sans"},
+    "refs":[{"name":"Material 3","url":"https://m3.material.io/"},{"name":"Android","url":"https://www.android.com/"},{"name":"Google Drive","url":"https://drive.google.com/"}],
+    "prompt":"Material 3 Material You UI, dynamic tonal surfaces (#FEF7FF, #EADDFF, #D3E3FD), 20–28px radii, pill buttons, no hard borders, nested rounded cards, clear color roles, Google Sans/Roboto Flex, expressive spring motion."
+  },
+  {
+    "id":"ios","name":"iOS / Apple HIG","en":"iOS / Apple HIG","group":"app","mode":"both",
+    "desc":"Apple HIG：分组列表、大标题、半透明导航栏与约 10px 的圆角，蓝色链接与绿色开关是视觉记忆点。",
+    "traits":["分组 inset 列表","大标题 + 小号说明","44pt 触控热区","半透明工具栏","SF Pro / SF Symbols"],
+    "tokens":{"Background":"#F2F2F7","Surface":"#FFFFFF","Text":"#1C1C1E","Muted":"#8E8E93","Accent":"#007AFF","Radius":"10–14px","Border":"none","Font":"SF Pro"},
+    "refs":[{"name":"Apple HIG","url":"https://developer.apple.com/design/human-interface-guidelines/"},{"name":"iOS","url":"https://www.apple.com/ios/"},{"name":"Apple Music","url":"https://www.apple.com/apple-music/"}],
+    "prompt":"Apple iOS Human Interface Guidelines, grouped inset lists on #F2F2F7, large titles, 10px rounded groups, translucent bars, SF Pro, #007AFF blue actions, green toggles, generous 44pt touch targets, light mode."
+  },
+  {
+    "id":"carbon","name":"IBM Carbon","en":"IBM Carbon Design System","group":"app","mode":"light",
+    "desc":"IBM 企业级设计系统：IBM Plex 字体、8px 栅格、2px 小圆角、蓝色行动色和高密度数据表格，强调可预测与效率。",
+    "traits":["IBM Plex Sans / Mono","8px 栅格","2px 小圆角","数据表格优先","#0F62FE IBM 蓝"],
+    "tokens":{"Background":"#F4F4F4","Surface":"#FFFFFF","Text":"#161616","Muted":"#6F6F6F","Accent":"#0F62FE","Radius":"2px","Border":"1px #E0E0E0","Font":"IBM Plex Sans / Mono"},
+    "refs":[{"name":"IBM Carbon","url":"https://carbondesignsystem.com/"},{"name":"IBM Cloud","url":"https://cloud.ibm.com/"}],
+    "prompt":"IBM Carbon Design System, white and #F4F4F4 surfaces, 2px radii, #0F62FE blue actions, IBM Plex Sans and Mono, 8px grid, dense tables and structured forms, minimal shadows, enterprise clarity."
+  },
+  {
+    "id":"antd","name":"Ant Design","en":"Ant Design","group":"app","mode":"light",
+    "desc":"国内后台最常见的 Ant Design 默认风格：深色侧栏、6px 圆角、#1677FF 主色、密集表单与表格，工程感强。",
+    "traits":["#1677FF 主色","6px 圆角","深色侧边导航","密集表单 / 表格","明确 hover 反馈"],
+    "tokens":{"Background":"#F0F2F5","Surface":"#FFFFFF","Text":"#1F1F1F","Muted":"#8C8C8C","Accent":"#1677FF","Radius":"6px","Border":"1px #F0F0F0","Font":"PingFang SC / Inter"},
+    "refs":[{"name":"Ant Design","url":"https://ant.design/"},{"name":"Ant Design Pro","url":"https://pro.ant.design/"}],
+    "prompt":"Ant Design admin dashboard, dark #001529 sidebar, white content cards, #1677FF primary buttons, 6px radius, dense tables and forms, clear hover and active states, PingFang SC/Inter, practical enterprise UI."
+  },
+  {
+    "id":"data-dense","name":"数据密集型仪表盘","en":"Data-Dense Dashboard","group":"app","mode":"light",
+    "desc":"为监控与 BI 优化：小号字号、紧凑间距、KPI 卡片和大量图表/表格同屏，信息密度优先于留白。",
+    "traits":["12–13px 小字号","8px 间距体系","KPI + 图表 + 表格","语义色表示趋势/告警","固定表头与滚动区"],
+    "tokens":{"Background":"#EAEEF3","Surface":"#FFFFFF","Text":"#0F172A","Muted":"#64748B","Accent":"#2563EB","Radius":"6px","Border":"1px #D8DEE7","Font":"Inter 12–13px"},
+    "refs":[{"name":"Grafana","url":"https://grafana.com/"},{"name":"Datadog","url":"https://www.datadoghq.com/"},{"name":"Bloomberg Terminal","url":"https://www.bloomberg.com/professional/products/bloomberg-terminal/"}],
+    "prompt":"data-dense analytics dashboard, 12–13px text, 8px gaps, compact KPI cards, small multiples, sparklines, dense tables with sticky headers, neutral slate surfaces, semantic blue/green/amber/red only for data, high information density without clutter."
+  },
+  {
+    "id":"ai-native","name":"AI 原生界面","en":"AI-Native UI","group":"app","mode":"light",
+    "desc":"以对话为主界面：大输入框、流式文本、打字指示与极简侧栏，视觉重心在内容而非外壳，常用单一紫/靛强调色。",
+    "traits":["对话 / 流式内容优先","极简外壳","输入框固定底部","加载 / 打字动效","单一 #6366F1 强调"],
+    "tokens":{"Background":"#FFFFFF","Surface":"#F6F6F7","Text":"#18181B","Muted":"#71717A","Accent":"#6366F1","Radius":"16px","Border":"1px #ECECEF","Font":"Inter"},
+    "refs":[{"name":"ChatGPT","url":"https://chatgpt.com/"},{"name":"Claude","url":"https://claude.ai/"},{"name":"Perplexity","url":"https://www.perplexity.ai/"},{"name":"Cursor","url":"https://cursor.com/"}],
+    "prompt":"AI-native chat interface, minimal chrome, chat history sidebar, centered message column, bottom sticky composer with soft indigo glow, user bubble and assistant response, typing indicator, streaming text, calm neutral palette with #6366F1 accent."
+  },
+  {
+    "id":"swiss","name":"瑞士极简 / 国际主义","en":"Swiss Minimalism","group":"brand","mode":"light",
+    "desc":"严格网格、Helvetica/Inter 无衬线、黑白主色 + 单一红色、0px 圆角和无装饰留白，理性到近乎冷淡。",
+    "traits":["模块化网格","Helvetica / Inter","黑白 + 单红点色","0px 圆角","大留白与强对齐"],
+    "tokens":{"Background":"#F3F1EA","Surface":"transparent","Text":"#111111","Muted":"#6E6B64","Accent":"#E13B23","Radius":"0px","Border":"1px rgba(17,17,17,.15)","Font":"Helvetica Neue / Inter"},
+    "refs":[{"name":"Braun","url":"https://www.braun.com/"},{"name":"Muji","url":"https://www.muji.com/"},{"name":"Apple","url":"https://www.apple.com/"}],
+    "prompt":"Swiss International Typographic Style, strict 12-column grid, Helvetica Neue/Inter, huge tight headline, black and white with one red accent, 0px radius, no shadows or gradients, generous whitespace, asymmetric editorial composition."
+  },
+  {
+    "id":"bento","name":"Bento 便当格","en":"Bento Grid","group":"brand","mode":"light",
+    "desc":"便当盒式非对称网格：大小不一的圆角卡片拼成完整产品叙事，常用柔和渐变、3D 小图标与高对比首卡。",
+    "traits":["非对称分格","16–24px 圆角","混合尺寸卡片","图标 / 插画驱动","#F5F5F7 浅灰画布"],
+    "tokens":{"Background":"#F5F5F7","Surface":"#FFFFFF","Text":"#111111","Muted":"#6E6E73","Accent":"#6366F1","Radius":"20px","Border":"1px rgba(0,0,0,.05)","Font":"Inter"},
+    "refs":[{"name":"Apple iPhone","url":"https://www.apple.com/iphone/"},{"name":"Linear","url":"https://linear.app/"}],
+    "prompt":"Bento grid marketing section, asymmetric CSS grid with mixed tile spans, #F5F5F7 canvas, white rounded 20px cards, subtle borders and shadows, one dark hero tile, pastel icon tiles, bold short feature labels, Apple-like product storytelling."
+  },
+  {
+    "id":"aurora","name":"Aurora / 极光网格渐变","en":"Aurora UI","group":"brand","mode":"dark",
+    "desc":"深色底上叠加蓝紫粉青的模糊光团（mesh / aurora gradient），像极光一样缓慢流动，通常配玻璃卡片与渐变标题。",
+    "traits":["深色底 + 多色模糊光团","蓝紫粉青 mesh","玻璃卡片","渐变文字点缀","缓慢流动背景"],
+    "tokens":{"Background":"#07070D","Surface":"rgba(255,255,255,.08)","Text":"#FFFFFF","Muted":"#A1A1AA","Accent":"#818CF8","Radius":"16px","Border":"1px rgba(255,255,255,.2)","Font":"Inter"},
+    "refs":[{"name":"Stripe","url":"https://stripe.com/"},{"name":"Linear","url":"https://linear.app/"},{"name":"Arc","url":"https://arc.net/"}],
+    "prompt":"Aurora UI hero on near-black, layered radial-gradient mesh blobs in electric blue, violet, magenta and cyan with heavy blur, soft glow, glassmorphic stat card, white bold display type with gradient highlight, slow ambient animation."
+  },
+  {
+    "id":"glass","name":"Glassmorphism 玻璃拟态","en":"Glassmorphism","group":"brand","mode":"both",
+    "desc":"玻璃拟态：半透明面板 + 背景模糊 + 1px 高光描边，底下是高饱和彩色背景；层级靠透明度与模糊，而非阴影。",
+    "traits":["backdrop-filter blur","rgba 白色半透明","1px 高光描边","高饱和彩色底图","16px 圆角"],
+    "tokens":{"Background":"#141826","Surface":"rgba(255,255,255,.14)","Text":"#FFFFFF","Muted":"rgba(255,255,255,.7)","Accent":"#FFFFFF","Radius":"16px","Border":"1px rgba(255,255,255,.32)","Font":"Inter"},
+    "refs":[{"name":"macOS Control Center","url":"https://www.apple.com/macos/"},{"name":"visionOS","url":"https://www.apple.com/apple-vision-pro/"}],
+    "prompt":"Glassmorphism: vivid orange/blue/purple gradient backdrop, frosted translucent cards with backdrop-blur, 1px rgba(255,255,255,.3) borders, subtle inner highlight, white text, 16px radius, layered depth, ensure contrast over busy backgrounds."
+  },
+  {
+    "id":"liquid-glass","name":"Liquid Glass 液态玻璃","en":"Liquid Glass · Apple 2025","group":"brand","mode":"light",
+    "desc":"Apple 2025 的 Liquid Glass：带折射、透镜变形、流动高光与形变的半透明材质，通常用于系统控件而非内容层。",
+    "traits":["折射 / 透镜感半透明","高光内阴影","流动形变与弹性","系统控件 / 导航层","自适应 tint"],
+    "tokens":{"Background":"多彩壁纸","Surface":"rgba(255,255,255,.22)","Text":"#FFFFFF","Muted":"rgba(255,255,255,.8)","Accent":"#FFFFFF","Radius":"24px","Border":"1px rgba(255,255,255,.55)","Font":"SF Pro Display"},
+    "refs":[{"name":"Apple HIG · Materials","url":"https://developer.apple.com/design/human-interface-guidelines/materials"},{"name":"visionOS","url":"https://developer.apple.com/visionos/"}],
+    "prompt":"Apple Liquid Glass material on bright wallpaper, translucent pill-shaped controls and floating panels with lensing, specular top highlight, inner shadow, backdrop-blur saturate(180%), fluid morphing, minimal content layering, high legibility fallback.",
+    "caution":"Apple 平台材质，Web 上只能近似。避免用于密集正文与低性能设备，并提供减少透明度 / 减少动态效果时的降级外观。"
+  },
+  {
+    "id":"neubrutalism","name":"新粗野主义","en":"Neubrutalism","group":"brand","mode":"light",
+    "desc":"新粗野主义：粗黑描边、硬偏移阴影、高饱和撞色、0px 圆角与超粗标题，故意保留粗粝和戏谑感。",
+    "traits":["3–4px 黑色粗描边","硬阴影 4–6px 无模糊","高饱和黄 / 粉 / 蓝","0px 圆角","900 字重超粗标题"],
+    "tokens":{"Background":"#FFF3C4","Surface":"#FF90E8","Text":"#111111","Muted":"#3F3A2E","Accent":"#FF6B6B","Radius":"0px","Border":"3px solid #000","Shadow":"5px 5px 0 #000","Font":"Arial Black / Archivo Black"},
+    "refs":[{"name":"Gumroad","url":"https://gumroad.com/"},{"name":"Figma","url":"https://www.figma.com/"}],
+    "prompt":"Neubrutalism: thick 3px black outlines, hard offset shadows (6px 6px 0 #000), saturated yellow/pink/blue blocks, 0px radius, ultra-bold tight headings, chunky uppercase buttons, sticker shapes, zero gradients, playful and loud."
+  },
+  {
+    "id":"editorial","name":"杂志编辑网格","en":"Editorial / Magazine Grid","group":"brand","mode":"light",
+    "desc":"杂志 / 报纸式编辑网格：大衬线标题、多栏正文、首字下沉、细分隔线和黑白图片，靠版面节奏建立权威感。",
+    "traits":["大号衬线标题","多栏正文 + 首字下沉","细分隔线与小型大写","黑白 / 低饱和配图","非对称网格"],
+    "tokens":{"Background":"#F7F3E8","Surface":"transparent","Text":"#191510","Muted":"#6B6254","Accent":"#9A2C1C","Radius":"0px","Border":"1px #191510","Font":"Georgia / Times New Roman"},
+    "refs":[{"name":"The New York Times","url":"https://www.nytimes.com/"},{"name":"The Verge","url":"https://www.theverge.com/"},{"name":"Medium","url":"https://medium.com/"}],
+    "prompt":"Editorial magazine layout, serif display headlines, small-caps metadata, multi-column justified body with drop cap, hairline rules, duotone imagery, off-white newsprint background, asymmetric grid and generous column gaps."
+  },
+  {
+    "id":"neumorphism","name":"新拟态","en":"Neumorphism","group":"exp","mode":"light",
+    "desc":"新拟态：与背景同色的凸起 / 凹陷控件，用一对白色高光和灰蓝阴影塑造软塑料质感；低对比，无障碍风险较高。",
+    "traits":["同色系凸起 / 凹陷","双向柔和阴影","12–24px 大圆角","低对比、弱描边","常用于仪表 / 控制器"],
+    "tokens":{"Background":"#E8ECF2","Surface":"#E8ECF2","Text":"#334155","Muted":"#7C8BA1","Accent":"#7AA2E3","Radius":"20px","Border":"none","Shadow":"-8px -8px 16px #fff, 8px 8px 16px #C2CAD7","Font":"Inter"},
+    "refs":[{"name":"neumorphism.io","url":"https://neumorphism.io/"}],
+    "prompt":"Neumorphism soft UI, monochrome #E8ECF2 surfaces, raised cards and controls using dual shadows (white top-left, cool grey bottom-right), inset pressed fields, 20px radius, low contrast pastel accents, tactile dials and toggles, use only as accents and keep accessible fallbacks.",
+    "caution":"对比度天然偏低，不适合数据密集、长文本或关键无障碍场景；必须额外加深文字与焦点态。"
+  },
+  {
+    "id":"claymorphism","name":"黏土拟态","en":"Claymorphism","group":"exp","mode":"light",
+    "desc":"黏土拟态：粉彩渐变 + 超圆角 + 内高光与外投影，看起来像胖乎乎的 3D 软胶玩具，常见于儿童 / 教育 / 轻量 SaaS。",
+    "traits":["粉彩渐变配色","24px+ 超大圆角","内高光 + 彩色外阴影","3D 软胶体积感","圆润字体与插画"],
+    "tokens":{"Background":"#FFE3F1 → #E7F0FF","Surface":"#FFB6D9","Text":"#432B5C","Muted":"#7C6A93","Accent":"#6366F1","Radius":"28px","Border":"none","Shadow":"inset highlights + colored drop","Font":"ui-rounded / Nunito"},
+    "refs":[{"name":"Duolingo","url":"https://www.duolingo.com/"}],
+    "prompt":"Claymorphism playful UI, pastel pink/blue/mint gradients, chubby 24–32px rounded cards, inset white highlights and colored soft shadows for a 3D clay feel, rounded sans font, cute mascot, pill buttons, friendly onboarding tone.",
+    "caution":"装饰性强、可读性弱；不要用于专业数据密集型后台。"
+  },
+  {
+    "id":"cyberpunk","name":"赛博朋克 HUD","en":"Cyberpunk / HUD FUI","group":"exp","mode":"dark",
+    "desc":"赛博朋克 HUD / FUI：近黑底 + 霓虹青 / 洋红 / 绿色、等宽字、扫描线、网格、切角与发光边框，像科幻飞船控制台。",
+    "traits":["近黑底 #04060C","霓虹青 #00E5FF / 洋红","等宽字体与 HUD 标记","扫描线 / 网格 / 发光","切角与仪表盘"],
+    "tokens":{"Background":"#04060C","Surface":"rgba(0,15,25,.55)","Text":"#E9FFFF","Muted":"#7DF9FF","Accent":"#FF2BD6","Radius":"2px","Border":"1px #00E5FF","Font":"JetBrains Mono / monospace"},
+    "refs":[{"name":"Cyberpunk 2077","url":"https://www.cyberpunk.net/"}],
+    "prompt":"Cyberpunk HUD / FUI interface, near-black background with cyan and magenta neon outlines, monospace labels, grid overlay, scanlines, corner brackets, glow shadows, glitch text, bars and gauges, dense tech readouts, high contrast."
+  },
+  {
+    "id":"y2k","name":"Y2K 千禧复古","en":"Y2K / Retro-Futurism","group":"exp","mode":"light",
+    "desc":"Y2K 千禧复古未来：铬金属渐变字、虹彩气泡、亮粉 / 青色、星星与高光按钮，带 2000 年代数码产品的乐观与塑料感。",
+    "traits":["铬金属渐变文字","虹彩粉蓝紫渐变","气泡 / 圆球 / 星星装饰","高光液态按钮","粗黑几何无衬线"],
+    "tokens":{"Background":"#E9D7FF → #C7E8FF → #FFE1F1","Surface":"rgba(255,255,255,.5)","Text":"#1A1238","Muted":"#4B3C86","Accent":"#FF6AD5","Radius":"999px","Border":"1px #fff","Font":"Arial Black / Helvetica Neue"},
+    "refs":[{"name":"Y2K aesthetic","url":"https://en.wikipedia.org/wiki/Y2K_aesthetic"}],
+    "prompt":"Y2K retro-futurism, chrome gradient display type, iridescent pink/cyan/lilac bubbles, glossy pill buttons with white highlights, sparkle stars, early-2000s optimism, bold geometric sans, playful maximal layout."
+  },
+  {
+    "id":"eink","name":"电子墨水 / 纸张","en":"E-Ink / Paper","group":"exp","mode":"light",
+    "desc":"电子墨水 / 纸张：暖纸底色、墨黑文字、衬线排版、细线分隔和几乎为零的动效，强调阅读和安静。",
+    "traits":["暖纸底 #F6F1E4","墨黑文字与双线分隔","衬线正文 / 首字下沉","无渐变无阴影","克制动效"],
+    "tokens":{"Background":"#F6F1E4","Surface":"transparent","Text":"#221E17","Muted":"#6A6150","Accent":"#8A5A2B","Radius":"0px","Border":"1px #221E17","Font":"Georgia / serif"},
+    "refs":[{"name":"Readwise Reader","url":"https://readwise.io/read"},{"name":"Bear","url":"https://bear.app/"},{"name":"Kindle","url":"https://www.amazon.com/kindle"}],
+    "prompt":"E-Ink paper aesthetic, warm #F6F1E4 paper background, ink #221E17 text, serif body, double rules, small-caps metadata, drop cap, two-column reading layout, no gradients or shadows, minimal motion, quiet reading experience."
+  },
+  {
+    "id":"organic","name":"自然有机","en":"Organic / Biophilic","group":"exp","mode":"light",
+    "desc":"自然有机 / 亲生物：鼠尾草绿、陶土、奶油色与沙色，不规则圆角、植物形态和柔和阴影，传达温和可持续。",
+    "traits":["大地 / 植物色系","不规则有机圆角","叶片 / 波浪 / 石块形状","柔和自然阴影","衬线 + 无衬线混排"],
+    "tokens":{"Background":"#F1EBDD","Surface":"#FAF6EC","Text":"#233D2C","Muted":"#7A6B4F","Accent":"#C96F4A","Radius":"24px 12px 28px 14px","Border":"1px rgba(35,61,44,.14)","Font":"Georgia + Helvetica Neue"},
+    "refs":[{"name":"Headspace","url":"https://www.headspace.com/"},{"name":"Calm","url":"https://www.calm.com/"},{"name":"Patagonia","url":"https://www.patagonia.com/"}],
+    "prompt":"Organic biophilic UI, sage green, terracotta, cream and sand palette, organic blob shapes and asymmetric border-radii, soft natural shadows, serif headlines with clean sans body, leaf motifs, calm and sustainable mood."
+  },
+  {
+    "id":"terminal","name":"终端 / TUI","en":"Terminal CLI / TUI","group":"exp","mode":"dark",
+    "desc":"终端 / TUI：等宽字体、黑底荧光绿、ASCII 分隔、方框字符、块状光标与无圆角，纯功能导向的黑客 / 工程师审美。",
+    "traits":["全等宽字体","#050806 黑底 + 荧光绿","ASCII 分隔与进度条","方块光标","无圆角无阴影"],
+    "tokens":{"Background":"#050806","Surface":"transparent","Text":"#9BFFB0","Muted":"#54705F","Accent":"#FFB86B","Radius":"0px","Border":"1px #1C3A24","Font":"JetBrains Mono / Courier New"},
+    "refs":[{"name":"Warp","url":"https://www.warp.dev/"},{"name":"k9s","url":"https://k9scli.io/"},{"name":"btop","url":"https://github.com/aristocratos/btop"}],
+    "prompt":"Terminal CLI/TUI interface, monospace only, near-black background, phosphor green text with amber secondary, ASCII dividers and progress bars, block cursor, zero radius, no shadows or gradients, information-first developer tool."
+  },
+  {
+    "id":"flat2","name":"扁平设计 2.0","en":"Flat Design 2.0","group":"legacy","mode":"light",
+    "desc":"扁平设计 2.0：纯色块、无阴影无渐变、几何插画与清晰无衬线字体，比初代扁平化更注重层级和可点击性。",
+    "traits":["纯色块、无渐变","无阴影","2–4px 小圆角","几何插画与粗体字","高对比明亮色"],
+    "tokens":{"Background":"#FFFFFF","Surface":"#F5F7FB","Text":"#0B1B3A","Muted":"#44506A","Accent":"#0066FF","Radius":"4px","Border":"none","Font":"Inter"},
+    "refs":[{"name":"Spotify","url":"https://www.spotify.com/"},{"name":"Google Workspace","url":"https://workspace.google.com/"}],
+    "prompt":"Flat Design 2.0, solid bright color blocks (#0066FF, #FF5A1F, #FFD23F, #00A878), no gradients or shadows, 2–4px radii, geometric illustration, bold sans-serif headline, clear flat buttons, white background."
+  },
+  {
+    "id":"skeuo","name":"拟物化","en":"Skeuomorphism","group":"legacy","mode":"light",
+    "desc":"拟物化：模拟皮革、木头、纸张、金属和玻璃的真实材质，用多层渐变、纹理、高光与投影制造实体感，早期 iOS / Mac 的遗产。",
+    "traits":["真实材质纹理","多层高光 / 投影","光泽按钮与旋钮","缝合线 / 装订细节","立体透视"],
+    "tokens":{"Background":"深木色渐变","Surface":"皮革棕 / 纸张奶油","Text":"#3A2A18","Muted":"#6B5237","Accent":"#4FBF5A","Radius":"6px","Border":"1px #2A170D","Font":"Georgia / Helvetica Neue"},
+    "refs":[{"name":"Apple Books","url":"https://www.apple.com/apple-books/"},{"name":"Teenage Engineering","url":"https://teenage.engineering/"}],
+    "prompt":"Skeuomorphic UI, realistic leather, wood, paper and metal textures, multi-stop gradients, stitched borders, glossy beveled buttons with specular highlights, deep layered shadows, brass knobs, physical depth, early-iOS / classic Mac aesthetic.",
+    "caution":"细节重、性能与可维护性成本高；现代产品一般只做局部点缀。"
+  },
+  {
+    "id":"spatial","name":"空间界面 / visionOS","en":"Spatial UI (visionOS)","group":"legacy","mode":"dark",
+    "desc":"空间界面 / visionOS：悬浮的半透明玻璃窗口、景深视差、环境光反射与柔和光晕，界面像漂浮在三维空间里。",
+    "traits":["悬浮玻璃面板","景深与视差","backdrop blur + 高光","大圆角 20–28px","环境渐变光"],
+    "tokens":{"Background":"深蓝紫环境渐变","Surface":"rgba(255,255,255,.14)","Text":"#FFFFFF","Muted":"rgba(255,255,255,.7)","Accent":"#67E8F9","Radius":"24px","Border":"1px rgba(255,255,255,.4)","Font":"SF Pro Display"},
+    "refs":[{"name":"visionOS","url":"https://developer.apple.com/visionos/"},{"name":"Apple Vision Pro","url":"https://www.apple.com/apple-vision-pro/"}],
+    "prompt":"Spatial UI like visionOS, floating translucent glass panels with perspective tilt and depth-of-field, backdrop-blur, thin luminous borders, rounded 24px corners, soft aurora environment background, parallax and gaze hover, airy futuristic calm."
+  },
+  {
+    "id":"pixel","name":"像素风 / 8-bit","en":"Pixel Art / 8-bit","group":"legacy","mode":"dark",
+    "desc":"像素艺术 / 8-bit：有限调色板、硬边方块、像素字体与抖动纹理，唤起街机与主机游戏的怀旧感。",
+    "traits":["有限调色板","硬边无抗锯齿","像素字体","块状角色 / 场景","无渐变（或阶梯渐变）"],
+    "tokens":{"Background":"#1A1C2C","Surface":"#29366F","Text":"#F4F4F4","Muted":"#94B0C2","Accent":"#EF7D57","Radius":"0px","Border":"4px solid #F4F4F4","Font":"Press Start 2P / monospace"},
+    "refs":[{"name":"Press Start 2P","url":"https://fonts.google.com/specimen/Press+Start+2P"}],
+    "prompt":"8-bit pixel art UI, limited NES-style palette, hard edges, no anti-aliasing, pixel fonts (Press Start 2P), blocky sprites and scene, chunky borders, HUD score labels, retro arcade/console vibe."
+  }
+]
+</script>
+
+<script>
+(function(){
+  const STYLES = JSON.parse(document.getElementById('style-data').textContent);
+  const GROUPS = {
+    app:{label:'应用与后台'},
+    brand:{label:'营销与品牌'},
+    exp:{label:'风格化实验'},
+    legacy:{label:'历史与特殊'}
+  };
+  const MODE = {light:'浅色',dark:'深色',both:'双模式'};
+
+  /* ---------- render cards ---------- */
+  const grid = document.getElementById('grid');
+  const chipsEl = document.getElementById('chips');
+  const countEl = document.getElementById('count');
+  const emptyEl = document.getElementById('empty');
+  const qEl = document.getElementById('q');
+  let filter = 'all';
+  let query = '';
+
+  const FILTERS = [
+    {id:'all', label:'全部'},
+    {id:'app', label:'应用与后台'},
+    {id:'brand', label:'营销与品牌'},
+    {id:'exp', label:'风格化实验'},
+    {id:'legacy', label:'历史与特殊'}
+  ];
+
+  function renderChips(){
+    chipsEl.innerHTML = FILTERS.map(f => {
+      const n = f.id === 'all' ? STYLES.length : STYLES.filter(s => s.group === f.id).length;
+      return `<button class="chip ${filter===f.id?'on':''}" data-filter="${f.id}">${f.label}<span class="n">${n}</span></button>`;
+    }).join('');
+  }
+
+  function palette(s){
+    return [s.tokens.Background, s.tokens.Surface, s.tokens.Text, s.tokens.Muted, s.tokens.Accent].map(c=>{
+      const m = String(c).match(/#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)/);
+      return `<i style="background:${m ? m[0] : '#ccc'}"></i>`;
+    }).join('');
+  }
+
+  function matches(s){
+    if(filter !== 'all' && s.group !== filter) return false;
+    if(!query) return true;
+    const hay = [s.name, s.en, s.desc, GROUPS[s.group].label, MODE[s.mode], ...s.traits, ...s.refs.map(r=>r.name), s.prompt, ...Object.values(s.tokens)].join(' ').toLowerCase();
+    return query.split(/\s+/).every(w => hay.includes(w));
+  }
+
+  function render(){
+    const list = STYLES.filter(matches);
+    grid.innerHTML = list.map(s => `
+      <article class="card" tabindex="0" role="link" aria-label="打开 ${s.name} 案例站点" data-id="${s.id}">
+        <div class="thumb">
+          <img src="cases/${s.id}/preview.png" alt="${s.name} 案例页面截图" loading="lazy">
+          <span class="open-hint">打开案例 ↗</span>
+        </div>
+        <div class="cbody">
+          <div class="chead"><h3>${s.name}</h3><span class="cat">${GROUPS[s.group].label}</span></div>
+          <p class="en">${s.en} <span class="mode">· ${MODE[s.mode]}</span></p>
+          <p class="desc">${s.desc}</p>
+          <div class="cfoot">
+            <span class="swatches">${palette(s)}</span>
+            <span class="refs">${s.refs.map(r=>r.name).join(' · ')}</span>
+            <button class="detail-btn" type="button" data-detail="${s.id}" aria-label="查看 ${s.name} 的 Token 与 Prompt">Prompt</button>
+          </div>
+        </div>
+      </article>`).join('');
+    countEl.textContent = `${list.length} style${list.length===1?'':'s'}`;
+    emptyEl.classList.toggle('on', list.length === 0);
+  }
+
+  chipsEl.addEventListener('click', e=>{
+    const b = e.target.closest('.chip');
+    if(!b) return;
+    filter = b.dataset.filter;
+    renderChips(); render();
+  });
+  qEl.addEventListener('input', ()=>{ query = qEl.value.trim().toLowerCase(); render(); });
+
+  /* ---------- modal ---------- */
+  const modal = document.getElementById('modal');
+  const sheet = document.getElementById('sheet');
+  let lastFocus = null;
+
+  const EXT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>`;
+
+  function tokenRows(s){
+    return Object.entries(s.tokens).map(([k,v]) => `<div class="tok"><span>${k}</span><code>${v}</code></div>`).join('');
+  }
+
+  function openModal(id){
+    const s = STYLES.find(x=>x.id===id);
+    if(!s) return;
+    lastFocus = document.activeElement;
+    sheet.innerHTML = `
+      <div class="m-thumb"><button class="mclose" aria-label="关闭">×</button><img class="m-img" src="cases/${s.id}/preview.png" alt="${s.name} 案例页面截图"></div>
+      <div class="mbody">
+        <div class="mtitle"><h2>${s.name}</h2><span class="en">${s.en}</span><span class="cat">${GROUPS[s.group].label} · ${MODE[s.mode]}</span></div>
+        <p class="mdesc">${s.desc}</p>
+        <a class="case-cta" href="cases/${s.id}/index.html" target="_blank" rel="noopener">打开可交互案例站点 ${EXT}</a>
+        <div class="msec"><h4>Key traits</h4><div class="tags">${s.traits.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>
+        <div class="msec"><h4>Design tokens</h4><div class="tokgrid">${tokenRows(s)}</div></div>
+        <div class="msec"><h4>Reference products</h4><div class="refrow">${s.refs.map(r=>`<a class="ref" href="${r.url}" target="_blank" rel="noopener">${r.name}${EXT}</a>`).join('')}</div></div>
+        ${s.caution ? `<div class="caution"><b>注意 — </b>${s.caution}</div>` : ''}
+        <div class="msec"><h4>Agent prompt</h4><div class="promptbox" id="prompttext">${s.prompt}<button class="copy" id="copybtn">复制</button></div></div>
+      </div>`;
+    modal.classList.add('on');
+    document.documentElement.style.overflow = 'hidden';
+    modal.scrollTop = 0;
+    sheet.querySelector('.mclose').focus({preventScroll:true});
+    const btn = document.getElementById('copybtn');
+    btn.addEventListener('click', async ()=>{
+      const text = s.prompt;
+      let ok = false;
+      try{ await navigator.clipboard.writeText(text); ok = true; }catch(e){}
+      if(!ok){
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select();
+        try{ ok = document.execCommand('copy'); }catch(e){}
+        ta.remove();
+      }
+      btn.textContent = ok ? '已复制' : '复制失败';
+      btn.classList.toggle('done', ok);
+      setTimeout(()=>{ btn.textContent = '复制'; btn.classList.remove('done'); }, 1600);
+    });
+  }
+
+  function closeModal(){
+    modal.classList.remove('on');
+    document.documentElement.style.overflow = '';
+    sheet.innerHTML = '';
+    if(lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
+  }
+
+  grid.addEventListener('click', e=>{
+    const detail = e.target.closest('.detail-btn');
+    if(detail){ e.stopPropagation(); openModal(detail.dataset.detail); return; }
+    const card = e.target.closest('.card');
+    if(card) window.open('cases/' + card.dataset.id + '/index.html', '_blank', 'noopener');
+  });
+  grid.addEventListener('keydown', e=>{
+    if((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('card')){
+      e.preventDefault();
+      window.open('cases/' + e.target.dataset.id + '/index.html', '_blank', 'noopener');
+    }
+  });
+  modal.addEventListener('click', e=>{
+    if(e.target === modal || e.target.closest('.mclose')) closeModal();
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Escape' && modal.classList.contains('on')) closeModal();
+  });
+
+  renderChips();
+  render();
+})();
+</script>
+</body>
+</html>

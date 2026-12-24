@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Long Margin — The Archive Issue, Winter 2026</title>
+  <meta name="description" content="The Long Margin is a quarterly of essays, reportage and criticism. The Archive Issue: a reading room for unfinished manuscripts, plus new writing on estates, bandstands and meadows.">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23191510'/%3E%3Crect x='5' y='7' width='22' height='1.6' fill='%23F7F3E8'/%3E%3Crect x='5' y='12' width='16' height='1.6' fill='%23F7F3E8'/%3E%3Crect x='5' y='17' width='20' height='1.6' fill='%23F7F3E8'/%3E%3Crect x='5' y='23' width='9' height='1.6' fill='%239A2C1C'/%3E%3C/svg%3E">
+
+  <script src="vendor/tailwindcss.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F7F3E8',
+            ink: '#191510',
+            muted: '#6B6254',
+            accent: '#9A2C1C',
+            line: 'rgba(25,21,16,0.22)'
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', '"Times New Roman"', 'serif'],
+            serif: ['"Source Serif 4"', 'Georgia', '"Times New Roman"', 'serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
+          borderRadius: { DEFAULT: '0px' }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    @font-face {
+      font-family: 'Playfair Display';
+      src: url('vendor/playfair-display-latin-wght-normal.woff2') format('woff2');
+      font-weight: 400 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Playfair Display';
+      src: url('vendor/playfair-display-latin-wght-italic.woff2') format('woff2');
+      font-weight: 400 900;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Source Serif 4';
+      src: url('vendor/source-serif-4-latin-wght-normal.woff2') format('woff2');
+      font-weight: 200 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Source Serif 4';
+      src: url('vendor/source-serif-4-latin-wght-italic.woff2') format('woff2');
+      font-weight: 200 900;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'IBM Plex Mono';
+      src: url('vendor/ibm-plex-mono-400.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'IBM Plex Mono';
+      src: url('vendor/ibm-plex-mono-500.woff2') format('woff2');
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --paper: #F7F3E8;
+      --ink: #191510;
+      --muted: #6B6254;
+      --accent: #9A2C1C;
+      --line: rgba(25, 21, 16, 0.22);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--paper);
+      background-image: radial-gradient(120% 90% at 50% 0%, rgba(255, 253, 246, 0.65), rgba(247, 243, 232, 0) 62%);
+      background-attachment: fixed;
+      color: var(--ink);
+      font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+    ::selection { background: var(--accent); color: var(--paper); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    img { max-width: 100%; }
+
+    .smallcaps {
+      font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.67rem;
+      line-height: 1.6;
+      font-weight: 400;
+    }
+    .display { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; }
+
+    .link-underline {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+
+    .img-editorial {
+      filter: grayscale(1) contrast(1.04);
+      background-color: #ddd7ca;
+    }
+
+    /* ---------- Feature reading controls ---------- */
+    .mode-btn {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 0.66rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      padding: 0.2rem 0;
+      border-bottom: 1px solid transparent;
+      color: var(--muted);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .mode-btn:hover { color: var(--ink); }
+    .mode-btn[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+    .step-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.6rem;
+      height: 1.6rem;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .step-btn:hover { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+    .step-btn[aria-disabled="true"] { opacity: 0.3; cursor: not-allowed; }
+
+    .save-btn { color: var(--muted); transition: color 0.2s ease; }
+    .save-btn:hover { color: var(--ink); }
+    .save-btn[aria-pressed="true"] { color: var(--accent); }
+    .save-btn[aria-pressed="true"] svg { fill: currentColor; }
+
+    /* ---------- Feature body ---------- */
+    .feature-body {
+      --reader-scale: 1;
+      font-size: calc(1.0625rem * var(--reader-scale));
+      line-height: 1.68;
+      column-gap: 2.75rem;
+      column-rule: 1px solid var(--line);
+    }
+    .feature-body.mode-broadsheet { column-count: 2; }
+    .feature-body.mode-column { column-count: 1; max-width: 38rem; margin-inline: auto; }
+    @media (max-width: 1023px) {
+      .feature-body.mode-broadsheet { column-count: 1; }
+    }
+    .feature-body p {
+      margin: 0 0 0.85em;
+      text-align: justify;
+      hyphens: auto;
+      orphans: 3;
+      widows: 3;
+    }
+    .feature-body p + p { text-indent: 1.45em; }
+    @media (max-width: 639px) {
+      .feature-body p { text-align: left; }
+    }
+    .feature-body .drop-cap { text-indent: 0; }
+    .feature-body .drop-cap::first-letter {
+      float: left;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: 4.35em;
+      line-height: 0.76;
+      padding: 0.06em 0.1em 0 0;
+      color: var(--ink);
+    }
+    .section-head {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 600;
+      font-size: 1.52rem;
+      line-height: 1.16;
+      letter-spacing: -0.01em;
+      margin: 1.5em 0 0.6em;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--ink);
+      break-after: avoid;
+    }
+    .feature-body > .section-head:first-of-type { margin-top: 0.9em; }
+    .pullquote {
+      column-span: all;
+      -webkit-column-span: all;
+      margin: 1.6rem 0 1.7rem;
+      padding: 1.35rem 0;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--line);
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 500;
+      font-style: italic;
+      font-size: clamp(1.5rem, 2.35vw, 2.1rem);
+      line-height: 1.24;
+      text-align: center;
+      break-inside: avoid;
+    }
+    .pullquote cite {
+      display: block;
+      margin-top: 0.95rem;
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-style: normal;
+      font-size: 0.64rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .feature-figure {
+      column-span: all;
+      -webkit-column-span: all;
+      margin: 1.6rem 0 1.8rem;
+      break-inside: avoid;
+    }
+    .feature-figure img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+    .feature-figure figcaption {
+      margin-top: 0.6rem;
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 0.68rem;
+      line-height: 1.6;
+      letter-spacing: 0.015em;
+      color: var(--muted);
+    }
+    .fig-num { color: var(--accent); margin-right: 0.55em; }
+    .feature-body .afterword {
+      text-indent: 0;
+      margin-top: 1.2em;
+      padding-top: 0.8em;
+      border-top: 1px solid var(--line);
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 0.69rem;
+      letter-spacing: 0.03em;
+      line-height: 1.7;
+      color: var(--muted);
+      text-align: left;
+    }
+
+    /* ---------- TOC rail ---------- */
+    .toc-link { color: var(--muted); transition: color 0.2s ease; }
+    .toc-link:hover { color: var(--ink); }
+    .toc-link.is-active { color: var(--accent); }
+
+    /* ---------- Filter chips ---------- */
+    .chip {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.5rem 0.7rem;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .chip:hover { color: var(--ink); border-color: var(--ink); }
+    .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+    /* ---------- Article cards ---------- */
+    .card-media img { transition: transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1); }
+    .issue-card:hover .card-media img,
+    .archive-item:hover .card-media img { transform: scale(1.025); }
+    .preview-link { transition: color 0.2s ease; }
+    .issue-card:hover .preview-link,
+    .archive-item:hover .preview-link { color: var(--accent); }
+
+    /* Filtered views reflow to a tidy grid so no span leaves a hole */
+    @media (min-width: 768px) {
+      #issue-grid.is-filtered { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #issue-grid.is-filtered .issue-card { grid-column: auto; }
+      #issue-grid.is-filtered.is-single { grid-template-columns: minmax(0, 660px); }
+    }
+    @media (min-width: 1024px) {
+      #issue-grid.is-filtered { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #issue-grid.is-filtered.is-single { grid-template-columns: minmax(0, 660px); }
+      #issue-grid.is-filtered .issue-card h3 { font-size: 1.5rem; }
+    }
+
+    /* ---------- Toast ---------- */
+    #toast {
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, 0.75rem);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- Share dialog ---------- */
+    dialog.share-dialog {
+      width: min(34rem, calc(100vw - 2rem));
+      max-width: none;
+      padding: 0;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      margin: auto;
+    }
+    dialog.share-dialog::backdrop { background: rgba(25, 21, 16, 0.58); }
+
+    /* ---------- Newsletter band ---------- */
+    .news-band { background-color: var(--ink); }
+    .news-band input::placeholder { color: rgba(247, 243, 232, 0.38); }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+
+<body id="top" class="font-serif text-ink">
+  <a href="#feature" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:border focus:border-ink focus:bg-paper focus:px-4 focus:py-2 focus:text-sm">Skip to the feature</a>
+
+  <!-- ============ MASTHEAD ============ -->
+  <header class="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-12">
+    <div class="flex h-9 items-center justify-between gap-4 border-b border-line font-mono text-[10px] uppercase tracking-[0.15em] text-muted">
+      <span class="truncate">Saturday, 24 December 2026</span>
+      <span class="hidden lg:block">Independent since 2014 · Dublin &amp; Lisbon</span>
+      <div class="flex shrink-0 items-center gap-5">
+        <a href="#letters" class="hidden transition-colors hover:text-ink sm:inline">Newsletter</a>
+        <a href="#letters" class="text-accent transition-colors hover:text-ink">Subscribe</a>
+      </div>
+    </div>
+
+    <div class="py-4 text-center md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-x-8 md:py-6">
+      <p class="smallcaps hidden text-left leading-relaxed text-muted md:block">Vol. XI — No. 4<br>Winter 2026</p>
+      <a href="#top" class="display block text-[clamp(2.2rem,5vw,4rem)] font-bold leading-[0.9] tracking-[-0.03em] md:justify-self-center" aria-label="The Long Margin, home">The Long Margin</a>
+      <p class="smallcaps hidden text-right leading-relaxed text-muted md:block">The Archive Issue<br>152 pages · €14</p>
+      <p class="smallcaps mt-2 text-[10px] text-muted md:hidden">Vol. XI — No. 4 · The Archive Issue</p>
+    </div>
+
+    <nav class="border-y border-ink" aria-label="Primary">
+      <div class="flex h-12 items-center justify-between gap-4">
+        <button id="menu-toggle" type="button" class="smallcaps inline-flex items-center gap-2 lg:hidden" aria-expanded="false" aria-controls="mobile-nav">
+          <i data-lucide="menu" aria-hidden="true" class="h-4 w-4"></i>
+          <span id="menu-label">Menu</span>
+        </button>
+
+        <div class="hidden h-full items-center lg:flex">
+          <a href="#feature" class="smallcaps px-3 text-muted transition-colors hover:text-ink">The Feature</a>
+          <span class="font-mono text-[10px] text-line" aria-hidden="true">/</span>
+          <a href="#from-issue" data-filter-link="essay" class="smallcaps px-3 text-muted transition-colors hover:text-ink">Essays</a>
+          <span class="font-mono text-[10px] text-line" aria-hidden="true">/</span>
+          <a href="#from-issue" data-filter-link="reportage" class="smallcaps px-3 text-muted transition-colors hover:text-ink">Reportage</a>
+          <span class="font-mono text-[10px] text-line" aria-hidden="true">/</span>
+          <a href="#from-issue" data-filter-link="criticism" class="smallcaps px-3 text-muted transition-colors hover:text-ink">Criticism</a>
+          <span class="font-mono text-[10px] text-line" aria-hidden="true">/</span>
+          <a href="#from-issue" data-filter-link="interview" class="smallcaps px-3 text-muted transition-colors hover:text-ink">Interviews</a>
+          <span class="font-mono text-[10px] text-line" aria-hidden="true">/</span>
+          <a href="#archive" class="smallcaps px-3 text-muted transition-colors hover:text-ink">Archive</a>
+        </div>
+
+        <div class="flex items-center gap-5">
+          <a id="saved-link" href="#from-issue" class="smallcaps inline-flex items-center gap-2 text-muted transition-colors hover:text-ink" title="Saved articles">
+            <i data-lucide="bookmark" aria-hidden="true" class="h-4 w-4"></i>
+            <span class="hidden sm:inline">Saved</span>
+            <span id="saved-count" class="inline-flex h-5 min-w-5 items-center justify-center border border-ink px-1 font-mono text-[10px] leading-none text-ink">0</span>
+          </a>
+          <a href="#letters" class="smallcaps hidden items-center gap-2 bg-ink px-4 py-2 text-paper transition-colors hover:bg-accent sm:inline-flex">Subscribe</a>
+        </div>
+      </div>
+
+      <div id="mobile-nav" class="hidden border-t border-line pb-3 pt-1 lg:hidden">
+        <a href="#feature" class="smallcaps block border-b border-line py-3 text-ink">The Feature</a>
+        <a href="#from-issue" data-filter-link="essay" class="smallcaps block border-b border-line py-3 text-muted">Essays</a>
+        <a href="#from-issue" data-filter-link="reportage" class="smallcaps block border-b border-line py-3 text-muted">Reportage</a>
+        <a href="#from-issue" data-filter-link="criticism" class="smallcaps block border-b border-line py-3 text-muted">Criticism</a>
+        <a href="#from-issue" data-filter-link="interview" class="smallcaps block border-b border-line py-3 text-muted">Interviews</a>
+        <a href="#archive" class="smallcaps block border-b border-line py-3 text-muted">Archive</a>
+        <a href="#letters" class="smallcaps block py-3 text-accent">The Sunday Margin — subscribe</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ FEATURE ============ -->
+    <section id="feature" class="mx-auto max-w-[1500px] scroll-mt-4 px-5 pt-9 sm:px-8 lg:px-12 lg:pt-12" aria-labelledby="feature-title">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-line pb-3">
+        <p class="smallcaps"><span class="text-accent">Feature</span><span class="mx-2 text-line" aria-hidden="true">/</span>Reportage</p>
+        <p class="smallcaps text-muted">18 min read<span class="mx-2 text-line" aria-hidden="true">/</span>Issue XI.4 — Winter 2026</p>
+      </div>
+
+      <div class="grid gap-x-8 gap-y-7 pt-7 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <h1 id="feature-title" class="display text-balance text-[clamp(2.8rem,5.9vw,5.4rem)] font-semibold leading-[0.99] tracking-[-0.025em]">
+            The Library of <em class="font-medium italic">Unfinished</em> Things
+          </h1>
+          <p class="mt-5 max-w-[46rem] text-[1.15rem] leading-[1.52] text-ink/80 sm:text-[1.28rem]">
+            For thirty years, a reading room above a Belfast butcher’s shop has kept the letters, drafts and abandoned manuscripts of writers who never finished. Its librarians believe the fragment is a form of hope.
+          </p>
+          <p class="smallcaps mt-6 text-muted">
+            By <a href="#about-author" class="link-underline text-ink decoration-line hover:decoration-accent">Máire Ní Dhomhnaill</a>
+            <span class="mx-2 text-line" aria-hidden="true">/</span>Photographs by Tomás Kelly
+            <span class="mx-2 text-line" aria-hidden="true">/</span>December 2026
+          </p>
+        </div>
+
+        <figure class="min-w-0 lg:col-span-4 lg:self-end">
+          <img src="assets/hero.jpg" width="1200" height="820" alt="A bird crossing a heavy sky over Belfast, seen in black and white" class="img-editorial aspect-[4/3] w-full border border-ink/10 object-cover">
+          <figcaption class="mt-2.5 font-mono text-[11px] leading-[1.65] text-muted">
+            <span class="text-accent">FIG. 1</span> The view from the reading-room window, Lisburn Road, December 2026. The Archive keeps its blinds open in all weather. <span class="uppercase tracking-wider">Photograph: Tomás Kelly</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- Reading toolbar -->
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-y border-ink py-2.5">
+        <div class="flex items-center gap-2" role="group" aria-label="Reading layout">
+          <span class="smallcaps mr-2 text-muted">Display</span>
+          <button type="button" class="mode-btn" data-mode="broadsheet" aria-pressed="true">Broadsheet</button>
+          <span class="px-0.5 font-mono text-[10px] text-line" aria-hidden="true">/</span>
+          <button type="button" class="mode-btn" data-mode="column" aria-pressed="false">Single column</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-7 gap-y-3">
+          <div class="flex items-center gap-2" role="group" aria-label="Text size">
+            <span class="smallcaps mr-1 text-muted">Text</span>
+            <button type="button" id="text-smaller" class="step-btn" aria-label="Decrease text size"><i data-lucide="minus" aria-hidden="true" class="h-3 w-3"></i></button>
+            <span id="text-size-label" class="w-11 text-center font-mono text-[11px] tracking-[0.08em]">100%</span>
+            <button type="button" id="text-larger" class="step-btn" aria-label="Increase text size"><i data-lucide="plus" aria-hidden="true" class="h-3 w-3"></i></button>
+          </div>
+          <button type="button" class="save-btn smallcaps inline-flex items-center gap-2" data-save-id="feature" data-save-title="The Library of Unfinished Things" aria-pressed="false" aria-label="Save The Library of Unfinished Things to your reading list">
+            <i data-lucide="bookmark" aria-hidden="true" class="h-4 w-4"></i><span>Save</span>
+          </button>
+          <button type="button" id="share-open" class="smallcaps inline-flex items-center gap-2 text-muted transition-colors hover:text-ink" aria-label="Share this article">
+            <i data-lucide="share-2" aria-hidden="true" class="h-4 w-4"></i><span class="hidden sm:inline">Share</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Feature body grid -->
+      <div class="grid gap-x-10 gap-y-9 pt-8 lg:grid-cols-12">
+        <!-- Left rail -->
+        <aside class="order-2 min-w-0 lg:order-1 lg:col-span-2" aria-label="About the author and contents">
+          <div class="space-y-7 lg:sticky lg:top-6">
+            <div id="about-author" class="scroll-mt-6">
+              <p class="smallcaps text-muted">The author</p>
+              <img src="assets/author.jpg" width="400" height="400" alt="Portrait of Máire Ní Dhomhnaill" class="img-editorial mt-3 h-16 w-16 border border-ink/15 object-cover">
+              <p class="mt-3 text-sm leading-relaxed text-ink/85">Máire Ní Dhomhnaill writes about memory, institutions and the afterlives of documents. She lives in Belfast.</p>
+              <p class="smallcaps mt-2 text-muted">Belfast</p>
+            </div>
+
+            <nav class="border-t border-line pt-5" aria-label="Sections in this feature">
+              <p class="smallcaps text-muted">In this feature</p>
+              <ol class="mt-3 space-y-2.5">
+                <li><a href="#sec-reading-room" data-toc class="toc-link flex items-baseline gap-2 text-sm leading-snug"><span class="font-mono text-[10px]">01</span><span>The reading room</span></a></li>
+                <li><a href="#sec-taxonomy" data-toc class="toc-link flex items-baseline gap-2 text-sm leading-snug"><span class="font-mono text-[10px]">02</span><span>A taxonomy of fragments</span></a></li>
+                <li><a href="#sec-unfinished" data-toc class="toc-link flex items-baseline gap-2 text-sm leading-snug"><span class="font-mono text-[10px]">03</span><span>What the unfinished asks of us</span></a></li>
+              </ol>
+            </nav>
+
+            <dl class="space-y-2 border-t border-line pt-5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+              <div class="flex justify-between gap-2"><dt>Edited by</dt><dd class="text-ink">James Corry</dd></div>
+              <div class="flex justify-between gap-2"><dt>Words</dt><dd class="text-ink">7,400</dd></div>
+              <div class="flex justify-between gap-2"><dt>Issue</dt><dd class="text-ink">XI.4</dd></div>
+            </dl>
+          </div>
+        </aside>
+
+        <!-- Feature body -->
+        <article class="order-1 min-w-0 lg:order-2 lg:col-span-7" aria-label="Feature article">
+          <div id="feature-body" class="feature-body mode-broadsheet">
+            <p class="drop-cap">On the first Tuesday of every month, the stairs above the butcher’s shop on the Lisburn Road fill with the smell of sawdust and wet wool. Visitors climb past a hand-painted sign — THE ARCHIVE IS OPEN — into a room where the light is the colour of old newsprint. There are no catalogues and no screens. You hand the librarian the title of the thing you are still trying to finish, and she goes to fetch the box.</p>
+            <p>The Archive of the Incomplete began in 1994 as a filing cabinet in the back room of a house in Stranmillis. Today it holds some 4,200 donations: abandoned novels, unsent letters, the ground plans for gardens that were never planted. Nothing here is a masterpiece. Everything here is evidence of a mind that meant to go further.</p>
+
+            <h2 id="sec-reading-room" class="section-head">The reading room</h2>
+            <p>Clare Mullan, who founded the collection with a bequest from her mother and a stubborn refusal to apply for public money, calls it “a lending library for the part of you that stops.” The rules are brief. Donations must be unfinished. Nothing may be shown outside the room. The donor may withdraw a box at any time, without explanation, and several have.</p>
+            <p>What visitors notice first is the quiet. The room holds nine people and one paraffin heater, and the only sounds are the tick of the wick and the turning of pages that no one published. On the desks are pencils, not pens: a sentence you cannot finish in ink has a way of becoming a verdict. Behind the door, the shelves are labelled not by author or date but by the nature of the interruption. “Ran out of time.” “Ran out of faith.” “Another book got in the way.”</p>
+
+            <blockquote class="pullquote">
+              “An unfinished work is not a failure of will. It is a record of where a life ran out of language.”
+              <cite>Clare Mullan, founding archivist</cite>
+            </blockquote>
+
+            <h2 id="sec-taxonomy" class="section-head">A taxonomy of fragments</h2>
+            <p>The most consulted shelf is the one marked “letters never sent.” There are 611 in all, sorted by the decade in which they were written. The earliest dates from 1912 and was found in a biscuit tin; the latest arrived last spring by courier, sealed and addressed to a house that was demolished in 1988.</p>
+            <p>Mullan resists the temptation to complete things. She will not publish what has been given to her, not even in excerpts, and she has turned down two documentary crews and a novelist who wanted to “finish” a fragment as an exercise in sympathy. A fragment, she says, is already a whole. It simply belongs to a different argument.</p>
+            <p>Theo Sykes, who has worked the desk for eleven years, showed me a man’s account book from 1938, its margins filled with the opening paragraphs of a novel about a lighthouse keeper. The entries stop on 14 October, four days before the writer’s death. “People think the ending is the point,” he said. “The ending is the thing that happened. The looking is the thing that matters.”</p>
+
+            <figure class="feature-figure">
+              <img src="assets/fig2.jpg" width="960" height="640" alt="A disused railway line curving into bare trees on a foggy morning" class="img-editorial w-full object-cover">
+              <figcaption><span class="fig-num">FIG. 2</span> The old Ballynahinch line at the edge of town, photographed in 2019. Three chapters of a novel set on this track are held in box 2,110. <span class="uppercase tracking-wider">Photograph: Tomás Kelly</span></figcaption>
+            </figure>
+
+            <h2 id="sec-unfinished" class="section-head">What the unfinished asks of us</h2>
+            <p>On my last visit I asked for a box under my own name. I had brought the first three chapters of a book I began in 2016 and have not touched since. Mullan accepted it without reading past the first page, which is the policy. The box is now on shelf four, between a pensioner’s memoir and a composer’s opera that exists only as stage directions.</p>
+            <p>I left the reading room into the wet afternoon lighter than I had arrived. “Not everything has to become a thing,” Mullan said, holding open the door. Behind her the shelves stood in their patient rows, each one a sentence that had stopped not because the writer had nothing to say, but because the next sentence was difficult.</p>
+            <p class="afterword">The full essay runs to 7,400 words in Issue XI.4. <a href="#letters" class="link-underline text-accent">Subscribe to read it</a>.</p>
+          </div>
+        </article>
+
+        <!-- Right rail -->
+        <aside class="order-3 min-w-0 border-t border-line pt-7 lg:col-span-3 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0" aria-label="Issue contents and newsletter">
+          <div class="space-y-8">
+            <div>
+              <p class="smallcaps text-muted">The issue at a glance</p>
+              <ol class="mt-3 divide-y divide-line border-y border-ink/80">
+                <li><a href="#article-1" class="group flex items-baseline gap-3 py-3"><span class="font-mono text-[10px] text-muted">01</span><span class="text-[0.98rem] leading-snug transition-colors group-hover:text-accent">The Estate and Its Letters</span></a></li>
+                <li><a href="#article-2" class="group flex items-baseline gap-3 py-3"><span class="font-mono text-[10px] text-muted">02</span><span class="text-[0.98rem] leading-snug transition-colors group-hover:text-accent">A Season of Bandstands</span></a></li>
+                <li><a href="#article-3" class="group flex items-baseline gap-3 py-3"><span class="font-mono text-[10px] text-muted">03</span><span class="text-[0.98rem] leading-snug transition-colors group-hover:text-accent">The Playground After the Rain</span></a></li>
+                <li><a href="#article-4" class="group flex items-baseline gap-3 py-3"><span class="font-mono text-[10px] text-muted">04</span><span class="text-[0.98rem] leading-snug transition-colors group-hover:text-accent">What the Meadow Remembers</span></a></li>
+                <li><a href="#article-5" class="group flex items-baseline gap-3 py-3"><span class="font-mono text-[10px] text-muted">05</span><span class="text-[0.98rem] leading-snug transition-colors group-hover:text-accent">The Track That Remembers</span></a></li>
+                <li><a href="#article-6" class="group flex items-baseline gap-3 py-3"><span class="font-mono text-[10px] text-muted">06</span><span class="text-[0.98rem] leading-snug transition-colors group-hover:text-accent">The Botanist’s Notebook</span></a></li>
+              </ol>
+            </div>
+
+            <div>
+              <p class="smallcaps text-muted">Most read</p>
+              <ol class="mt-3 space-y-4">
+                <li><a href="#article-3" class="group flex items-baseline gap-3"><span class="display text-2xl leading-none text-muted">01</span><span class="text-sm leading-snug transition-colors group-hover:text-accent">The Playground After the Rain</span></a></li>
+                <li><a href="#archive" class="group flex items-baseline gap-3"><span class="display text-2xl leading-none text-muted">02</span><span class="text-sm leading-snug transition-colors group-hover:text-accent">How to Read a Marginal Note</span></a></li>
+                <li><a href="#article-2" class="group flex items-baseline gap-3"><span class="display text-2xl leading-none text-muted">03</span><span class="text-sm leading-snug transition-colors group-hover:text-accent">A Season of Bandstands</span></a></li>
+              </ol>
+            </div>
+
+            <div class="border border-ink p-5">
+              <p class="smallcaps text-accent">The Sunday Margin</p>
+              <p class="display mt-2 text-[1.7rem] font-medium leading-[1.12]">A letter, not a feed.</p>
+              <p class="mt-2 text-sm leading-relaxed text-ink/75">One new essay and three things worth your time, every Sunday.</p>
+              <a href="#letters" class="smallcaps mt-4 inline-flex items-center gap-2 border-b border-ink pb-1 transition-colors hover:text-accent">Read the latest <i data-lucide="arrow-right" aria-hidden="true" class="h-3.5 w-3.5"></i></a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ FROM THIS ISSUE ============ -->
+    <section id="from-issue" class="mx-auto mt-20 max-w-[1500px] scroll-mt-4 px-5 sm:px-8 lg:px-12" aria-labelledby="issue-heading">
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 border-b border-ink pb-4">
+        <div>
+          <p class="smallcaps text-accent">From the issue</p>
+          <h2 id="issue-heading" class="display mt-2 text-balance text-[2.1rem] font-medium leading-[1.05] tracking-[-0.015em] sm:text-[2.7rem]">The Archive Issue, in six pieces</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter pieces by section">
+          <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-filter="essay" aria-pressed="false">Essays</button>
+          <button type="button" class="chip" data-filter="reportage" aria-pressed="false">Reportage</button>
+          <button type="button" class="chip" data-filter="criticism" aria-pressed="false">Criticism</button>
+          <button type="button" class="chip" data-filter="interview" aria-pressed="false">Interviews</button>
+        </div>
+      </div>
+      <p id="issue-count" class="smallcaps mt-3 text-muted" role="status" aria-live="polite">Showing 6 of 6 pieces — All sections</p>
+
+      <div id="issue-grid" class="mt-8 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+        <!-- 01 -->
+        <article id="article-1" data-category="essay" class="issue-card group min-w-0 md:col-span-2">
+          <div class="card-media relative overflow-hidden border border-ink/10">
+            <img src="assets/card2.jpg" width="800" height="600" alt="A chateau at the end of a long straight path under heavy clouds, in black and white" class="img-editorial aspect-[16/9] w-full object-cover">
+            <span class="smallcaps absolute left-0 top-0 bg-paper px-2.5 py-1.5 text-[10px] text-ink">Essay</span>
+          </div>
+          <div class="mt-4 flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <p class="smallcaps text-muted">Essay<span class="mx-2 text-line" aria-hidden="true">/</span>14 min read</p>
+              <h3 class="display mt-2 text-balance text-[1.85rem] font-medium leading-[1.08] tracking-[-0.01em] md:text-[2.6rem]">
+                <a href="#article-1" class="preview-link">The Estate and Its Letters</a>
+              </h3>
+            </div>
+            <button type="button" class="save-btn shrink-0 pt-1" data-save-id="article-1" data-save-title="The Estate and Its Letters" aria-pressed="false" aria-label="Save The Estate and Its Letters to your reading list">
+              <i data-lucide="bookmark" aria-hidden="true" class="h-4 w-4"></i>
+            </button>
+          </div>
+          <p class="mt-3 max-w-[46rem] text-[1.05rem] leading-relaxed text-ink/80">For three centuries the Vane family kept every invoice, weather note and apology. Then the last heir opened the muniment room and found a second, unauthorised archive.</p>
+          <p class="smallcaps mt-4 text-muted">By Eleanor Vane</p>
+        </article>
+
+        <!-- 02 -->
+        <article id="article-2" data-category="reportage" class="issue-card group min-w-0">
+          <div class="card-media relative overflow-hidden border border-ink/10">
+            <img src="assets/card3.jpg" width="800" height="600" alt="An empty bandstand on a seafront promenade, in black and white" class="img-editorial aspect-[4/3] w-full object-cover">
+            <span class="smallcaps absolute left-0 top-0 bg-paper px-2.5 py-1.5 text-[10px] text-ink">Reportage</span>
+          </div>
+          <div class="mt-4 flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <p class="smallcaps text-muted">Reportage<span class="mx-2 text-line" aria-hidden="true">/</span>11 min read</p>
+              <h3 class="display mt-2 text-balance text-[1.5rem] font-medium leading-[1.12]">
+                <a href="#article-2" class="preview-link">A Season of Bandstands</a>
+              </h3>
+            </div>
+            <button type="button" class="save-btn shrink-0 pt-1" data-save-id="article-2" data-save-title="A Season of Bandstands" aria-pressed="false" aria-label="Save A Season of Bandstands to your reading list">
+              <i data-lucide="bookmark" aria-hidden="true" class="h-4 w-4"></i>
+            </button>
+          </div>
+          <p class="mt-3 text-[1.02rem] leading-relaxed text-ink/80">On five fading promenades, a brass band plays to the empty sea — and to the small crowd that has decided not to leave.</p>
+          <p class="smallcaps mt-4 text-muted">By Ruairí Mac Aoidh</p>
+        </article>
+
+        <!-- 03 -->
+        <article id="article-3" data-category="essay" class="issue-card group min-w-0">
+          <div class="card-media relative overflow-hidden border border-ink/10">
+            <img src="assets/card1.jpg" width="800" height="600" alt="Empty swings in a playground, in black and white" class="img-editorial aspect-[4/3] w-full object-cover">
+            <span class="smallcaps absolute left-0 top-0 bg-paper px-2.5 py-1.5 text-[10px] text-ink">Essay</span>
+          </div>
+          <div class="mt-4 flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <p class="smallcaps text-muted">Essay<span class="mx-2 text-line" aria-hidden="true">/</span>9 min read</p>
+              <h3 class="display mt-2 text-balance text-[1.5rem] font-medium leading-[1.12]">
+                <a href="#article-3" class="preview-link">The Playground After the Rain</a>
+              </h3>
+            </div>
+            <button type="button" class="save-btn shrink-0 pt-1" data-save-id="article-3" data-save-title="The Playground After the Rain" aria-pressed="false" aria-label="Save The Playground After the Rain to your reading list">
+              <i data-lucide="bookmark" aria-hidden="true" class="h-4 w-4"></i>
+            </button>
+          </div>
+          <p class="mt-3 text-[1.02rem] leading-relaxed text-ink/80">What a demolished estate leaves behind: seventeen swings, one pair of shoes, and a generation’s idea of childhood.</p>
+          <p class="smallcaps mt-4 text-muted">By Nora Keane</p>
+        </article>
+
+        <!-- 04 -->
+        <article id="article-4" data-category="criticism" class="issue-card group min-w-0">
+          <div class="card-media relative overflow-hidden border border-ink/10">
+            <img src="assets/card4.jpg" width="800" height="600" alt="Silver grasses filling a meadow, in black and white" class="img-editorial aspect-[4/3] w-full object-cover">
+            <span class="smallcaps absolute left-0 top-0 bg-paper px-2.5 py-1.5 text-[10px] text-ink">Criticism</span>
+          </div>
+          <div class="mt-4 flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <p class="smallcaps text-muted">Criticism<span class="mx-2 text-line" aria-hidden="true">/</span>8 min read</p>
+              <h3 class="display mt-2 text-balance text-[1.5rem] font-medium leading-[1.12]">
+                <a href="#article-4" class="preview-link">What the Meadow Remembers</a>
+              </h3>
+            </div>
+            <button type="button" class="save-btn shrink-0 pt-1" data-save-id="article-4" data-save-title="What the Meadow Remembers" aria-pressed="false" aria-label="Save What the Meadow Remembers to your reading list">
+              <i data-lucide="bookmark" aria-hidden="true" class="h-4 w-4"></i>
+            </button>
+          </div>
+          <p class="mt-3 text-[1.02rem] leading-relaxed text-ink/80">Against the tidy lawn: three century-old field guides and the quiet politics of letting things grow.</p>
+          <p class="smallcaps mt-4 text-muted">By Samuel Archer</p>
+        </article>
+
+        <!-- 05 -->
+        <article id="article-5" data-category="essay" class="issue-card group min-w-0">
+          <div class="card-media relative overflow-hidden border border-ink/10">
+            <img src="assets/fig2.jpg" width="960" height="640" alt="A disused railway line disappearing into fog and bare trees" class="img-editorial aspect-[4/3] w-full object-cover">
+            <span class="smallcaps absolute left-0 top-0 bg-paper px-2.5 py-1.5 text-[10px] text-ink">Essay</span>
+          </div>
+          <div class="mt-4 flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <p class="smallcaps text-muted">Essay<span class="mx-2 text-line" aria-hidden="true">/</span>16 min read</p>
+              <h3 class="display mt-2 text-balance text-[1.5rem] font-medium leading-[1.12]">
+                <a href="#article-5" class="preview-link">The Track That Remembers</a>
+              </h3>
+            </div>
+            <button type="button" class="save-btn shrink-0 pt-1" data-save-id="article-5" data-save-title="The Track That Remembers" aria-pressed="false" aria-label="Save The Track That Remembers to your reading list">
+              <i data-lucide="bookmark" aria-hidden="true" class="h-4 w-4"></i>
+            </button>
+          </div>
+          <p class="mt-3 text-[1.02rem] leading-relaxed text-ink/80">A railway closed in 1963 still runs through every map of the town. Walking the old siding with the last signalman’s daughter.</p>
+          <p class="smallcaps mt-4 text-muted">By Máire Ní Dhomhnaill</p>
+        </article>
+
+        <!-- 06 -->
+        <article id="article-6" data-category="interview" class="issue-card group min-w-0 md:col-span-2 lg:col-span-3">
+          <div class="grid gap-x-8 gap-y-5 md:grid-cols-12">
+            <div class="card-media relative min-w-0 overflow-hidden border border-ink/10 md:col-span-5">
+              <img src="assets/portrait.jpg" width="400" height="500" alt="Close-up of pale flowers, in black and white" class="img-editorial aspect-[4/3] w-full object-cover md:aspect-auto md:h-[21rem]">
+              <span class="smallcaps absolute left-0 top-0 bg-paper px-2.5 py-1.5 text-[10px] text-ink">Interview</span>
+            </div>
+            <div class="flex min-w-0 flex-col justify-center md:col-span-7">
+              <div class="flex items-start justify-between gap-4">
+                <div class="min-w-0">
+                  <p class="smallcaps text-muted">Interview<span class="mx-2 text-line" aria-hidden="true">/</span>13 min read</p>
+                  <h3 class="display mt-2 text-balance text-[2rem] font-medium leading-[1.05] tracking-[-0.01em] md:text-[2.6rem]">
+                    <a href="#article-6" class="preview-link">The Botanist’s Notebook</a>
+                  </h3>
+                </div>
+                <button type="button" class="save-btn shrink-0 pt-1" data-save-id="article-6" data-save-title="The Botanist’s Notebook" aria-pressed="false" aria-label="Save The Botanist’s Notebook to your reading list">
+                  <i data-lucide="bookmark" aria-hidden="true" class="h-4 w-4"></i>
+                </button>
+              </div>
+              <p class="mt-4 max-w-[42rem] text-[1.05rem] leading-relaxed text-ink/80">For forty years she pressed every plant she could not name. A conversation about patience, herbaria and the uses of not knowing.</p>
+              <p class="smallcaps mt-4 text-muted">By Ellen Shaw</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ ELSEWHERE IN THE ARCHIVE ============ -->
+    <section id="archive" class="mx-auto mt-20 max-w-[1500px] scroll-mt-4 px-5 sm:px-8 lg:px-12" aria-labelledby="archive-heading">
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-ink pb-4">
+        <div>
+          <p class="smallcaps text-accent">Elsewhere in the archive</p>
+          <h2 id="archive-heading" class="display mt-2 text-[2rem] font-medium leading-none tracking-[-0.015em] sm:text-[2.5rem]">Lost, found, footnoted.</h2>
+        </div>
+        <p class="smallcaps max-w-xs text-muted">Three pieces from eleven years of the magazine, chosen by the editors.</p>
+      </div>
+
+      <div class="grid gap-x-8 gap-y-8 pt-7 md:grid-cols-3">
+        <article class="archive-item group flex min-w-0 gap-4">
+          <div class="card-media h-24 w-24 shrink-0 overflow-hidden border border-ink/10">
+            <img src="assets/portrait.jpg" width="400" height="500" alt="Pale flowers in close-up" class="img-editorial h-full w-full object-cover">
+          </div>
+          <div class="min-w-0">
+            <p class="smallcaps text-muted">Interview<span class="mx-2 text-line" aria-hidden="true">/</span>2019</p>
+            <h3 class="display mt-1.5 text-balance text-xl font-medium leading-[1.15]"><a href="#feature" class="preview-link">The Dictionary of Lost Dictionaries</a></h3>
+            <p class="smallcaps mt-2 text-muted">11 min read</p>
+          </div>
+        </article>
+        <article class="archive-item group flex min-w-0 gap-4">
+          <div class="card-media h-24 w-24 shrink-0 overflow-hidden border border-ink/10">
+            <img src="assets/card2.jpg" width="800" height="600" alt="A chateau under a clouded sky" class="img-editorial h-full w-full object-cover">
+          </div>
+          <div class="min-w-0">
+            <p class="smallcaps text-muted">Essay<span class="mx-2 text-line" aria-hidden="true">/</span>2021</p>
+            <h3 class="display mt-1.5 text-balance text-xl font-medium leading-[1.15]"><a href="#feature" class="preview-link">Letters to a Borrowed House</a></h3>
+            <p class="smallcaps mt-2 text-muted">9 min read</p>
+          </div>
+        </article>
+        <article class="archive-item group flex min-w-0 gap-4">
+          <div class="card-media h-24 w-24 shrink-0 overflow-hidden border border-ink/10">
+            <img src="assets/card4.jpg" width="800" height="600" alt="A meadow of pale grasses" class="img-editorial h-full w-full object-cover">
+          </div>
+          <div class="min-w-0">
+            <p class="smallcaps text-muted">Criticism<span class="mx-2 text-line" aria-hidden="true">/</span>2017</p>
+            <h3 class="display mt-1.5 text-balance text-xl font-medium leading-[1.15]"><a href="#feature" class="preview-link">How to Read a Marginal Note</a></h3>
+            <p class="smallcaps mt-2 text-muted">7 min read</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ NEWSLETTER ============ -->
+    <section id="letters" class="news-band mt-20 scroll-mt-4 text-paper" aria-labelledby="letters-heading">
+      <div class="mx-auto grid max-w-[1500px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:px-12 lg:py-16">
+        <div class="lg:col-span-7">
+          <p class="smallcaps text-paper/60">The Sunday Margin — free weekly letter</p>
+          <h2 id="letters-heading" class="display mt-3 text-balance text-[2.4rem] font-medium leading-[1.02] tracking-[-0.015em] sm:text-[3.2rem]">A letter, not a feed.</h2>
+          <p class="mt-4 max-w-xl text-[1.05rem] leading-relaxed text-paper/75">One new essay and three things worth your time, delivered every Sunday morning. No tracking pixels, no sponsored links, no algorithms — and one click to leave.</p>
+        </div>
+        <form id="newsletter-form" class="min-w-0 lg:col-span-5 lg:self-end" novalidate>
+          <label for="newsletter-email" class="smallcaps text-paper/60">Email address</label>
+          <div class="mt-2 flex items-center border-b border-paper/50 focus-within:border-paper">
+            <input id="newsletter-email" name="email" type="email" required autocomplete="email" placeholder="reader@example.com" class="min-w-0 w-full bg-transparent py-3 font-serif text-lg text-paper focus:outline-none">
+            <button type="submit" class="smallcaps inline-flex shrink-0 items-center gap-2 px-3 py-3 text-paper transition-colors hover:text-[#E7C3B5]">
+              Subscribe <i data-lucide="arrow-right" aria-hidden="true" class="h-3.5 w-3.5"></i>
+            </button>
+          </div>
+          <p id="newsletter-msg" class="smallcaps mt-3 min-h-5 text-paper/60" role="status" aria-live="polite">Free. Unsubscribe with one click.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="mx-auto max-w-[1500px] px-5 py-12 sm:px-8 lg:px-12">
+    <div class="grid gap-x-8 gap-y-10 border-t border-ink pt-8 md:grid-cols-12">
+      <div class="md:col-span-4">
+        <p class="display text-[1.9rem] font-bold leading-none tracking-[-0.02em]">The Long Margin</p>
+        <p class="mt-3 max-w-xs text-sm leading-relaxed text-muted">A quarterly of essays, reportage and criticism, printed in Dublin and read wherever there is time to read.</p>
+        <p class="smallcaps mt-5 text-muted">ISSN 2009-8812</p>
+      </div>
+      <div class="md:col-span-2">
+        <p class="smallcaps text-muted">Sections</p>
+        <ul class="mt-3 space-y-2 text-sm">
+          <li><a href="#feature" class="transition-colors hover:text-accent">The Feature</a></li>
+          <li><a href="#from-issue" data-filter-link="essay" class="transition-colors hover:text-accent">Essays</a></li>
+          <li><a href="#from-issue" data-filter-link="reportage" class="transition-colors hover:text-accent">Reportage</a></li>
+          <li><a href="#from-issue" data-filter-link="criticism" class="transition-colors hover:text-accent">Criticism</a></li>
+          <li><a href="#from-issue" data-filter-link="interview" class="transition-colors hover:text-accent">Interviews</a></li>
+          <li><a href="#archive" class="transition-colors hover:text-accent">Archive</a></li>
+        </ul>
+      </div>
+      <div class="md:col-span-3">
+        <p class="smallcaps text-muted">Masthead</p>
+        <ul class="mt-3 space-y-2 text-sm leading-relaxed text-ink/80">
+          <li><span class="text-muted">Editor-in-Chief</span> Eleanor Vane</li>
+          <li><span class="text-muted">Deputy Editor</span> Samuel Archer</li>
+          <li><span class="text-muted">Art Director</span> Inês Duarte</li>
+          <li><span class="text-muted">Poetry Editor</span> Ruairí Mac Aoidh</li>
+          <li><span class="text-muted">Founding Archivist</span> Clare Mullan</li>
+        </ul>
+      </div>
+      <div class="md:col-span-3">
+        <p class="smallcaps text-muted">Subscriptions</p>
+        <p class="mt-3 text-sm leading-relaxed text-ink/80">Four print issues a year, delivered. Digital access and the full eleven-year archive included.</p>
+        <p class="display mt-4 text-[1.7rem] leading-none">€28<span class="font-serif text-sm text-muted"> / year</span></p>
+        <a href="#letters" class="smallcaps mt-4 inline-flex items-center gap-2 border-b border-ink pb-1 transition-colors hover:text-accent">Subscribe <i data-lucide="arrow-right" aria-hidden="true" class="h-3.5 w-3.5"></i></a>
+        <p class="smallcaps mt-5 text-muted">Letters: letters@thelongmargin.example</p>
+      </div>
+    </div>
+    <div class="mt-10 flex flex-col gap-2 border-t border-line pt-4 text-muted sm:flex-row sm:items-center sm:justify-between">
+      <p class="smallcaps">© 2026 The Long Margin Ltd. · Dublin &amp; Lisbon</p>
+      <p class="smallcaps">Typeset in Playfair Display &amp; Source Serif 4</p>
+    </div>
+  </footer>
+
+  <!-- ============ SHARE DIALOG ============ -->
+  <dialog id="share-dialog" class="share-dialog" aria-labelledby="share-title">
+    <div class="p-6 sm:p-8">
+      <div class="flex items-start justify-between gap-6">
+        <div>
+          <p class="smallcaps text-accent">Share this feature</p>
+          <h2 id="share-title" class="display mt-2 text-balance text-[1.7rem] font-medium leading-tight sm:text-[2rem]">The Library of Unfinished Things</h2>
+        </div>
+        <button type="button" id="share-close" class="shrink-0 border border-line p-2 transition-colors hover:border-ink" aria-label="Close share dialog">
+          <i data-lucide="x" aria-hidden="true" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <p class="mt-4 text-sm leading-relaxed text-muted">Send a friend the link, or copy it to your reading list.</p>
+      <div class="mt-5 flex items-stretch border border-ink">
+        <span id="share-url" class="smallcaps min-w-0 flex-1 truncate px-3 py-3 text-[10px] normal-case tracking-normal">thelongmargin.example/issue/xi-4</span>
+        <button type="button" id="copy-link" class="smallcaps inline-flex shrink-0 items-center gap-2 border-l border-ink bg-ink px-4 py-3 text-paper transition-colors hover:bg-accent">
+          <i data-lucide="copy" aria-hidden="true" class="h-3.5 w-3.5"></i>Copy link
+        </button>
+      </div>
+      <p id="share-msg" class="smallcaps mt-2 min-h-5 text-accent" role="status" aria-live="polite"></p>
+      <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+        <i data-lucide="mail" aria-hidden="true" class="h-4 w-4 text-muted"></i>
+        <span class="smallcaps text-muted">Or forward the letter:</span>
+        <a href="#letters" id="share-newsletter" class="smallcaps link-underline text-ink decoration-line hover:decoration-accent">Subscribe a friend</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============ TOAST ============ -->
+  <div id="toast" class="fixed bottom-6 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] border border-paper/20 bg-ink px-4 py-2.5 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-paper" role="status" aria-live="polite"></div>
+
+  <script src="vendor/lucide.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      document.addEventListener('DOMContentLoaded', function () {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+
+        var $ = function (sel, root) { return (root || document).querySelector(sel); };
+        var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+        /* ---------- Toast ---------- */
+        var toastEl = $('#toast');
+        var toastTimer = null;
+        function showToast(message) {
+          toastEl.textContent = message;
+          toastEl.classList.add('show');
+          window.clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(function () { toastEl.classList.remove('show'); }, 2600);
+        }
+
+        /* ---------- Saved reading list ---------- */
+        var STORAGE_KEY = 'longmargin:saved:v1';
+        var saved = [];
+        try {
+          var stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '[]');
+          if (Array.isArray(stored)) saved = stored;
+        } catch (err) { /* storage unavailable on some file:// contexts */ }
+
+        function persistSaved() {
+          try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (err) {}
+        }
+        function syncSaved() {
+          $$('.save-btn').forEach(function (btn) {
+            var on = saved.indexOf(btn.getAttribute('data-save-id')) !== -1;
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            var title = btn.getAttribute('data-save-title') || 'this article';
+            btn.setAttribute('aria-label', (on ? 'Remove ' : 'Save ') + title + (on ? ' from' : ' to') + ' your reading list');
+          });
+          var countEl = $('#saved-count');
+          if (countEl) countEl.textContent = String(saved.length);
+        }
+        $$('.save-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-save-id');
+            var title = btn.getAttribute('data-save-title') || 'This piece';
+            var idx = saved.indexOf(id);
+            if (idx === -1) { saved.push(id); showToast('Saved “' + title + '” to your reading list'); }
+            else { saved.splice(idx, 1); showToast('Removed “' + title + '” from your reading list'); }
+            persistSaved();
+            syncSaved();
+          });
+        });
+        var savedLink = $('#saved-link');
+        if (savedLink) {
+          savedLink.addEventListener('click', function () {
+            if (saved.length === 0) showToast('Nothing saved yet — tap a bookmark on any piece');
+            else showToast(saved.length + ' saved ' + (saved.length === 1 ? 'piece' : 'pieces') + ' in this browser');
+          });
+        }
+        syncSaved();
+
+        /* ---------- Filter pieces ---------- */
+        var filterLabels = { all: 'All sections', essay: 'Essays', reportage: 'Reportage', criticism: 'Criticism', interview: 'Interviews' };
+        var currentFilter = 'all';
+        var cards = $$('.issue-card');
+        var chips = $$('.chip[data-filter]');
+        var countEl = $('#issue-count');
+        var issueGrid = $('#issue-grid');
+        function applyFilter(filter) {
+          if (!filterLabels[filter]) filter = 'all';
+          currentFilter = filter;
+          var visible = 0;
+          cards.forEach(function (card) {
+            var show = filter === 'all' || card.getAttribute('data-category') === filter;
+            card.classList.toggle('hidden', !show);
+            if (show) visible++;
+          });
+          if (issueGrid) {
+            issueGrid.classList.toggle('is-filtered', filter !== 'all');
+            issueGrid.classList.toggle('is-single', filter !== 'all' && visible === 1);
+          }
+          chips.forEach(function (chip) {
+            chip.setAttribute('aria-pressed', chip.getAttribute('data-filter') === filter ? 'true' : 'false');
+          });
+          if (countEl) {
+            countEl.textContent = 'Showing ' + visible + ' of ' + cards.length + ' pieces — ' + filterLabels[filter];
+          }
+        }
+        chips.forEach(function (chip) {
+          chip.addEventListener('click', function () { applyFilter(chip.getAttribute('data-filter')); });
+        });
+        function closeMobileNav() {
+          var nav = $('#mobile-nav');
+          var toggle = $('#menu-toggle');
+          if (nav && toggle) {
+            nav.classList.add('hidden');
+            toggle.setAttribute('aria-expanded', 'false');
+            var label = $('#menu-label');
+            if (label) label.textContent = 'Menu';
+          }
+        }
+        $$('[data-filter-link]').forEach(function (link) {
+          link.addEventListener('click', function (event) {
+            event.preventDefault();
+            applyFilter(link.getAttribute('data-filter-link'));
+            closeMobileNav();
+            var target = $('#from-issue');
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+        /* Reset a filter if an in-issue link points at a hidden piece */
+        $$('a[href^="#article-"]').forEach(function (link) {
+          link.addEventListener('click', function () {
+            if (currentFilter !== 'all') applyFilter('all');
+          });
+        });
+
+        /* ---------- Reading mode ---------- */
+        var featureBody = $('#feature-body');
+        var modeBtns = $$('.mode-btn');
+        modeBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var mode = btn.getAttribute('data-mode');
+            modeBtns.forEach(function (b) {
+              b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+            });
+            featureBody.classList.toggle('mode-broadsheet', mode === 'broadsheet');
+            featureBody.classList.toggle('mode-column', mode === 'column');
+            showToast(mode === 'column' ? 'Single-column reading mode' : 'Broadsheet reading mode');
+          });
+        });
+
+        /* ---------- Text size ---------- */
+        var scale = 100;
+        var MIN_SCALE = 85;
+        var MAX_SCALE = 125;
+        var STEP = 5;
+        var sizeLabel = $('#text-size-label');
+        var smaller = $('#text-smaller');
+        var larger = $('#text-larger');
+        var sizeToastTimer = null;
+        function applyScale(announce) {
+          featureBody.style.setProperty('--reader-scale', String(scale / 100));
+          if (sizeLabel) sizeLabel.textContent = scale + '%';
+          if (smaller) smaller.setAttribute('aria-disabled', scale <= MIN_SCALE ? 'true' : 'false');
+          if (larger) larger.setAttribute('aria-disabled', scale >= MAX_SCALE ? 'true' : 'false');
+          if (announce) {
+            window.clearTimeout(sizeToastTimer);
+            sizeToastTimer = window.setTimeout(function () { showToast('Feature text set to ' + scale + '%'); }, 250);
+          }
+        }
+        if (smaller) smaller.addEventListener('click', function () {
+          if (scale > MIN_SCALE) { scale -= STEP; applyScale(true); }
+        });
+        if (larger) larger.addEventListener('click', function () {
+          if (scale < MAX_SCALE) { scale += STEP; applyScale(true); }
+        });
+        applyScale(false);
+
+        /* ---------- TOC position highlight ---------- */
+        var tocLinks = $$('[data-toc]');
+        var headings = $$('#feature-body h2[id]');
+        if ('IntersectionObserver' in window && headings.length) {
+          var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              tocLinks.forEach(function (link) {
+                link.classList.toggle('is-active', link.getAttribute('href') === '#' + entry.target.id);
+              });
+            });
+          }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+          headings.forEach(function (h) { observer.observe(h); });
+        }
+
+        /* ---------- Mobile menu ---------- */
+        var menuToggle = $('#menu-toggle');
+        var mobileNav = $('#mobile-nav');
+        if (menuToggle && mobileNav) {
+          menuToggle.addEventListener('click', function () {
+            var isOpen = mobileNav.classList.toggle('hidden') === false;
+            menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            var label = $('#menu-label');
+            if (label) label.textContent = isOpen ? 'Close' : 'Menu';
+          });
+          mobileNav.addEventListener('click', function (event) {
+            if (event.target.closest('a')) closeMobileNav();
+          });
+        }
+
+        /* ---------- Share dialog ---------- */
+        var dialog = $('#share-dialog');
+        var shareOpen = $('#share-open');
+        var shareClose = $('#share-close');
+        var shareUrlEl = $('#share-url');
+        var shareMsg = $('#share-msg');
+        var copyBtn = $('#copy-link');
+        function pageUrl() { return window.location.href.split('#')[0]; }
+        if (dialog && shareOpen) {
+          shareOpen.addEventListener('click', function () {
+            if (shareUrlEl) shareUrlEl.textContent = pageUrl();
+            if (shareMsg) shareMsg.textContent = '';
+            if (typeof dialog.showModal === 'function') dialog.showModal();
+            else dialog.setAttribute('open', '');
+          });
+          if (shareClose) shareClose.addEventListener('click', function () {
+            if (typeof dialog.close === 'function') dialog.close();
+            else dialog.removeAttribute('open');
+          });
+          dialog.addEventListener('click', function (event) {
+            if (event.target === dialog) dialog.close();
+          });
+        }
+        function fallbackCopy(text) {
+          var area = document.createElement('textarea');
+          area.value = text;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (err) {}
+          document.body.removeChild(area);
+          return ok;
+        }
+        if (copyBtn) {
+          copyBtn.addEventListener('click', function () {
+            var text = pageUrl();
+            var done = function () {
+              if (shareMsg) shareMsg.textContent = 'Link copied to clipboard.';
+              showToast('Link copied');
+            };
+            var failed = function () {
+              if (shareMsg) shareMsg.textContent = 'Copy unavailable — select the link above.';
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done, function () {
+                if (fallbackCopy(text)) done(); else failed();
+              });
+            } else {
+              if (fallbackCopy(text)) done(); else failed();
+            }
+          });
+        }
+        var shareNewsletter = $('#share-newsletter');
+        if (shareNewsletter) shareNewsletter.addEventListener('click', function () {
+          if (dialog && typeof dialog.close === 'function') dialog.close();
+        });
+
+        /* ---------- Newsletter ---------- */
+        var form = $('#newsletter-form');
+        if (form) {
+          var emailInput = $('#newsletter-email');
+          var message = $('#newsletter-msg');
+          form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var value = (emailInput.value || '').trim();
+            var valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+            if (!valid) {
+              message.textContent = 'Please enter a valid email address.';
+              message.style.color = '#F1BFAF';
+              emailInput.focus();
+              return;
+            }
+            message.textContent = 'Thank you — the next Sunday Margin is on its way to ' + value + '.';
+            message.style.color = '#F7F3E8';
+            form.reset();
+            showToast('Subscribed to The Sunday Margin');
+          });
+        }
+
+        /* ---------- Preview links (demo content) ---------- */
+        $$('.preview-link').forEach(function (link) {
+          link.addEventListener('click', function (event) {
+            event.preventDefault();
+            showToast('Preview edition — the full piece runs in Issue XI.4');
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

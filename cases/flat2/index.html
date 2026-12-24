@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lattice — The shared whiteboard for teams that ship</title>
+<meta name="description" content="Lattice is the shared whiteboard where product teams plan, sketch and track work in one place. Flat colours, live cursors, zero ceremony.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230066FF'/%3E%3Crect x='6' y='6' width='8' height='8' fill='%23FFD23F'/%3E%3Crect x='18' y='6' width='8' height='8' fill='%23FFFFFF'/%3E%3Crect x='6' y='18' width='8' height='8' fill='%23FFFFFF'/%3E%3Crect x='18' y='18' width='8' height='8' fill='%23FF5A1F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<link rel="stylesheet" href="vendor/bootstrap-icons.css">
+<style>
+  @font-face {
+    font-family: 'Inter';
+    src: url('vendor/fonts/inter-var-latin.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root {
+    --ink: #0B1B3A;
+    --muted: #44506A;
+    --blue: #0066FF;
+    --blue-deep: #0052CC;
+    --orange: #FF5A1F;
+    --yellow: #FFD23F;
+    --green: #00A878;
+    --surface: #F5F7FB;
+    --line: #E6ECF5;
+    --bs-primary-rgb: 0, 102, 255;
+    --bs-body-font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --bs-body-color: #0B1B3A;
+    --bs-border-radius: 4px;
+    --bs-border-radius-sm: 4px;
+    --bs-border-radius-lg: 4px;
+    --bs-border-radius-xl: 6px;
+    --bs-link-color: #0066FF;
+    --bs-link-hover-color: #0052CC;
+    --bs-focus-ring-color: rgba(0, 102, 255, .35);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--bs-body-font-family);
+    color: var(--ink);
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  h1, h2, h3, h4, .display-t { letter-spacing: -0.025em; font-weight: 800; }
+  .eyebrow { font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .lead-muted { color: var(--muted); font-size: 1.0625rem; line-height: 1.65; }
+  .sec { padding: 96px 0; }
+  @media (max-width: 767.98px) { .sec { padding: 64px 0; } }
+  .surface { background: var(--surface); }
+
+  /* ---- buttons: flat, solid, 4px ---- */
+  .btn { border-radius: 4px; font-weight: 700; padding: .72rem 1.25rem; border-width: 2px; }
+  .btn:focus-visible { box-shadow: 0 0 0 3px rgba(0,102,255,.3); }
+  .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-blue:hover, .btn-blue:focus { background: var(--blue-deep); border-color: var(--blue-deep); color: #fff; }
+  .btn-ink { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn-ink:hover { background: #16294f; border-color: #16294f; color: #fff; }
+  .btn-yellow { background: var(--yellow); color: var(--ink); border-color: var(--yellow); }
+  .btn-yellow:hover { background: #ffc60a; border-color: #ffc60a; color: var(--ink); }
+  .btn-ghost { background: #fff; color: var(--ink); border-color: #cfd8e8; }
+  .btn-ghost:hover { border-color: var(--ink); background: #fff; color: var(--ink); }
+  .btn-white { background: #fff; color: var(--blue); border-color: #fff; }
+  .btn-white:hover { background: #eaf1ff; color: var(--blue-deep); border-color: #eaf1ff; }
+  .btn-outline-white { background: transparent; color: #fff; border-color: rgba(255,255,255,.75); }
+  .btn-outline-white:hover { background: #fff; color: var(--blue); border-color: #fff; }
+  .btn-sm { padding: .45rem .85rem; font-size: .875rem; }
+
+  /* ---- announcement + nav ---- */
+  .announce {
+    background: var(--blue); color: #fff; font-size: .875rem; font-weight: 600;
+    padding: .6rem 0; text-align: center;
+  }
+  .announce a { color: var(--yellow); text-decoration: underline; text-underline-offset: 2px; font-weight: 700; }
+  .announce a:hover { color: #fff; }
+  .navbar { background: #fff; padding: .85rem 0; }
+  .brand { display: inline-flex; align-items: center; gap: .55rem; font-weight: 900; font-size: 1.3rem; letter-spacing: -.03em; color: var(--ink); text-decoration: none; }
+  .brand-mark { width: 30px; height: 30px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; }
+  .brand-mark span { display: block; border-radius: 1px; }
+  .brand-mark span:nth-child(1) { background: var(--blue); }
+  .brand-mark span:nth-child(2) { background: var(--yellow); }
+  .brand-mark span:nth-child(3) { background: var(--ink); }
+  .brand-mark span:nth-child(4) { background: var(--orange); }
+  .navbar .nav-link { color: var(--ink); font-weight: 600; font-size: .95rem; padding: .5rem .9rem !important; }
+  .navbar .nav-link:hover { color: var(--blue); }
+  .nav-cta { display: flex; align-items: center; gap: 1rem; }
+  .navbar-toggler { border: 2px solid var(--line); border-radius: 4px; padding: .35rem .55rem; }
+  .navbar-toggler:focus { box-shadow: none; }
+  .navbar-collapse { border-top: 0; }
+  @media (max-width: 991.98px) {
+    .navbar-collapse.show, .navbar-collapse.collapsing { background: #fff; padding: 1rem 0 .5rem; border-top: 2px solid var(--surface); margin-top: .75rem; }
+    .navbar .nav-link { padding: .7rem 0 !important; font-size: 1.05rem; }
+    .nav-cta { padding: .75rem 0 .5rem; flex-direction: column; align-items: stretch; gap: .5rem; }
+    .nav-cta .btn { width: 100%; }
+  }
+
+  /* ---- hero ---- */
+  .hero { background: var(--surface); padding: 72px 0 88px; position: relative; overflow: hidden; }
+  @media (max-width: 767.98px) { .hero { padding: 44px 0 56px; } }
+  .hero-kicker { display: inline-flex; align-items: center; gap: .5rem; background: var(--yellow); color: var(--ink); font-weight: 800; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; padding: .38rem .7rem; border-radius: 4px; margin-bottom: 1.4rem; }
+  .hero h1 { font-size: clamp(2.5rem, 5.3vw, 4.35rem); line-height: 1.02; font-weight: 900; letter-spacing: -.035em; margin-bottom: 1.25rem; }
+  .hero h1 .mark { background: var(--blue); color: #fff; padding: 0 .12em; display: inline-block; }
+  .hero .lead-muted { max-width: 30rem; margin-bottom: 1.8rem; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: .65rem; margin-bottom: 1.1rem; }
+  .hero-note { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; font-size: .82rem; color: var(--muted); font-weight: 600; }
+  .hero-note i { color: var(--green); margin-right: .25rem; }
+
+  /* hero geometric illustration */
+  .hero-art { position: relative; padding: 34px 22px 26px 8px; }
+  .art-shapes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .board-mock {
+    position: relative; z-index: 1; background: #fff; border-radius: 4px; padding: 16px;
+    border: 2px solid var(--ink);
+  }
+  .bm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 2px solid var(--surface); }
+  .bm-title { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 800; font-size: .82rem; letter-spacing: -.01em; white-space: nowrap; }
+  .bm-dot { width: 16px; height: 16px; border-radius: 2px; background: var(--blue); flex: none; }
+  .bm-people { display: flex; align-items: center; gap: 4px; flex: none; }
+  .avatar { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: .62rem; font-weight: 800; color: #fff; border: 2px solid #fff; flex: none; }
+  .avatar.b1 { background: var(--orange); }
+  .avatar.b2 { background: var(--green); }
+  .avatar.b3 { background: var(--ink); }
+  .avatar.b4 { background: var(--blue); }
+  .bs-share { background: var(--blue); color: #fff; font-size: .62rem; font-weight: 800; padding: .25rem .5rem; border-radius: 3px; white-space: nowrap; }
+  .bm-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .bm-col { background: var(--surface); border-radius: 4px; padding: 8px; min-width: 0; }
+  .bm-col h4 { font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 7px; display: flex; align-items: center; gap: 5px; color: var(--muted); }
+  .bm-col h4 .sq { width: 8px; height: 8px; border-radius: 1px; display: inline-block; }
+  .sq.s-blue { background: var(--blue); } .sq.s-orange { background: var(--orange); } .sq.s-green { background: var(--green); }
+  .task { background: #fff; border-radius: 3px; padding: 7px 7px 6px; margin-bottom: 6px; }
+  .task:last-child { margin-bottom: 0; }
+  .task-top { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; }
+  .task-top .chk { width: 9px; height: 9px; border: 2px solid #9fb0c9; border-radius: 1px; flex: none; }
+  .task-top .tag { font-size: .5rem; font-weight: 800; padding: .1rem .3rem; border-radius: 2px; letter-spacing: .02em; }
+  .tag.t-blue { background: #dcebff; color: #0047b3; }
+  .tag.t-orange { background: #ffe3d8; color: #a53300; }
+  .tag.t-green { background: #d4f3e9; color: #00654a; }
+  .tag.t-yellow { background: #fff2c2; color: #7a5900; }
+  .task p { font-size: .62rem; font-weight: 700; line-height: 1.3; margin: 0 0 5px; color: var(--ink); }
+  .task-meta { display: flex; align-items: center; justify-content: space-between; }
+  .task-meta .avatar { width: 16px; height: 16px; font-size: .46rem; border-width: 0; }
+  .bars { display: flex; gap: 2px; align-items: center; }
+  .bars span { display: block; height: 4px; border-radius: 1px; background: #d6e0ee; }
+  .bars span.done { background: var(--green); }
+  .note {
+    position: absolute; z-index: 2; background: var(--yellow); color: var(--ink); border-radius: 3px;
+    padding: 10px 12px; font-weight: 800; font-size: .8rem; line-height: 1.25; transform: rotate(-4deg);
+    box-shadow: none; border: 2px solid var(--ink);
+  }
+  .note small { display: block; font-weight: 700; font-size: .6rem; color: #6b4f00; margin-top: 2px; }
+  .note-a { right: 2px; top: -34px; }
+  .cursor-tag { position: absolute; z-index: 2; left: calc(48% + 22px); bottom: 34%; display: flex; align-items: flex-start; gap: 0; }
+  .cursor-tag i { font-size: 1rem; color: var(--orange); -webkit-text-stroke: .5px var(--ink); }
+  .cursor-tag span { background: var(--orange); color: #fff; font-size: .6rem; font-weight: 800; padding: .12rem .4rem; border-radius: 2px; margin-left: -2px; margin-top: 8px; }
+  @media (max-width: 991.98px) { .hero-art { margin-top: 2.5rem; max-width: 560px; } }
+  @media (max-width: 575.98px) {
+    .board-mock { padding: 10px; }
+    .bm-cols { gap: 5px; }
+    .bm-col { padding: 5px; }
+    .task p { font-size: .52rem; }
+    .note { font-size: .68rem; padding: 6px 8px; }
+    .note-a { right: 0; top: -28px; }
+    .hero-art { padding: 12px 0 0; }
+  }
+
+  /* ---- logo strip ---- */
+  .logo-strip { padding: 34px 0; border-bottom: 2px solid var(--surface); }
+  .logo-strip .lbl { font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
+  .logo-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 2.2rem; }
+  .logo-item { display: inline-flex; align-items: center; gap: .4rem; font-weight: 800; font-size: 1rem; color: #8391ab; letter-spacing: -.02em; }
+  .logo-item i { font-size: 1.15rem; }
+
+  /* ---- stat band ---- */
+  .stat-band { background: var(--blue); color: #fff; padding: 40px 0; }
+  .stat-band .num { font-size: clamp(1.7rem, 3vw, 2.4rem); font-weight: 900; letter-spacing: -.03em; line-height: 1; }
+  .stat-band .cap { font-size: .82rem; font-weight: 600; color: #cfe1ff; margin-top: .35rem; }
+
+  /* ---- tabs (how it works) ---- */
+  .pill-tabs { display: inline-flex; flex-wrap: wrap; gap: 6px; background: var(--surface); padding: 6px; border-radius: 6px; }
+  .pill-tabs .nav-link { border: 0; border-radius: 4px; color: var(--muted); font-weight: 700; font-size: .92rem; padding: .55rem 1.05rem; }
+  .pill-tabs .nav-link:hover { color: var(--ink); }
+  .pill-tabs .nav-link.active { background: var(--ink); color: #fff; }
+  .tab-visual { background: var(--surface); border-radius: 4px; padding: 16px; min-height: 380px; display: flex; flex-direction: column; justify-content: center; }
+  .tab-visual .sticky-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .tab-visual .sticky-bar .tt { font-size: .8rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .tab-visual .sticky-bar .tt .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--blue); }
+  .tab-visual .sticky-bar .mini-btn { background: #fff; font-size: .62rem; font-weight: 800; padding: .22rem .5rem; border-radius: 3px; color: var(--ink); }
+  .tab-copy h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); margin-bottom: .75rem; }
+  .check-list { list-style: none; padding: 0; margin: 1.25rem 0 0; }
+  .check-list li { display: flex; gap: .65rem; font-size: .95rem; color: var(--muted); margin-bottom: .6rem; line-height: 1.5; }
+  .check-list li i { color: var(--green); font-size: 1.05rem; flex: none; margin-top: .05rem; }
+
+  /* tab visual 1: kanban */
+  .kv-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .kv-col { background: #fff; border-radius: 4px; padding: 10px; }
+  .kv-col .h { font-size: .64rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 5px; margin-bottom: 8px; color: var(--muted); }
+  .kv-col .h b { margin-left: auto; background: var(--surface); border-radius: 2px; padding: 0 .28rem; font-size: .58rem; color: var(--muted); }
+  .kv-card { border-radius: 3px; padding: 8px; margin-bottom: 7px; background: var(--surface); }
+  .kv-card:last-child { margin-bottom: 0; }
+  .kv-card .tc { font-size: .68rem; font-weight: 700; line-height: 1.3; margin: 0 0 6px; }
+  .kv-card .chip { display: inline-block; font-size: .52rem; font-weight: 800; padding: .12rem .34rem; border-radius: 2px; }
+  .chip.c-blue { background: #dcebff; color: #0047b3; }
+  .chip.c-orange { background: #ffe3d8; color: #a53300; }
+  .chip.c-green { background: #d4f3e9; color: #00654a; }
+  .chip.c-yellow { background: #fff2c2; color: #7a5900; }
+  .chip.c-ink { background: var(--ink); color: #fff; }
+  .kv-card .who { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+  .kv-card .who .bars { flex: 1; max-width: 60px; }
+
+  /* tab visual 2: canvas */
+  .kv-canvas { background: #fff; border-radius: 4px; position: relative; height: 280px; overflow: hidden; }
+  .kv-canvas .grid { position: absolute; inset: 0; background-image: radial-gradient(#dfe6f1 1px, transparent 1px); background-size: 18px 18px; }
+  .kv-canvas .shape { position: absolute; }
+  .kv-canvas .sq { width: 84px; height: 84px; background: var(--yellow); left: 12%; top: 18%; }
+  .kv-canvas .ci { width: 96px; height: 96px; border-radius: 50%; background: var(--blue); right: 10%; top: 12%; }
+  .kv-canvas .tr { width: 0; height: 0; border-left: 52px solid transparent; border-right: 52px solid transparent; border-bottom: 90px solid var(--orange); left: 38%; bottom: 8%; }
+  .kv-canvas .rs { width: 64px; height: 64px; border: 6px solid var(--green); border-radius: 4px; right: 14%; bottom: 14%; }
+  .kv-canvas .lbl { position: absolute; background: var(--ink); color: #fff; font-size: .6rem; font-weight: 800; padding: .2rem .45rem; border-radius: 2px; }
+  .kv-canvas .lbl.l1 { left: 13%; top: 42%; }
+  .kv-canvas .lbl.l2 { right: 9%; top: 40%; }
+  .kv-canvas .lbl.l3 { left: 44%; bottom: 34%; }
+  .kv-canvas .cursor { position: absolute; font-size: 1.1rem; color: var(--ink); }
+  .kv-canvas .cursor.c1 { left: 31%; top: 29%; }
+  .kv-canvas .cursor.c2 { right: 25%; bottom: 24%; color: var(--green); }
+
+  /* tab visual 3: track */
+  .kv-table { background: #fff; border-radius: 4px; padding: 12px; }
+  .kv-row { display: grid; grid-template-columns: 1fr 90px 90px; gap: 10px; align-items: center; padding: 9px 0; font-size: .7rem; font-weight: 700; }
+  .kv-row + .kv-row { border-top: 2px solid var(--surface); }
+  .kv-row .st { font-size: .58rem; font-weight: 800; padding: .14rem .38rem; border-radius: 2px; justify-self: start; }
+  .st.g { background: #d4f3e9; color: #00654a; }
+  .st.b { background: #dcebff; color: #0047b3; }
+  .st.y { background: #fff2c2; color: #7a5900; }
+  .conv { height: 6px; background: var(--surface); border-radius: 1px; overflow: hidden; }
+  .conv span { display: block; height: 100%; background: var(--blue); }
+  .conv span.g { background: var(--green); }
+  .conv span.o { background: var(--orange); }
+  @media (max-width: 575.98px) { .kv-row { grid-template-columns: 1fr 60px; } .kv-row .conv { display: none; } }
+
+  /* tab visual 4: present */
+  .kv-slides { display: grid; grid-template-columns: 82px 1fr; gap: 10px; }
+  .kv-thumbs { display: flex; flex-direction: column; gap: 8px; }
+  .kv-thumb { background: #fff; border-radius: 3px; height: 56px; padding: 5px; }
+  .kv-thumb.active { border: 2px solid var(--blue); }
+  .kv-thumb .ball { width: 16px; height: 16px; border-radius: 50%; background: var(--yellow); margin-bottom: 4px; }
+  .kv-thumb .tl { height: 4px; border-radius: 1px; background: #dfe6f1; width: 70%; margin-bottom: 3px; }
+  .kv-thumb .tl.short { width: 45%; }
+  .kv-slide { background: #fff; border-radius: 4px; padding: 18px; display: flex; flex-direction: column; }
+  .kv-slide .slide-k { font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); margin-bottom: 8px; }
+  .kv-slide .slide-h { font-weight: 900; font-size: 1.2rem; letter-spacing: -.02em; line-height: 1.1; margin-bottom: 10px; }
+  .kv-slide .slide-shapes { display: flex; gap: 6px; margin-bottom: 12px; }
+  .kv-slide .slide-shapes span { height: 10px; border-radius: 1px; }
+  .kv-slide .s1 { width: 60px; background: var(--blue); } .kv-slide .s2 { width: 30px; background: var(--yellow); } .kv-slide .s3 { width: 18px; background: var(--orange); }
+  .kv-slide .slide-lines { margin-top: auto; }
+  .kv-slide .slide-lines i { display: block; height: 6px; border-radius: 1px; background: var(--surface); margin-bottom: 6px; }
+  .kv-slide .slide-lines i:nth-child(1) { width: 92%; } .kv-slide .slide-lines i:nth-child(2) { width: 78%; } .kv-slide .slide-lines i:nth-child(3) { width: 54%; }
+
+  /* ---- feature grid ---- */
+  .ic-tile { width: 44px; height: 44px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.25rem; flex: none; }
+  .ic-blue { background: var(--blue); color: #fff; }
+  .ic-yellow { background: var(--yellow); color: var(--ink); }
+  .ic-orange { background: var(--orange); color: #fff; }
+  .ic-green { background: var(--green); color: #fff; }
+  .ic-navy { background: var(--ink); color: #fff; }
+  .f-card { background: #fff; border-radius: 4px; padding: 28px; height: 100%; }
+  .f-card h3 { font-size: 1.12rem; margin: 1.1rem 0 .5rem; }
+  .f-card p { color: var(--muted); font-size: .935rem; line-height: 1.6; margin: 0; }
+  .f-more { display: inline-flex; align-items: center; gap: .3rem; margin-top: 1rem; font-weight: 800; font-size: .85rem; color: var(--blue); text-decoration: none; }
+  .f-more:hover { color: var(--blue-deep); }
+  .feature-band { background: var(--surface); }
+
+  /* ---- integrations ---- */
+  .int-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  @media (max-width: 991.98px) { .int-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 575.98px) { .int-grid { grid-template-columns: repeat(2, 1fr); } }
+  .int-tile { background: var(--surface); border-radius: 4px; padding: 22px 12px; text-align: center; transition: background .15s; }
+  .int-tile:hover { background: #e9effa; }
+  .int-tile i { font-size: 1.8rem; display: block; margin-bottom: .5rem; color: var(--ink); }
+  .int-tile span { font-size: .8rem; font-weight: 700; color: var(--muted); }
+
+  /* ---- pricing ---- */
+  .billing-toggle { display: inline-flex; background: var(--surface); border-radius: 4px; padding: 4px; gap: 4px; }
+  .billing-toggle button { border: 0; background: transparent; font-weight: 800; font-size: .88rem; padding: .5rem 1.05rem; border-radius: 3px; color: var(--muted); }
+  .billing-toggle button.active { background: var(--ink); color: #fff; }
+  .save-pill { font-size: .68rem; font-weight: 800; background: var(--green); color: #fff; padding: .14rem .4rem; border-radius: 2px; margin-left: .35rem; }
+  .price-card { background: #fff; border-radius: 4px; padding: 30px; height: 100%; border: 2px solid var(--line); display: flex; flex-direction: column; }
+  .price-card h3 { font-size: 1.02rem; font-weight: 800; margin-bottom: .25rem; }
+  .price-card .pdesc { color: var(--muted); font-size: .85rem; margin-bottom: 1.2rem; min-height: 2.5rem; }
+  .price { font-weight: 900; letter-spacing: -.03em; font-size: 2.6rem; line-height: 1; }
+  .price .cur { font-size: 1.2rem; vertical-align: top; margin-right: 2px; }
+  .price-note { color: var(--muted); font-size: .78rem; font-weight: 600; margin-top: .35rem; margin-bottom: 1.25rem; min-height: 1.1rem; }
+  .price-card ul { list-style: none; padding: 0; margin: 1.25rem 0 1.5rem; flex: 1; }
+  .price-card ul li { display: flex; gap: .55rem; font-size: .88rem; color: var(--muted); margin-bottom: .55rem; }
+  .price-card ul li i { color: var(--green); flex: none; margin-top: .1rem; }
+  .price-card.featured { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .price-card.featured .pdesc, .price-card.featured ul li, .price-card.featured .price-note { color: #b9c4d8; }
+  .price-card.featured ul li i { color: var(--yellow); }
+  .pop-tag { background: var(--yellow); color: var(--ink); font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; padding: .22rem .5rem; border-radius: 2px; align-self: flex-start; margin-bottom: .9rem; }
+
+  /* ---- testimonials ---- */
+  .quote-card { background: var(--surface); border-radius: 4px; padding: 26px; height: 100%; display: flex; flex-direction: column; }
+  .quote-card .stars { color: var(--orange); font-size: .85rem; margin-bottom: .8rem; letter-spacing: 1px; }
+  .quote-card blockquote { font-size: .98rem; line-height: 1.6; font-weight: 500; margin: 0 0 1.35rem; flex: 1; }
+  .quote-card .who { display: flex; align-items: center; gap: .7rem; }
+  .quote-card .who .avatar { width: 38px; height: 38px; font-size: .8rem; border-width: 0; }
+  .quote-card .who .nm { font-weight: 800; font-size: .88rem; }
+  .quote-card .who .rl { font-size: .78rem; color: var(--muted); }
+
+  /* ---- faq ---- */
+  .accordion { --bs-accordion-border-color: var(--line); --bs-accordion-border-radius: 4px; --bs-accordion-inner-border-radius: 4px; --bs-accordion-active-bg: #fff; --bs-accordion-active-color: var(--ink); --bs-accordion-btn-focus-box-shadow: 0 0 0 3px rgba(0,102,255,.22); }
+  .accordion-item { border: 2px solid var(--line) !important; border-radius: 4px !important; margin-bottom: 10px; overflow: hidden; }
+  .accordion-button { font-weight: 800; font-size: 1rem; padding: 1.1rem 1.25rem; background: #fff; color: var(--ink); }
+  .accordion-button:not(.collapsed) { background: #fff; color: var(--ink); }
+  .accordion-button::after { width: 1rem; height: 1rem; background-size: 1rem; }
+  .accordion-body { color: var(--muted); font-size: .94rem; line-height: 1.65; padding-top: .2rem; }
+
+  /* ---- CTA band ---- */
+  .cta-band { background: var(--blue); color: #fff; padding: 80px 0; position: relative; overflow: hidden; }
+  .cta-band h2 { font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 900; letter-spacing: -.03em; line-height: 1.05; }
+  .cta-shapes { position: absolute; inset: 0; pointer-events: none; }
+  .cta-shapes .c { position: absolute; border-radius: 50%; background: #1a78ff; }
+  .cta-shapes .c1 { width: 260px; height: 260px; right: -70px; top: -80px; }
+  .cta-shapes .c2 { width: 120px; height: 120px; left: -40px; bottom: -30px; background: #2a82ff; }
+  .cta-shapes .s { position: absolute; background: var(--yellow); }
+  .cta-shapes .s1 { width: 46px; height: 46px; right: 16%; bottom: 14%; transform: rotate(14deg); }
+  .cta-shapes .s2 { width: 22px; height: 22px; left: 12%; top: 18%; background: var(--orange); }
+  .cta-band .inner { position: relative; z-index: 1; }
+  .cta-form { display: flex; gap: .5rem; max-width: 460px; }
+  .cta-form .form-control { border-radius: 4px; border: 2px solid transparent; padding: .72rem .9rem; font-weight: 600; }
+  .cta-form .form-control:focus { box-shadow: 0 0 0 3px rgba(255,210,63,.45); border-color: var(--yellow); }
+
+  /* ---- footer ---- */
+  footer { background: var(--surface); padding: 60px 0 28px; }
+  footer .f-link { display: block; color: var(--muted); text-decoration: none; font-size: .9rem; margin-bottom: .5rem; font-weight: 500; }
+  footer .f-link:hover { color: var(--blue); }
+  footer .f-title { font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); margin-bottom: .9rem; }
+  footer .soc { width: 34px; height: 34px; border-radius: 4px; background: #fff; display: inline-flex; align-items: center; justify-content: center; color: var(--ink); text-decoration: none; font-size: 1rem; }
+  footer .soc:hover { background: var(--blue); color: #fff; }
+  footer .legal { font-size: .8rem; color: var(--muted); border-top: 2px solid var(--line); margin-top: 2.2rem; padding-top: 1.2rem; }
+
+  /* ---- modal ---- */
+  .modal-content { border: 0; border-radius: 6px; box-shadow: none; border: 2px solid var(--ink); }
+  .modal-header { border-bottom: 2px solid var(--surface); }
+  .modal-title { font-weight: 900; letter-spacing: -.02em; }
+  .modal-body .form-label { font-weight: 700; font-size: .85rem; }
+  .modal-body .form-control, .modal-body .form-select { border: 2px solid var(--line); border-radius: 4px; padding: .6rem .75rem; font-weight: 600; }
+  .modal-body .form-control:focus, .modal-body .form-select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,102,255,.18); }
+  .modal-footnote { background: var(--surface); border-radius: 4px; padding: .65rem .8rem; font-size: .78rem; color: var(--muted); font-weight: 600; }
+  .toast-note { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; font-weight: 700; font-size: .85rem; padding: .75rem 1.1rem; border-radius: 4px; opacity: 0; transition: opacity .2s, transform .2s; z-index: 2000; pointer-events: none; }
+  .toast-note.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- announcement -->
+<div class="announce">
+  New: instant templates for sprint reviews &amp; retros. <a href="#features">See what shipped <i class="bi bi-arrow-right"></i></a>
+</div>
+
+<!-- nav -->
+<nav class="navbar navbar-expand-lg sticky-top" id="topnav">
+  <div class="container">
+    <a class="brand" href="#top" aria-label="Lattice home">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      Lattice
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <i class="bi bi-list" style="font-size:1.3rem"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav mx-lg-auto">
+        <li class="nav-item"><a class="nav-link" href="#how">How it works</a></li>
+        <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+        <li class="nav-item"><a class="nav-link" href="#pricing">Pricing</a></li>
+        <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+      </ul>
+      <div class="nav-cta">
+        <a class="nav-link d-inline-block" href="#signin" data-bs-toggle="modal" data-bs-target="#signupModal">Sign in</a>
+        <button type="button" class="btn btn-blue btn-sm" data-bs-toggle="modal" data-bs-target="#signupModal">Start free trial</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- hero -->
+<header class="hero" id="top">
+  <div class="container">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-6">
+        <span class="hero-kicker"><i class="bi bi-lightning-charge-fill"></i> Shared whiteboard for product teams</span>
+        <h1>Plan it together.<br>Ship it <span class="mark">faster.</span></h1>
+        <p class="lead-muted">Lattice turns scratchy whiteboard thinking into live boards your whole team can run from. Sketch the idea, split the work, track the ship — all on one flat, fast canvas.</p>
+        <div class="hero-ctas">
+          <button type="button" class="btn btn-blue" data-bs-toggle="modal" data-bs-target="#signupModal">Start free — no card <i class="bi bi-arrow-right ms-1"></i></button>
+          <a class="btn btn-ghost" href="#how"><i class="bi bi-play-circle-fill me-1"></i> Watch the 2-min tour</a>
+        </div>
+        <div class="hero-note">
+          <span><i class="bi bi-check2"></i>Free for 3 boards</span>
+          <span><i class="bi bi-check2"></i>Set up in under 4 minutes</span>
+          <span><i class="bi bi-check2"></i>Cancel anytime</span>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-art">
+          <svg class="art-shapes" viewBox="0 0 560 420" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="0" y="300" width="140" height="140" fill="#FF5A1F" transform="rotate(-8 70 370)"/>
+            <circle cx="512" cy="44" r="66" fill="#FFD23F"/>
+            <polygon points="526,352 560,410 492,410" fill="#00A878"/>
+            <rect x="2" y="22" width="14" height="14" fill="#0066FF"/>
+            <rect x="24" y="22" width="14" height="14" fill="#0066FF"/>
+            <rect x="2" y="44" width="14" height="14" fill="#0066FF"/>
+          </svg>
+          <div class="note note-a">Ship Friday!<small>first board, 9 comments</small></div>
+          <div class="board-mock" role="img" aria-label="Lattice board with a Now, Next and Done column">
+            <div class="bm-head">
+              <div class="bm-title"><span class="bm-dot"></span>Q3 launch board</div>
+              <div class="bm-people">
+                <span class="avatar b2">MK</span>
+                <span class="avatar b1">JD</span>
+                <span class="avatar b4">AL</span>
+                <span class="bs-share">Share</span>
+              </div>
+            </div>
+            <div class="bm-cols">
+              <div class="bm-col">
+                <h4><span class="sq s-blue"></span>Now</h4>
+                <div class="task">
+                  <div class="task-top"><span class="chk"></span><span class="tag t-blue">Design</span></div>
+                  <p>Onboarding flow v2</p>
+                  <div class="task-meta"><span class="avatar b2">MK</span><div class="bars"><span class="done" style="width:18px"></span><span style="width:18px"></span><span style="width:18px"></span></div></div>
+                </div>
+                <div class="task">
+                  <div class="task-top"><span class="chk"></span><span class="tag t-orange">Copy</span></div>
+                  <p>Pricing page rewrite</p>
+                  <div class="task-meta"><span class="avatar b1">JD</span><div class="bars"><span class="done" style="width:18px"></span><span style="width:18px"></span><span style="width:18px"></span></div></div>
+                </div>
+              </div>
+              <div class="bm-col">
+                <h4><span class="sq s-orange"></span>Next</h4>
+                <div class="task">
+                  <div class="task-top"><span class="chk"></span><span class="tag t-yellow">Research</span></div>
+                  <p>Interview notes: 6 teams</p>
+                  <div class="task-meta"><span class="avatar b4">AL</span><div class="bars"><span style="width:18px"></span><span style="width:18px"></span><span style="width:18px"></span></div></div>
+                </div>
+                <div class="task">
+                  <div class="task-top"><span class="chk"></span><span class="tag t-green">Build</span></div>
+                  <p>Template gallery</p>
+                  <div class="task-meta"><span class="avatar b3">SO</span><div class="bars"><span class="done" style="width:18px"></span><span style="width:18px"></span><span style="width:18px"></span></div></div>
+                </div>
+              </div>
+              <div class="bm-col">
+                <h4><span class="sq s-green"></span>Done</h4>
+                <div class="task">
+                  <div class="task-top"><span class="chk"></span><span class="tag t-green">Shipped</span></div>
+                  <p>New signup form</p>
+                  <div class="task-meta"><span class="avatar b2">MK</span><div class="bars"><span class="done" style="width:18px"></span><span class="done" style="width:18px"></span><span class="done" style="width:18px"></span></div></div>
+                </div>
+                <div class="task">
+                  <div class="task-top"><span class="chk"></span><span class="tag t-blue">Design</span></div>
+                  <p>Brand colour tokens</p>
+                  <div class="task-meta"><span class="avatar b1">JD</span><div class="bars"><span class="done" style="width:18px"></span><span class="done" style="width:18px"></span><span style="width:18px"></span></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cursor-tag" aria-hidden="true"><i class="bi bi-cursor-fill"></i><span>Maya</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- logo strip -->
+<section class="logo-strip">
+  <div class="container">
+    <div class="lbl">Trusted by 12,000+ product teams</div>
+    <div class="logo-row">
+      <span class="logo-item"><i class="bi bi-hexagon-fill"></i>Northwind</span>
+      <span class="logo-item"><i class="bi bi-triangle-fill"></i>Fieldnote</span>
+      <span class="logo-item"><i class="bi bi-circle-half"></i>Harborline</span>
+      <span class="logo-item"><i class="bi bi-square-fill"></i>Tandem Labs</span>
+      <span class="logo-item"><i class="bi bi-diamond-fill"></i>Brightpath</span>
+      <span class="logo-item"><i class="bi bi-octagon-fill"></i>Kestrel</span>
+    </div>
+  </div>
+</section>
+
+<!-- stat band -->
+<section class="stat-band">
+  <div class="container">
+    <div class="row g-4 text-center text-md-start">
+      <div class="col-6 col-md-3">
+        <div class="num">12,000+</div>
+        <div class="cap">Teams planning in Lattice</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="num">4.8/5</div>
+        <div class="cap">Average rating, 2,300 reviews</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="num">38%</div>
+        <div class="cap">Fewer status meetings per week</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="num">99.95%</div>
+        <div class="cap">Uptime over the last 12 months</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- how it works: tabs -->
+<section class="sec" id="how">
+  <div class="container">
+    <div class="row justify-content-between align-items-end mb-5 g-3">
+      <div class="col-lg-6">
+        <div class="eyebrow mb-2">One canvas, every ritual</div>
+        <h2 class="display-t mb-0" style="font-size:clamp(1.9rem,3.4vw,2.75rem)">From sticky note to shipped, without switching tabs</h2>
+      </div>
+      <div class="col-lg-5">
+        <p class="lead-muted mb-0">Four modes on the same board — no export, no handoff, no “which doc is current?” Just pick a mode and keep moving.</p>
+      </div>
+    </div>
+
+    <ul class="nav pill-tabs mb-4" id="modeTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-plan" data-bs-toggle="pill" data-bs-target="#panel-plan" type="button" role="tab" aria-controls="panel-plan" aria-selected="true">Plan</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-sketch" data-bs-toggle="pill" data-bs-target="#panel-sketch" type="button" role="tab" aria-controls="panel-sketch" aria-selected="false">Sketch</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-track" data-bs-toggle="pill" data-bs-target="#panel-track" type="button" role="tab" aria-controls="panel-track" aria-selected="false">Track</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-present" data-bs-toggle="pill" data-bs-target="#panel-present" type="button" role="tab" aria-controls="panel-present" aria-selected="false">Present</button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- PLAN -->
+      <div class="tab-pane fade show active" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan">
+        <div class="row align-items-center g-4 g-lg-5">
+          <div class="col-lg-7">
+            <div class="tab-visual">
+              <div class="sticky-bar">
+                <span class="tt"><span class="dot"></span>Q3 launch board</span>
+                <span class="mini-btn">+ Add card</span>
+              </div>
+              <div class="kv-board">
+                <div class="kv-col">
+                  <div class="h"><span class="dot" style="width:8px;height:8px;background:#0066FF;border-radius:1px"></span>Now <b>2</b></div>
+                  <div class="kv-card"><p class="tc">Onboarding flow v2</p><span class="chip c-blue">Design</span><div class="who"><span class="avatar b2">MK</span><div class="bars"><span class="done" style="width:12px"></span><span style="width:12px"></span><span style="width:12px"></span></div></div></div>
+                  <div class="kv-card"><p class="tc">Pricing page rewrite</p><span class="chip c-orange">Copy</span><div class="who"><span class="avatar b1">JD</span><div class="bars"><span class="done" style="width:12px"></span><span style="width:12px"></span><span style="width:12px"></span></div></div></div>
+                </div>
+                <div class="kv-col">
+                  <div class="h"><span class="dot" style="width:8px;height:8px;background:#FF5A1F;border-radius:1px"></span>Next <b>2</b></div>
+                  <div class="kv-card"><p class="tc">Interview notes: 6 teams</p><span class="chip c-yellow">Research</span><div class="who"><span class="avatar b4">AL</span><div class="bars"><span style="width:12px"></span><span style="width:12px"></span><span style="width:12px"></span></div></div></div>
+                  <div class="kv-card"><p class="tc">Template gallery</p><span class="chip c-green">Build</span><div class="who"><span class="avatar b3">SO</span><div class="bars"><span class="done" style="width:12px"></span><span style="width:12px"></span><span style="width:12px"></span></div></div></div>
+                </div>
+                <div class="kv-col">
+                  <div class="h"><span class="dot" style="width:8px;height:8px;background:#00A878;border-radius:1px"></span>Done <b>2</b></div>
+                  <div class="kv-card"><p class="tc">New signup form</p><span class="chip c-green">Shipped</span><div class="who"><span class="avatar b2">MK</span><div class="bars"><span class="done" style="width:12px"></span><span class="done" style="width:12px"></span><span class="done" style="width:12px"></span></div></div></div>
+                  <div class="kv-card"><p class="tc">Brand colour tokens</p><span class="chip c-blue">Design</span><div class="who"><span class="avatar b1">JD</span><div class="bars"><span class="done" style="width:12px"></span><span class="done" style="width:12px"></span><span style="width:12px"></span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="tab-copy ps-lg-2">
+              <div class="eyebrow mb-2">01 — Plan</div>
+              <h3>Shape the quarter before the meeting starts</h3>
+              <p class="lead-muted">Drag cards between Now, Next and Done. Every card carries an owner, a label and a link back to the conversation that created it.</p>
+              <ul class="check-list">
+                <li><i class="bi bi-check-circle-fill"></i>Live cursors show who's moving what, in real time</li>
+                <li><i class="bi bi-check-circle-fill"></i>Cards sync both ways with GitHub and GitLab issues</li>
+                <li><i class="bi bi-check-circle-fill"></i>Estimates roll up into a capacity bar for the week</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SKETCH -->
+      <div class="tab-pane fade" id="panel-sketch" role="tabpanel" aria-labelledby="tab-sketch">
+        <div class="row align-items-center g-4 g-lg-5">
+          <div class="col-lg-7">
+            <div class="tab-visual">
+              <div class="sticky-bar">
+                <span class="tt"><span class="dot" style="background:#FF5A1F"></span>Signup flow — messy draft</span>
+                <span class="mini-btn">3 editing</span>
+              </div>
+              <div class="kv-canvas">
+                <div class="grid"></div>
+                <div class="shape sq"></div>
+                <div class="shape ci"></div>
+                <div class="shape tr"></div>
+                <div class="shape rs"></div>
+                <span class="lbl l1">Step 1</span>
+                <span class="lbl l2">Step 2</span>
+                <span class="lbl l3">Step 3</span>
+                <i class="bi bi-cursor-fill cursor c1"></i>
+                <i class="bi bi-cursor-fill cursor c2"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="tab-copy ps-lg-2">
+              <div class="eyebrow mb-2">02 — Sketch</div>
+              <h3>Think out loud on an infinite canvas</h3>
+              <p class="lead-muted">Shapes, arrows and sticky notes snap to a clean grid. Turn any cluster of notes into a board card with one right-click.</p>
+              <ul class="check-list">
+                <li><i class="bi bi-check-circle-fill"></i>Box-select, nudge and align with keyboard shortcuts</li>
+                <li><i class="bi bi-check-circle-fill"></i>Convert sticky notes into tracked cards instantly</li>
+                <li><i class="bi bi-check-circle-fill"></i>Every draft version is kept for 30 days</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRACK -->
+      <div class="tab-pane fade" id="panel-track" role="tabpanel" aria-labelledby="tab-track">
+        <div class="row align-items-center g-4 g-lg-5">
+          <div class="col-lg-7">
+            <div class="tab-visual">
+              <div class="sticky-bar">
+                <span class="tt"><span class="dot" style="background:#00A878"></span>Launch readiness</span>
+                <span class="mini-btn">This week</span>
+              </div>
+              <div class="kv-table">
+                <div class="kv-row"><span>Onboarding flow v2</span><span class="st g">On track</span><div class="conv"><span class="g" style="width:82%"></span></div></div>
+                <div class="kv-row"><span>Pricing page rewrite</span><span class="st b">In review</span><div class="conv"><span style="width:64%"></span></div></div>
+                <div class="kv-row"><span>Template gallery</span><span class="st y">At risk</span><div class="conv"><span class="o" style="width:35%"></span></div></div>
+                <div class="kv-row"><span>New signup form</span><span class="st g">Shipped</span><div class="conv"><span class="g" style="width:100%"></span></div></div>
+                <div class="kv-row"><span>Brand colour tokens</span><span class="st g">On track</span><div class="conv"><span class="g" style="width:74%"></span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="tab-copy ps-lg-2">
+              <div class="eyebrow mb-2">03 — Track</div>
+              <h3>Know what's stuck without asking</h3>
+              <p class="lead-muted">Every card shows its own status, owner and blockers. The weekly digest writes itself from what moved on the board.</p>
+              <ul class="check-list">
+                <li><i class="bi bi-check-circle-fill"></i>One-click status view grouped by owner or label</li>
+                <li><i class="bi bi-check-circle-fill"></i>Automatic Monday digest posted to Slack</li>
+                <li><i class="bi bi-check-circle-fill"></i>Flag a blocker and the owner is notified in minutes</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRESENT -->
+      <div class="tab-pane fade" id="panel-present" role="tabpanel" aria-labelledby="tab-present">
+        <div class="row align-items-center g-4 g-lg-5">
+          <div class="col-lg-7">
+            <div class="tab-visual">
+              <div class="sticky-bar">
+                <span class="tt"><span class="dot" style="background:#FFD23F"></span>Friday demo deck</span>
+                <span class="mini-btn">Present ▸</span>
+              </div>
+              <div class="kv-slides">
+                <div class="kv-thumbs">
+                  <div class="kv-thumb active"><div class="ball"></div><div class="tl"></div><div class="tl short"></div></div>
+                  <div class="kv-thumb"><div class="tl"></div><div class="tl short"></div></div>
+                  <div class="kv-thumb"><div class="tl"></div><div class="tl short"></div></div>
+                  <div class="kv-thumb"><div class="tl"></div><div class="tl short"></div></div>
+                </div>
+                <div class="kv-slide">
+                  <div class="slide-k">Q3 launch · Slide 1</div>
+                  <div class="slide-h">What we're shipping in September</div>
+                  <div class="slide-shapes"><span class="s1"></span><span class="s2"></span><span class="s3"></span></div>
+                  <div class="slide-lines"><i></i><i></i><i></i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="tab-copy ps-lg-2">
+              <div class="eyebrow mb-2">04 — Present</div>
+              <h3>Walk your team through it, frame by frame</h3>
+              <p class="lead-muted">Select any area of the board and present it full screen. Everyone else stays in the live board, so questions land on the actual work.</p>
+              <ul class="check-list">
+                <li><i class="bi bi-check-circle-fill"></i>Follow-the-presenter mode on desktop and mobile</li>
+                <li><i class="bi bi-check-circle-fill"></i>Export a board to PDF or PNG in two clicks</li>
+                <li><i class="bi bi-check-circle-fill"></i>Viewers join from a link — no account needed</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- features -->
+<section class="sec feature-band" id="features">
+  <div class="container">
+    <div class="row justify-content-between align-items-end mb-5 g-3">
+      <div class="col-lg-6">
+        <div class="eyebrow mb-2">Built for speed</div>
+        <h2 class="display-t mb-0" style="font-size:clamp(1.9rem,3.4vw,2.75rem)">Everything a fast team needs. Nothing it doesn't.</h2>
+      </div>
+      <div class="col-lg-5">
+        <p class="lead-muted mb-0">No nested menus, no plugin marketplace, no 40-page onboarding. Open a board and the next sensible action is right in front of you.</p>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6 col-lg-4">
+        <div class="f-card">
+          <span class="ic-tile ic-blue"><i class="bi bi-cursor-fill"></i></span>
+          <h3>Live cursors</h3>
+          <p>See where your teammates are pointing before they say a word. Follow anyone's viewport with a single click.</p>
+          <a class="f-more" href="#how">See it in action <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="f-card">
+          <span class="ic-tile ic-yellow"><i class="bi bi-grid-1x2-fill"></i></span>
+          <h3>Instant templates</h3>
+          <p>Sprint planning, roadmaps, retros and launch checklists — ready-made boards that stay editable, not locked.</p>
+          <a class="f-more" href="#how">Browse templates <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="f-card">
+          <span class="ic-tile ic-orange"><i class="bi bi-sticky-fill"></i></span>
+          <h3>Smart sticky notes</h3>
+          <p>Notes that can hold a link, an owner and a due date. Group them into themes with a drag or turn them into cards.</p>
+          <a class="f-more" href="#how">Try a sticky note <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="f-card">
+          <span class="ic-tile ic-green"><i class="bi bi-box-arrow-up-right"></i></span>
+          <h3>Ship-ready exports</h3>
+          <p>Hand off to engineering with a clean Markdown spec, or send stakeholders a one-page PDF of any board area.</p>
+          <a class="f-more" href="#how">See an export <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="f-card">
+          <span class="ic-tile ic-navy"><i class="bi bi-chat-left-text-fill"></i></span>
+          <h3>Comments that resolve</h3>
+          <p>Threads are pinned to the element they're about. Resolve a thread and the whole board gets quieter.</p>
+          <a class="f-more" href="#how">Review a thread <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="f-card">
+          <span class="ic-tile ic-blue"><i class="bi bi-shield-lock-fill"></i></span>
+          <h3>SSO &amp; guest controls</h3>
+          <p>SAML single sign-on, SCIM provisioning and per-board guest links. Your admin sets the line; boards follow it.</p>
+          <a class="f-more" href="#pricing">See Business plan <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- integrations -->
+<section class="sec" id="integrations">
+  <div class="container">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-4">
+        <div class="eyebrow mb-2">Plays well with your stack</div>
+        <h2 class="display-t mb-3" style="font-size:clamp(1.7rem,2.8vw,2.3rem)">Works where your team already works</h2>
+        <p class="lead-muted mb-4">Connect Lattice to the tools you use every day. Links unfurl, issues sync both ways, and notifications land in the right channel.</p>
+        <a class="btn btn-ghost btn-sm" href="#faq">See all 24 integrations <i class="bi bi-arrow-right ms-1"></i></a>
+      </div>
+      <div class="col-lg-8">
+        <div class="int-grid">
+          <div class="int-tile"><i class="bi bi-slack"></i><span>Slack</span></div>
+          <div class="int-tile"><i class="bi bi-google"></i><span>Google Drive</span></div>
+          <div class="int-tile"><i class="bi bi-github"></i><span>GitHub</span></div>
+          <div class="int-tile"><i class="bi bi-gitlab"></i><span>GitLab</span></div>
+          <div class="int-tile"><i class="bi bi-trello"></i><span>Trello</span></div>
+          <div class="int-tile"><i class="bi bi-dropbox"></i><span>Dropbox</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- pricing -->
+<section class="sec surface" id="pricing">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="eyebrow mb-2">Simple pricing</div>
+      <h2 class="display-t mb-3" style="font-size:clamp(1.9rem,3.4vw,2.75rem)">Pay for people, not for seats you didn't use</h2>
+      <p class="lead-muted mx-auto mb-4" style="max-width:34rem">Start free, upgrade when the board gets crowded. Every plan includes unlimited guests and live cursors.</p>
+      <div class="billing-toggle" role="group" aria-label="Billing period">
+        <button type="button" data-billing="monthly" aria-pressed="false">Monthly</button>
+        <button type="button" data-billing="annual" class="active" aria-pressed="true">Annual <span class="save-pill">Save 25%</span></button>
+      </div>
+    </div>
+    <div class="row g-3 align-items-stretch">
+      <div class="col-md-6 col-lg-4">
+        <div class="price-card h-100">
+          <h3>Starter</h3>
+          <p class="pdesc">For side projects and first drafts.</p>
+          <div class="price"><span class="cur">$</span>0</div>
+          <div class="price-note">Free forever</div>
+          <ul>
+            <li><i class="bi bi-check2"></i>Up to 3 boards</li>
+            <li><i class="bi bi-check2"></i>10 guests per board</li>
+            <li><i class="bi bi-check2"></i>All four board modes</li>
+            <li><i class="bi bi-check2"></i>PNG export</li>
+          </ul>
+          <button type="button" class="btn btn-ghost w-100" data-bs-toggle="modal" data-bs-target="#signupModal" data-plan="Starter">Get started free</button>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="price-card featured h-100">
+          <span class="pop-tag">Most popular</span>
+          <h3>Team</h3>
+          <p class="pdesc">For product teams shipping every week.</p>
+          <div class="price"><span class="cur">$</span><span class="amt" data-monthly="12" data-annual="9">9</span></div>
+          <div class="price-note"><span class="per" data-monthly="per user / month, billed monthly" data-annual="per user / month, billed yearly">per user / month, billed yearly</span></div>
+          <ul>
+            <li><i class="bi bi-check2"></i>Unlimited boards</li>
+            <li><i class="bi bi-check2"></i>Live cursors &amp; follow mode</li>
+            <li><i class="bi bi-check2"></i>GitHub &amp; GitLab two-way sync</li>
+            <li><i class="bi bi-check2"></i>PDF &amp; Markdown export</li>
+            <li><i class="bi bi-check2"></i>Slack weekly digest</li>
+          </ul>
+          <button type="button" class="btn btn-yellow w-100" data-bs-toggle="modal" data-bs-target="#signupModal" data-plan="Team">Start 14-day trial</button>
+        </div>
+      </div>
+      <div class="col-md-12 col-lg-4">
+        <div class="price-card h-100">
+          <h3>Business</h3>
+          <p class="pdesc">For organisations with security reviews.</p>
+          <div class="price"><span class="cur">$</span><span class="amt" data-monthly="24" data-annual="19">19</span></div>
+          <div class="price-note"><span class="per" data-monthly="per user / month, billed monthly" data-annual="per user / month, billed yearly">per user / month, billed yearly</span></div>
+          <ul>
+            <li><i class="bi bi-check2"></i>Everything in Team</li>
+            <li><i class="bi bi-check2"></i>SAML SSO &amp; SCIM provisioning</li>
+            <li><i class="bi bi-check2"></i>Board-level guest permissions</li>
+            <li><i class="bi bi-check2"></i>Audit log, 1-year retention</li>
+            <li><i class="bi bi-check2"></i>Priority support, 4-hour response</li>
+          </ul>
+          <button type="button" class="btn btn-blue w-100" data-bs-toggle="modal" data-bs-target="#signupModal" data-plan="Business">Talk to sales</button>
+        </div>
+      </div>
+    </div>
+    <p class="text-center mb-0 mt-4" style="font-size:.85rem;color:var(--muted);font-weight:600">Prices in USD. Annual billing is charged once per year. Non-profit and education discounts available.</p>
+  </div>
+</section>
+
+<!-- testimonials -->
+<section class="sec">
+  <div class="container">
+    <div class="row justify-content-between align-items-end mb-5 g-3">
+      <div class="col-lg-6">
+        <div class="eyebrow mb-2">Loved by the people who run the board</div>
+        <h2 class="display-t mb-0" style="font-size:clamp(1.9rem,3.4vw,2.75rem)">Teams stopped asking "where's the latest?"</h2>
+      </div>
+      <div class="col-lg-5">
+        <p class="lead-muted mb-0">Ratings and quotes below are from our four-question onboarding survey, sent after a team's second shared board.</p>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6 col-lg-4">
+        <div class="quote-card">
+          <div class="stars" aria-label="5 out of 5 stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+          <blockquote>“We replaced a weekly status meeting with a Lattice board and a Slack digest. Our Fridays are quiet now.”</blockquote>
+          <div class="who"><span class="avatar b1">PR</span><div><div class="nm">Priya Raman</div><div class="rl">Head of Product, Northwind Studio</div></div></div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="quote-card">
+          <div class="stars" aria-label="5 out of 5 stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+          <blockquote>“Sketch mode is the first whiteboard my design team actually opens. Turns out flat colours and a grid beat fancy tools.”</blockquote>
+          <div class="who"><span class="avatar b4">DO</span><div><div class="nm">Daniel Okafor</div><div class="rl">Design Lead, Fieldnote</div></div></div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="quote-card">
+          <div class="stars" aria-label="5 out of 5 stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+          <blockquote>“Onboarding took one afternoon. The follow-the-presenter mode is the only demo tool our ops team has needed since March.”</blockquote>
+          <div class="who"><span class="avatar b2">SL</span><div><div class="nm">Sofia Lindqvist</div><div class="rl">Operations Manager, Harborline</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- faq -->
+<section class="sec surface" id="faq">
+  <div class="container">
+    <div class="row g-4 g-lg-5">
+      <div class="col-lg-4">
+        <div class="eyebrow mb-2">Questions, answered</div>
+        <h2 class="display-t mb-3" style="font-size:clamp(1.7rem,2.8vw,2.3rem)">Before you start your first board</h2>
+        <p class="lead-muted mb-4">Still stuck on something? Our team replies in under 4 hours on weekdays.</p>
+        <a class="btn btn-ghost btn-sm" href="#signup"><i class="bi bi-telephone me-2"></i>Book a 15-min setup call</a>
+      </div>
+      <div class="col-lg-8">
+        <div class="accordion" id="faqAcc">
+          <div class="accordion-item">
+            <h3 class="accordion-header">
+              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#q1" aria-expanded="true" aria-controls="q1">Do guests need an account to view a board?</button>
+            </h3>
+            <div id="q1" class="accordion-collapse collapse show" data-bs-parent="#faqAcc">
+              <div class="accordion-body">No. Any board can be shared with a view or edit link. Guests open it in the browser, move cards if you allowed it, and appear in live cursors under a chosen name. Free plans include 10 guests per board.</div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2" aria-expanded="false" aria-controls="q2">How does the GitHub sync work?</button>
+            </h3>
+            <div id="q2" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">Connect a repository from board settings and map labels to lists. Moving a card in Lattice updates the issue's state; a merged pull request moves the card to Done. Only cards created after the connection are linked, so your history stays untouched.</div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3" aria-expanded="false" aria-controls="q3">What happens when I switch plans?</button>
+            </h3>
+            <div id="q3" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">Changes apply at the end of the current billing period. Upgrades prorate immediately and your board links keep working. If you downgrade below 3 boards, extra boards become read-only rather than being deleted.</div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q4" aria-expanded="false" aria-controls="q4">Where is my data stored, and can I export it?</button>
+            </h3>
+            <div id="q4" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">Boards are stored in EU or US regions, chosen when your workspace is created. At any time you can export every board as PDF, Markdown or a JSON file with all cards, notes and comments. Business workspaces also get nightly backups.</div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q5" aria-expanded="false" aria-controls="q5">Is there a limit on board size?</button>
+            </h3>
+            <div id="q5" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">A board can hold up to 5,000 cards or sticky notes and stays fast on a 4-year-old laptop. Beyond that we recommend splitting by product area — most teams hit that boundary around 80 people on one roadmap.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA band -->
+<section class="cta-band" id="signup">
+  <div class="cta-shapes" aria-hidden="true"><span class="c c1"></span><span class="c c2"></span><span class="s s1"></span><span class="s s2"></span></div>
+  <div class="container inner">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <h2 class="mb-3">Your next big idea starts as a sticky note.</h2>
+        <p class="mb-0" style="font-size:1.05rem;color:#d6e5ff;max-width:34rem">Open a free board, invite two teammates and see how much of the meeting you can delete this week.</p>
+      </div>
+      <div class="col-lg-5">
+        <form class="cta-form ms-lg-auto" id="ctaForm" novalidate>
+          <label class="visually-hidden" for="ctaEmail">Work email</label>
+          <input class="form-control" id="ctaEmail" type="email" placeholder="you@company.com" required>
+          <button class="btn btn-yellow" type="submit">Get started</button>
+        </form>
+        <div class="mt-2" style="font-size:.78rem;color:#d6e5ff;font-weight:600">Free for 3 boards · No credit card required</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- footer -->
+<footer>
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <a class="brand mb-3" href="#top">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+          Lattice
+        </a>
+        <p class="lead-muted" style="max-width:20rem;font-size:.92rem">The shared whiteboard for product teams that would rather ship than schedule another sync.</p>
+        <div class="d-flex gap-2 mt-3">
+          <a class="soc" href="#top" aria-label="Lattice on Twitter"><i class="bi bi-twitter-x"></i></a>
+          <a class="soc" href="#top" aria-label="Lattice on LinkedIn"><i class="bi bi-linkedin"></i></a>
+          <a class="soc" href="#top" aria-label="Lattice on YouTube"><i class="bi bi-youtube"></i></a>
+        </div>
+      </div>
+      <div class="col-6 col-lg-2 offset-lg-1">
+        <div class="f-title">Product</div>
+        <a class="f-link" href="#how">How it works</a>
+        <a class="f-link" href="#features">Features</a>
+        <a class="f-link" href="#pricing">Pricing</a>
+        <a class="f-link" href="#integrations">Integrations</a>
+      </div>
+      <div class="col-6 col-lg-2">
+        <div class="f-title">Company</div>
+        <a class="f-link" href="#top">About</a>
+        <a class="f-link" href="#top">Customers</a>
+        <a class="f-link" href="#top">Careers</a>
+        <a class="f-link" href="#top">Press kit</a>
+      </div>
+      <div class="col-12 col-lg-3">
+        <div class="f-title">Resources</div>
+        <a class="f-link" href="#faq">Help centre</a>
+        <a class="f-link" href="#faq">Template gallery</a>
+        <a class="f-link" href="#top">Changelog</a>
+        <a class="f-link" href="#top">API docs</a>
+      </div>
+    </div>
+    <div class="legal d-flex flex-wrap justify-content-between gap-2">
+      <span>© <span id="year">2026</span> Lattice Labs. A fictional product built for the UI Style Atlas.</span>
+      <span>Privacy · Terms · Status</span>
+    </div>
+  </div>
+</footer>
+
+<!-- signup modal -->
+<div class="modal fade" id="signupModal" tabindex="-1" aria-labelledby="signupTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5 mb-0" id="signupTitle">Create your workspace</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="signupForm" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="suEmail">Work email</label>
+            <input type="email" class="form-control" id="suEmail" placeholder="you@company.com" required>
+            <div class="invalid-feedback">Enter a valid work email to continue.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="suPlan">Plan</label>
+            <select class="form-select" id="suPlan">
+              <option value="Starter">Starter — free forever</option>
+              <option value="Team" selected>Team — 14-day trial</option>
+              <option value="Business">Business — talk to sales</option>
+            </select>
+          </div>
+          <div class="modal-footnote mb-3"><i class="bi bi-info-circle me-1"></i>This is a demo form for a fictional product; nothing is sent or stored.</div>
+          <button type="submit" class="btn btn-blue w-100">Continue <i class="bi bi-arrow-right ms-1"></i></button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-note" id="toastNote" role="status" aria-live="polite"></div>
+
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var toastEl = document.getElementById('toastNote');
+  var toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3200);
+  }
+
+  // Footer year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Pricing billing toggle
+  var toggleBtns = document.querySelectorAll('.billing-toggle button');
+  function setBilling(mode) {
+    toggleBtns.forEach(function (b) {
+      var on = b.getAttribute('data-billing') === mode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('#pricing .amt').forEach(function (el) {
+      el.textContent = el.getAttribute('data-' + mode);
+    });
+    document.querySelectorAll('#pricing .per').forEach(function (el) {
+      el.textContent = el.getAttribute('data-' + mode);
+    });
+  }
+  toggleBtns.forEach(function (b) {
+    b.addEventListener('click', function () { setBilling(b.getAttribute('data-billing')); });
+  });
+
+  // Modal: preselect plan from the clicked button, focus email
+  var signupModal = document.getElementById('signupModal');
+  signupModal.addEventListener('show.bs.modal', function (ev) {
+    var plan = ev.relatedTarget && ev.relatedTarget.getAttribute('data-plan');
+    var sel = document.getElementById('suPlan');
+    if (plan) sel.value = plan;
+  });
+  signupModal.addEventListener('shown.bs.modal', function () {
+    document.getElementById('suEmail').focus({ preventScroll: true });
+  });
+
+  // Signup form + CTA form (demo only)
+  document.getElementById('signupForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var input = document.getElementById('suEmail');
+    if (!input.checkValidity()) { input.classList.add('is-invalid'); return; }
+    input.classList.remove('is-invalid');
+    var plan = document.getElementById('suPlan').value;
+    var modal = bootstrap.Modal.getInstance(signupModal);
+    if (modal) modal.hide();
+    toast('Demo only — we would set up a ' + plan + ' workspace for ' + input.value);
+  });
+  document.getElementById('ctaEmail').addEventListener('input', function () {
+    this.classList.remove('is-invalid');
+  });
+  document.getElementById('ctaForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var input = document.getElementById('ctaEmail');
+    if (!input.checkValidity()) { input.classList.add('is-invalid'); input.focus(); return; }
+    toast('Demo only — no email was sent to ' + input.value);
+    input.value = '';
+  });
+
+  // Close mobile menu after choosing a section link
+  var nav = document.getElementById('mainNav');
+  document.querySelectorAll('#mainNav a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      if (nav.classList.contains('show')) bootstrap.Collapse.getOrCreateInstance(nav).hide();
+    });
+  });
+})();
+</script>
+</body>
+</html>
