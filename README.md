@@ -80,15 +80,3 @@
 | 拟物化 | Aurelia Hi-Fi | 98.css demo、7.css demo、Teenage Engineering | 98.css、Phosphor、Bebas Neue |
 | 空间界面 / visionOS | Aurora — Spatial Workspace | Apple visionOS、Spatial UI demo | Three.js、GSAP、Lucide、Tailwind |
 | 像素风 / 8-bit | PIXEL QUEST | NES.css demo | NES.css、Press Start 2P、Fusion Pixel |
-
-## 给 Agent 的用法
-
-1. 先确定 **1 个主风格**（来自「应用与后台」或平台系统），营销页再配 **1 个品牌风格**；两个强风格（如 Cyberpunk + Neumorphism）不要混用。
-
-2. 打开对应案例站看真实交互与布局，再读该案例的 `notes.md` 找到参考站点与外部库。
-
-3. 卡片里的 **Design tokens** 转成 CSS 变量，**Agent prompt** 直接贴进任务；需要更严格时把参考站点的具体规则也写进 brief。
-
-4. 参考产品只提供方向，不要照抄品牌资产、Logo 或受版权保护的插画。每个案例都是虚构产品（名称与文案原创）。
-
-5. 案例页尽量离线自包含；若你的环境不能打开本地文件，可用任意静态文件服务器托管整个目录。
