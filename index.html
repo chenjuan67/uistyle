@@ -134,10 +134,7 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
 .card:hover .open-hint,.card:focus-visible .open-hint{opacity:1;transform:none}
 .detail-btn{flex:none;height:24px;padding:0 8px;border-radius:7px;border:1px solid var(--line);background:var(--btn-bg);color:var(--text-3);font-size:11px;line-height:1;transition:background .15s,border-color .15s,color .15s}
 .detail-btn:hover{background:var(--btn-bg-hover);border-color:var(--edge-hover);color:var(--ink)}
-.badge{position:absolute;left:10px;top:10px;z-index:5;display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:99px;background:var(--badge-bg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--badge-line);font:600 10px/1 var(--sans);letter-spacing:.02em;color:var(--badge-ink)}
-.badge i{width:6px;height:6px;border-radius:50%;background:var(--dot-light)}
-.badge[data-mode="dark"] i{background:var(--dot-dark)}
-.badge[data-mode="both"] i{background:linear-gradient(90deg,var(--dot-dark) 50%,var(--dot-pale) 50%);border:1px solid var(--dot-dark)}
+.fw{position:absolute;right:10px;top:10px;z-index:5;display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:99px;background:var(--badge-bg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--badge-line);font:600 10px/1 var(--sans);letter-spacing:.02em;color:var(--badge-ink);white-space:nowrap}
 .cbody{padding:14px 15px 15px;display:flex;flex-direction:column;gap:6px;flex:1}
 .chead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .chead h3{margin:0;font-size:15.5px;font-weight:650;letter-spacing:-.01em;color:var(--text-5)}
@@ -206,7 +203,7 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
     <div class="top-main">
       <p class="eyebrow">UI Style Atlas · For Agents · <a class="repo-link" href="https://git.nite07.com/nite/ui-style-atlas" target="_blank" rel="noopener">Repository ↗</a></p>
       <h1>UI 风格图鉴</h1>
-      <p class="lede"><b>39 个可交互案例站点</b>，每个风格都对应一个按真实参考站实现的完整页面。缩略图是案例首屏截图，<b>点击卡片直接打开案例</b>；卡片右下「Prompt」可查看 Token 与可直接交给编码 Agent 的提示词。</p>
+      <p class="lede"><b>39 个可交互案例站点</b>，每个风格都对应一个按真实参考站实现的完整页面。缩略图是案例首屏截图，<b>点击卡片直接打开案例</b>；卡片右下「Prompt」可查看 Token 与可直接交给编码 Agent 的提示词。标记<b>「强绑定 React」</b>的案例，其组件库只能在 React 中使用。</p>
     </div>
     <div class="stat"><strong>39</strong>live cases<br>4 families<br>1 prompt each</div>
   </header>
@@ -301,7 +298,7 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
     "prompt":"IBM Carbon enterprise interface. The Carbon feel comes from an 8px spacing grid, a 2px corner radius, IBM Plex Sans/Mono typography, structured high-density tables and forms, minimal shadows, and clear blue action color on white/#F4F4F4 surfaces. Suggested palette: white and light grey layers with #0F62FE-like blue for primary actions and dark neutral text — refine grays to your brand while keeping the predictable, systematic tone. Reference stack: Carbon Styles (https://github.com/carbon-design-system/carbon/tree/main/packages/styles) and Carbon Web Components (https://github.com/carbon-design-system/carbon-web-components), or @carbon/react (https://github.com/carbon-design-system/carbon/tree/main/packages/react), Carbon icons (https://carbondesignsystem.com/elements/icons/library/); use Carbon's grid and spacing tokens for layout and data tables. Ship both light and dark themes: default to prefers-color-scheme, provide a manual toggle, and flip the white/grey layers and text to Carbon's dark theme while the blue action color, 2px radius and 8px grid stay the same."
   },
   {
-    "id":"antd","name":"Ant Design","en":"Ant Design","group":"app","mode":"both",
+    "id":"antd","name":"Ant Design","en":"Ant Design","group":"app","mode":"both","fw":"React",
     "desc":"国内后台最常见的 Ant Design 默认风格：深色侧栏、6px 圆角、#1677FF 主色、密集表单与表格，工程感强。",
     "traits":["#1677FF 主色", "6px 圆角", "深色侧边导航", "密集表单 / 表格", "明确 hover 反馈"],
     "tokens":{"Background": "#F0F2F5", "Surface": "#FFFFFF", "Text": "#1F1F1F", "Muted": "#8C8C8C", "Accent": "#1677FF", "Radius": "6px", "Border": "1px #F0F0F0", "Font": "PingFang SC / Inter"},
@@ -357,7 +354,7 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
     "prompt":"Glassmorphism UI. The effect is a saturated, colorful backdrop (gradient mesh or image) with frosted panels on top: backdrop-filter blur + saturate, translucent white fill, 1px light border, a subtle inner top highlight and rounded ~16px corners; depth comes from translucency rather than heavy shadows. Suggested palette: vivid orange/pink/purple/blue backdrop with white text — pick any saturated hues as long as text remains legible. Reference stack: Tailwind (https://tailwindcss.com/), vanilla-tilt.js for gentle 3D tilt (https://github.com/micku7zu/vanilla-tilt.js) and Lucide icons (https://lucide.dev/); add a stronger-opacity fallback for browsers or low-contrast situations. Ship both light and dark themes: default to prefers-color-scheme, provide a manual toggle, and swap the saturated backdrop for a deeper dusk variant while the frosted blur, translucent fill, hairline highlight and radii stay the same."
   },
   {
-    "id":"liquid-glass","name":"Liquid Glass 液态玻璃","en":"Liquid Glass · Apple 2025","group":"brand","mode":"both",
+    "id":"liquid-glass","name":"Liquid Glass 液态玻璃","en":"Liquid Glass · Apple 2025","group":"brand","mode":"both","fw":"React",
     "desc":"Apple 2025 的 Liquid Glass：带折射、透镜变形、流动高光与形变的半透明材质，通常用于系统控件而非内容层。",
     "traits":["折射 / 透镜感半透明", "高光内阴影", "流动形变与弹性", "系统控件 / 导航层", "自适应 tint"],
     "tokens":{"Background": "多彩壁纸", "Surface": "rgba(255,255,255,.22)", "Text": "#FFFFFF", "Muted": "rgba(255,255,255,.8)", "Accent": "#FFFFFF", "Radius": "24px", "Border": "1px rgba(255,255,255,.55)", "Font": "SF Pro Display"},
@@ -509,7 +506,7 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
     "prompt":"Obsidian-style desktop note-taking app: a local-first vault shell built from flat, hairline-separated layers — a slim vertical ribbon of icon actions, a collapsible file-explorer sidebar with search and folder counts, a tab strip whose active tab merges into the workspace, a main area split between a Markdown source editor and a live reading view, a right sidebar for outline and backlinks, and a slim bottom status bar with word and backlink counts. The identity comes from compact neutral chrome around a generous reading column, a strict heading-size hierarchy, a single violet accent used only on internal links, tags, checked tasks, blockquote rules and active or selected rows, small radii and no decorative texture or gradients. Recognisable mechanics: nested wiki-links, tags, tickable task checklists, fenced code blocks with a language label, callouts, embedded note cards, a quick-switcher palette with keyboard navigation, a tree with chevrons and counts, and outline items that scroll the reading view; chrome stays dense and quiet while the reading pane stays calm and narrow. Ship both themes: resolve from prefers-color-scheme with a manual toggle that persists, flipping surface tints, borders, text contrast, selection and shadow strength while structure, accent role, radii and interactions stay the same.\n\nReference stack: CodeMirror 5 (https://github.com/codemirror/codemirror5) as the real Markdown source editor with Markdown/GFM colouring and an overlay for wiki-link, tag and highlight styling, marked (https://github.com/markedjs/marked) for the GFM reading view with DOM post-processing for wiki-links, embeds, callouts, tags and checkboxes, Lucide (https://lucide.dev/) for ribbon, tree and toolbar icons, Inter (https://rsms.me/inter/) and JetBrains Mono (https://www.jetbrains.com/lp/mono/) for text and code, and plain CSS custom properties plus vanilla JS for the shell, tabs, tree, split view, quick switcher, panels, drawers and theme toggle (no component framework).\n\nSuggested palette: dark editor canvas about `#1E1E1E`, slightly lighter charcoal sidebars and tab strip about `#262626`, 1px dividers near `#363636`, soft grey text `#DADADA` with `#B3B3B3` secondary, and one violet accent around `#8A5CF5`; light uses a white canvas, pale grey panels, dark grey text and the same violet — tune these to the content while keeping the flat, hairline-layered, accent-sparing feel."
   },
   {
-    "id":"mantine","name":"Mantine 通用工作台","en":"Mantine App Shell","group":"app","mode":"both",
+    "id":"mantine","name":"Mantine 通用工作台","en":"Mantine App Shell","group":"app","mode":"both","fw":"React",
     "desc":"Mantine 风格的通用桌面工作台壳：浅灰画布上叠白色卡片、1px 发丝边框与 8/10px 圆角，单个 Mantine 蓝只留给主操作与选中态，顶栏 / 可折叠侧栏 / KPI / 表格 / 详情抽屉 / 状态栏组成不指向任何具体产品的中性工作区。",
     "traits":["紧凑应用顶栏：面包屑、全局搜索、通知、头像、主题切换与装饰窗口点", "分组导航 + 可折叠 72px 图标轨道，底部固定设置", "四张 KPI 卡 + 可排序筛选表格 + 右侧活动 / 目标面板 + 底部状态栏", "发丝边框白卡片、无重阴影，Mantine 蓝 #228BE6 只用于主操作与选中态", "真实抽屉 / 弹窗 / 通知 / 批量选择与移动端抽屉导航"],
     "tokens":{"Background": "#F6F7F9", "Surface": "#FFFFFF", "Text": "#1F2329", "Muted": "#868E96", "Accent": "#228BE6", "Radius": "8 / 10px", "Border": "1px #E9ECEF / #DEE2E6", "Shadow": "0 1px 2px rgba(16,24,40,.04) + 0 1px 3px rgba(16,24,40,.04)", "Font": "Inter Variable / system-ui"},
@@ -517,7 +514,7 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
     "prompt":"Neutral desktop workbench shell in the Mantine idiom: faint grey canvas, flat white hairline-bordered cards, restrained shadows, soft radii, one blue accent (about #228BE6, for primary buttons, active nav, links and focus). App bar: brand, breadcrumb, global search, notification badge, theme toggle, avatar, window dots. A grouped icon sidebar pills the active view in soft blue and collapses to an icon rail. Main: heading and actions, four KPI cards, a sortable table, a slim activity column, hairline status bar. Views switch; tables filter, sort, select and bulk-complete; drawer, modal and notifications work. Mobile: drawer nav, two-up KPIs, fewer columns, stacked side column. Ship both themes: prefers-color-scheme default plus persisted toggle; flip only role values (canvas, surfaces, borders, text, shadows, chart track, avatar tints), never structure or accent.\n\nReference stack: React 19 (https://github.com/facebook/react); Mantine 9.9.2 @mantine/core + @mantine/hooks with styles.css and MantineProvider scheme (https://github.com/mantinedev/mantine); Lucide React icons (https://lucide.dev/); Inter via Fontsource (https://fontsource.org/fonts/inter); one IIFE via esbuild (https://github.com/evanw/esbuild) since file:// blocks modules.\n\nSuggested palette: canvas #F6F7F9, surface #FFFFFF, text #1F2329, muted #868E96, hairline #E9ECEF/#DEE2E6, accent #228BE6 (hover #1C7ED6, soft #E7F5FF); dark canvas #1A1B1E, surface #24262B, text #E9ECEF, muted #909296, hairline #34373D, accent #228BE6 with #74C0FC text. Tune to content while keeping hierarchy, contrast and accent restraint."
   },
   {
-    "id":"radix-themes","name":"Radix Themes 偏好设置","en":"Radix Themes Preferences","group":"app","mode":"both",
+    "id":"radix-themes","name":"Radix Themes 偏好设置","en":"Radix Themes Preferences","group":"app","mode":"both","fw":"React",
     "desc":"Radix Themes 的通用桌面偏好设置窗口：中性灰表面、靛蓝单一强调色，分组卡片内是真实的 Switch、Select、SegmentedControl、Slider、TextField、Checkbox 与 RadioCards；带侧栏搜索、未保存状态与完整的浅/深主题。",
     "traits":["浮动圆角窗口：窄标题栏 + 三个中性装饰窗口点 + 可见外观切换", "244px 灰调分类侧栏：顶部搜索、六类导航、英文小标注", "Radix 分组表单：Switch/Select/SegmentedControl/Slider/TextField/Checkbox/RadioCards/Kbd", "单一强调色只给主按钮、开关、进度、焦点与选区；3–16px 圆角阶梯", "底部未保存状态 + 取消/保存/恢复默认；390px 横向分类条与贴底按钮栏"],
     "tokens":{"Background": "#E9E9EC", "Surface": "#FFFFFF", "Text": "#1C2024", "Muted": "#60646C", "Accent": "#3E63DD", "Radius": "12px 窗口 / 8px 卡片 / 3–6px 控件", "Border": "1px rgba(0,0,0,.08)", "Shadow": "0 28px 64px -28px rgba(0,0,0,.30) + 0 2px 10px rgba(0,0,0,.06)", "Font": "Inter"},
@@ -533,7 +530,7 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
     "prompt":"Product-agnostic desktop master–detail window: a top toolbar (wordmark, global search, status filter, list/compact switch, one primary action, decorative window glyphs), a searchable left list with counts, tags and selection highlight, and a right inspector (title, status badge, property rows, Activity/History tabs, copy/enable/delete actions). Use 1px hairlines, a draggable keyboard splitter, a collapsible inspector with a reopen rail, and a slim status bar. Small-to-medium radii, sparse shadows, system UI + CJK sans stack, one accent for selection, active tab underline and primary buttons only; no vendor shapes or logos. Narrow: list as home; a row opens detail with back.\n\nReference stack: Shoelace 2.20.1 web components (https://github.com/shoelace-style/shoelace): button, button-group, input, select, badge, tag, icon, tooltip, tab-group, dialog, bundled into one offline IIFE via esbuild (https://esbuild.github.io/), since bare ES modules fail on file://; icon SVGs become an inline data-URL library, so nothing is fetched at runtime. Shoelace tokens are re-mapped to the app palette below :root; no webfont.\n\nSuggested palette: light — canvas ~#F4F5F7, white panes, #1B2027 text, #3B6FD4 accent, #E3E6EB hairlines; dark — ~#121519 canvas, #1A1E24 panes, #E8ECF1 text, #5C93F0 accent, #2C333C hairlines; tune freely for hierarchy, contrast and restraint. Both themes share one token set: follow prefers-color-scheme plus a visible toggle persisted in localStorage, flipping surfaces, borders, text and selection/status hues while layout, spacing, radii and motion stay the same."
   },
   {
-    "id":"cmdk","name":"cmdk 命令启动器","en":"cmdk Command Launcher","group":"app","mode":"both",
+    "id":"cmdk","name":"cmdk 命令启动器","en":"cmdk Command Launcher","group":"app","mode":"both","fw":"React",
     "desc":"通用桌面命令启动器：无边框圆角浮窗浮在中性壁纸上，顶部搜索 + 范围 chips，分组结果（Quick actions / Pages / Recent files / Settings）带图标、副标题与快捷键或路径，右侧预览详情，底部 keycap 提示；输入即过滤、↑↓ 选择、Enter 执行、Esc 逐层返回，390px 变底部弹层。",
     "traits":["无边框圆角浮窗 + 深阴影", "搜索 + 范围 chips + 分组结果", "右侧预览/详情面板", "↑↓ / Enter / Esc / ⌘K 键盘流", "单一紫蓝强调色只给选中与主操作"],
     "tokens":{"Background": "#0C0D10", "Surface": "#1C1D20", "Text": "#EDEEF0", "Muted": "#9DA1A9", "Accent": "#8E97FF", "Radius": "10–18px", "Border": "1px rgba(255,255,255,.09)", "Shadow": "0 44px 110px rgba(0,0,0,.66)", "Font": "Inter"},
@@ -541,7 +538,7 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
     "prompt":"Neutral command launcher on a quiet desktop: a borderless rounded panel on a deep layered shadow with hairline border, no title bar. Search field; scope chips with counts; grouped results (icon, title, subtitle, right-aligned shortcut or path); a preview pane mirroring the highlighted item; a footer with status and keycap hints. Selection is a lifted neutral row with a tinted icon tile; the accent marks only active chip, run button, focus ring and timer. Typing filters fuzzily, arrows move highlight and preview, Enter runs, Escape clears, resets scope, then closes; Cmd K toggles. Empty results offer clickable queries; actions confirm via status and toast. Mobile becomes a full-height bottom sheet. Both themes: prefers-color-scheme plus a persistent toggle; surface tint, borders, text contrast, selection, keycaps and shadows flip; structure and accent role stay identical.\n\nReference stack: cmdk 1.1.1 (https://github.com/dip/cmdk) as the unstyled command-menu primitive (filter, rank, keyboard selection, ARIA), React 18 (https://github.com/facebook/react), Lucide (https://lucide.dev/), Inter (https://rsms.me/inter/), hand-written CSS variables and vanilla JS for shell, preview, toast, timer, theme; esbuild (https://github.com/evanw/esbuild) bundles them offline into one IIFE for file://.\n\nSuggested palette: dark like a `#1C1D20` panel on `#0C0D10`-ish wallpaper, `#EDEEF0` text, `#9DA1A9` muted, `#8E97FF`-like periwinkle accent; light like `#FCFCFD` on `#E8E9EC`, `#17181B` text, `#6C7078` muted, `#4C56C8` accent. Tune while keeping quiet neutrals and one restrained accent."
   },
   {
-    "id":"chakra","name":"Chakra UI 记录管理","en":"Chakra UI Records Shell","group":"app","mode":"both",
+    "id":"chakra","name":"Chakra UI 记录管理","en":"Chakra UI Records Shell","group":"app","mode":"both","fw":"React",
     "desc":"Chakra UI v3 的通用记录管理壳：中性画布 + 白面板 + 单一 teal 强调，顶栏 / 分组侧栏 / 筛选数据表 / 抽屉表单 / 状态栏，桌面与移动两套布局。",
     "traits":["单一 teal 强调：主按钮、状态徽标、勾选与活动导航", "银灰画布 + 白面板 + 1px 发丝边框，12px 卡片圆角", "顶栏-侧栏-数据表-抽屉-状态栏的通用记录壳", "8 条/页可选表格，状态徽标 + 负责人头像 + 行内操作", "移动端：侧栏改抽屉、表格改卡片、表单全屏"],
     "tokens":{"Background": "#FAFAFA", "Surface": "#FFFFFF", "Text": "#18181B", "Muted": "#71717A", "Accent": "#0D9488", "Radius": "4 / 6 / 12px", "Border": "1px #E4E4E7", "Shadow": "0 1px 2px rgba(24,24,27,.04)", "Font": "Inter / system CJK"},
@@ -549,7 +546,7 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
     "prompt":"Records shell in the Chakra UI v3 look: neutral canvas, white panels with hairline borders, rounded cards, one teal accent for primary actions, badges, checked controls and active nav. A slim top bar, grouped sidebar with counts and thin status bar frame a heading with create button, a filter bar (search, selects, segmented sort) and a selectable table with badges, avatars, dates, row actions and pagination. A right-hand drawer holds the create/edit form (inputs, selects, textarea, switch, save/cancel/delete); delete opens a confirm dialog. Narrow screens: sidebar → drawer, table → cards, drawer full screen.\n\nReference stack: Chakra UI v3 (https://github.com/chakra-ui/chakra-ui/tree/main/packages/react) — ChakraProvider + createSystem(defaultConfig) re-pointing dark/light conditions to html[data-theme], using Table, Drawer, Dialog, Field, Switch and Pagination — with @emotion/react (https://github.com/emotion-js/emotion/tree/main/packages/react) on React (https://github.com/facebook/react); Lucide icons (https://github.com/lucide-icons/lucide) inlined as an SVG sprite and Inter (https://fonts.google.com/specimen/Inter) from a local font file.\n\nSuggested palette: canvas about #FAFAFA, panels #FFFFFF, text #18181B, muted #71717A, hairlines #E4E4E7, teal accent #0D9488 with soft #CCFBF1 and #0C5D56, plus orange/green/gray/purple badges. Ship light and dark themes following prefers-color-scheme with a manual toggle: in dark, canvas/panels near #111111, raised rows #18181B, hairlines #27272A, text #FAFAFA with #A1A1AA muted and a brighter teal, layout and mechanism unchanged."
   },
   {
-    "id":"heroui","name":"HeroUI v3 活动策划台","en":"HeroUI v3 Event Ops","group":"app","mode":"both",
+    "id":"heroui","name":"HeroUI v3 活动策划台","en":"HeroUI v3 Event Ops","group":"app","mode":"both","fw":"React",
     "desc":"HeroUI v3 的活动运营工作台：浅灰画布 + 白色 24px 圆角卡片 + 单一亮蓝强调，胶囊按钮、16px 导航胶囊与 soft 状态 Chip；侧栏 + 顶栏 + 概览 / 日程 / 嘉宾 / 预算四视图，配真实 Modal、Drawer、AlertDialog、Popover、Dropdown、Table、Tabs 与 Toast，桌面与移动两套布局。",
     "traits":["单一亮蓝 #0485F7 只给主操作、选中态与进度；状态色仅表意","浅灰画布 + 白卡片 + 多级 surface 与发丝边线；24px 卡片、16px 导航、12px 字段圆角","胶囊主按钮（24px / 36px 高）与 16px 圆角导航选中态","真实 HeroUI v3 组件：Tabs、Select、Table、Modal、Drawer、AlertDialog、Popover、Dropdown、Meter 与 Toast","移动端：侧栏改左侧 Drawer 导航、表格改卡片、Modal 内部滚动"],
     "tokens":{"Background": "#F5F5F5","Surface": "#FFFFFF","Surface secondary": "#EFEFF0","Text": "#18181B","Muted": "#71717A","Accent": "#0485F7","Radius": "8 / 12 / 16 / 24px","Border": "1px #DEDEE0","Shadow": "0 0 0 1px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.04)","Font": "Inter Variable / system CJK"},
@@ -604,7 +601,7 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
   function matches(s){
     if(filter !== 'all' && s.group !== filter) return false;
     if(!query) return true;
-    const hay = [s.name, s.en, s.desc, GROUPS[s.group].label, MODE[s.mode], ...s.traits, ...s.refs.map(r=>r.name), s.prompt, ...Object.values(s.tokens)].join(' ').toLowerCase();
+    const hay = [s.name, s.en, s.desc, GROUPS[s.group].label, MODE[s.mode], ...s.traits, ...s.refs.map(r=>r.name), s.prompt, s.fw ? '强绑定 '+s.fw : '', ...Object.values(s.tokens)].join(' ').toLowerCase();
     return query.split(/\s+/).every(w => hay.includes(w));
   }
 
@@ -614,6 +611,7 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
       <article class="card" tabindex="0" role="link" aria-label="打开 ${s.name} 案例站点" data-id="${s.id}">
         <div class="thumb">
           <img src="cases/${s.id}/preview.png" alt="${s.name} 案例页面截图" loading="lazy">
+          ${s.fw ? `<span class="fw" title="该案例的组件库只能在 ${s.fw} 中使用">强绑定 ${s.fw}</span>` : ''}
           <span class="open-hint">打开案例 ↗</span>
         </div>
         <div class="cbody">
@@ -659,6 +657,7 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
       <div class="mbody">
         <div class="mtitle"><h2>${s.name}</h2><span class="en">${s.en}</span><span class="cat">${GROUPS[s.group].label} · ${MODE[s.mode]}</span></div>
         <p class="mdesc">${s.desc}</p>
+        ${s.fw ? `<div class="caution"><b>框架绑定 — </b>该案例的组件库只能在 ${s.fw} 中使用，换到其他框架或原生页面时需要替换或重写组件。</div>` : ''}
         <a class="case-cta" href="cases/${s.id}/index.html" target="_blank" rel="noopener">打开可交互案例站点 ${EXT}</a>
         <div class="msec"><h4>Key traits</h4><div class="tags">${s.traits.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>
         <div class="msec"><h4>Design tokens</h4><div class="tokgrid">${tokenRows(s)}</div></div>
