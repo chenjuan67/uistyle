@@ -48,6 +48,10 @@
 - Resource check: Chromium log free of `ERR_FILE_NOT_FOUND` / 404; no external runtime URLs in `index.html`; all assets exist under `vendor/`.
 - Issues fixed during QA: `[data-label]` selector collision (chart labels wiped command-palette buttons) → palette uses `data-keywords`; Geist relative font URLs pointed to `fonts/fonts/…` → fixed; input double focus ring removed; mobile dialog button order (Cancel above primary).
 
+## 其它框架的移植（2026-12-25）
+
+Agent prompt 的 Reference stack 里补充了社区移植版本，供非 React 技术栈使用：shadcn/vue（Vue / Nuxt，https://www.shadcn-vue.com/）、shadcn-svelte（Svelte / SvelteKit，https://www.shadcn-svelte.com/）、shadcn-solid（Solid，https://shadcn-solid.com/）、spartan（Angular，https://spartan.ng/）。四者均为非官方、社区维护的同风格重建，不是 shadcn/ui 官方产物；2026-12-25 实测四个链接均 HTTP 200（shadcn-vue 的 GitHub 仓库已迁至 unovue/shadcn-vue）。案例本身仍只用 Tailwind + Lucide 手写，未引入任何移植包。
+
 ## 可调分栏（2026-12-25）
 
 桌面分栏可调：侧边栏宽度（`--sidebar-w`，180px–35%），主列左内边距随变量同步；<1024px 移动抽屉导航时分隔条隐藏。持久化键 `atlas-split:shadcn`。

@@ -69,7 +69,7 @@
 |---|---|---|---|
 | macOS 分组浅色 | Kestrel | Things 3、Apple HIG | Tailwind、Lucide、Inter |
 | 暗色开发者工具 | Relay | Linear、Raycast | Tailwind、Lucide、Chart.js |
-| shadcn/ui 中性灰 | Kestrel AI Gateway | ui.shadcn.com、Cal.com | Tailwind、Lucide、Geist |
+| shadcn/ui 中性灰 | Kestrel AI Gateway | ui.shadcn.com、Cal.com | Tailwind、Lucide、Geist；Prompt 另列社区移植 shadcn/vue、shadcn-svelte、shadcn-solid、spartan |
 | Fluent 2 | Lumen Settings | fluent2.microsoft.design、Microsoft Learn | Fluent UI Web Components、Phosphor |
 | Material 3 / Material You | Morrow | m3.material.io | Material Web、Material Symbols |
 | iOS / Apple HIG | Tempo | Apple HIG、Apple 支持手册 | Framework7、Framework7 Icons |
