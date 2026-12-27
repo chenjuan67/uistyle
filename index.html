@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UI 风格图鉴 · 38 种界面风格参考</title>
+<title>UI 风格图鉴 · 39 种界面风格参考</title>
 <script>
 (function(){
   var theme = null;
@@ -203,9 +203,9 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
     <div class="top-main">
       <p class="eyebrow">UI Style Atlas · For Agents · <a class="repo-link" href="https://git.nite07.com/nite/ui-style-atlas" target="_blank" rel="noopener">Repository ↗</a></p>
       <h1>UI 风格图鉴</h1>
-      <p class="lede"><b>38 个可交互案例站点</b>，每个风格都对应一个按真实参考站实现的完整页面。缩略图是案例首屏截图，<b>点击卡片直接打开案例</b>；卡片右下「Prompt」可查看 Token 与可直接交给编码 Agent 的提示词。</p>
+      <p class="lede"><b>39 个可交互案例站点</b>，每个风格都对应一个按真实参考站实现的完整页面。缩略图是案例首屏截图，<b>点击卡片直接打开案例</b>；卡片右下「Prompt」可查看 Token 与可直接交给编码 Agent 的提示词。</p>
     </div>
-    <div class="stat"><strong>38</strong>live cases<br>4 families<br>1 prompt each</div>
+    <div class="stat"><strong>39</strong>live cases<br>4 families<br>1 prompt each</div>
   </header>
 </div>
 
@@ -216,7 +216,7 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
       <input id="q" type="search" placeholder="搜索风格、特征、产品…" autocomplete="off">
     </label>
     <div class="chips" id="chips"></div>
-    <div class="count" id="count">38 styles</div>
+    <div class="count" id="count">39 styles</div>
     <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换到深色模式">
       <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -231,7 +231,7 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
   <div class="empty" id="empty">没有匹配的风格，换个关键词试试。</div>
   <footer class="foot">
     <span><b>用法：</b>点击卡片打开该风格的可交互案例站；点「Prompt」复制 Agent Prompt，并建议同时把对应 <code>cases/&lt;id&gt;/</code> 下的 <code>index.html</code> 与 <code>notes.md</code> 交给 Agent 参考（实际实现与参考站点/库说明）。案例均为虚构产品。</span>
-    <span>38 live cases · 2026-12-28</span>
+    <span>39 live cases · 2026-12-28</span>
   </footer>
 </div>
 
@@ -549,6 +549,59 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
     "tokens":{"Background": "#F5F5F5","Surface": "#FFFFFF","Surface secondary": "#EFEFF0","Text": "#18181B","Muted": "#71717A","Accent": "#0485F7","Radius": "8 / 12 / 16 / 24px","Border": "1px #DEDEE0","Shadow": "0 0 0 1px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.04)","Font": "Inter Variable / system CJK"},
     "refs":[{"name":"HeroUI", "url":"https://heroui.com/"}, {"name":"HeroUI — Quick Start", "url":"https://heroui.com/en/docs/react/getting-started/quick-start"}, {"name":"HeroUI — Theming", "url":"https://heroui.com/en/docs/react/getting-started/theming"}, {"name":"HeroUI — Button", "url":"https://heroui.com/en/docs/react/components/button"}, {"name":"HeroUI — Table", "url":"https://heroui.com/en/docs/react/components/table"}],
     "prompt":"Event-operations workspace in the HeroUI v3 default look: a quiet grey canvas with white rounded cards at stepped surface tints, hairline borders and very low-elevation shadows; one bright blue accent reserved for primary actions, active nav and focus rings. The shell pairs a grouped sidebar (current-event card, nav with a count on the active pill, progress meter) with a top bar holding the view title, search, a notifications popover, theme toggle, account menu and a single primary create button. Views: an overview with an inline Alert, hero card (chip badges, avatar group, progress circle, copy-link action), four stat cards, a recent-schedule list and a checkbox todo list; a schedule with pill Tabs for days, a track Select, searchable cards and an empty state; a guest table in a grey tray with a white body, sortable columns, soft semantic chips, avatar cells, row dropdown menus, pagination and a mobile card list; a budget page with an overall progress bar, five category meters and an expense list. Overlays include form modals (select fields, number stepper, textarea, validation, auto-computed end time), right-side detail drawers, an alert-dialog delete confirm, popover notifications and toast feedback. Signature details: 24px card radius, 12px field radius, pill primary buttons, 16px nav pills, soft semantic chips, Inter. Mobile becomes its own layout: sidebar turns into a left navigation drawer, table into cards, form modals full-height with internal scroll. Ship light and dark themes that follow prefers-color-scheme with a manual toggle: flip canvas, surface tints, borders, text contrast and shadow treatment while the accent hue, radii, pill shapes and structure stay the same.\n\nReference stack: HeroUI v3 3.2.9 (https://github.com/heroui-inc/heroui) — @heroui/react (Tabs, Select, Table, Modal, Drawer, AlertDialog, Popover, Dropdown, Meter, ProgressBar, ProgressCircle, Checkbox, SearchField, NumberField, Toast) and @heroui/styles default theme CSS — compiled with Tailwind CSS 4 (https://tailwindcss.com/) and its CLI; accessibility and interaction primitives from React Aria Components (https://react-spectrum.adobe.com/react-aria/); React 19 (https://github.com/facebook/react); Lucide icons (https://lucide.dev/); Inter (https://rsms.me/inter/) from Fontsource (https://fontsource.org/fonts/inter); esbuild (https://github.com/evanw/esbuild) bundles everything into one IIFE for file://.\n\nSuggested palette: in light, canvas about #F5F5F5, surfaces #FFFFFF with secondary #EFEFF0 and tertiary #EAEAEB, text #18181B, muted #71717A, borders #DEDEE0, accent #0485F7 kept constant across themes, success #17C964, warning #F5A524, danger #FF383C. In dark, canvas near #060607, surfaces #18181B with secondary #232325, text #FCFCFC, muted #9F9FA9, borders #28282C, same accent. Tune these to the content while keeping the quiet neutral hierarchy, hairline borders and single-accent restraint."
+  },
+  {
+    "id": "spectrum",
+    "name": "Adobe Spectrum 创意页面搭建器",
+    "en": "Adobe Spectrum Creative Page Builder",
+    "group": "app",
+    "mode": "both",
+    "desc": "Adobe Spectrum 2 设计系统的创意页面搭建器：深色专业工具外壳配分层中性面、发丝边框、安静型图标按钮与胶囊主按钮，单一蓝色强调只给主操作、选中描边与焦点；左图层树 / 中画布 / 右属性检查器三栏可拖拽分隔。画布内实时编辑一张暖秋家居品牌首页，使用真实 Spectrum 取色器（颜色区 + 色相滑条 + HEX + 色板）、排版与圆角控件；支持撤销重做、添加区块、明暗主题、发布对话框与 Toast。移动端改为画布 + 底部「图层 / 设计」停靠栏与半高抽屉面板。",
+    "traits": [
+      "Spectrum 2 深色专业工具壳：分层中性面 + 发丝边框；单一蓝色只给主操作、选中描边与焦点",
+      "三栏工作区（图层 / 画布 / 检查器）带可拖拽分隔条，宽度与主题分别记忆在 localStorage",
+      "真实 Spectrum 组件：sp-theme、Button、Action Button、Action Group、Picker、Slider、Textfield、Search、Tabs、Badge、Status Light、Dialog、Toast、Checkbox、Swatch Group 与 Color Area / Slider",
+      "取色浮层联动画布；图层树、画布点击与属性检查器同步选中；支持撤销 / 重做与添加区块",
+      "移动端画布铺满 + 底部停靠栏与半高面板；明暗主题可切换并记忆"
+    ],
+    "tokens": {
+      "Background": "#111111 (dark) / #F3F3F3 (light)",
+      "Surface": "#1B1B1B / #FAFAFA",
+      "Surface secondary": "#222222 / #F0F0F0",
+      "Text": "#DBDBDB / #292929",
+      "Muted": "#AFAFAF / #717171",
+      "Accent": "#4069FD / #3B63FB",
+      "Radius": "8 / 10px",
+      "Border": "1px #2C2C2C / #DADADA",
+      "Font": "Source Sans 3 + Source Serif 4 (Adobe Clean fallback)"
+    },
+    "refs": [
+      {
+        "name": "Adobe Spectrum",
+        "url": "https://spectrum.adobe.com/"
+      },
+      {
+        "name": "Spectrum Web Components",
+        "url": "https://opensource.adobe.com/spectrum-web-components/"
+      },
+      {
+        "name": "Spectrum 2 — Colors",
+        "url": "https://spectrum.adobe.com/foundations/color/colors"
+      },
+      {
+        "name": "Spectrum 2 — Grays",
+        "url": "https://spectrum.adobe.com/foundations/color/grays"
+      },
+      {
+        "name": "Spectrum 2 — Button",
+        "url": "https://spectrum.adobe.com/web/rsp/components/button"
+      },
+      {
+        "name": "Spectrum 2 — Color area",
+        "url": "https://spectrum.adobe.com/web/rsp/components/color-area"
+      }
+    ],
+    "prompt": "Creative page-builder workspace in the Adobe Spectrum 2 look: a dense professional editing shell built from layered neutral surfaces, hairline borders, small rounded corners, quiet icon action buttons, pill secondary and accent buttons, and a single blue accent reserved for the primary publish action, selected-element outlines and focus rings. The desktop shell has a top toolbar (product mark, project chip, save state, undo/redo, device preview group, theme toggle, preview and publish), a resizable left panel with Tabs for Layers and Assets, a dotted neutral canvas holding a responsive brand-page artboard, and a resizable right inspector with content, typography, color, image-composition and radius controls. Selecting an element in the canvas or layer tree updates the inspector; editing text, font, weight, size, alignment, colors, image style, radius or adding a block updates the artboard live; undo/redo and a publish dialog with toast feedback work. Signature overlays use real Spectrum components: a color-picker popover pairing a saturation/brightness color area with a hue slider, HEX field and brand swatches, plus the publish dialog and a bottom toast. The artboard is a fictional warm autumn homeware brand landing page (announcement bar, editorial serif headline, action button, geometric poster artwork, three feature cards, optional testimonial block and footer) whose brand colors stay independent of the tool chrome. Ship light and dark themes that follow prefers-color-scheme with a manual toggle: flip surface ramps, borders, text contrast, accent brightness and component tokens while keeping the layout, pill shapes and color-picker mechanics the same. Mobile becomes its own layout: a full-width canvas with a bottom dock for Layers/Design that opens half-height sheet panels and a bottom-anchored color picker, keeping everything free of horizontal overflow.\n\nReference stack: Spectrum Web Components 1.12.6 (https://github.com/adobe/spectrum-web-components) — sp-theme on the Spectrum 2 system for tokens, with Button, Action Button, Action Group, Picker, Slider, Textfield, Search, Tabs, Dialog, Toast, Tooltip, Checkbox, Swatch Group, Color Area, Color Slider and Workflow icons — paired with Spectrum 2 guidance from the Adobe Spectrum site (https://spectrum.adobe.com/); Source Sans 3 (https://fontsource.org/fonts/source-sans-3) and Source Serif 4 (https://fontsource.org/fonts/source-serif-4) from Fontsource for the UI and the authored brand page; the components are bundled with Bun (https://bun.sh/) into one IIFE so the page runs from file://; hand-written CSS layout and brand artwork sit on the Spectrum tokens.\n\nSuggested palette: in dark, charcoal canvas about #111111 with raised surfaces #1B1B1B and #222222, text #DBDBDB, muted #AFAFAF, borders #2C2C2C and accent blue #4069FD; in light, canvas about #F3F3F3, panels #FAFAFA, text #292929, muted #717171, borders #DADADA and accent #3B63FB. The edited brand page can use its own warm palette (cream #FBF6ED, terracotta #B5502E, ochre #E4A071, olive #7C8B6B, ink #231F1B). Tune these values to the content while keeping the layered neutral tool chrome, restrained blue accent and warm editorial artboard contrast."
   }
 ]
 </script>

@@ -2,7 +2,7 @@
 
 在线预览：<https://ui.nite07.com/>
 
-38 种常见界面风格，每一种配一个**可交互的案例站点**。打开 [index.html](index.html) 可以浏览全部风格并点击卡片直接进入案例；每个案例都按真实参考站的样式语言实现，而不是凭印象手写。
+39 种常见界面风格，每一种配一个**可交互的案例站点**。打开 [index.html](index.html) 可以浏览全部风格并点击卡片直接进入案例；每个案例都按真实参考站的样式语言实现，而不是凭印象手写。
 
 ## 目录
 
@@ -44,6 +44,7 @@
 | 应用与后台 | cmdk 命令启动器 | cmdk Command Launcher | [打开](cases/cmdk/index.html) · [notes](cases/cmdk/notes.md) | 无边框圆角浮窗；搜索 + 范围 chips + 分组结果 + 右侧预览；keycap 快捷键条 | cmdk、Keyway |
 | 应用与后台 | Chakra UI 记录管理 | Chakra UI Records Shell | [打开](cases/chakra/index.html) · [notes](cases/chakra/notes.md) | 侧栏 + 筛选条 + 数据表格 / 分页；滑出编辑抽屉与表单；单一 teal 强调 | Chakra UI、Tallymark |
 | 应用与后台 | HeroUI v3 活动策划台 | HeroUI v3 Event Ops | [打开](cases/heroui/index.html) · [notes](cases/heroui/notes.md) | 浅灰画布 + 白卡片 + 单一亮蓝；胶囊按钮与 24px 圆角；HeroUI v3 真实组件 | HeroUI、Lanyard |
+| 应用与后台 | Adobe Spectrum 创意页面搭建器 | Adobe Spectrum Creative Page Builder | [打开](cases/spectrum/index.html) · [notes](cases/spectrum/notes.md) | 分层中性面 + 发丝边框；胶囊强调按钮；左图层 / 中画布 / 右检查器；真实取色器与色板 | Adobe Spectrum、Adobe Express |
 | 营销与品牌 | 瑞士极简 / 国际主义 | Swiss Minimalism | [打开](cases/swiss/index.html) · [notes](cases/swiss/notes.md) | 模块化网格；Helvetica / Inter；黑白 + 单红点色 | Braun、Muji、Apple |
 | 营销与品牌 | Bento 便当格 | Bento Grid | [打开](cases/bento/index.html) · [notes](cases/bento/notes.md) | 非对称分格；16–24px 圆角；混合尺寸卡片 | Apple iPhone、Linear |
 | 营销与品牌 | Aurora / 极光网格渐变 | Aurora UI | [打开](cases/aurora/index.html) · [notes](cases/aurora/notes.md) | 深色底 + 多色模糊光团；蓝紫粉青 mesh；玻璃卡片 | Stripe、Linear、Arc |
@@ -87,6 +88,7 @@
 | cmdk 命令启动器 | Keyway | cmdk 官方 demo（Wayback 快照）、pacocoursey/cmdk README | cmdk、React、Lucide、Inter |
 | Chakra UI 记录管理 | Tallymark 记录台 | chakra-ui.com 文档（Home、Table、Drawer、Field） | Chakra UI v3、Emotion、React、Lucide、Inter |
 | HeroUI v3 活动策划台 | Lanyard | heroui.com 首页与组件文档（Quick Start、Theming、Button、Card、Table、Modal、Drawer、Tabs、Input、Switch、Chip） | HeroUI v3、React Aria Components、Tailwind CSS、React、Lucide、Inter |
+| Adobe Spectrum 创意页面搭建器 | Kiln 品牌页工坊 | opensource.adobe.com/spectrum-web-components、spectrum.adobe.com（Colors / Grays / Button / Color area） | Spectrum Web Components 1.12.6、Source Sans 3、Source Serif 4 |
 | 瑞士极简 / 国际主义 | Büro Raster | Poster House · The Swiss Grid、Kunsthaus Zürich | Tailwind、Phosphor、Inter Tight |
 | Bento 便当格 | Cove | Linear、Apple iPhone | Tailwind、Lucide、Chart.js |
 | Aurora / 极光网格渐变 | Lumen | Linear、Stripe | Tailwind、GSAP、Lucide |
