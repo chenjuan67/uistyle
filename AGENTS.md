@@ -14,9 +14,9 @@ this repo it wins on conflict.
   `traits`, `tokens`, `refs`, `prompt`, optional `fw` and `caution`. Cards, filters, search and the
   Prompt modal all render from it. `fw` names the frontend framework a case's component library is
   bound to (currently only `React`: antd, chakra, mantine, heroui, radix-themes, cmdk,
-  liquid-glass); the card shows a "强绑定 <fw>" pill and the modal explains it. Set it only when the
+  liquid-glass, ios); the card shows a "强绑定 <fw>" pill and the modal explains it. Set it only when the
   library itself cannot run outside that framework — a page merely built with a framework-neutral
-  library (Framework7 in `ios`) is not framework-bound.
+  library (Shoelace in `shoelace`) is not framework-bound.
 - `cases/<id>/index.html` — the interactive case site. `notes.md` — reference sites actually viewed,
   observed style traits, libraries with versions and local paths, page structure, acceptance results.
   `preview.png` — 1440×900 first screen in the case's primary theme (the one the atlas card shows);

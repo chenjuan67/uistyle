@@ -6,7 +6,7 @@
 
 ## 目录
 
-- [index.html](index.html)：图鉴首页，缩略图是各案例首屏截图；点卡片打开案例，点卡片右下 `Prompt` 查看设计 Token 与英文 Agent Prompt。首页同样提供浅色 / 深色主题：默认跟随系统，工具栏右侧的按钮可手动切换，选择保存在 `localStorage` 的 `atlas-theme:home`。案例依赖的组件库强绑定某个前端框架时（目前只有 React：antd、mantine、chakra、heroui、radix-themes、cmdk、liquid-glass），卡片右上角会标注「强绑定 React」，弹窗里也有说明。
+- [index.html](index.html)：图鉴首页，缩略图是各案例首屏截图；点卡片打开案例，点卡片右下 `Prompt` 查看设计 Token 与英文 Agent Prompt。首页同样提供浅色 / 深色主题：默认跟随系统，工具栏右侧的按钮可手动切换，选择保存在 `localStorage` 的 `atlas-theme:home`。案例依赖的组件库强绑定某个前端框架时（目前只有 React：antd、mantine、chakra、heroui、radix-themes、cmdk、liquid-glass、ios），卡片右上角会标注「强绑定 React」，弹窗里也有说明。
 
 - `cases/<风格 id>/index.html`：该风格的可交互案例站，无构建步骤，`file://` 可直接打开（外部库尽量已放入 `vendor/`，可离线运行）。
 
@@ -28,7 +28,7 @@
 | 应用与后台 | shadcn/ui 中性灰 | shadcn/ui Neutral (Zinc) | [打开](cases/shadcn/index.html) · [notes](cases/shadcn/notes.md) | zinc / neutral 中性灰；1px #E4E4E7 边框；黑白主按钮 | shadcn/ui、Cal.com |
 | 应用与后台 | Fluent 2 | Microsoft Fluent 2 | [打开](cases/fluent2/index.html) · [notes](cases/fluent2/notes.md) | Mica / Acrylic 半透明；4–8px 小圆角；Segoe UI Variable | Fluent 2、Windows 11、Microsoft 365 |
 | 应用与后台 | Material 3 / Material You | Material 3 / Material You | [打开](cases/material3/index.html) · [notes](cases/material3/notes.md) | 动态取色 tonal surface；16–28px 大圆角；胶囊按钮与 FAB | Material 3、Android、Google Drive |
-| 应用与后台 | iOS / Apple HIG | iOS / Apple HIG | [打开](cases/ios/index.html) · [notes](cases/ios/notes.md) | 分组 inset 列表；大标题 + 小号说明；44pt 触控热区 | Apple HIG、iOS、Apple Music |
+| 应用与后台 | iOS / Liquid Glass | iOS Liquid Glass · Apple HIG | [打开](cases/ios/index.html) · [notes](cases/ios/notes.md) | 悬浮玻璃工具栏 / Tab Bar；可拖拽 Sheet；透镜开关与滑块；分组材质卡 | Apple HIG、glisse |
 | 应用与后台 | IBM Carbon | IBM Carbon Design System | [打开](cases/carbon/index.html) · [notes](cases/carbon/notes.md) | IBM Plex Sans / Mono；8px 栅格；2px 小圆角 | IBM Carbon、IBM Cloud |
 | 应用与后台 | Ant Design | Ant Design | [打开](cases/antd/index.html) · [notes](cases/antd/notes.md) | #1677FF 主色；6px 圆角；深色侧边导航 | Ant Design、Ant Design Pro |
 | 应用与后台 | 数据密集型仪表盘 | Data-Dense Dashboard | [打开](cases/data-dense/index.html) · [notes](cases/data-dense/notes.md) | 12–13px 小字号；8px 间距体系；KPI + 图表 + 表格 | Grafana、Datadog、Bloomberg Terminal |
@@ -72,7 +72,7 @@
 | shadcn/ui 中性灰 | Kestrel AI Gateway | ui.shadcn.com、Cal.com | Tailwind、Lucide、Geist；Prompt 另列社区移植 shadcn/vue、shadcn-svelte、shadcn-solid、spartan |
 | Fluent 2 | Lumen Settings | fluent2.microsoft.design、Microsoft Learn | Fluent UI Web Components、Phosphor |
 | Material 3 / Material You | Morrow | m3.material.io | Material Web、Material Symbols |
-| iOS / Apple HIG | Tempo | Apple HIG、Apple 支持手册 | Framework7、Framework7 Icons |
+| iOS / Liquid Glass | Tempo | Apple HIG · Materials / Tab bars / Toolbars / Sheets、glisse 文档 | glisse、React、Lucide、Inter |
 | IBM Carbon | Vela Cloud | carbondesignsystem.com、cloud.ibm.com | Carbon Styles、Carbon Web Components |
 | Ant Design | 云枢工作台 | ant.design、pro.ant.design | Ant Design、React、@ant-design/icons |
 | 数据密集型仪表盘 | Sentriq | Grafana Play、Prometheus Demo | Chart.js、Tabulator、Tailwind、Lucide |

@@ -231,7 +231,7 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
   <div class="empty" id="empty">没有匹配的风格，换个关键词试试。</div>
   <footer class="foot">
     <span><b>用法：</b>点击卡片打开该风格的可交互案例站；点「Prompt」复制 Agent Prompt，并建议同时把对应 <code>cases/&lt;id&gt;/</code> 下的 <code>index.html</code> 与 <code>notes.md</code> 交给 Agent 参考（实际实现与参考站点/库说明）。案例均为虚构产品。</span>
-    <span>39 live cases · 2026-12-25</span>
+    <span>39 live cases · 2026-12-27</span>
   </footer>
 </div>
 
@@ -282,12 +282,17 @@ html[data-theme="dark"] .theme-toggle .t-to-light{display:inline}
     "prompt":"Material 3 / Material You interface. Express Material You through tonal color roles instead of hard borders: nested rounded surfaces (roughly 16–28px radii), pill buttons and FAB, layered tonal panels that separate by color step, and springy expressive motion. Suggested palette: a tonal scheme derived from one seed color (the case uses a soft purple family with lavender/blue tonal surfaces) — pick any seed and let the M3 tonal system generate surfaces, while keeping role contrast legible. Reference stack: Material Web components (https://github.com/material-components/material-web) and Material Symbols icons (https://fonts.google.com/icons), Roboto Flex (https://fonts.google.com/specimen/Roboto+Flex); use Material's state layers and elevation levels rather than custom shadows. Ship both light and dark themes: default to prefers-color-scheme, provide a manual toggle, and let the tonal roles flip between the light and dark M3 schemes for the same seed, keeping role contrast, shape and motion."
   },
   {
-    "id":"ios","name":"iOS / Apple HIG","en":"iOS / Apple HIG","group":"app","mode":"both",
-    "desc":"Apple HIG：分组列表、大标题、半透明导航栏与约 10px 的圆角，蓝色链接与绿色开关是视觉记忆点。",
-    "traits":["分组 inset 列表", "大标题 + 小号说明", "44pt 触控热区", "半透明工具栏", "SF Pro / SF Symbols"],
-    "tokens":{"Background": "#F2F2F7", "Surface": "#FFFFFF", "Text": "#1C1C1E", "Muted": "#8E8E93", "Accent": "#007AFF", "Radius": "10–14px", "Border": "none", "Font": "SF Pro"},
-    "refs":[{"name": "Apple HIG", "url": "https://developer.apple.com/design/human-interface-guidelines/"}, {"name": "iOS", "url": "https://www.apple.com/ios/"}, {"name": "Apple Music", "url": "https://www.apple.com/apple-music/"}],
-    "prompt":"iOS-style mobile app screen following Apple HIG. Use grouped inset lists on a light grey background, large titles with small secondary captions, ~10–14px rounded groups, translucent navigation/tab bars, generous 44pt touch targets and standard SF-style typography. Suggested palette: grouped grey background, white groups, near-black text, a #007AFF-like blue for links/actions and green for switches — adjust to your brand only if the platform feel survives. Reference stack: Framework7 components (https://framework7.io/) with Framework7 Icons (https://framework7.io/icons/), SF Pro where available (https://developer.apple.com/fonts/); rely on standard list/toggle/segmented-control patterns rather than custom chrome. Ship both light and dark themes: default to prefers-color-scheme, provide a manual toggle, and swap the grouped background, group surfaces, text and bar translucency between iOS light and dark while the HIG structure stays identical."
+    "id":"ios",
+    "name":"iOS / Liquid Glass",
+    "en":"iOS Liquid Glass · Apple HIG",
+    "group":"app",
+    "mode":"both",
+    "fw":"React",
+    "desc":"iOS 26 起的 Liquid Glass 系统视觉：悬浮胶囊工具栏、贴底 Tab Bar、可拖拽 Sheet 与透镜开关 / 滑块；玻璃只给导航与控制层，内容层仍是克制的普通材质。",
+    "traits":["悬浮玻璃工具栏 / Tab Bar", "可拖拽底部 Sheet", "透镜开关与滑块", "折射高光 + 自适应 tint", "内容层保持普通材质"],
+    "tokens":{"Background": "渐变壁纸 / #F2F2F7", "Surface": "glisse Glass 材质", "Text": "#1C1C1E / #FFFFFF", "Muted": "rgba(60,60,67,.6)", "Accent": "#007AFF / #0A84FF", "Radius": "胶囊 + 26–36px", "Border": "高光描边 + 发丝分隔", "Font": "SF Pro / Inter"},
+    "refs":[{"name": "Apple HIG · Materials", "url": "https://developer.apple.com/design/human-interface-guidelines/materials"}, {"name": "Apple HIG · Tab bars", "url": "https://developer.apple.com/design/human-interface-guidelines/tab-bars"}, {"name": "Apple HIG · Toolbars", "url": "https://developer.apple.com/design/human-interface-guidelines/toolbars"}, {"name": "Apple HIG · Sheets", "url": "https://developer.apple.com/design/human-interface-guidelines/sheets"}, {"name": "glisse 文档", "url": "https://glisse.kelvinzhang.ca/"}, {"name": "glisse · GitHub", "url": "https://github.com/0kzh/glisse"}],
+    "prompt":"iOS 26 Liquid Glass system-app UI following Apple HIG. The effect is a separate floating glass layer above content: group actions into capsule pieces of glass (toolbar button groups, a bottom tab bar, a mini player, circular icon buttons), let content scroll underneath and bend and frost at the lens rim, present playback in a draggable bottom sheet, and render switches, sliders and segmented controls as clear-glass lenses with specular rim highlights and capsule corners. Keep Liquid Glass only on controls and navigation, never in content lists or settings cards, which stay on restrained standard materials with hairline separators. Ship both light and dark themes: follow prefers-color-scheme with a manual toggle, and flip surfaces, borders, text contrast, glass tint and accent values while the refraction, rim highlights and capsule geometry stay the same. Reference stack: glisse 1.0.2 (https://github.com/0kzh/glisse) React components — Glass, Toolbar, TabBar, Menu, Sheet, Switch, Slider, SegmentedControl, SearchField, ScrollArea, Button — with React (https://react.dev/), Lucide icons (https://lucide.dev/) and Inter (https://fonts.google.com/specimen/Inter) as the SF Pro fallback; mark the wallpaper canvas or image behind glass with data-glisse-backdrop, bundle into a single local script, and let the library handle reduced transparency, contrast and motion automatically. Suggested palette: vivid abstract iOS-style wallpaper behind the glass; light surfaces about #F2F2F7 with white standard-material cards and near-black ink, dark surfaces about #000000 with #1C1C1E cards and white ink; a #007AFF-like system blue (#0A84FF-like in dark) for actions and a #34C759-like green (#30D158-like in dark) for switches — tune values to the content while keeping glass legible over colour and hierarchy restrained."
   },
   {
     "id":"carbon","name":"IBM Carbon","en":"IBM Carbon Design System","group":"app","mode":"both",
