@@ -16,7 +16,6 @@ import {
 import {
   Airplay,
   ArrowUpRight,
-  BatteryFull,
   Bell,
   ChevronRight,
   Code2,
@@ -244,116 +243,64 @@ function fmt(seconds) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-function paintBackdrop(ctx, w, h, name) {
+function svgColor(value) {
+  const match = /^rgba?\(([^)]+)\)$/.exec(String(value).trim());
+  if (!match) return { color: value, opacity: 1 };
+  const [r, g, b, a = "1"] = match[1].split(/[,\s/]+/).filter(Boolean);
+  return { color: `rgb(${r}, ${g}, ${b})`, opacity: a };
+}
+
+function svgStop(value) {
+  const { color, opacity } = svgColor(value);
+  return `stop-color="${color}" stop-opacity="${opacity}"`;
+}
+
+// Each backdrop is painted once as an SVG data URL and rendered as a static
+// <img>. glisse treats every canvas as a live frame source, re-uploading it as
+// a WebGL texture every frame; a still image is uploaded once and its glass
+// redraws only when it moves. A data URL (not a relative asset) keeps the
+// image same-origin under file:// so WebGL can sample it.
+const BACKDROP_URLS = new Map();
+
+function backdropImage(name, w, h) {
+  const key = `${name}:${w}x${h}`;
+  const cached = BACKDROP_URLS.get(key);
+  if (cached) return cached;
   const palette = WALLPAPERS[name] || WALLPAPERS.music;
-  const base = ctx.createLinearGradient(0, 0, w * 0.85, h);
-  base.addColorStop(0, palette.base[0]);
-  base.addColorStop(0.52, palette.base[1]);
-  base.addColorStop(1, palette.base[2]);
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, w, h);
-
-  for (const [x, y, r, color] of palette.blobs) {
-    const cx = x * w;
-    const cy = y * h;
-    const radius = r * Math.max(w, h);
-    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-    glow.addColorStop(0, color);
-    glow.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, w, h);
-  }
-
-  ctx.save();
-  ctx.lineCap = "round";
-  for (const [x0, y0, c1x, c1y, c2x, c2y, x1, y1, color, width] of palette.ribbons) {
-    ctx.beginPath();
-    ctx.moveTo(x0 * w, y0 * h);
-    ctx.bezierCurveTo(c1x * w, c1y * h, c2x * w, c2y * h, x1 * w, y1 * h);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = Math.max(1, width * Math.min(w, h));
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function usePhoneWallpaper(name) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    const W = 375;
-    const H = 812;
-    const dpr = 2;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    const ctx = canvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    paintBackdrop(ctx, W, H, name);
-  }, [name]);
-  return ref;
-}
-
-function useMiniBackdrop(name) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    const draw = () => {
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(1, Math.round(rect.width));
-      const h = Math.max(1, Math.round(rect.height));
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      const ctx = canvas.getContext("2d");
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      paintBackdrop(ctx, w, h, name);
-    };
-    draw();
-    const observer = new ResizeObserver(draw);
-    observer.observe(canvas);
-    return () => observer.disconnect();
-  }, [name]);
-  return ref;
+  // The earlier portrait canvases scaled blob radii by the long edge; on a
+  // wide stage the same proportion keeps glows from swallowing each other.
+  const radiusBase = w > h ? Math.min(w, h) * 1.15 : Math.max(w, h);
+  const blobDefs = palette.blobs
+    .map(
+      ([x, y, r, color], index) =>
+        `<radialGradient id="b${index}" gradientUnits="userSpaceOnUse" cx="${(x * w).toFixed(1)}" cy="${(y * h).toFixed(1)}" r="${(r * radiusBase).toFixed(1)}"><stop offset="0" ${svgStop(color)}/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`,
+    )
+    .join("");
+  const blobShapes = palette.blobs
+    .map((_, index) => `<rect width="${w}" height="${h}" fill="url(#b${index})"/>`)
+    .join("");
+  const ribbons = palette.ribbons
+    .map(([x0, y0, c1x, c1y, c2x, c2y, x1, y1, color, width]) => {
+      const { color: stroke, opacity } = svgColor(color);
+      return `<path d="M ${(x0 * w).toFixed(1)} ${(y0 * h).toFixed(1)} C ${(c1x * w).toFixed(1)} ${(c1y * h).toFixed(1)}, ${(c2x * w).toFixed(1)} ${(c2y * h).toFixed(1)}, ${(x1 * w).toFixed(1)} ${(y1 * h).toFixed(1)}" fill="none" stroke="${stroke}" stroke-opacity="${opacity}" stroke-width="${Math.max(1, width * Math.min(w, h)).toFixed(1)}" stroke-linecap="round"/>`;
+    })
+    .join("");
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">` +
+    `<defs><linearGradient id="base" x1="0" y1="0" x2="0.85" y2="1">` +
+    `<stop offset="0" ${svgStop(palette.base[0])}/>` +
+    `<stop offset="0.52" ${svgStop(palette.base[1])}/>` +
+    `<stop offset="1" ${svgStop(palette.base[2])}/>` +
+    `</linearGradient>${blobDefs}</defs>` +
+    `<rect width="${w}" height="${h}" fill="url(#base)"/>${blobShapes}${ribbons}</svg>`;
+  const url = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  BACKDROP_URLS.set(key, url);
+  return url;
 }
 
 /* ---------------------------------------------------------------------------
- * Shared phone chrome
+ * Shared app chrome
  * ------------------------------------------------------------------------- */
-
-function StatusBar() {
-  return (
-    <div className="status-bar" aria-hidden="true">
-      <span>9:41</span>
-      <span className="status-island" />
-      <span className="status-right">
-        <SignalHigh size={16} strokeWidth={2.4} />
-        <Wifi size={16} strokeWidth={2.2} />
-        <BatteryFull size={23} strokeWidth={1.8} />
-      </span>
-    </div>
-  );
-}
-
-function PhoneFrame({ label, wallpaper, children }) {
-  const canvasRef = usePhoneWallpaper(wallpaper);
-  return (
-    <div className="device-slot">
-      <div className="device" role="group" aria-label={label}>
-        <div className="device-frame">
-          <div className="device-screen">
-            <canvas ref={canvasRef} className="phone-wallpaper" data-glisse-backdrop="" aria-hidden="true" />
-            <div className="phone-veil" aria-hidden="true" />
-            {children}
-            <StatusBar />
-            <span className="home-indicator" aria-hidden="true" />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function EqIndicator({ playing = true }) {
   return (
@@ -659,16 +606,77 @@ function RadioView({ currentIndex, playing, onPlay, onTogglePlay }) {
   );
 }
 
-function MusicApp({
+/* ---------------------------------------------------------------------------
+ * App showcase: Now Playing aside + Tempo app shell
+ * ------------------------------------------------------------------------- */
+
+function NowPlayingAside({ track, elapsed, playing, currentIndex, onPlay, onOpenSheet }) {
+  const pct = Math.max(0, Math.min(100, (elapsed / track.duration) * 100));
+  const upcoming = [1, 2, 3].map((step) => {
+    const index = (currentIndex + step) % TRACKS.length;
+    return { ...TRACKS[index], index };
+  });
+
+  return (
+    <aside className="app-aside" aria-label="正在播放与接下来播放">
+      <div className="material-panel now-card">
+        <div className="now-head">
+          <span className="now-eyebrow">正在播放</span>
+          <EqIndicator playing={playing} />
+        </div>
+        <img className="now-cover" src={track.cover} alt="" width="240" height="240" />
+        <div className="now-meta">
+          <strong>{track.title}</strong>
+          <span>
+            {track.artist} · {track.album}
+          </span>
+        </div>
+        <div className="now-progress" aria-hidden="true">
+          <span style={{ width: `${pct}%` }} />
+        </div>
+        <div className="now-times">
+          <span>{fmt(elapsed)}</span>
+          <span>{fmt(Math.max(0, track.duration - elapsed))}</span>
+        </div>
+        <Button className="aside-open-btn" variant="filled" icon={<Play size={15} />} onClick={onOpenSheet}>
+          打开播放面板
+        </Button>
+      </div>
+
+      <div className="material-panel queue-panel">
+        <h3>接下来播放</h3>
+        {upcoming.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className="queue-row"
+            onClick={() => onPlay(item.index)}
+          >
+            <img src={item.cover} alt="" width="40" height="40" />
+            <span className="queue-text">
+              <strong>{item.title}</strong>
+              <span>{item.artist}</span>
+            </span>
+            <Play size={14} className="row-play" />
+          </button>
+        ))}
+      </div>
+    </aside>
+  );
+}
+
+function TempoApp({
   currentIndex,
+  elapsed,
   playing,
   onPlay,
   onTogglePlay,
   onOpenSheet,
   theme,
   onToggleTheme,
+  onThemeChange,
 }) {
-  const [tab, setTab] = useState("library");
+  const [tab, setTab] = useState("home");
   const [category, setCategory] = useState("songs");
   const [sortAz, setSortAz] = useState(false);
   const [query, setQuery] = useState("");
@@ -705,11 +713,25 @@ function MusicApp({
   }, [query]);
 
   const toolbarItems = [
+    [
+      {
+        label: "搜索",
+        icon: <Search size={17} />,
+        pressed: tab === "search",
+        onSelect: () => setTab("search"),
+      },
+      {
+        label: "打开播放面板",
+        icon: <ListMusic size={17} />,
+        onSelect: onOpenSheet,
+      },
+    ],
     ...(tab === "library"
       ? [
           <Menu
+            key="library-options"
             aria-label="资料库选项"
-            align="start"
+            align="end"
             items={[
               { label: "按最近添加排序", onSelect: () => setSortAz(false) },
               { label: "按名称排序", onSelect: () => setSortAz(true) },
@@ -717,10 +739,10 @@ function MusicApp({
               { label: "新建播放列表" },
             ]}
           />,
-          "spacer",
         ]
-      : ["spacer"]),
+      : []),
     <Menu
+      key="account"
       aria-label="账户"
       icon={<UserRound size={17} />}
       align="end"
@@ -731,7 +753,7 @@ function MusicApp({
           onSelect: onToggleTheme,
         },
         "separator",
-        { label: "设置" },
+        { label: "设置", onSelect: () => setTab("settings") },
       ]}
     />,
   ];
@@ -741,50 +763,87 @@ function MusicApp({
     { value: "library", label: "资料库", icon: <LibraryBig size={19} strokeWidth={1.9} /> },
     { value: "search", label: "搜索", icon: <Search size={19} strokeWidth={1.9} /> },
     { value: "radio", label: "广播", icon: <Radio size={19} strokeWidth={1.9} /> },
+    { value: "settings", label: "设置", icon: <Settings size={19} strokeWidth={1.9} /> },
   ];
 
-  return (
-    <div className="app app-music">
-      <div className="app-toolbar">
-        <Toolbar aria-label="Tempo 音乐工具栏" items={toolbarItems} />
-      </div>
+  const wallpaper = tab === "settings" ? "settings" : "music";
 
-      <ScrollArea ref={scrollRef} className="app-scroll" bar={100} foot={148}>
-        <div className="scroll-body">
-          {tab === "home" && <HomeView onPlay={onPlay} />}
-          {tab === "library" && (
-            <LibraryView
-              category={category}
-              setCategory={setCategory}
-              sortedTracks={sortedTracks}
-              filteredAlbums={filteredAlbums}
-              currentIndex={currentIndex}
-              playing={playing}
-              onPlay={onPlay}
-            />
-          )}
-          {tab === "search" && (
-            <SearchView
-              query={query}
-              setQuery={setQuery}
-              results={results}
-              currentIndex={currentIndex}
-              playing={playing}
-              onPlay={onPlay}
-            />
-          )}
-          {tab === "radio" && (
-            <RadioView
-              currentIndex={currentIndex}
-              playing={playing}
-              onPlay={onPlay}
-              onTogglePlay={onTogglePlay}
-            />
+  return (
+    <div className={`tempo-app app-music${tab === "settings" ? " app-settings" : ""}`}>
+      <img
+        className="app-wallpaper"
+        src={backdropImage(wallpaper, 1440, 900)}
+        data-glisse-backdrop=""
+        aria-hidden="true"
+        alt=""
+      />
+      <div className="app-veil" aria-hidden="true" />
+
+      <header className="app-topbar">
+        <div className="app-brand">
+          <span className="app-brand-mark">
+            <Music2 size={18} strokeWidth={2.2} />
+          </span>
+          <span className="app-brand-name">Tempo</span>
+          <span className="app-brand-tag">音乐</span>
+        </div>
+        <div className="app-topbar-actions">
+          <Toolbar aria-label="Tempo 音乐工具栏" items={toolbarItems} />
+        </div>
+      </header>
+
+      <ScrollArea ref={scrollRef} className="app-scroll" bar={0} foot={132}>
+        <div className="app-content">
+          {tab === "settings" ? (
+            <SettingsView theme={theme} onThemeChange={onThemeChange} />
+          ) : (
+            <div className="app-page">
+              <div className="app-main">
+                {tab === "home" && <HomeView onPlay={onPlay} />}
+                {tab === "library" && (
+                  <LibraryView
+                    category={category}
+                    setCategory={setCategory}
+                    sortedTracks={sortedTracks}
+                    filteredAlbums={filteredAlbums}
+                    currentIndex={currentIndex}
+                    playing={playing}
+                    onPlay={onPlay}
+                  />
+                )}
+                {tab === "search" && (
+                  <SearchView
+                    query={query}
+                    setQuery={setQuery}
+                    results={results}
+                    currentIndex={currentIndex}
+                    playing={playing}
+                    onPlay={onPlay}
+                  />
+                )}
+                {tab === "radio" && (
+                  <RadioView
+                    currentIndex={currentIndex}
+                    playing={playing}
+                    onPlay={onPlay}
+                    onTogglePlay={onTogglePlay}
+                  />
+                )}
+              </div>
+              <NowPlayingAside
+                track={track}
+                elapsed={elapsed}
+                playing={playing}
+                currentIndex={currentIndex}
+                onPlay={onPlay}
+                onOpenSheet={onOpenSheet}
+              />
+            </div>
           )}
         </div>
       </ScrollArea>
 
-      <div className="phone-bottom">
+      <div className="app-dock">
         <div className="mini-row">
           <Glass
             interactive
@@ -816,19 +875,14 @@ function MusicApp({
           />
         </div>
 
-        <TabBar
-          aria-label="App 导航"
-          items={tabItems}
-          value={tab}
-          onValueChange={setTab}
-        />
+        <TabBar aria-label="App 导航" items={tabItems} value={tab} onValueChange={setTab} />
       </div>
     </div>
   );
 }
 
 /* ---------------------------------------------------------------------------
- * Settings app
+ * Settings view
  * ------------------------------------------------------------------------- */
 
 function SettingRow({ tint, icon, label, trailing, children }) {
@@ -841,7 +895,7 @@ function SettingRow({ tint, icon, label, trailing, children }) {
   );
 }
 
-function SettingsApp({ theme, onThemeChange }) {
+function SettingsView({ theme, onThemeChange }) {
   const [airplane, setAirplane] = useState(false);
   const [hotspot, setHotspot] = useState(true);
   const [focus, setFocus] = useState(true);
@@ -857,26 +911,27 @@ function SettingsApp({ theme, onThemeChange }) {
     : `无线局域网已连接 Studio 5G · 个人热点${hotspot ? "已开启" : "已关闭"}`;
 
   return (
-    <div className="app app-settings">
-      <ScrollArea className="app-scroll" bar={54} foot={26}>
-        <div className="scroll-body">
-          <header className="large-head">
-            <div>
-              <h2 className="large-title">设置</h2>
-            </div>
-          </header>
+    <div className="settings-page app-settings">
+      <header className="large-head">
+        <div>
+          <h2 className="large-title">设置</h2>
+          <p className="large-sub">账户、网络、外观与设备</p>
+        </div>
+      </header>
 
-          <div className="material-panel account-row">
-            <span className="account-avatar" aria-hidden="true">
-              林
-            </span>
-            <span className="song-text">
-              <strong>林知夏</strong>
-              <span>Tempo 账户、云同步与订阅</span>
-            </span>
-            <ChevronRight size={17} className="row-chevron" />
-          </div>
+      <div className="material-panel account-row">
+        <span className="account-avatar" aria-hidden="true">
+          林
+        </span>
+        <span className="song-text">
+          <strong>林知夏</strong>
+          <span>Tempo 账户、云同步与订阅</span>
+        </span>
+        <ChevronRight size={17} className="row-chevron" />
+      </div>
 
+      <div className="settings-cols">
+        <div className="settings-col">
           <h3 className="group-label">网络与连接</h3>
           <div className="material-panel setting-group">
             <SettingRow
@@ -970,7 +1025,9 @@ function SettingsApp({ theme, onThemeChange }) {
               }
             />
           </div>
+        </div>
 
+        <div className="settings-col">
           <h3 className="group-label">显示与亮度</h3>
           <div className="material-panel setting-group">
             <div className="setting-row">
@@ -1043,10 +1100,10 @@ function SettingsApp({ theme, onThemeChange }) {
               }
             />
           </div>
-
-          <p className="settings-foot">Tempo OS · 本地合成演示</p>
         </div>
-      </ScrollArea>
+      </div>
+
+      <p className="settings-foot">Tempo OS · 本地合成演示</p>
     </div>
   );
 }
@@ -1181,10 +1238,10 @@ function NowPlayingSheet({
  * ------------------------------------------------------------------------- */
 
 function MiniStage({ palette, children }) {
-  const canvasRef = useMiniBackdrop(palette);
+  const src = useMemo(() => backdropImage(palette, 570, 300), [palette]);
   return (
     <div className="mini-demo">
-      <canvas ref={canvasRef} data-glisse-backdrop="" aria-hidden="true" />
+      <img src={src} alt="" data-glisse-backdrop="" aria-hidden="true" />
       <div className="mini-controls">{children}</div>
     </div>
   );
@@ -1428,19 +1485,44 @@ function App() {
               iOS / <span className="thin">Liquid Glass</span>
             </h1>
             <p className="lead">
-              Tempo 音乐按 Apple HIG 的 <b>Liquid Glass</b> 分层，用 <b>glisse</b> 搭出一套系统风 App：
-              <b>悬浮玻璃工具栏</b>、<b>胶囊 Tab Bar</b>、<b>可拖拽 Sheet</b> 与只在导航和控制层出现的折射高光，
+              Tempo 音乐按 Apple HIG 的 <b>Liquid Glass</b> 分层，用 <b>glisse</b> 做成一个完整的页面应用：
+              <b>玻璃工具栏</b>、<b>胶囊 Tab Bar</b>、<b>可拖拽 Sheet</b> 与只在导航和控制层出现的折射高光，
               内容层保持克制的普通材质。
             </p>
 
+            <div className="hero-actions">
+              <a className="btn btn-lg" href="#anatomy">
+                查看风格解剖
+              </a>
+              <a
+                className="btn-ghost"
+                href="https://glisse.kelvinzhang.ca/"
+                target="_blank"
+                rel="noopener"
+              >
+                glisse 文档 <ArrowUpRight size={15} />
+              </a>
+              <a
+                className="btn-ghost"
+                href="https://developer.apple.com/design/human-interface-guidelines/materials"
+                target="_blank"
+                rel="noopener"
+              >
+                Apple HIG · Materials <ArrowUpRight size={15} />
+              </a>
+            </div>
+
+          </div>
+
+          <div className="hero-side">
             <ul className="feature-list">
               <li>
                 <span className="feature-icon tint-blue">
                   <Layers3 size={19} />
                 </span>
                 <span className="feature-text">
-                  <strong>悬浮玻璃工具栏与 Tab Bar</strong>
-                  <span>按钮成组落在胶囊玻璃上，内容从下方滚过被透镜弯折</span>
+                  <strong>玻璃工具栏与 Tab Bar</strong>
+                  <span>玻璃浮在壁纸之上，滚过底部的内容会被透镜弯折</span>
                 </span>
               </li>
               <li>
@@ -1471,7 +1553,6 @@ function App() {
                 </span>
               </li>
             </ul>
-
             <div className="tokens" aria-label="Design tokens">
               <span className="chip">
                 <span className="swatch" style={{ background: "#007AFF" }} />
@@ -1494,60 +1575,30 @@ function App() {
                 SF Pro → Inter
               </span>
             </div>
-
-            <div className="hero-actions">
-              <a className="btn btn-lg" href="#anatomy">
-                查看风格解剖
-              </a>
-              <a
-                className="btn-ghost"
-                href="https://glisse.kelvinzhang.ca/"
-                target="_blank"
-                rel="noopener"
-              >
-                glisse 文档 <ArrowUpRight size={15} />
-              </a>
-              <a
-                className="btn-ghost"
-                href="https://developer.apple.com/design/human-interface-guidelines/materials"
-                target="_blank"
-                rel="noopener"
-              >
-                Apple HIG · Materials <ArrowUpRight size={15} />
-              </a>
-            </div>
           </div>
+        </section>
 
-          <div className="devices">
-            <div className="device-col">
-              <PhoneFrame label="Tempo 音乐 App 原型" wallpaper="music">
-                <MusicApp
-                  currentIndex={trackIndex}
-                  playing={playing}
-                  onPlay={playTrack}
-                  onTogglePlay={togglePlay}
-                  onOpenSheet={openSheet}
-                  theme={theme}
-                  onToggleTheme={toggleTheme}
-                />
-              </PhoneFrame>
-              <p className="device-caption">
-                <Music2 size={14} />
-                Tempo 音乐
-                <span className="cap-sub">· 悬浮工具栏、Tab Bar 与 Now Playing Sheet</span>
-              </p>
-            </div>
-
-            <div className="device-col">
-              <PhoneFrame label="设置 App 原型" wallpaper="settings">
-                <SettingsApp theme={theme} onThemeChange={setTheme} />
-              </PhoneFrame>
-              <p className="device-caption">
-                <Settings size={14} />
-                设置
-                <span className="cap-sub">· 分组材质卡、透镜开关与亮度滑块</span>
-              </p>
-            </div>
+        <section className="app-showcase" aria-label="Tempo 页面应用示例">
+          <div className="wrap">
+            <TempoApp
+              currentIndex={trackIndex}
+              elapsed={elapsed}
+              playing={playing}
+              onPlay={playTrack}
+              onTogglePlay={togglePlay}
+              onOpenSheet={openSheet}
+              theme={theme}
+              onToggleTheme={toggleTheme}
+              onThemeChange={setTheme}
+            />
+            <p className="showcase-caption">
+              <span>
+                <Music2 size={14} /> Tempo 音乐
+              </span>
+              <span className="cap-sub">
+                · 单页应用：主页、资料库、搜索、广播与设置共用同一套玻璃工具栏、迷你播放器与 Now Playing Sheet
+              </span>
+            </p>
           </div>
         </section>
 
