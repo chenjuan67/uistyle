@@ -138,4 +138,4 @@ Case directory: `ui-style-atlas/cases/ios/`. Fictional product: **Tempo 音乐**
 - 应用的圆角裁切容器 `.tempo-app` 使用 `overflow: hidden`；两个 `Menu` 均设 `align="end"` 并在 `≤390px` 与 1440px 下检查过菜单完全落在应用/视口内。若以后增加菜单项或加宽内容，需要继续确认卡片仍在容器范围内。设置视图与列表的底部留白由 `ScrollArea foot={132}` 提供，新增底部固定控件时需同步检查滚动余量。
 - 页面依赖 JavaScript（React + glisse 打包在 `vendor/app.js`）；`<noscript>` 提示可见。`file://` 下 `localStorage` 不可用时主题切换仍工作但不持久化（已用 try/catch 兜住）。
 - 性能对比数字来自 headless Chromium 软件渲染（同机相对比较）；真实设备上的 WebGL 性能与帧率需在目标浏览器/GPU 上另测。
-- 重新生成 `vendor/app.js` 需要执行 `npm install && node src/build.mjs`；仓库不提交 `node_modules/` 与 `package-lock.json`，与 `cases/liquid-glass` 的做法一致。
+- 重新生成 `vendor/app.js` 需要执行 `npm install && node src/build.mjs`；仓库不提交 `node_modules/` 与 `package-lock.json`，与仓库其他打包案例的做法一致。

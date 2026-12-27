@@ -2,11 +2,11 @@
 
 在线预览：<https://ui.nite07.com/>
 
-39 种常见界面风格，每一种配一个**可交互的案例站点**。打开 [index.html](index.html) 可以浏览全部风格并点击卡片直接进入案例；每个案例都按真实参考站的样式语言实现，而不是凭印象手写。
+38 种常见界面风格，每一种配一个**可交互的案例站点**。打开 [index.html](index.html) 可以浏览全部风格并点击卡片直接进入案例；每个案例都按真实参考站的样式语言实现，而不是凭印象手写。
 
 ## 目录
 
-- [index.html](index.html)：图鉴首页，缩略图是各案例首屏截图；点卡片打开案例，点卡片右下 `Prompt` 查看设计 Token 与英文 Agent Prompt。首页同样提供浅色 / 深色主题：默认跟随系统，工具栏右侧的按钮可手动切换，选择保存在 `localStorage` 的 `atlas-theme:home`。案例依赖的组件库强绑定某个前端框架时（目前只有 React：antd、mantine、chakra、heroui、radix-themes、cmdk、liquid-glass、ios），卡片右上角会标注「强绑定 React」，弹窗里也有说明。
+- [index.html](index.html)：图鉴首页，缩略图是各案例首屏截图；点卡片打开案例，点卡片右下 `Prompt` 查看设计 Token 与英文 Agent Prompt。首页同样提供浅色 / 深色主题：默认跟随系统，工具栏右侧的按钮可手动切换，选择保存在 `localStorage` 的 `atlas-theme:home`。案例依赖的组件库强绑定某个前端框架时（目前只有 React：antd、mantine、chakra、heroui、radix-themes、cmdk、ios），卡片右上角会标注「强绑定 React」，弹窗里也有说明。
 
 - `cases/<风格 id>/index.html`：该风格的可交互案例站，无构建步骤，`file://` 可直接打开（外部库尽量已放入 `vendor/`，可离线运行）。
 
@@ -48,7 +48,6 @@
 | 营销与品牌 | Bento 便当格 | Bento Grid | [打开](cases/bento/index.html) · [notes](cases/bento/notes.md) | 非对称分格；16–24px 圆角；混合尺寸卡片 | Apple iPhone、Linear |
 | 营销与品牌 | Aurora / 极光网格渐变 | Aurora UI | [打开](cases/aurora/index.html) · [notes](cases/aurora/notes.md) | 深色底 + 多色模糊光团；蓝紫粉青 mesh；玻璃卡片 | Stripe、Linear、Arc |
 | 营销与品牌 | Glassmorphism 玻璃拟态 | Glassmorphism | [打开](cases/glass/index.html) · [notes](cases/glass/notes.md) | backdrop-filter blur；rgba 白色半透明；1px 高光描边 | macOS Control Center、visionOS |
-| 营销与品牌 | Liquid Glass 液态玻璃 | Liquid Glass · Apple 2025 | [打开](cases/liquid-glass/index.html) · [notes](cases/liquid-glass/notes.md) | 折射 / 透镜感半透明；高光内阴影；流动形变与弹性 | Apple HIG · Materials、visionOS |
 | 营销与品牌 | 新粗野主义 | Neubrutalism | [打开](cases/neubrutalism/index.html) · [notes](cases/neubrutalism/notes.md) | 3–4px 黑色粗描边；硬阴影 4–6px 无模糊；高饱和黄 / 粉 / 蓝 | Gumroad、Figma |
 | 营销与品牌 | 杂志编辑网格 | Editorial / Magazine Grid | [打开](cases/editorial/index.html) · [notes](cases/editorial/notes.md) | 大号衬线标题；多栏正文 + 首字下沉；细分隔线与小型大写 | The New York Times、The Verge、Medium |
 | 风格化实验 | 新拟态 | Neumorphism | [打开](cases/neumorphism/index.html) · [notes](cases/neumorphism/notes.md) | 同色系凸起 / 凹陷；双向柔和阴影；12–24px 大圆角 | neumorphism.io |
@@ -92,7 +91,6 @@
 | Bento 便当格 | Cove | Linear、Apple iPhone | Tailwind、Lucide、Chart.js |
 | Aurora / 极光网格渐变 | Lumen | Linear、Stripe | Tailwind、GSAP、Lucide |
 | Glassmorphism 玻璃拟态 | Prism | Hype4 Glassmorphism Generator、Tomorrow.io、Clerk | Tailwind、vanilla-tilt.js、Lucide |
-| Liquid Glass 液态玻璃 | Prism — Spatial Player | Apple HIG Materials、liquid-glass-react demo | liquid-glass-react、React、GSAP、Lucide |
 | 新粗野主义 | LOUDMOUTH | neobrutalism.com、Gumroad | Tailwind、Phosphor、Archivo Black |
 | 杂志编辑网格 | The Long Margin | Aeon、The Verge | Tailwind、Lucide、Fontsource |
 | 新拟态 | Halo | neumorphism.io、Creative Tim Soft UI Dashboard | softui-css、Phosphor、Inter |

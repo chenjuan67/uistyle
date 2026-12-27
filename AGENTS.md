@@ -1,6 +1,6 @@
 # Working on UI Style Atlas
 
-Static reference atlas of 39 UI styles (4 families), each with a live, interactive case page and an
+Static reference atlas of 38 UI styles (4 families), each with a live, interactive case page and an
 English Agent prompt. Served at <https://ui.nite07.com/>. No build step: pages must render straight
 from `file://`.
 
@@ -14,7 +14,7 @@ this repo it wins on conflict.
   `traits`, `tokens`, `refs`, `prompt`, optional `fw` and `caution`. Cards, filters, search and the
   Prompt modal all render from it. `fw` names the frontend framework a case's component library is
   bound to (currently only `React`: antd, chakra, mantine, heroui, radix-themes, cmdk,
-  liquid-glass, ios); the card shows a "强绑定 <fw>" pill and the modal explains it. Set it only when the
+  ios); the card shows a "强绑定 <fw>" pill and the modal explains it. Set it only when the
   library itself cannot run outside that framework — a page merely built with a framework-neutral
   library (Shoelace in `shoelace`) is not framework-bound.
 - `cases/<id>/index.html` — the interactive case site. `notes.md` — reference sites actually viewed,
@@ -176,7 +176,7 @@ prompt back into a long spec: it stays short because the case files carry the de
 
 ## Checks before hand-back
 
-- `index.html` JSON parses and every entry has `prompt`, `tokens`, `refs`, and all 39 cards render in
+- `index.html` JSON parses and every entry has `prompt`, `tokens`, `refs`, and all 38 cards render in
   headless Chromium without console errors.
 - Any new or edited prompt contains both `Suggested palette` and `Reference stack`, names every
   library with a link, and every link returns 200.
